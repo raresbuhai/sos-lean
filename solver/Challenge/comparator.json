@@ -1,0 +1,15 @@
+{
+  "challenge_module": "SolverChallenge",
+  "solution_module": "SolverSolution",
+  "theorem_names": [
+    "SoS.Solver.exists_solver",
+    "SoS.Solver.exists_solver_quadratic",
+    "SoS.Solver.Encoding.frame_append_inj",
+    "SoS.Solver.Encoding.encInt._proof_3"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

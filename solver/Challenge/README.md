@@ -1,0 +1,132 @@
+# Comparator challenge: the solver's specification
+
+[`SolverChallenge.lean`](SolverChallenge.lean) states the two theorems of the solver,
+`SoS.Solver.exists_solver` and `SoS.Solver.exists_solver_quadratic`, with `sorry`. It restates
+every definition of this repository that they use: those of
+[`Spec.lean`](../SumOfSquaresSolver/Spec.lean) and [`Encoding.lean`](../SumOfSquaresSolver/Encoding.lean),
+and from the core library pseudo-expectations, systems, positive semidefiniteness of functionals
+and coefficient norms. It imports Mathlib and one CSLib module,
+`Cslib.Computability.Machines.Turing.MultiTape.Deterministic`, for Turing machines. complexitylib,
+which the proof uses, is not needed. [`SolverSolution.lean`](SolverSolution.lean) imports the
+solver. `lake comparator` checks that the solver proves exactly these statements, using only the
+standard axioms.
+
+The modules are `SolverChallenge` and `SolverSolution`, not `SoSChallenge` and `SoSSolution` as in
+the root's [`Challenge/`](../../Challenge/README.md). The solver's workspace contains the root
+package, and Lean looks up a module in the first directory of its search path that holds the
+module's first name component. So these modules must not be named `SoSChallenge` or
+`SoSChallenge.…`, nor `SoSSolution`.
+
+## What is certified
+
+For each name in `theorem_names` of [`comparator.json`](comparator.json), `lake comparator` checks
+three things:
+
+* The solver declares a theorem of that name whose statement is the one in
+  `SolverChallenge.lean`. Every constant the statement uses, recursively through the types and
+  values of definitions, must be the same constant in both, value included.
+* The proof uses no axioms beyond `propext`, `Quot.sound` and `Classical.choice`.
+* Lean's kernel accepts the proof, replayed from an export.
+
+Besides the two theorems, `theorem_names` has two theorems that the definitions use. The encodings
+are embeddings `α ↪ List Bool`, so their values contain proofs of injectivity, and the comparator
+compares those proofs as well. For a theorem in `theorem_names` it compares only the statement and
+checks the solver's proof. Proofs do not change what a definition means, so this certifies the
+same thing. The two are:
+
+* `SoS.Solver.Encoding.frame_append_inj`, a named lemma that `encPair` and `encList` use.
+  `SolverChallenge.lean` states it with `sorry`.
+* `SoS.Solver.Encoding.encInt._proof_3`, the injectivity proof of `encInt`, which Lean abstracts
+  from the definition. `omega` creates a private auxiliary lemma inside it, and a private name of
+  another module cannot be declared in a challenge. The challenge copies the definition unchanged,
+  so its abstracted proof has the same name and statement; only its proof is not compared.
+
+The other proofs inside the encodings (`encList`, `encNat`, `encRat`, `encOption`) are copied with
+the definitions, and the comparator checks that they are the same terms.
+
+## What a reader must trust
+
+* Lean (toolchain `leanprover/lean4:v4.36.0-rc2`), with its kernel and its `lake comparator`.
+* Mathlib, at the commit in [`lake-manifest.json`](../lake-manifest.json)
+  (`69552756cd8a2d2d48763cf7279fd814d6a1224d`).
+* CSLib, at the commit in the manifest (`254e30e6d4299c51323aaeaf5f51a4763b375d4a`). Its machine
+  model is what makes "a Turing machine computes the solver" mean what it should. The statements
+  rest on these definitions (and the constructors and projections of its structures), and on
+  nothing else from CSLib:
+  * `Turing.MultiTapeTM.ComputableInTimeAndSpace`: some deterministic machine, with `k` work tapes,
+    the binary alphabet and finitely many states, computes `f`, from `encIn a` to `encOut (f a)`,
+    within the time bound `t a` and the space bound `s a`. Its parts are
+    `Turing.MultiTapeTM.ComputesFunInTimeAndSpace`, `Turing.MultiTapeTM.ComputesInTimeAndSpace`,
+    `Turing.MultiTapeTM.Computes`, `Turing.MultiTapeTM.runFrom` and `Turing.MultiTapeTM.step`
+    (`Deterministic.lean`).
+  * `Turing.MultiTapeTM`: a nondeterministic machine `Turing.MultiTapeNTM` that is deterministic
+    (`Turing.MultiTapeNTM.IsDeterministic`, `Turing.MultiTapeTM.toMultiTapeNTM`).
+  * `Turing.MultiTapeNTM` and its runs: `Tr`, `q₀`, `Step`, `stepRel`, `initCfg`,
+    `ComputationPath` (with `time` and `toRunPath`), `RunPath` (with `time`) and `RunsInTime`
+    (`Nondeterministic.lean`); `RunsInSpace`, `ComputationPath.space`, `RunPath.space`,
+    `RunPath.spaceUsedByTape` and `RunPath.visitedByTapeHead` (`Space.lean`).
+  * Configurations and actions: `Turing.Cfg` (with `init`, `state`, `inputPos`, `inputSymbol`,
+    `workTapes`, `workTapePos`, `workTapeSymbols`, `output` and `Halted`), `Turing.Action` (with
+    `apply`, `state`, `inputTape`, `workTapes` and `output`) and `Turing.moveInputPos`
+    (`Configuration.lean`).
+
+  All are in `Cslib/Computability/Machines/Turing/MultiTape/`. The list is
+  `allowed_module_constants` in [`generated.json`](generated.json).
+* `SolverChallenge.lean`: that its definitions mean what their docstrings say. The specification
+  is the module documentation of [`Spec.lean`](../SumOfSquaresSolver/Spec.lean).
+
+Nothing else needs to be trusted: the core library, the solver and complexitylib, all of which
+the comparator checks.
+
+## Status
+
+As of 2026-11-20: **passed in full.** `lake comparator` (macOS, unsandboxed) accepted the solver,
+with the statements, the axioms and the kernel replay, on exports of the built files
+(`run-comparator.sh solver --from-oleans`), in under 2 minutes; on 2026-11-17 it had also passed
+on its own build and export. The quick check below passes too: the 4 statements and the 13,119
+constants they use agree.
+
+## Workflow
+
+**During development.** Compile as usual (`cd solver && lake build`). After a change to the
+specification or to a definition it uses, regenerate the challenge and run the quick check, from
+the repository root:
+
+```sh
+python3 scripts/challenge/generate.py solver
+scripts/challenge/check.sh solver
+```
+
+Neither command replays proofs or rebuilds a library module. `check.sh` checks that both theorems
+are in `SolverChallenge.lean` and `comparator.json`, builds the module `SolverChallenge` (it
+imports only Mathlib and the CSLib module), and runs `Compare.lean` against the built solver:
+
+```sh
+cd solver && lake env lean --run ../scripts/challenge/Compare.lean SolverChallenge SumOfSquaresSolver Challenge/comparator.json
+```
+
+**Before publication.** Run the full comparator, kernel replay included:
+
+```sh
+(cd solver && lake build && lake build SolverChallenge)
+scripts/challenge/run-comparator.sh solver
+```
+
+This runs `lake comparator --config Challenge/comparator.json` in `solver/`. As for the root
+challenge, on macOS there is no `bwrap` and the script passes `--inadvisably-no-sandbox`. The
+build of the solution then runs as an ordinary process on this machine: fine for this repository's
+own code, but not for untrusted code. `--from-oleans` judges exports of the built modules and
+builds nothing.
+
+The sandbox on Linux binds only the package directory, `solver/`. This package reaches outside
+it, to the core package (`path = ".."`) and to the shared `../.lake/packages`. So a sandboxed run
+needs the repository outside the home directory, which the sandbox hides, with the core package
+already built, since `..` is read-only in the sandbox. This is untested here. Where it fails,
+`scripts/challenge/run-comparator.sh solver --from-oleans` still runs the comparison, the axiom
+check and the kernel replay, with the build outside the sandbox.
+
+See [`Challenge/README.md`](../../Challenge/README.md) for how the generator works. The solver's
+run differs in three ways. The CSLib module counts as trusted, together with what it imports. The
+imports cover only the files of the copied definitions, since the statements' own file,
+`Main.lean`, imports the whole proof. And theorems that definitions use become theorem targets, as
+above.

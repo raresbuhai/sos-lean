@@ -1,0 +1,51 @@
+name = "sum-of-squares"
+version = "0.1.0"
+keywords = ["math"]
+license = "Apache-2.0"
+defaultTargets = ["SumOfSquares"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+autoImplicit = false
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+# Mathlib, at the commit that complexitylib pins in the solver package (`solver/lakefile.toml`),
+# so that one checkout serves both packages. To upgrade, move them together: choose a complexitylib
+# commit, set `rev` here to the Mathlib commit in its `lake-manifest.json` and `rev` in
+# `solver/lakefile.toml` to the complexitylib commit, copy its `lean-toolchain` here and to `solver/`,
+# and run `lake update` here and in `solver/`.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "69552756cd8a2d2d48763cf7279fd814d6a1224d"
+
+# Mathlib's header check demands Mathlib-style copyright lines, which this repository doesn't use.
+[[lean_lib]]
+name = "SumOfSquares"
+leanOptions = { weak.linter.style.header = false }
+
+# Files copied from TauCeti (github.com/TauCetiProject/TauCeti, Apache-2.0), unchanged; see
+# Imported/TauCeti/README.md. `Imported/` is only a folder: `srcDir` keeps the module names
+# (`TauCeti.*`), so the files can be replaced by the real library once it shares our Mathlib.
+[[lean_lib]]
+name = "TauCeti"
+srcDir = "Imported"
+
+# A file copied from OpenAI's library (github.com/openai/math, Apache-2.0), adapted to our Mathlib:
+# the Gaussian function of Borell's isoperimetric inequality. See Imported/OAI/README.md.
+[[lean_lib]]
+name = "OAI"
+srcDir = "Imported"
+leanOptions = { weak.linter.mathlibStandardSet = false, weak.linter.style.header = false, weak.linter.unusedTactic = false }
+
+# The comparator challenge (see Challenge/README.md): the statements the toolkit's writeup cites,
+# with the definitions they use restated over Mathlib alone, and the library as the solution. Not a
+# default target. `scripts/challenge/generate.py` writes the files. The modules are `SoSChallenge` and
+# `SoSSolution`, not `Challenge` and `Solution`, which a project that requires this package may have.
+[[lean_lib]]
+name = "SoSChallenge"
+srcDir = "Challenge"
+roots = ["SoSChallenge", "SoSSolution"]
+leanOptions = { weak.linter.mathlibStandardSet = false, weak.linter.style.header = false }

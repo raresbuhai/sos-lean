@@ -1,0 +1,48 @@
+{
+  "theorems": 135,
+  "declarations": 112,
+  "missing": [],
+  "not_theorems": [
+    "SoS.Cube.coeff",
+    "SoS.indepExpect",
+    "SoS.momentExpect"
+  ],
+  "private": [],
+  "theorem_targets_in_definitions": [],
+  "theorems_in_definitions": [
+    "SoS.PseudoExpectation.instFunLikeMvPolynomialReal._proof_1",
+    "Real.goemansWilliamson._proof_1",
+    "SoS.capExp._proof_1",
+    "SoS.Cube.fourierCoeff._proof_1",
+    "SoS.bilinMax._proof_1",
+    "SoS.cubeMax._proof_1",
+    "SoS.maxCut._proof_1",
+    "SoS.Cube.deriv._proof_1",
+    "SoS.Cube.corrWeight._proof_1",
+    "SoS.MIS.boxA._proof_1",
+    "SoS.MIS.degree._proof_1",
+    "SoS.MIS.influenceCoeff._proof_1",
+    "SoS.MIS.influenceCoeff._proof_2",
+    "SoS.MIS.size._proof_1",
+    "SoS.AntiConcentration.boxIndex._proof_1",
+    "SoS.AntiConcentration.boxMajorant._proof_1",
+    "SoS.AntiConcentration.boxMajorant._proof_2",
+    "SoS.AntiConcentration.boxPoly._proof_1",
+    "SoS.AntiConcentration.boxPoly._proof_2",
+    "SoS.AntiConcentration.scaledBoxMajorant._proof_1",
+    "SoS.AntiConcentration.stronglyLogConcaveScale._proof_1",
+    "SoS.AntiConcentration.stronglyLogConcaveScale._proof_2",
+    "SoS.AntiConcentration.sechCoef._proof_1",
+    "SoS.AntiConcentration.laplaceMajorant._proof_1",
+    "SoS.AntiConcentration.laplaceMajorant._proof_2",
+    "SoS.AntiConcentration.laplacePoly._proof_1",
+    "SoS.AntiConcentration.laplacePoly._proof_2"
+  ],
+  "aux_origins": [
+    "SoS.Cube.fourierCoeff",
+    "SoS.MIS.boxA"
+  ],
+  "external": [],
+  "allowed_module_constants": [],
+  "problems": []
+}
