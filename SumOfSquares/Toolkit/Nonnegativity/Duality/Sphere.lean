@@ -51,8 +51,9 @@ variable {ι : Type*} [Fintype ι]
 /-- **Duality on the sphere**: if a form `f` of degree `2t` has `Ẽ f ≥ 0` for every degree-`2t`
 pseudo-expectation on the sphere, then `f` is a sum of squares.
 
-Known; by duality, as the cone of sums of squares is closed [Lau09, Corollary 3.50] (cf. [JH16,
-Theorem 1], [FF21, Lemma 13]). -/
+Known; by duality, as the cone of sums of squares is closed [Lau09, Corollary 3.50]. [JH16, Theorem
+1] gives no duality gap for constraints that include a ball, and [FF21, Lemma 13] shows that a form
+with a proof on the sphere in its own degree is a sum of squares. -/
 theorem isSumSq_of_forall_nonneg_pseudoExpectation_sphere [Nonempty ι] {t : ℕ}
     {f : MvPolynomial ι ℝ} (hf : f.IsHomogeneous (2 * t))
     (h : ∀ E : PseudoExpectation ι (2 * t), E.Satisfies (sphereSystem ι) → 0 ≤ E f) :
@@ -255,8 +256,9 @@ namespace Derives
 pseudo-expectation on the sphere, then `f ≥ 0` from no hypotheses, in degree `2t` and size
 `‖f‖₁`.
 
-Known; by duality, as the cone of sums of squares is closed [Lau09, Corollary 3.50] (cf. [JH16,
-Theorem 1], [FF21, Lemma 13]). -/
+Known; by duality, as the cone of sums of squares is closed [Lau09, Corollary 3.50]. [JH16, Theorem
+1] gives no duality gap for constraints that include a ball, and [FF21, Lemma 13] shows that a form
+with a proof on the sphere in its own degree is a sum of squares. -/
 theorem of_forall_nonneg_pseudoExpectation_sphere [Nonempty ι] {t : ℕ} {f : MvPolynomial ι ℝ}
     (hf : f.IsHomogeneous (2 * t))
     (h : ∀ E : PseudoExpectation ι (2 * t), E.Satisfies (sphereSystem ι) → 0 ≤ E f) :
@@ -268,8 +270,9 @@ most `2t`, and `Ẽ g ≥ 0` for every degree-`2t` pseudo-expectation on the sph
 `‖v‖² = 1`, in degree `2t` and size `(t + 1) ∑_m |g_m| (n + 1)^{t - deg m/2}` (`SoS.sphereNorm`),
 at most `(t + 1)(n + 1)^t ‖g‖₁`.
 
-Known; by duality, as the cone of sums of squares is closed [Lau09, Corollary 3.50] (cf. [JH16,
-Theorem 1], [FF21, Lemma 13]). -/
+Known; by duality, as the cone of sums of squares is closed [Lau09, Corollary 3.50]. [JH16, Theorem
+1] gives no duality gap for constraints that include a ball, and [FF21, Lemma 13] shows that a form
+with a proof on the sphere in its own degree is a sum of squares. -/
 theorem of_forall_nonneg_pseudoExpectation_sphere_of_even [Nonempty ι] {t : ℕ}
     {g : MvPolynomial ι ℝ} (hg : g.totalDegree ≤ 2 * t) (heven : ∀ m ∈ g.support, Even m.degree)
     (h : ∀ E : PseudoExpectation ι (2 * t), E.Satisfies (sphereSystem ι) → 0 ≤ E g) :

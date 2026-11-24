@@ -602,7 +602,8 @@ open Cube Cube.FKN in
 `∑ᵢ f̂(i)⁴ ≥ 1 - 4 (1 - ∑ᵢ f̂(i)²)` in degree `4` and size `64 · 8^n`, `n = |ι|`, with no
 hypotheses in any term of the proof.
 
-Extends [BMW26, Theorem 2.15] (constant `O(1)`): the constant `4`, also with the constant term. -/
+Extends [BMW26, Theorem 2.15] (a degree-`4` SoS proof of the sums over `|S| = 1`, with a constant
+`O(1)`): the constant `4`. -/
 theorem Derives.fkn {ι : Type*} [Fintype ι] [DecidableEq ι] :
     Derives (cubeSystem (ι → Bool)) 4 0 (64 * 8 ^ Fintype.card ι)
       (∑ i, Cube.coeff {i} ^ 4 - (1 - C 4 * (1 - ∑ i, Cube.coeff {i} ^ 2))) := by
@@ -704,7 +705,8 @@ end Cube.FKNConst
 `f̂(∅)⁴ + ∑ᵢ f̂(i)⁴ ≥ 1 - 4 (1 - f̂(∅)² - ∑ᵢ f̂(i)²)` in degree `4` and size `64 · 8^{n+1}`,
 `n = |ι|`, with no hypotheses in any term of the proof.
 
-Extends [BMW26, Theorem 2.15] (constant `O(1)`): the constant `4`, also with the constant term. -/
+Extends [BMW26, Theorem 2.15] (a degree-`4` SoS proof of the sums over `|S| = 1`, with a constant
+`O(1)`): the constant `4`, and the sums over `|S| ≤ 1`. -/
 theorem Derives.fkn_const {ι : Type*} [Fintype ι] [DecidableEq ι] :
     Derives (cubeSystem (ι → Bool)) 4 0 (64 * 8 ^ (Fintype.card ι + 1))
       (Cube.coeff ∅ ^ 4 + ∑ i, Cube.coeff {i} ^ 4 -

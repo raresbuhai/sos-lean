@@ -547,7 +547,7 @@ open Theta Matrix in
 (such as the least eigenvalue of `A`), `n = |V|`: in degree `2` and size
 `n (-λ)/(d - λ) + 5 n + 2 n (3d - 2λ)/(-λ)`.
 
-Known; for Hoffman's ratio bound, which also bounds `ϑ(G)` [Hae21, Theorem 1 and §3], the theta
+Known; for Hoffman's ratio bound, which is at least `ϑ(G)` [Hae21, Theorem 1 and §3], the theta
 bound gives a degree-`2` proof; here an explicit one. -/
 theorem hoffman (G : SimpleGraph V) [DecidableRel G.Adj] {d : ℕ} (hG : G.IsRegularOfDegree d)
     {lam : ℝ} (hlam : lam < 0) (hA : (G.adjMatrix ℝ - lam • 1).PosSemidef) :

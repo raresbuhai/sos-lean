@@ -716,8 +716,8 @@ variable {ι : Type*} [Fintype ι]
 and size `1 + |A|^{2k+2l} (2^D D!)^{k+l} ((2(k + l)D - 1)!!)^{2n}`, `n = |ι|`.
 
 Extends [KOTZ16, Theorem 4.1] (on the cube, equal exponents and `ρ ≥ 0`): on Gaussian space, in
-Hermite coefficients, also for unequal exponents and negative `ρ`; classically [Bor82,
-Corollary 4.1]. -/
+Hermite coefficients, also for unequal exponents and negative `ρ`. The classical inequality is
+[Bor82, Corollary 4.1]. -/
 theorem gaussian_reverse_hypercontractive {k l : ℕ} (hk : 1 ≤ k) (hl : 1 ≤ l) {ρ : ℝ}
     (hρ : 4 * k * l * ρ ^ 2 ≤ (2 * k - 1 : ℝ) * (2 * l - 1)) {A : Finset (ι →₀ ℕ)} {D : ℕ}
     (hA : ∀ α ∈ A, α.degree ≤ D) :

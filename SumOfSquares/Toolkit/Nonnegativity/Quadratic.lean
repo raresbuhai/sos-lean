@@ -265,7 +265,7 @@ namespace Derives
 /-- **Positive semidefinite forms**: `xᵀ M x ≥ 0` for a positive semidefinite `M` and
 indeterminates `xᵢ = X i`, from no hypotheses, in degree `2` and size `∑ᵢ ∑ⱼ |Mᵢⱼ|`.
 
-Known; classical (for definite forms in [Hil88, p. 342]). -/
+Known; classical, by diagonalizing `M` (for definite forms in [Hil88, p. 342]). -/
 theorem quad_form {M : Matrix ι ι ℝ} (hM : M.PosSemidef) :
     Derives (∅ : System ι) 2 0 (∑ i, ∑ j, |M i j|) (∑ i, ∑ j, C (M i j) * X i * X j) :=
   of_isSumSq ∅ (isSumSq_quad_form hM) (totalDegree_quad_form_le _) (coeffNorm1_quad_form_le _)
@@ -273,8 +273,7 @@ theorem quad_form {M : Matrix ι ι ℝ} (hM : M.PosSemidef) :
 /-- **Largest eigenvalue bound** `xᵀ A x ≤ c ‖x‖²` for a matrix `A` with `c I - A` positive
 semidefinite: from no hypotheses, in degree `2` and size `|c| n + ∑ᵢ ∑ⱼ |Aᵢⱼ|`, `n = |ι|`.
 
-Known; classical, the case `c I - A` of a positive semidefinite form (for definite forms in [Hil88,
-p. 342]). -/
+Known; classical, the positive semidefinite form of `c I - A`. -/
 theorem quad_form_le [DecidableEq ι] {A : Matrix ι ι ℝ} {c : ℝ} (h : (c • 1 - A).PosSemidef) :
     Derives (∅ : System ι) 2 0 (|c| * Fintype.card ι + ∑ i, ∑ j, |A i j|)
       (C c * ∑ i, X i ^ 2 - ∑ i, ∑ j, C (A i j) * X i * X j) := by

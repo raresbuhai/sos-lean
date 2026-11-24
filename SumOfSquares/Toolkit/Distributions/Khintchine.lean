@@ -236,8 +236,10 @@ moments `E[Xᵢ^k] = m i k`, vanishing odd moments and even moments at most Gaus
 indeterminates `aᵢ = X i`, from no hypotheses, in degree `2t` and size `(2t - 1)!! (∑ᵢ sᵢ²)^t`.
 
 Known; for Khintchine's inequality, SoS proofs in [KS17a, Lemma 5.9] and [HL18, Lemma A.7]
-(subgaussian coordinates, odd moments not required to vanish, constants of order `(Ct)^t`); here,
-for vanishing odd moments, the Gaussian constant `(2t - 1)!!`. -/
+(subgaussian coordinates, odd moments not required to vanish, the constant `(2t)^t` up to a power of
+the subgaussian constant), and for uniform signs in [OZ13, Theorem 7.1] (under `∑ᵢ aᵢ² ≤ 1`, in
+degree `4t`); here, for vanishing odd moments, the Gaussian constant `(2t - 1)!!`, from no
+hypotheses, in degree `2t`. -/
 theorem khintchine_of_moment_le {m : ι → ℕ → ℝ} {s : ι → ℝ} (t : ℕ)
     (hodd : ∀ i, ∀ k ≤ 2 * t, Odd k → m i k = 0) (hnonneg : ∀ i, ∀ k ≤ t, 0 ≤ m i (2 * k))
     (hle : ∀ i, ∀ k ≤ t, m i (2 * k) ≤ (2 * k - 1)‼ * s i ^ (2 * k)) :
@@ -270,8 +272,11 @@ theorem khintchine_of_moment_le {m : ι → ℕ → ℝ} {s : ι → ℝ} (t : �
 over the `2^n` points `x` of the hypercube `ι → Bool`, `n = |ι|`: from no hypotheses, in degree
 `2t` and size `(2t - 1)!! n^t`.
 
-Known; for uniform signs, SoS proof in [OZ13, Theorem 7.1] (for `2t ≥ 4`); here homogeneous, in
-half its degree. -/
+Known; for Khintchine's inequality, SoS proofs in [KS17a, Lemma 5.9] and [HL18, Lemma A.7]
+(subgaussian coordinates, odd moments not required to vanish, the constant `(2t)^t` up to a power of
+the subgaussian constant), and for uniform signs in [OZ13, Theorem 7.1] (under `∑ᵢ aᵢ² ≤ 1`, in
+degree `4t`); here, for vanishing odd moments, the Gaussian constant `(2t - 1)!!`, from no
+hypotheses, in degree `2t`. -/
 theorem khintchine (t : ℕ) :
     Derives (∅ : System ι) (2 * t) 0
       (((2 * t - 1).doubleFactorial : ℝ) * (Fintype.card ι : ℝ) ^ t)

@@ -79,8 +79,8 @@ the unit sphere. If `r ≥ n d (d - 1) Λ/(4 log 2 · λ) - (n + d)/2`, `n = |ι
 `(∑ᵢ xᵢ²)^r p` is a sum of squares, so it is `≥ 0` from no hypotheses, in degree `2r + d` and size
 `n^r ‖p‖₁`.
 
-Known; for the condition with `n Λ`, SoS form in [Rez95, Theorem 3.12] (there as a sum of powers of
-linear forms; the bound is restated in [Rez05, §2]). -/
+Known; for the condition with `n Λ`, SoS proof in [Rez95, Theorem 3.12] (there even a sum of even
+powers of linear forms; the bound is restated in [Rez05, §2]). -/
 theorem reznick {p : MvPolynomial ι ℝ} {d : ℕ} (hp : p.IsHomogeneous d) {lam Lam : ℝ}
     (hlam : 0 < lam) (hlo : ∀ u : ι → ℝ, ∑ i, u i ^ 2 = 1 → lam ≤ eval u p)
     (hhi : ∀ u : ι → ℝ, ∑ i, u i ^ 2 = 1 → eval u p ≤ Lam) {r : ℕ}
@@ -96,8 +96,8 @@ with `p ≥ λ > 0` on the unit sphere. If `r ≥ d (d - 1) ‖p‖₁/(4 log 2 
 `n = |ι|`, then `(∑ᵢ xᵢ²)^r p` is a sum of squares, so it is `≥ 0` from no hypotheses, in degree
 `2r + d` and size `n^r ‖p‖₁`.
 
-No SoS source found; for the condition with `‖p‖₁`, a variant of [Rez95, Theorem 3.12], whose
-condition with `n Λ` is incomparable with it. -/
+No SoS source found; for the condition with `‖p‖₁`, which is incomparable with that of [Rez95,
+Theorem 3.12], a variant of its proof. -/
 theorem reznick_of_coeffNorm1 {p : MvPolynomial ι ℝ} {d : ℕ} (hp : p.IsHomogeneous d) {lam : ℝ}
     (hlam : 0 < lam) (hlo : ∀ u : ι → ℝ, ∑ i, u i ^ 2 = 1 → lam ≤ eval u p) {r : ℕ}
     (hr : ((d * (d - 1) : ℕ) : ℝ) * coeffNorm1 p ≤

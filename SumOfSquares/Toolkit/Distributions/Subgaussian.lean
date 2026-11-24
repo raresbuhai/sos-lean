@@ -325,8 +325,9 @@ measure `μ` on `ℝ^ι` with `e^{⟨h, x⟩}` integrable and `∫ e^{⟨h, x⟩
 real `h`, `E_μ ⟨a, x⟩^{2t} ≤ K ‖a‖^{2t}` with `K = (384 σ)^{2t} (2t - 1)!!` for indeterminates
 `aᵢ = X i`, from no hypotheses, in degree `2t` and size `K (n^t + n^{2t})`, `n = |ι|`.
 
-Extends [DHPT25, Theorem 1.6] (with an unspecified constant): the explicit constants `384` and
-`3072`, and for the second form moments only up to the order `2 max(⌈n/2⌉, 4t)`. -/
+Extends [DHPT25, Theorem 1.6] (an unspecified constant, assuming moment bounds of every order): the
+explicit constants `384` and `3072`, and for the second form moments only up to the order `2
+max(⌈n/2⌉, 4t)`. -/
 theorem moment_le_of_mgf_le (μ : Measure (ι → ℝ)) [IsProbabilityMeasure μ] (σ : ℝ) (t : ℕ)
     (hint : ∀ h : ι → ℝ, Integrable (fun x ↦ Real.exp (∑ i, h i * x i)) μ)
     (hmgf : ∀ h : ι → ℝ,
@@ -345,8 +346,9 @@ theorem moment_le_of_mgf_le (μ : Measure (ι → ℝ)) [IsProbabilityMeasure μ
 indeterminates `aᵢ = X i`, from no hypotheses, in degree `2t` and size
 `(2t)^t s^{2t} (3072^{2t} n^t + n^{2t})`.
 
-Extends [DHPT25, Theorem 1.6] (with an unspecified constant): the explicit constants `384` and
-`3072`, and for the second form moments only up to the order `2 max(⌈n/2⌉, 4t)`. -/
+Extends [DHPT25, Theorem 1.6] (an unspecified constant, assuming moment bounds of every order): the
+explicit constants `384` and `3072`, and for the second form moments only up to the order `2
+max(⌈n/2⌉, 4t)`. -/
 theorem moment_le_of_subgaussian (μ : Measure (ι → ℝ)) [IsProbabilityMeasure μ] (s : ℝ) (t : ℕ)
     (hint : Integrable (fun x ↦ (∑ i, x i ^ 2) ^ max ((Fintype.card ι + 1) / 2) (4 * t)) μ)
     (hsub : ∀ j ≤ max ((Fintype.card ι + 1) / 2) (4 * t), ∀ v : ι → ℝ,

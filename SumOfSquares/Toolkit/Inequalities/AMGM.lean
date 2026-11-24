@@ -160,8 +160,9 @@ is a sum
 of squares) and size `2 M (M + 1)`. Both counts are optimal: for even `M ≥ 2` the polynomial is a
 nonzero form of odd degree.
 
-Known; the case of [Hur91, (5) and (6)] (every degree, from nonnegative variables; a sum of
-squares in even degree) with one variable equal to `s` and the others to `a`. -/
+Known; the case of [Hur91, (5) and (6)] with one variable equal to `s` and the others equal to `a`
+(Hurwitz's proof is from nonnegative variables in every degree, and a sum of squares in even
+degree). -/
 theorem pow_tangent_of_nonneg (M : ℕ) :
     Derives (System.ineqs {X 0, X 1} : System (Fin 2)) (M + 1) (min M ((M + 1) % 2))
       (2 * M * (M + 1))
@@ -334,8 +335,8 @@ for variables `xᵢ = X i`, `i ∈ s`, weights `wᵢ ≥ 0`, `W = ∑ᵢ wᵢ`, 
 hypotheses `xᵢ ≥ 0`, in degree `p`, with at most one hypothesis in each term of the proof and size
 `2 p (p - 1) W^p`. For even `p` no hypotheses are needed (`SoS.Derives.pow_mean`).
 
-Extends the power-mean case of [FH14, Theorem 4] (equal weights): weights `wᵢ ≥ 0`, with at most
-one hypothesis in each term of the proof. -/
+Extends the power mean inequality of [FH14, Theorem 4] (equal weights, with up to `n` hypotheses in
+each term of the proof): weights `wᵢ ≥ 0`, with at most one hypothesis in each term of the proof. -/
 theorem pow_mean_of_nonneg (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i) {p : ℕ}
     (hp : 1 ≤ p) :
     Derives (System.ineqs (X '' (s : Set ι))) p 1 (2 * p * (p - 1) * (∑ i ∈ s, w i) ^ p)
@@ -505,8 +506,9 @@ one hypothesis in each term of the proof and size `4 n (n - 1)`. For even `n` no
 needed
 (`SoS.Derives.amgm_pow`).
 
-Known; SoS proof from `xᵢ ≥ 0` in [Hur91, (5) and (6)] and [KS17a, Lemma A.1] for `aᵢ = 1`; here
-with at most one hypothesis in each term of the proof. -/
+Known; SoS proofs from `xᵢ ≥ 0` in [Hur91, (5) and (6)] and [KS17a, Lemma A.1], for `aᵢ = 1` and so,
+by repeating variables, for every `a`; here with at most one hypothesis in each term of the proof.
+-/
 theorem amgm_pow_of_nonneg (s : Finset ι) :
     Derives (System.ineqs (X '' (s : Set ι))) s.card 1 (4 * s.card * (s.card - 1))
       (∑ i ∈ s, X i ^ s.card - C (s.card : ℝ) * ∏ i ∈ s, X i) :=
@@ -516,8 +518,8 @@ theorem amgm_pow_of_nonneg (s : Finset ι) :
 even number `n = |s|` of variables `xᵢ = X i`, `i ∈ s`: from no hypotheses, in degree `n` and size
 `2 n (n - 1)`.
 
-Known; for an even total degree, without hypotheses, SoS proof in [Hur91, p. 268] for `aᵢ = 1`
-(every `aᵢ` by repeating variables), see [PR19, §2]. -/
+Known; for an even total degree, without hypotheses, SoS proof in [Hur91, p. 268] (see [PR19, §2]),
+for `aᵢ = 1` and so for every `a`. -/
 theorem amgm_pow (s : Finset ι) (hs : Even s.card) :
     Derives (∅ : System ι) s.card 0 (2 * s.card * (s.card - 1))
       (∑ i ∈ s, X i ^ s.card - C (s.card : ℝ) * ∏ i ∈ s, X i) := by
@@ -548,8 +550,9 @@ the proof
 and size `4 N (N - 1)`. For even `N` no hypotheses are needed (`SoS.Derives.amgm_pow_weighted`).
 At `aᵢ = 1` it is `SoS.Derives.amgm_pow_of_nonneg`.
 
-Known; SoS proof from `xᵢ ≥ 0` in [Hur91, (5) and (6)] and [KS17a, Lemma A.1] for `aᵢ = 1`; here
-with at most one hypothesis in each term of the proof. -/
+Known; SoS proofs from `xᵢ ≥ 0` in [Hur91, (5) and (6)] and [KS17a, Lemma A.1], for `aᵢ = 1` and so,
+by repeating variables, for every `a`; here with at most one hypothesis in each term of the proof.
+-/
 theorem amgm_pow_weighted_of_nonneg (s : Finset ι) (a : ι → ℕ) {N : ℕ}
     (hN : ∑ i ∈ s, a i = N) :
     Derives (System.ineqs (X '' (s : Set ι))) N 1 (4 * N * (N - 1))
@@ -573,8 +576,8 @@ theorem amgm_pow_weighted_of_nonneg (s : Finset ι) (a : ι → ℕ) {N : ℕ}
 `xᵢ = X i`, `i ∈ s`: from no hypotheses, in degree `N` and size `2 N (N - 1)`. At `aᵢ = 1` it is
 `SoS.Derives.amgm_pow`.
 
-Known; for an even total degree, without hypotheses, SoS proof in [Hur91, p. 268] for `aᵢ = 1`
-(every `aᵢ` by repeating variables), see [PR19, §2]. -/
+Known; for an even total degree, without hypotheses, SoS proof in [Hur91, p. 268] (see [PR19, §2]),
+for `aᵢ = 1` and so for every `a`. -/
 theorem amgm_pow_weighted (s : Finset ι) (a : ι → ℕ) {N : ℕ} (hN : ∑ i ∈ s, a i = N)
     (hNe : Even N) :
     Derives (∅ : System ι) N 0 (2 * N * (N - 1))

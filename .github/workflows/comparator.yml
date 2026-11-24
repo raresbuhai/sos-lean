@@ -1,0 +1,56 @@
+# The full `lake comparator` of Challenge/README.md for both challenges: statements, axioms and the
+# kernel replay of the solutions. Weekly and on demand; it reads the build cache of ci.yml.
+name: Comparator
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  comparator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    # The runner is a fresh virtual machine and the code is this repository's own, so the
+    # comparator runs without its `bwrap` sandbox: the script falls back to
+    # `--inadvisably-no-sandbox` when the command named here is missing.
+    env:
+      COMPARATOR_BWRAP: no-bwrap-in-ci
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: leanprover/lean-action@v1.7.1
+        with:
+          auto-config: false
+          build: false
+          use-mathlib-cache: false
+          use-github-cache: false
+
+      - name: Restore the build cache
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: |
+            .lake
+            solver/.lake
+          key: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'solver/lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'solver/lake-manifest.json') }}-
+
+      - name: Get the Mathlib and complexitylib caches
+        run: scripts/get-cache.sh
+
+      - name: Build the core challenge and solution
+        run: lake build +SoSChallenge +SoSSolution
+
+      - name: Build the solver challenge and solution
+        working-directory: solver
+        run: lake build +SolverChallenge +SolverSolution
+
+      # `--from-oleans` judges the files just built, with the toolchain's exporter.
+      - name: Run the comparator on the core challenge
+        run: scripts/challenge/run-comparator.sh root --from-oleans
+
+      - name: Run the comparator on the solver challenge
+        run: scripts/challenge/run-comparator.sh solver --from-oleans

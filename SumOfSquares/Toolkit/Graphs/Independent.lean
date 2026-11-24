@@ -359,9 +359,9 @@ and size
 `(2D + 2)(1 + 8^n) ‖g‖₁`, `n = |V|`.
 
 Extends [GPT10, §3.1] (a linear `g` nonnegative on the independent sets is a sum of squares of
-polynomials of degree at most `α(G)` modulo the ideal of the system) and [Lau03, Proposition 21]
-(the Lasserre hierarchy reaches the stable set polytope in degree `2α`): every `g`, with every term
-of degree at most `D`. -/
+polynomials of degree at most `α(G)` modulo the ideal of the system, with no bound on the degree of
+the ideal part) and [Lau03, Proposition 21] (the Lasserre hierarchy reaches the stable set polytope
+in degree `2α`): every `g`, with every term of the proof of degree at most `D`. -/
 theorem independent_set_complete (G : SimpleGraph V) {g : MvPolynomial V ℝ}
     (hg : ∀ T : Finset V, G.IsIndepSet (T : Set V) →
       0 ≤ eval (fun i ↦ if i ∈ T then (1 : ℝ) else 0) g) :
@@ -430,9 +430,9 @@ omit [DecidableEq V] in
 `α = α(G)`, in degree `D = 2⌊α/2⌋ + 2`, with no hypotheses in any term of the proof and size
 `2^{D+1} (α + n + 1)^D`, `n = |V|`.
 
-Extends the degree `2α` of [GPT10, §3.1] and [Lau03, Proposition 21] for `∑ᵢ wᵢ ≤ α`: degree
-`2⌊α/2⌋ + 2`, through a univariate sum of squares in `α - ∑ᵢ wᵢ`, which takes only integer values
-in `[0, α]` on the independent sets. -/
+Extends, for `∑ᵢ wᵢ ≤ α`, the degree `2α` of [GPT10, §3.1] and [Lau03, Proposition 21]: degree
+`2⌊α/2⌋ + 2`, through a univariate sum of squares in `α - ∑ᵢ wᵢ`, which takes only integer values in
+`[0, α]` on the independent sets. -/
 theorem sum_le_indepNum (G : SimpleGraph V) :
     Derives (indepSetSystem G) (2 * (G.indepNum / 2) + 2) 0
       (2 ^ (2 * (G.indepNum / 2) + 3) *

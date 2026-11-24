@@ -335,10 +335,10 @@ with at most one hypothesis in each term of the proof and size
 `6s (5 + (2 (1 + 1/ω) ρ (1 + r))^q)^n`,
 `n = |ι|`.
 
-Extends [KLM26, Theorem 1.3] (every real exponent at least `2`, with an explicit range of `ρ`,
-not an SoS proof): an SoS proof for every even exponent at least `4`, from the globalness
-hypotheses; in SoS, [BM24, Theorem 3.17] proves expansion of pseudorandom functions on noisy
-Johnson graphs. -/
+Extends [KLM26, Theorem 1.3] (every real exponent at least `2`, not an SoS proof): an SoS proof for
+every even exponent at least `4`, with the globalness conditions as hypotheses of the proof, and for
+`r ≥ 1` a range of `ρ` larger by a factor of at least `4`. [BM24, Theorem 3.17] is an SoS proof of
+expansion for pseudorandom functions on noisy Johnson graphs. -/
 theorem global_hypercontractive (P : FinProb Ω) {s : ℕ} (hs : 2 ≤ s) {r ω ρ : ℝ} (hr : 0 ≤ r)
     (hω : 0 < ω) (hρ : 0 ≤ ρ)
     (hcond : (2 * s - 1) * (1 + ω) ^ (2 * s - 2) * ρ ^ 2 +

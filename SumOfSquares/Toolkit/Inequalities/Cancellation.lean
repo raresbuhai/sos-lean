@@ -88,9 +88,9 @@ namespace Derives
 proof and
 size `8n`.
 
-Extends [BK20, Lemma 9.3] (with `a ≥ 0`, and the conclusion squared, in twice the degree): no
-sign condition, and the conclusion itself in the degree of the hypothesis, with at most one
-hypothesis in each term of the proof. -/
+Extends [BK20, Lemma 9.3] (with `a ≥ 0`, and a conclusion of twice the degree of the hypothesis): no
+sign condition, and a conclusion of the same degree as the hypothesis, with at most one hypothesis
+in each term of the proof. -/
 theorem cancel {n : ℕ} (hn : 1 ≤ n) :
     Derives (System.ineqs {X 1 * X 0 ^ (2 * n - 1) - X 0 ^ (2 * n)} : System (Fin 2)) (2 * n) 1
       (8 * n)

@@ -158,9 +158,9 @@ hypotheses in each term of the proof, and size `2¹² (n + 1) 16ⁿ 64^{d₀} ((
 `d₁ = ⌈(2/(κ s₀)) log(64/(κ⁴ s₀³))⌉ + 1` (`SoS.MIS.lowDegree`), `c = 256 · 9^{d₁}/(κ s₀)³`
 (`SoS.MIS.influenceCoeff`) and `s₀ = √(1 - ρ²)`.
 
-Extends [DMN13, §1.2] (`ρ > 0`, one function of mean `1/2`, unspecified degree, stated without
-proof as a modification of [DMN13, Theorem 6.1] for `ρ < 0`): two functions of any means,
-explicit degree and constants; classical [MOO10, Theorem 4.4] (one function). -/
+Extends [DMN13, §1.2] (`ρ > 0`, one function of mean `1/2`, unspecified degree, stated without proof
+as a modification of [DMN13, Theorem 6.1] for `ρ < 0`): two functions of any means, explicit degree
+and constants. The classical statement, for one function, is [MOO10, Theorem 4.4]. -/
 theorem Derives.majority_is_stablest {ι : Type*} [Fintype ι] [DecidableEq ι] {ρ κ μ ν : ℝ}
     (hρ : ρ ∈ Set.Ioo 0 1) (hκ : κ ∈ Set.Ioc 0 1) (hμ : μ ∈ Set.Icc 0 1) (hν : ν ∈ Set.Icc 0 1) :
     Derives (MIS.system ι μ ν) (MIS.degree ρ κ) 8 (MIS.size (Fintype.card ι) ρ κ)

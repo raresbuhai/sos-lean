@@ -87,7 +87,8 @@ namespace Derives
 every real `t` (in particular, if `Q ≥ 0` on `ℝ²`), then `Q ≥ 0` from no hypotheses, in degree `2d`
 and size `‖Q‖₁`.
 
-Known; classical (for definite forms in [Hil88, p. 342]). -/
+Known; classical, by dehomogenizing to a polynomial nonnegative on the real line (for definite forms
+in [Hil88, p. 342]). -/
 theorem binary_form {Q : MvPolynomial (Fin 2) ℝ} {d : ℕ} (hQ : Q.IsHomogeneous (2 * d))
     (hnn : ∀ t : ℝ, 0 ≤ eval ![t, 1] Q) :
     Derives (∅ : System (Fin 2)) (2 * d) 0 (coeffNorm1 Q) Q :=

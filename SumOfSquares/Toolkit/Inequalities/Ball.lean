@@ -92,8 +92,8 @@ omit [Fintype σ] in
 and size
 `(1 + b)^m`.
 
-No SoS source found; classical, as the difference is `1 - p` times a geometric sum of powers of
-`p`. -/
+No SoS source found; one minus a power of a polynomial is one minus the polynomial times a sum of
+its powers. -/
 theorem one_sub_pow_of_mem {A : System σ} {p : MvPolynomial σ ℝ} (hp : IsSumSq p)
     (hf : 1 - p ∈ A.ineq) {e : ℕ} (hd : p.totalDegree ≤ e) {b : ℝ} (hn : coeffNorm1 p ≤ b)
     (m : ℕ) : Derives A (m * e) 1 ((1 + b) ^ m) (1 - p ^ m) := by
@@ -121,8 +121,8 @@ theorem one_sub_pow_of_mem {A : System σ} {p : MvPolynomial σ ℝ} (hp : IsSum
 /-- **Powers of the ball**: `{1 - ‖x‖² ≥ 0} ⊢ 1 - ‖x‖^{2m} ≥ 0`, in degree `2m`, with at most one
 hypothesis in each term of the proof and size `(n + 1)^m`.
 
-No SoS source found; for the example, classical, as the difference is `1 - ‖x‖²` times a
-geometric sum of powers of `‖x‖²`. -/
+No SoS source found; one minus a power of a polynomial is one minus the polynomial times a sum of
+its powers. -/
 theorem ball_pow (m : ℕ) :
     Derives (ballSystem σ) (2 * m) 1 (((Fintype.card σ : ℝ) + 1) ^ m)
       (1 - (∑ i, X i ^ 2) ^ m) := by
@@ -351,8 +351,8 @@ namespace Derives
 `a + b`, with `[p]` the Bombieri norm (`SoS.bombieriNorm`), from no hypotheses, in degree
 `2 max(a, b)` and size `[p] (n^a + n^b) + 2 ‖p‖₁`, `n = |σ|`.
 
-Extends [HL18, Fact A.3] (the bound for forms with `‖p‖₂` in place of `[p]/2`): half the
-constant, the Bombieri norm `[p] ≤ ‖p‖₂`, and every polynomial on the ball. -/
+Extends [HL18, Fact A.3] (for forms, the first bound with `‖p‖₂` in place of `[p]/2`): the factor
+`[p]/2 ≤ ‖p‖₂/2`, and the bound `-B ≤ p ≤ B` for every polynomial on the ball. -/
 theorem two_mul_le_bombieriNorm_mul {p : MvPolynomial σ ℝ} {a b : ℕ}
     (hp : p.IsHomogeneous (a + b)) :
     Derives (∅ : System σ) (2 * max a b) 0
@@ -397,8 +397,8 @@ theorem two_mul_le_bombieriNorm_mul {p : MvPolynomial σ ℝ} {a b : ℕ}
 `2D`, with `[p]` the Bombieri norm (`SoS.bombieriNorm`), from no hypotheses, in degree `2D` and size
 `[p] n^D + ‖p‖₁`, `n = |σ|`.
 
-Extends [HL18, Fact A.3] (the bound for forms with `‖p‖₂` in place of `[p]/2`): half the
-constant, the Bombieri norm `[p] ≤ ‖p‖₂`, and every polynomial on the ball. -/
+Extends [HL18, Fact A.3] (for forms, the first bound with `‖p‖₂` in place of `[p]/2`): the factor
+`[p]/2 ≤ ‖p‖₂/2`, and the bound `-B ≤ p ≤ B` for every polynomial on the ball. -/
 theorem le_bombieriNorm_mul_pow {p : MvPolynomial σ ℝ} {D : ℕ} (hp : p.IsHomogeneous (2 * D)) :
     Derives (∅ : System σ) (2 * D) 0 (bombieriNorm p * (Fintype.card σ : ℝ) ^ D + coeffNorm1 p)
       (C (bombieriNorm p) * (∑ i, X i ^ 2) ^ D - p) := by
@@ -443,8 +443,8 @@ degree `2D`, with at most one hypothesis in each term of the proof and size
 `2 (∑_k [p_k]) (n + 1)^D + ‖p‖₁`,
 `n = |σ|`.
 
-Extends [HL18, Fact A.3] (the bound for forms with `‖p‖₂` in place of `[p]/2`): half the
-constant, the Bombieri norm `[p] ≤ ‖p‖₂`, and every polynomial on the ball. -/
+Extends [HL18, Fact A.3] (for forms, the first bound with `‖p‖₂` in place of `[p]/2`): the factor
+`[p]/2 ≤ ‖p‖₂/2`, and the bound `-B ≤ p ≤ B` for every polynomial on the ball. -/
 theorem le_sum_bombieriNorm (p : MvPolynomial σ ℝ) {D : ℕ} (hp : p.totalDegree ≤ 2 * D) :
     Derives (ballSystem σ) (2 * D) 1
       (2 * (∑ k ∈ range (2 * D + 1), bombieriNorm (homogeneousComponent k p)) *
@@ -462,8 +462,8 @@ at most `2D`, with `p_k` its homogeneous components and `[·]` the Bombieri norm
 (`SoS.bombieriNorm`), in degree `2D`, with at most one hypothesis in each term of the proof and size
 `2 (∑_k [p_k]) (n + 1)^D + ‖p‖₁`, `n = |σ|`.
 
-Extends [HL18, Fact A.3] (the bound for forms with `‖p‖₂` in place of `[p]/2`): half the
-constant, the Bombieri norm `[p] ≤ ‖p‖₂`, and every polynomial on the ball. -/
+Extends [HL18, Fact A.3] (for forms, the first bound with `‖p‖₂` in place of `[p]/2`): the factor
+`[p]/2 ≤ ‖p‖₂/2`, and the bound `-B ≤ p ≤ B` for every polynomial on the ball. -/
 theorem neg_sum_bombieriNorm_le (p : MvPolynomial σ ℝ) {D : ℕ} (hp : p.totalDegree ≤ 2 * D) :
     Derives (ballSystem σ) (2 * D) 1
       (2 * (∑ k ∈ range (2 * D + 1), bombieriNorm (homogeneousComponent k p)) *

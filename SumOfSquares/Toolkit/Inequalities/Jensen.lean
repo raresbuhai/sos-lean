@@ -299,8 +299,8 @@ namespace Derives
 an SoS-convex `f` and indeterminates `x_a = X (inl a)`, `y_a = X (inr a)`: from no hypotheses, in
 degree `deg f` and size the `‖·‖₁` of the difference.
 
-Known; for the first-order condition, SoS proof in [AP13, Theorem 3.1] (the implication (c) ⇒ (b)),
-and for constant `x` in [HN10, Lemma 8]. -/
+Known; for the first-order condition, SoS proof in [AP13, Theorem 3.1], and for constant `x` in
+[HN10, Lemma 8]. -/
 theorem first_order_of_isSoSConvex {f : MvPolynomial ι ℝ} (hf : IsSoSConvex f) :
     Derives (∅ : System (ι ⊕ ι)) f.totalDegree 0
       (coeffNorm1 (rename Sum.inr f - rename Sum.inl f -
@@ -323,8 +323,8 @@ theorem first_order_of_isSoSConvex {f : MvPolynomial ι ℝ} (hf : IsSoSConvex f
 SoS-convex `f`, weights `wⱼ ≥ 0` with `∑ⱼ wⱼ = 1` and the points `yⱼ = (X (j, a))ₐ`: from no
 hypotheses, in degree `deg f` and size the `‖·‖₁` of the difference.
 
-Extends [AP13, Theorem 3.1] (the implication (c) ⇒ (a): two points with weights `1/2`): every finite
-convex combination (cf. [Las09, Theorem 2.6] for pseudo-expectations). -/
+Extends [AP13, Theorem 3.1] (two points with weights `1/2`): every finite convex combination.
+[Las09, Theorem 2.6] proves Jensen's inequality for pseudo-expectations. -/
 theorem jensen_of_isSoSConvex {J : Type*} [Fintype J] {f : MvPolynomial ι ℝ}
     (hf : IsSoSConvex f) {w : J → ℝ} (hw : ∀ j, 0 ≤ w j) (hw1 : ∑ j, w j = 1) :
     Derives (∅ : System (J × ι)) f.totalDegree 0

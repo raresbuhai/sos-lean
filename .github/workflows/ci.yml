@@ -1,0 +1,72 @@
+# Builds both packages, warnings counting as errors, and runs the quick checks of
+# Challenge/README.md: the challenge files and the writeup's source lines are up to date with the
+# library, and the library proves exactly the challenge's statements. The kernel replay is in
+# comparator.yml.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # The first run compiles the library from scratch; later runs start from the cached build.
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      # Only installs elan and the toolchain of `lean-toolchain`: the steps below fetch, build and
+      # cache, because the solver package shares the root's `.lake/packages`.
+      - uses: leanprover/lean-action@v1.7.1
+        with:
+          auto-config: false
+          build: false
+          use-mathlib-cache: false
+          use-github-cache: false
+
+      - name: Restore the build cache
+        id: cache
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: |
+            .lake
+            solver/.lake
+          key: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'solver/lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'solver/lake-manifest.json') }}-
+
+      - name: Get the Mathlib and complexitylib caches
+        run: scripts/get-cache.sh
+
+      - name: Build the core library
+        run: lake build --wfail
+
+      - name: Build the solver
+        working-directory: solver
+        run: lake build --wfail
+
+      # Saved before the checks, so that a failing check does not discard the build. Pull requests
+      # only read the cache of `main`.
+      - name: Save the build cache
+        if: github.event_name != 'pull_request' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: |
+            .lake
+            solver/.lake
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      - name: Check the core challenge and the writeup's source lines
+        run: scripts/challenge/check.sh root
+
+      - name: Check the solver challenge
+        run: scripts/challenge/check.sh solver

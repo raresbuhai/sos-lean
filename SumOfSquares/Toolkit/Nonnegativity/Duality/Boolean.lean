@@ -116,8 +116,9 @@ open Duality.Boolean in
 `xᵢ² = xᵢ` and `deg g ≤ d`, then `g ≥ 0` from these equalities, in degree `d` and size
 `(2d + (1 + 2d) 9^{⌊d/2⌋} N) ‖g‖₁`, `N = ∑_{j ≤ ⌊d/2⌋} binom(n, j)`.
 
-Extends [Mar03, Theorem 3.1] and [Lau09, Lemma 6.6] (on `{xᵢ² = xᵢ}`, no duality gap, with no
-size bound): an explicit size, by the trace bound as in [ODo17, §4] (there for `xᵢ² = 1`). -/
+Extends [Mar03, Theorem 3.1] (on `{xᵢ² = xᵢ}` and on `{xᵢ² = 1}`) and [Lau09, Lemma 6.6] (on `{xᵢ² =
+xᵢ}`), which give no duality gap, with no size bound: an explicit size, by the trace bound as in
+[ODo17, §4] (there on `{xᵢ² = 1}`). -/
 theorem boolean_of_forall_nonneg_pseudoExpectation {d : ℕ} {g : MvPolynomial τ ℝ}
     (hg : g.totalDegree ≤ d)
     (h : ∀ E : PseudoExpectation τ d, E.Satisfies (booleanSystem univ id) → 0 ≤ E g) :

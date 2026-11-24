@@ -257,8 +257,9 @@ open Duality.Boolean (levels mem_levels card_levels_le) in
 satisfying `xᵢ² = 1` and `deg g ≤ d`, then `g ≥ 0` from these equalities, in degree `d` and size
 `(d + (1 + d) N) ‖g‖₁`, `N = ∑_{j ≤ ⌊d/2⌋} binom(n, j)`.
 
-Extends, on `{xᵢ² = 1}`, [Mar03, Theorem 3.1] (no duality gap, with no size bound): an explicit
-size, by the trace bound as in [ODo17, §4]. -/
+Extends [Mar03, Theorem 3.1] (on `{xᵢ² = xᵢ}` and on `{xᵢ² = 1}`) and [Lau09, Lemma 6.6] (on `{xᵢ² =
+xᵢ}`), which give no duality gap, with no size bound: an explicit size, by the trace bound as in
+[ODo17, §4] (there on `{xᵢ² = 1}`). -/
 theorem cube_of_forall_nonneg_pseudoExpectation {d : ℕ} {g : MvPolynomial τ ℝ}
     (hg : g.totalDegree ≤ d)
     (h : ∀ E : PseudoExpectation τ d, E.Satisfies (cubeSystem τ) → 0 ≤ E g) :

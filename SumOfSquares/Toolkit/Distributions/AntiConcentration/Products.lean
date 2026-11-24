@@ -227,11 +227,12 @@ the box majorant rescaled to `u = √(2^27 σ² log (112/δ))`, `m ≥ 2^26 σ²
 `2m + 10k + 2`, with size
 `(m + 5k + 2) (n + 1)^{m+5k+1} ((288 max(L, 1/√(2π)) + 2) δ + ‖q‖₁ E(1 + ‖X‖²)^m)`, `n = |ι|`.
 
-Known; SoS proofs in [KKK19, Lemma 5.7] (Boolean directions, identically distributed coordinates
+No SoS source found; [KKK19, Lemma 5.7] (Boolean directions, identically distributed coordinates
 with light tails, degree `O(δ⁻² log²(1/δ))`) and [BKRTV24, Theorem 3.1] (another formulation, for a
-larger class including non-product laws, degree growing with the dimension), neither needing a
-density or Poincaré bound; here all unit directions, in degree polynomial in `1/δ` and independent
-of the dimension. -/
+larger class including non-product laws, degree growing with the dimension) are SoS proofs that need
+no density or Poincaré bound, and [Tie26, Theorem 1.2] covers the products of log-concave laws, in
+degree `exp(O(1/δ))` through the KLS theorem; here all unit directions, in degree polynomial in
+`1/δ` and independent of the dimension, also for coordinates that are not log-concave. -/
 theorem anti_concentration_of_poincare_pi_of_mgf_le {σ : ℝ}
     (hL : ∀ i, ν i ≤ ENNReal.ofReal L • volume) (hvar : ∀ i, ∫ x, x ^ 2 ∂ν i = 1)
     (hpoinc : ∀ i, ∀ g : Polynomial ℝ, g.natDegree + 1 ≤ m →
@@ -290,11 +291,9 @@ private theorem max_inv_eq :
 `{‖v‖² = 1} ⊢ E q(⟨ω, v⟩) ≤ (288/√(2π) + 2) δ`, in degree `2m + 10k + 2`, with size
 `(m + 5k + 2) (n + 1)^{m+5k+1} ((288/√(2π) + 2) δ + ‖q‖₁ E(1 + ‖ω‖²)^m)`, `n = |ι|`.
 
-Known; SoS proofs in [KKK19, Lemma 5.7] (Boolean directions, identically distributed coordinates
-with light tails, degree `O(δ⁻² log²(1/δ))`) and [BKRTV24, Theorem 3.1] (another formulation, for a
-larger class including non-product laws, degree growing with the dimension), neither needing a
-density or Poincaré bound; here all unit directions, in degree polynomial in `1/δ` and independent
-of the dimension. -/
+Known; for the uniform distribution on a cube, a case of [Tie26, Theorem 1.2] (isotropic log-concave
+laws, in degree `exp(O(1/δ))` with unspecified constants), which uses the KLS theorem; here without
+it, in degree polynomial in `1/δ` and with explicit constants. -/
 theorem anti_concentration_uniform (hδ : 0 < δ) (hδ1 : δ ≤ 1)
     (hm : 2 ^ 26 * Real.log (112 / δ) / δ ^ 2 ≤ m) (hk : 2 ^ 31 * (3 / 2) ^ 2 / δ ^ 12 ≤ k) :
     Derives (System.eqs {∑ i, X i ^ 2 - 1} : System ι) (2 * m + 10 * k + 2) 0

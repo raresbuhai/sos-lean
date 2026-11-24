@@ -200,10 +200,10 @@ values in `{-1, 0, 1}` on the hypercube `ι → Bool`, given by its truth table,
 `E[f²] = ∑_S f̂(S)²`, in degree `4` and size `6 (ε^{4β} + ε^{4β-1}) (1 + ε)⁴ 16^n / ε³`, `n = |ι|`.
 At `β = 1/4` it is `SoS.Derives.small_set_expansion`.
 
-Extends [OZ13, Theorem 5.1] (`ρ = 1/√3`, exponent `5/4`): every `ρ ≤ 9^{-β}`, with exponent
-`1 + β`. [BBHKSZ12, Theorem 6.11] (pseudo-expectations, under `f² ≤ f`, `ρ = 1 - γ`, exponent
-`1 + Ω(γ)`) also allows fractional `f`; for `f² = f` it follows from the statement here, with
-exponent `1 + β`. -/
+Extends [OZ13, Theorem 5.1] (`ρ = 1/√3`, exponent `5/4`): every `ρ ≤ 9^{-β}`, with exponent `1 + β`.
+[BBHKSZ12, Theorem 6.11] (pseudo-expectations, under `f² ≤ f`, `ρ = 1 - γ`, exponent `1 + Ω(γ)`)
+also allows fractional `f`; for `f² = f` it follows from the statement here, with exponent `1 + β`
+for `9^{-β} = 1 - γ`. -/
 theorem small_set_expansion_rpow {ρ β ε : ℝ} (hρ0 : 0 ≤ ρ) (hβ : 0 < β) (hβ4 : β ≤ 1 / 4)
     (hρ : ρ ≤ (9 : ℝ) ^ (-β)) (hε : 0 < ε) :
     Derives (Cube.ternarySystem : System (ι → Bool)) 4 0

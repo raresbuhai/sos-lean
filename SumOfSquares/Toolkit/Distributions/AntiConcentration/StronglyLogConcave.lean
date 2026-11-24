@@ -431,8 +431,8 @@ log-concave law `μ = p dx` on `ℝ^ι` with curvature `κ > 0` (`p e^{κ ‖·�
 `u = √(2^27 log (112/δ)/κ)`, in degree `2m + 10k + 2`, with size
 `(m + 5k + 2) (n + 1)^{m+5k+1} ((18 √2 + 2) δ + ‖q‖₁ E(1 + ‖X‖²)^m)`, `n = |ι|`.
 
-Known; SoS proof in [Tie26, Theorem 1.2], in degree `O(κ⁻¹δ⁻² + δ⁻³⁰)`; here degree
-`O(κ⁻¹δ⁻² log(1/δ) + κ⁻⁴δ⁻²⁴)`, with explicit constants. -/
+Known; SoS proof in [Tie26, Theorem 1.2], in degree `O(κ⁻¹δ⁻² + δ⁻³⁰)`; here with explicit
+constants, in the incomparable degree `O(κ⁻¹δ⁻² log(1/δ) + κ⁻⁴δ⁻²⁴)`. -/
 theorem strongly_log_concave_anti_concentration
     {μ : Measure (EuclideanSpace ℝ ι)} {p : EuclideanSpace ℝ ι → ℝ} {κ : ℝ}
     (hμ : IsStronglyLogConcaveLaw μ p κ) (hκ : 0 < κ) (hiso : IsIsotropic μ) {δ : ℝ}

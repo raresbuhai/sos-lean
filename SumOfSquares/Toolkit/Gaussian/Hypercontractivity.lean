@@ -221,7 +221,7 @@ Hermite coefficients `a_{i,α} = X (i, α)`, `E_g[∏_i (U_ρ f_i)(g)²] ≤ ∏
 hypotheses, in degree `2s` and size `|A|^s + (D!)^s (1 + n s (2s + 1))^{sD}`, `n = |ι|`.
 
 Extends [KOTZ16, Theorem 3.4] (multilinear polynomials and `ρ ≥ 0`, for coordinates under moment
-conditions that Gaussians satisfy): any Hermite expansion, and `ρ < 0`. -/
+conditions that Gaussians satisfy): every polynomial, in its Hermite coefficients, and `ρ < 0`. -/
 theorem gaussian_hypercontractive (s : ℕ) {ρ : ℝ} (hρ : (2 * s - 1 : ℝ) * ρ ^ 2 ≤ 1)
     {A : Finset (ι →₀ ℕ)} {D : ℕ} (hA : ∀ α ∈ A, α.degree ≤ D) :
     Derives (∅ : System (Fin s × (ι →₀ ℕ))) (2 * s) 0
@@ -256,8 +256,8 @@ degrees at most `d_i`, `E_g[∏_i f_i(g)²] ≤ (2s - 1)^{d_1 + ⋯ + d_s} ∏_i
 `E_g[f_i²] = ∑_α a_{i,α}²`: from no hypotheses, in degree `2s` and size
 `2 (2s - 1)^{sD} (|A|^s + (D!)^s (1 + n s (2s + 1))^{sD})`, `D = d_1 + ⋯ + d_s`.
 
-Extends the Bonami corollary of [KOTZ16, Theorem 3.4] in [KOTZ16, §1] at Gaussian coordinates
-(one multilinear `f`): any number of functions, of any degrees, with any Hermite expansion. -/
+Extends [KOTZ16, Theorem 3.4] at Gaussian coordinates (multilinear polynomials; for one function,
+the Bonami corollary in [KOTZ16, §1]): every polynomial, in its Hermite coefficients. -/
 theorem gaussian_bonami (s : ℕ) (d : Fin s → ℕ) (A : Finset (ι →₀ ℕ)) :
     Derives (∅ : System (Fin s × (ι →₀ ℕ))) (2 * s) 0
       (2 * (2 * s - 1 : ℝ) ^ (s * ∑ i, d i) * ((A.card : ℝ) ^ s +

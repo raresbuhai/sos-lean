@@ -91,8 +91,9 @@ theorem sum_C_mul_esSq (A : System (ι → Ω)) {k : ℕ} (hk : 2 ≤ k) (q : �
 `Q_E = ‖f^{=E}‖₂²`: from no hypotheses, in degree `2` and size `n 5^n`, `n = |ι|`. At `k = 1` it
 is `Var[f] ≤ ∑ᵢ E[Varᵢ f]`.
 
-No SoS source found; classical, the Efron–Stein inequality ([ES81, Theorem 2], [Ste86, (2.1)]) at
-every level, see [ODo14, Proposition 8.23]. -/
+No SoS source found; classical: the bound on the variance is the Efron–Stein inequality [ES81,
+Theorem 2], [Ste86, (2.1)], and every level follows from the formula for the total influence in
+[ODo14, Proposition 8.23]. -/
 theorem efron_stein (P : FinProb Ω) (k : ℕ) :
     Derives (∅ : System (ι → Ω)) 2 0 (Fintype.card ι * 5 ^ Fintype.card ι)
       (P.totalInf - C (k : ℝ) * ∑ E with k ≤ E.card, P.esSq E) := by

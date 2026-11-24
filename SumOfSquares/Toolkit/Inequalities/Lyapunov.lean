@@ -339,8 +339,9 @@ variable {ι : Type*}
 `r ≤ q ≤ p`: from the hypotheses `xᵢ ≥ 0`, in degree `q (p - r)`, with at most two hypotheses in
 each term of the proof, one if `q (p - r)` is odd, and size `2 (p - q) (q - r) (p - r) W^{p-r}`.
 
-Extends the power-sum statement of [FH14, Theorem 5] (equal weights): weights `wᵢ ≥ 0`, at most two
-hypotheses in each term of the proof, one in odd degree. -/
+Extends Lyapunov's inequality for power sums in [FH14, Theorem 5] (equal weights, with up to `n`
+hypotheses in each term of the proof): weights `wᵢ ≥ 0`, at most two hypotheses in each term of the
+proof, one in odd degree. -/
 theorem lyapunov (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i) {p q r : ℕ} (hrq : r ≤ q)
     (hqp : q ≤ p) :
     Derives (System.ineqs (X '' (s : Set ι))) (q * (p - r)) (2 - q * (p - r) % 2)
@@ -358,8 +359,8 @@ and `p`, the weighted power sums `P_k = ∑ᵢ wᵢ xᵢ^k` of variables `xᵢ =
 `wᵢ ≥ 0`, `W = ∑ᵢ wᵢ`, and `r ≤ q ≤ p`: with no hypotheses, in degree `q (p - r)` and size
 `2 (p - q) (q - r) (p - r) W^{p-r}`.
 
-Extends, for even endpoint exponents, the power-sum statement of [FH14, Theorem 5] (equal weights):
-weights `wᵢ ≥ 0`, no hypotheses. -/
+Extends, for even smallest and largest exponents, Lyapunov's inequality for power sums in [FH14,
+Theorem 5] (equal weights): weights `wᵢ ≥ 0`, no hypotheses. -/
 theorem lyapunov_of_even (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i) {p q r : ℕ}
     (hrq : r ≤ q) (hqp : q ≤ p) (hr : Even r) (hp : Even p) :
     Derives (∅ : System ι) (q * (p - r)) 0

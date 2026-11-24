@@ -480,8 +480,8 @@ namespace Derives
 `T_ρ fᵢ(x) = ∑_S ρ^{|S|} f̂ᵢ(S) χ_S(x)`, `E_x[fᵢ²] = ∑_S f̂ᵢ(S)²` and `E_x` the average over the
 `2^n` points, `n = |ι|`: from no hypotheses, in degree `2s` and size `2 · 4^{sn}`.
 
-Known; SoS proofs in [OZ13, Theorem 4.4] (two functions) and, for any number of functions,
-[KOTZ16, Theorem 3.4]. -/
+Known; SoS proofs in [OZ13, Theorem 4.4] (two functions) and, for any number of functions, [KOTZ16,
+Theorem 3.4] (for `ρ ≥ 0`); here also `ρ < 0`. -/
 theorem hypercontractive {ι : Type*} [Fintype ι] [DecidableEq ι] (s : ℕ) {ρ : ℝ}
     (hρ : (2 * s - 1 : ℝ) * ρ ^ 2 ≤ 1) :
     Derives (∅ : System (Fin s × Finset ι)) (2 * s) 0 (2 * 4 ^ (s * Fintype.card ι))

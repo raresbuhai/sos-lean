@@ -626,10 +626,10 @@ same multilinear polynomial `f(g) = ∑_{|S| ≤ d} f̂_S ∏_{i ∈ S} g_i` on 
 hypotheses, in degree `4` and size
 `(2n + 2) 48ⁿ + 4n 81^{d-1} (4ⁿ + ((2(d - 1))!)² (1 + 10n)^{4(d-1)})`.
 
-Extends the lower bound of [OZ13, Theorem 7.1] for the fourth moment (linear forms, signs against
-Gaussians, under `∑ᵢ aᵢ² ≤ 1`, in degree `8`): degree `d`, the error `2 · 9^{d-1} ∑ᵢ Infᵢ²`, from
-no hypotheses, in degree `4`. [BBHKSZ12, Theorem 6.2] is a fourth-moment invariance for a
-different, dependent ensemble. -/
+Extends, for the fourth moment, the lower bound of [OZ13, Theorem 7.1] (linear forms, signs against
+Gaussians, in degree `8`): degree `d`, the error `2 · 9^{d-1} ∑ᵢ Infᵢ²`, from no hypotheses, in
+degree `4`. [BBHKSZ12, Theorem 6.2] is a fourth-moment invariance for a different, dependent
+ensemble. -/
 theorem fourth_moment_invariance {ι : Type*} [Fintype ι] [DecidableEq ι] (d : ℕ) :
     Derives (∅ : System (Finset ι)) 4 0
       ((2 * Fintype.card ι + 2) * 48 ^ Fintype.card ι + 4 * Fintype.card ι * 81 ^ (d - 1) *

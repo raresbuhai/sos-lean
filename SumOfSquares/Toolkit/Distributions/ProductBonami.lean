@@ -191,8 +191,10 @@ For `f_j` of degree at most `d_j` and `c ≥ 1` it gives
 `E[∏_j f_j²] ≤ c^{d_1 + ⋯ + d_s} ∏_j ∑_S f̂_{j,S}²`, and `f̂_{j,S} ↦ ρ^{|S|} f̂_{j,S}` with
 `c ρ² ≤ 1` gives `E[∏_j (T_ρ f_j)²] ≤ ∏_j ∑_S f̂_{j,S}²`.
 
-Known; SoS proof in [KOTZ16, Theorem 3.4] (vanishing odd moments, variance `1` and a bound on each
-even moment); here only `𝔼 Xᵢ = 0` and the bound on the top moment, with the constant doubled. -/
+No SoS source found; [KOTZ16, Theorem 3.4] (vanishing odd moments, variance `1` and a bound on each
+even moment) proves a sharper constant and shows that its conditions cannot be relaxed for that
+constant; here only `𝔼 Xᵢ = 0` and the bound on the top moment, at the cost of a factor `2` in the
+constant. -/
 theorem bonami_indep {L : ℝ} (hone : ∀ i, m i 0 = 1) (hmean : ∀ i, m i 1 = 0)
     (hpos : ∀ i, IsPosMoment (m i) s) (hle : ∀ i, m i (2 * s) ≤ L ^ (2 * s)) :
     Derives (∅ : System (Fin s × Finset ι)) (2 * s) 0

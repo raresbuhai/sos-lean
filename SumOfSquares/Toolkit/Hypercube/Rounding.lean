@@ -369,9 +369,9 @@ theorem nesterov {A : Matrix ι ι ℝ} (hA : A.PosSemidef) :
 (`Real.goemansWilliamson`, `≥ 0.878`), in degree `2` and size
 `(2 + 3 (n + 1)) (MaxCut(w)/α_GW + ∑ᵢⱼ wᵢⱼ/2)`, `n = |ι|`.
 
-Known; SoS proof in [BS16, Lecture 2.1, Theorem 3] for graphs (unweighted, on `{0, 1}^n`), and
-for the semidefinite relaxation (the dual of these proofs) in [GW95, Lemma 3.4, Lemma 3.5 and
-Corollary 5.1]. -/
+Known; SoS proof in [BS16, Lecture 2.1, Theorem 3] for unweighted graphs, on `{0, 1}^n`, and for the
+semidefinite relaxation (the dual of these proofs) in [GW95, Lemma 3.4, Lemma 3.5 and Corollary
+5.1]. -/
 theorem goemans_williamson {w : Matrix ι ι ℝ} (hw : ∀ i j, 0 ≤ w i j) :
     Derives (cubeSystem ι) 2 0
       ((2 + 3 * (Fintype.card ι + 1)) * (maxCut w / goemansWilliamson + ∑ i, ∑ j, w i j / 2))
@@ -401,9 +401,9 @@ theorem goemans_williamson {w : Matrix ι ι ℝ} (hw : ∀ i j, 0 ≤ w i j) :
 `X (inr j)`), in degree `2` and size `(2 + 3 (m + n + 1)) (K max_{s, t} sᵀ A t + ∑ᵢⱼ |Aᵢⱼ|)`,
 `m = |ι|`, `n = |κ|`.
 
-Known; SoS proof in [BS16, Lecture 2.3, Theorem 3], with Krivine's constant in its proof, and for
-the semidefinite relaxation (the dual of these proofs) in [AN06, Lemma 5.2 and Theorem 5.3], after
-[Kri79]. -/
+Known; SoS proof in [BS16, Lecture 2.3, Theorem 3] (stated with an unspecified constant; its proof
+gives Krivine's), and for the semidefinite relaxation (the dual of these proofs) in [AN06, Lemma 5.2
+and Theorem 5.3], after [Kri79]. -/
 theorem grothendieck {κ : Type*} [Fintype κ] [DecidableEq κ] (A : Matrix ι κ ℝ) :
     Derives (cubeSystem (ι ⊕ κ)) 2 0
       ((2 + 3 * (Fintype.card ι + Fintype.card κ + 1)) *

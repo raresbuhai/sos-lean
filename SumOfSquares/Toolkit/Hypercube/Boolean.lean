@@ -466,8 +466,9 @@ Boolean variables `wⱼ = X (inl j)`, any `xⱼ = X (inr j)`, `j ∈ s`, and eve
 equalities `wⱼ² = wⱼ`, in degree `4t + 2`, with no hypotheses in any term of the proof and size
 `10 t² r^{2t}`, `r = |s|`.
 
-Extends the second inequality of [HL18, Fact A.6] (exponents a power of `2`, in degree linear in
-the exponent): every even exponent `2t`, in degree `4t + 2`. -/
+Extends the second inequality of [HL18, Fact A.6] (exponents a power of `2`, in a degree linear in
+the exponent with an unspecified constant): every even exponent `2t`, in the explicit degree `4t +
+2`. -/
 theorem pow_mean_boolean (s : Finset ι) {t : ℕ} (ht : 1 ≤ t) :
     Derives (booleanSystem s (Sum.inl : ι → ι ⊕ ι)) (4 * t + 2) 0
       (10 * (t : ℝ) ^ 2 * (s.card : ℝ) ^ (2 * t))

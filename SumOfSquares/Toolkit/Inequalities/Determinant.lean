@@ -222,10 +222,10 @@ indeterminates, from no hypotheses, in degree `2 (|S| + |T|)` and size
 `2 (|S| + |T|)! N^{|S| + |T|}`, `N = |κ|`. For disjoint `S` and `T` it is Fischer's
 inequality.
 
-Extends Koteljanskii's inequality for positive definite matrices [HJ13, Theorem 7.8.9]
-(Koteljanskii [Kot63] proves it for matrices with nonnegative entries and minors, with ordered
-index blocks) and, for disjoint `S`, `T`, Fischer's inequality [Fis08, Satz III], neither an SoS
-proof: an explicit sum of squares in the entries, for every Gram matrix. -/
+Extends Koteljanskii's inequality for positive definite matrices [HJ13, Theorem 7.8.9] and, for
+disjoint `S` and `T`, Fischer's inequality [Fis08, Satz III] (neither an SoS proof): an explicit sum
+of squares in the matrix entries. Koteljanskii [Kot63] proves it for matrices with nonnegative
+entries and minors, with ordered index blocks. -/
 theorem koteljanskii [DecidableEq ι] (S T : Finset ι) :
     Derives (∅ : System (ι × κ)) (2 * (S.card + T.card)) 0
       (2 * ((S.card + T.card)! : ℝ) * (Fintype.card κ : ℝ) ^ (S.card + T.card))

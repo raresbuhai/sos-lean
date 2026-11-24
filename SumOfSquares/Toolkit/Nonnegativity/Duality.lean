@@ -417,10 +417,10 @@ pseudo-expectation satisfying `A`, then `g ≥ 0` from `A`, in degree `d`, with 
 hypotheses in each term of the proof and size `κ ‖g‖₁ + (1 + κ) β² N P L₀(g) / τ`.
 
 Extends [Lau09, Theorem 6.1] (no duality gap, and attainment, when the set defined by the
-constraints has nonempty interior, without equalities or products of constraints) and
-[PS01, Proposition 2.6(b)] (closedness of the cone of proofs), both with no size bound: a
+constraints has nonempty interior, without equalities or products of constraints) and [PS01,
+Proposition 2.6(b)] (closedness of the cone of proofs), both with no size bound: a
 pseudo-expectation with a margin in place of an interior, and an explicit size, by the trace bound
-of [RW17, Theorem 4.1] (there for a given proof). -/
+of [RW17, Theorem 4.1] (there bounding the size of a proof assumed to exist). -/
 theorem of_forall_nonneg_pseudoExpectation {A : System σ} (hA : A.ineq.Finite) {d q : ℕ}
     {B : ℕ → Finset (MvPolynomial σ ℝ)} {β κ N P τ : ℝ}
     (hB : ∀ k, 2 * k ≤ d → ∀ b ∈ B k, b.totalDegree ≤ k ∧ coeffNorm1 b ≤ β)
@@ -474,8 +474,8 @@ end Derives
 /-- **Duality with no constraints**: if `Ẽ g ≥ 0` for every degree-`d` pseudo-expectation and
 `deg g ≤ d`, then `g` is a sum of squares.
 
-Known; by duality, as the cone of sums of squares is closed [Lau09, Corollary 3.50] (cf. [Mar03,
-Theorem 3.1]). -/
+Known; by duality, as the cone of sums of squares is closed [Lau09, Corollary 3.50]; it is also the
+case with no constraints of [Mar03, Theorem 3.1]. -/
 theorem isSumSq_of_forall_nonneg_pseudoExpectation {d : ℕ} {g : MvPolynomial σ ℝ}
     (hg : g.totalDegree ≤ d) (h : ∀ E : PseudoExpectation σ d, 0 ≤ E g) : IsSumSq g := by
   classical
@@ -539,8 +539,8 @@ namespace Derives
 /-- **Duality with no constraints**: if `Ẽ g ≥ 0` for every degree-`d` pseudo-expectation and
 `deg g ≤ d`, then `g ≥ 0` from no hypotheses, in degree `d` and size `‖g‖₁`.
 
-Known; by duality, as the cone of sums of squares is closed [Lau09, Corollary 3.50] (cf. [Mar03,
-Theorem 3.1]). -/
+Known; by duality, as the cone of sums of squares is closed [Lau09, Corollary 3.50]; it is also the
+case with no constraints of [Mar03, Theorem 3.1]. -/
 theorem of_forall_nonneg_pseudoExpectation_empty {d : ℕ} {g : MvPolynomial σ ℝ}
     (hg : g.totalDegree ≤ d) (h : ∀ E : PseudoExpectation σ d, 0 ≤ E g) :
     Derives (∅ : System σ) d 0 (coeffNorm1 g) g :=

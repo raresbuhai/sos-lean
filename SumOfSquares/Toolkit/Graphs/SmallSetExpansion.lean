@@ -290,11 +290,11 @@ in degree `4`, with at most one hypothesis in each term of the proof, and size
 `P (|λ| + g + (5 (ε + m)⁴ + |K| P)/ε³)`, `P = ∑_v p_v`, `g = ∑_{v,w} |G_{vw}|`,
 `m = ∑_{v,w} |M_{vw}|`.
 
-Extends the first part of [BBKSS21, Lemma 4.3] (a Laplacian `L` with the projection onto its
-eigenvectors with eigenvalue at most `λ`, Boolean `f`, `⟨f, Lf⟩ ≥ (λ/2) 𝔼 f` when `𝔼 f ≤
-λ⁴/(16K)`, which follows with `ε = λ/2`): any two matrices with the spectral bound, `f³ = f`,
-every `ε > 0`. [BBHKSZ12, Lemma 6.7] is a pseudo-expectation form for noise graphs, under `f² ≤
-f`. -/
+Extends the first part of [BBKSS21, Lemma 4.3] (for a Laplacian `L`, the projection onto its
+eigenvectors with eigenvalue at most `λ`, and Boolean `f`: `⟨f, Lf⟩ ≥ (λ/2) 𝔼 f` when `𝔼 f ≤
+λ⁴/(16K)`), which follows from the case `ε = λ/2`: any two matrices with the spectral bound, `f³ =
+f`, and every `ε > 0`. [BBHKSZ12, Lemma 6.7] is a pseudo-expectation form for noise graphs, under
+`f² ≤ f`. -/
 theorem small_set_expansion_of_hypercontractive {p : V → ℝ} (hp : ∀ v, 0 ≤ p v)
     {G M : Matrix V V ℝ} {lam : ℝ}
     (hGM : ∀ y : V → ℝ, ∑ v, p v * y v * ∑ w, G v w * y w ≤

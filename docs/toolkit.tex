@@ -109,8 +109,9 @@ ways, written once for the parts that share it.
     ``here''.
   \item ``Extends'': the closest known results, sum-of-squares proofs or not, are weaker; what they
     cover follows in parentheses, then what is added here.
-  \item ``No SoS source found'': followed by the classical source, or by the argument when the
-    fact is elementary.
+  \item ``No SoS source found'': followed by the classical source, by the argument when the fact
+    is elementary, or by the closest SoS results when these neither imply nor follow from the
+    fact.
 \end{itemize}
 
 The file \texttt{Challenge/SoSChallenge.lean} restates every Lean theorem cited here, with the
@@ -226,13 +227,12 @@ polynomials on the unit ball (\texttt{Toolkit/Inequalities}).
   \]
   \lean{\nm{jensen\_of\_isSoSConvex}, \nm{first\_order\_of\_isSoSConvex},
     \texttt{SoS.isSoSConvex\_sum\_X\_sq\_pow}, \nm{pow\_mean\_sum\_sq}}{Inequalities/Jensen}
-  \source{Extends \cite[Theorem~3.1]{AP13} (the implication (c) $\Rightarrow$ (a): two points with
-    weights $1/2$): every finite convex combination (cf. \cite[Theorem~2.6]{Las09} for
-    pseudo-expectations). Also extends, for the example, \cite[Fact~A.2]{HL18} (two vectors,
-    exponent $2$, equal weights) and \cite[Lemma~5.6]{HL18} (two vectors, exponents a power of $2$):
-    any number of vectors, weights $w_{j} \ge  0$, every exponent $2t$. Known; for the first-order
-    condition, SoS proof in \cite[Theorem~3.1]{AP13} (the implication (c) $\Rightarrow$ (b)), and
-    for constant $x$ in \cite[Lemma~8]{HN10}.}
+  \source{Extends \cite[Theorem~3.1]{AP13} (two points with weights $1/2$): every finite convex
+    combination. \cite[Theorem~2.6]{Las09} proves Jensen's inequality for pseudo-expectations. Also
+    extends, for the example, \cite[Fact~A.2]{HL18} (two vectors, exponent $2$, equal weights) and
+    \cite[Lemma~5.6]{HL18} (two vectors, exponents a power of $2$): any number of vectors, weights
+    $w_{j} \ge  0$, every exponent $2t$. Known; for the first-order condition, SoS proof in
+    \cite[Theorem~3.1]{AP13}, and for constant $x$ in \cite[Lemma~8]{HN10}.}
 \end{fact}
 
 \begin{fact}[Weighted power mean inequality]\label{f:weighted-power-mean-inequality}
@@ -256,11 +256,11 @@ polynomials on the unit ball (\texttt{Toolkit/Inequalities}).
     \sos{2t}{a, b} (a + b)^{2t} \le (1 + \delta)^{2t - 1} a^{2t} + (1 + 1/\delta)^{2t - 1} b^{2t}.
   \]
   \lean{\nm{pow\_mean}, \nm{almost\_triangle}, \nm{almost\_triangle\_weighted}}{Inequalities/PowerMean}
-  \source{Extends \cite[Fact~3.18]{BK20} (equal weights, stated without proof): weights $w_{i} \ge
-    0$. Also extends, for the weighted almost triangle inequality, \cite[Fact~3.18]{BK20} (equal
-    weights, stated without proof): the coefficients $w_{i}^{1-2t}$. Known; for the almost triangle
-    inequality ($w_{i} = 1$), SoS proof in \cite[Lemma~A.2]{KS17a} for two terms, stated for $n$
-    terms in \cite[Fact~3.18]{BK20}.}
+  \source{Extends \cite[Lemma~A.2]{KS17a} (an SoS proof for $w_{i} = 1$ and two terms),
+    \cite[Fact~A.6]{HL18} at $w_{i} = 1$ (an SoS proof for $n$ terms and exponents a power of $2$,
+    in a degree linear in the exponent with an unspecified constant) and \cite[Fact~3.18]{BK20}
+    ($w_{i} = 1$ and $n$ terms, stated without proof): an SoS proof for $n$ terms and every even
+    exponent $2t$, in degree $2t$, and weights $w_{i} \ge  0$.}
 \end{fact}
 
 \begin{fact}[Weighted power mean inequality for nonnegative variables]\label{f:weighted-power-mean-inequality-for-nonnegative-variables}
@@ -276,9 +276,11 @@ polynomials on the unit ball (\texttt{Toolkit/Inequalities}).
   \]
   \leanmany{\leanin{\nm{pow\_mean\_of\_nonneg}}{Inequalities/AMGM};
     for squares, \leanin{\nm{pow\_mean\_sq}}{Inequalities/PowerMean}}
-  \source{Extends the power-mean case of \cite[Theorem~4]{FH14} (equal weights): weights $w_{i} \ge
-    0$, with at most one hypothesis in each term of the proof. Also extends, for squares, the
-    power-mean case of \cite[Theorem~4 and Lemma~1]{FH14} (equal weights): weights $w_{i} \ge  0$.}
+  \source{Extends the power mean inequality of \cite[Theorem~4]{FH14} (equal weights, with up to $n$
+    hypotheses in each term of the proof): weights $w_{i} \ge  0$, with at most one hypothesis in
+    each term of the proof. Also extends, for squares, the power mean inequality of
+    \cite[Theorem~4]{FH14} at $x_{i}^{2}$, a sum of squares by \cite[Lemma~1]{FH14} (equal weights):
+    weights $w_{i} \ge  0$.}
 \end{fact}
 
 \begin{fact}[Lyapunov's inequality]\label{f:lyapunovs-inequality}
@@ -294,10 +296,11 @@ polynomials on the unit ball (\texttt{Toolkit/Inequalities}).
   For $r = 0$ and $s = 1$ it is
   Fact~\ref{f:weighted-power-mean-inequality-for-nonnegative-variables}.
   \lean{\nm{lyapunov}, \nm{lyapunov\_of\_even}}{Inequalities/Lyapunov}
-  \source{Extends the power-sum statement of \cite[Theorem~5]{FH14} (equal weights): weights $w_{i}
-    \ge  0$, at most two hypotheses in each term of the proof, one in odd degree. Also extends, for
-    even endpoint exponents, the power-sum statement of \cite[Theorem~5]{FH14} (equal weights):
-    weights $w_{i} \ge  0$, no hypotheses.}
+  \source{Extends Lyapunov's inequality for power sums in \cite[Theorem~5]{FH14} (equal weights,
+    with up to $n$ hypotheses in each term of the proof): weights $w_{i} \ge  0$, at most two
+    hypotheses in each term of the proof, one in odd degree. Also extends, for even smallest and
+    largest exponents, Lyapunov's inequality for power sums in \cite[Theorem~5]{FH14} (equal
+    weights): weights $w_{i} \ge  0$, no hypotheses.}
 \end{fact}
 
 \subsection{Cauchy--Schwarz and H\"older}
@@ -361,10 +364,11 @@ polynomials on the unit ball (\texttt{Toolkit/Inequalities}).
   \mbox{$\{x_i \ge 0\}_{i \in [n]} \sos{n}{x} n \prod_i x_i \le \sum_i x_i^n$}.
   \lean{\nm{amgm\_pow\_weighted\_of\_nonneg}, \nm{amgm\_pow\_weighted},
     \nm{amgm\_pow\_of\_nonneg}, \nm{amgm\_pow}}{Inequalities/AMGM}
-  \source{Known; SoS proof from $x_{i} \ge  0$ in \cite[(5) and~(6)]{Hur91} and
-    \cite[Lemma~A.1]{KS17a} for $a_{i} = 1$; here with at most one hypothesis in each term of the
-    proof. For an even total degree, without hypotheses, SoS proof in \cite[p.~268]{Hur91} for
-    $a_{i} = 1$ (every $a_{i}$ by repeating variables), see \cite[\S2]{PR19}.}
+  \source{Known; SoS proofs from $x_{i} \ge  0$ in \cite[(5) and~(6)]{Hur91} and
+    \cite[Lemma~A.1]{KS17a}, for $a_{i} = 1$ and so, by repeating variables, for every $a$; here
+    with at most one hypothesis in each term of the proof. For an even total degree, without
+    hypotheses, SoS proof in \cite[p.~268]{Hur91} (see \cite[\S2]{PR19}), for $a_{i} = 1$ and so for
+    every $a$.}
 \end{fact}
 
 \begin{fact}[Tangent line at nonnegative arguments]\label{f:tangent-line-at-nonnegative-arguments}
@@ -374,8 +378,9 @@ polynomials on the unit ball (\texttt{Toolkit/Inequalities}).
     \{s \ge 0,\ a \ge 0\} \sos{t+1}{s, a} s^{t+1} - (t+1)\, a^t s + t a^{t+1} \ge 0.
   \]
   \lean{\nm{pow\_tangent\_of\_nonneg}}{Inequalities/AMGM}
-  \source{Known; the case of \cite[(5) and~(6)]{Hur91} (every degree, from nonnegative variables; a
-    sum of squares in even degree) with one variable equal to $s$ and the others to $a$.}
+  \source{Known; the case of \cite[(5) and~(6)]{Hur91} with one variable equal to $s$ and the others
+    equal to $a$ (Hurwitz's proof is from nonnegative variables in every degree, and a sum of
+    squares in even degree).}
 \end{fact}
 
 \begin{fact}[Minkowski's inequality for the geometric mean]\label{f:minkowskis-inequality-for-the-geometric-mean}
@@ -476,9 +481,9 @@ $E_k = e_k / \binom{n}{k}$, with $E_0 = 1$ and $E_k = 0$ for $k > n$.
     \{a^{2t} \le y\, a^{2t-1}\} \sos{2t}{a, y} a^{2t} \le y^{2t}.
   \]
   \lean{\nm{cancel}}{Inequalities/Cancellation}
-  \source{Extends \cite[Lemma~9.3]{BK20} (with $a \ge  0$, and the conclusion squared, in twice the
-    degree): no sign condition, and the conclusion itself in the degree of the hypothesis, with at
-    most one hypothesis in each term of the proof.}
+  \source{Extends \cite[Lemma~9.3]{BK20} (with $a \ge  0$, and a conclusion of twice the degree of
+    the hypothesis): no sign condition, and a conclusion of the same degree as the hypothesis, with
+    at most one hypothesis in each term of the proof.}
 \end{fact}
 
 \begin{fact}[Cancellation of a nonnegative variable]\label{f:cancellation-of-a-nonnegative-variable}
@@ -510,9 +515,8 @@ $E_k = e_k / \binom{n}{k}$, with $E_0 = 1$ and $E_k = 0$ for $k > n$.
   \]
   For example, $p = \|x\|^2$ gives $\{1 - \|x\|^2 \ge 0\} \sos{2t}{x} \|x\|^{2t} \le 1$.
   \lean{\nm{one\_sub\_pow\_of\_mem}, \nm{ball\_pow}}{Inequalities/Ball}
-  \source{No SoS source found; classical, as the difference is $1 - p$ times a geometric sum of
-    powers of $p$. For the example, classical, as the difference is $1 - \|x\|^{2}$ times a
-    geometric sum of powers of $\|x\|^{2}$.}
+  \source{No SoS source found; one minus a power of a polynomial is one minus the polynomial times a
+    sum of its powers.}
 \end{fact}
 
 So, if $c \ge 0$, a system $\cA$ contains the ball constraint $1 - \|x\|^2 \ge 0$ and
@@ -539,8 +543,9 @@ Fact~\ref{f:powers-of-a-bound} (\nm{dehomogenize}).
   \]
   \lean{\nm{two\_mul\_le\_bombieriNorm\_mul}, \nm{le\_bombieriNorm\_mul\_pow},
     \nm{le\_sum\_bombieriNorm}, \nm{neg\_sum\_bombieriNorm\_le}}{Inequalities/Ball}
-  \source{Extends \cite[Fact~A.3]{HL18} (the bound for forms with $\|p\|_{2}$ in place of $[p]/2$):
-    half the constant, the Bombieri norm $[p] \le  \|p\|_{2}$, and every polynomial on the ball.}
+  \source{Extends \cite[Fact~A.3]{HL18} (for forms, the first bound with $\|p\|_{2}$ in place of
+    $[p]/2$): the factor $[p]/2 \le  \|p\|_{2}/2$, and the bound $-B \le  p \le  B$ for every
+    polynomial on the ball.}
 \end{fact}
 
 \subsection{Determinants}
@@ -569,10 +574,10 @@ $D_\emptyset = 1$.
   For disjoint $S$ and $T$ this is Fischer's inequality $D_{S \cup T} \le D_S D_T$.
   \lean{\nm{koteljanskii}}{Inequalities/Determinant}
   \source{Extends Koteljanskii's inequality for positive definite matrices
-    \cite[Theorem~7.8.9]{HJ13} (Koteljanskii \cite{Kot63} proves it for matrices with nonnegative
-    entries and minors, with ordered index blocks) and, for disjoint $S$, $T$, Fischer's inequality
-    \cite[Satz III]{Fis08}, neither an SoS proof: an explicit sum of squares in the entries, for
-    every Gram matrix.}
+    \cite[Theorem~7.8.9]{HJ13} and, for disjoint $S$ and $T$, Fischer's inequality \cite[Satz
+    III]{Fis08} (neither an SoS proof): an explicit sum of squares in the matrix entries.
+    Koteljanskii \cite{Kot63} proves it for matrices with nonnegative entries and minors, with
+    ordered index blocks.}
 \end{fact}
 
 \section{Nonnegativity}\label{sec:nonneg}
@@ -591,7 +596,7 @@ $y = (y_1, \dots, y_m)$ and $K \in \R^{n \times m}$, $x^\top K y = \sum_{i,j} K_
     \sos{2}{x} x^\top M x \ge 0.
   \]
   \lean{\nm{quad\_form}}{Nonnegativity/Quadratic}
-  \source{Known; classical (for definite forms in \cite[p.~342]{Hil88}).}
+  \source{Known; classical, by diagonalizing $M$ (for definite forms in \cite[p.~342]{Hil88}).}
 \end{fact}
 
 \begin{fact}[Largest eigenvalue bound]\label{f:largest-eigenvalue-bound}
@@ -603,8 +608,7 @@ $y = (y_1, \dots, y_m)$ and $K \in \R^{n \times m}$, $x^\top K y = \sum_{i,j} K_
   $T_\flat \in \R^{n^t \times n^t}$ has $c I - T_\flat$ positive semidefinite, $x^{\otimes t}$ in
   place of $x$ gives $\sos{2t}{x} \langle T, x^{\otimes 2t} \rangle \le c \|x\|^{2t}$.
   \lean{\nm{quad\_form\_le}}{Nonnegativity/Quadratic}
-  \source{Known; classical, the case $c I - A$ of a positive semidefinite form (for definite forms
-    in \cite[p.~342]{Hil88}).}
+  \source{Known; classical, the positive semidefinite form of $c I - A$.}
 \end{fact}
 
 \begin{fact}[Bilinear form bound]\label{f:bilinear-form-bound}
@@ -681,7 +685,8 @@ Other half-lines and intervals follow by affine substitution.
   Let $g$ be a form of degree $2d$ in $x = (x_1, x_2)$. If $g(t, 1) \ge 0$ for every $t \in \R$
   (in particular, if $g(x) \ge 0$ for every $x \in \R^2$), then $\sos{2d}{x} g(x) \ge 0$.
   \lean{\nm{binary\_form}}{Nonnegativity/BinaryForm}
-  \source{Known; classical (for definite forms in \cite[p.~342]{Hil88}).}
+  \source{Known; classical, by dehomogenizing to a polynomial nonnegative on the real line (for
+    definite forms in \cite[p.~342]{Hil88}).}
 \end{fact}
 
 \subsection{Nonnegative coefficients and P\'olya's theorem}
@@ -729,10 +734,10 @@ Write $\Delta = \{x \in \R^n : x \ge 0,\ \sum_i x_i = 1\}$ for the simplex.
     \sos{2t + d}{x} \Big( \sum_i x_i^2 \Big)^t p(x) \ge 0.
   \]
   \lean{\nm{reznick}, \nm{reznick\_of\_coeffNorm1}}{Nonnegativity/Reznick}
-  \source{Known; for the condition with $n \Lambda$, SoS form in \cite[Theorem~3.12]{Rez95} (there
-    as a sum of powers of linear forms; the bound is restated in \cite[\S2]{Rez05}). No SoS source
-    found; for the condition with $\|p\|_{1}$, a variant of \cite[Theorem~3.12]{Rez95}, whose
-    condition with $n \Lambda$ is incomparable with it.}
+  \source{Known; for the condition with $n \Lambda$, SoS proof in \cite[Theorem~3.12]{Rez95} (there
+    even a sum of even powers of linear forms; the bound is restated in \cite[\S2]{Rez05}). No SoS
+    source found; for the condition with $\|p\|_{1}$, which is incomparable with that of
+    \cite[Theorem~3.12]{Rez95}, a variant of its proof.}
 \end{fact}
 
 \subsection{Duality}
@@ -766,7 +771,7 @@ $d_S = \sum_{p \in S} \deg p$.
     the constraints has nonempty interior, without equalities or products of constraints) and
     \cite[Proposition~2.6(b)]{PS01} (closedness of the cone of proofs), both with no size bound: a
     pseudo-expectation with a margin in place of an interior, and an explicit size, by the trace
-    bound of \cite[Theorem~4.1]{RW17} (there for a given proof).}
+    bound of \cite[Theorem~4.1]{RW17} (there bounding the size of a proof assumed to exist).}
 \end{fact}
 
 \begin{fact}[Duality with no constraints]\label{f:duality-with-no-constraints}
@@ -781,8 +786,8 @@ $d_S = \sum_{p \in S} \deg p$.
   Gaussian.
   \lean{\texttt{SoS.isSumSq\_of\_forall\_nonneg\_pseudoExpectation},
     \nm{of\_forall\_nonneg\_pseudoExpectation\_empty}}{Nonnegativity/Duality}
-  \source{Known; by duality, as the cone of sums of squares is closed \cite[Corollary~3.50]{Lau09}
-    (cf. \cite[Theorem~3.1]{Mar03}).}
+  \source{Known; by duality, as the cone of sums of squares is closed \cite[Corollary~3.50]{Lau09};
+    it is also the case with no constraints of \cite[Theorem~3.1]{Mar03}.}
 \end{fact}
 
 \begin{fact}[Duality on the cube]\label{f:duality-on-the-cube}
@@ -798,11 +803,10 @@ $d_S = \sum_{p \in S} \deg p$.
   and $L_0$ the uniform distribution on $\{\pm 1\}^n$.
   \leanmany{\leanin{\nm{boolean\_of\_forall\_nonneg\_pseudoExpectation}}{Nonnegativity/Duality/Boolean};
     on $\{x_i^2 = 1\}$, \leanin{\nm{cube\_of\_forall\_nonneg\_pseudoExpectation}}{Nonnegativity/Duality/Cube}}
-  \source{Extends \cite[Theorem~3.1]{Mar03} and \cite[Lemma~6.6]{Lau09} (on $\{x_{i}^{2} = x_{i}\}$,
-    no duality gap, with no size bound): an explicit size, by the trace bound as in
-    \cite[\S4]{ODo17} (there for $x_{i}^{2} = 1$). Also extends, on $\{x_{i}^{2} = 1\}$,
-    \cite[Theorem~3.1]{Mar03} (no duality gap, with no size bound): an explicit size, by the trace
-    bound as in \cite[\S4]{ODo17}.}
+  \source{Extends \cite[Theorem~3.1]{Mar03} (on $\{x_{i}^{2} = x_{i}\}$ and on $\{x_{i}^{2} = 1\}$)
+    and \cite[Lemma~6.6]{Lau09} (on $\{x_{i}^{2} = x_{i}\}$), which give no duality gap, with no
+    size bound: an explicit size, by the trace bound as in \cite[\S4]{ODo17} (there on $\{x_{i}^{2}
+    = 1\}$).}
 \end{fact}
 
 \begin{fact}[Duality on the sphere]\label{f:duality-on-the-sphere}
@@ -817,8 +821,10 @@ $d_S = \sum_{p \in S} \deg p$.
   \lean{\texttt{SoS.isSumSq\_of\_forall\_nonneg\_pseudoExpectation\_sphere},
     \nm{of\_forall\_nonneg\_pseudoExpectation\_sphere},
     \nm{of\_forall\_nonneg\_pseudoExpectation\_sphere\_of\_even}}{Nonnegativity/Duality/Sphere}
-  \source{Known; by duality, as the cone of sums of squares is closed \cite[Corollary~3.50]{Lau09}
-    (cf. \cite[Theorem~1]{JH16}, \cite[Lemma~13]{FF21}).}
+  \source{Known; by duality, as the cone of sums of squares is closed \cite[Corollary~3.50]{Lau09}.
+    \cite[Theorem~1]{JH16} gives no duality gap for constraints that include a ball, and
+    \cite[Lemma~13]{FF21} shows that a form with a proof on the sphere in its own degree is a sum of
+    squares.}
 \end{fact}
 
 \section{The hypercube}\label{sec:hypercube}
@@ -871,8 +877,9 @@ For $x = (x_1, \dots, x_n)$, write $\cB_n = \{x_i^2 = x_i\}_{i \in [n]}$.
       \Big( \sum_i w_i x_i \Big)^{2t} \le \Big( \sum_i w_i \Big)^{2t-1} \sum_i w_i x_i^{2t}.
   \]
   \lean{\nm{pow\_mean\_boolean}}{Hypercube/Boolean}
-  \source{Extends the second inequality of \cite[Fact~A.6]{HL18} (exponents a power of $2$, in
-    degree linear in the exponent): every even exponent $2t$, in degree $4t + 2$.}
+  \source{Extends the second inequality of \cite[Fact~A.6]{HL18} (exponents a power of $2$, in a
+    degree linear in the exponent with an unspecified constant): every even exponent $2t$, in the
+    explicit degree $4t + 2$.}
 \end{fact}
 
 \begin{fact}[Completeness on the hypercube]\label{f:completeness-on-the-hypercube}
@@ -919,8 +926,8 @@ inequality.
       \le \frac{\mathrm{MaxCut}(w)}{\alpha_{\mathrm{GW}}}.
   \]
   \lean{\nm{goemans\_williamson}}{Hypercube/Rounding}
-  \source{Known; SoS proof in \cite[Lecture~2.1, Theorem~3]{BS16} for graphs (unweighted, on $\{0,
-    1\}^n$), and for the semidefinite relaxation (the dual of these proofs) in \cite[Lemma~3.4,
+  \source{Known; SoS proof in \cite[Lecture~2.1, Theorem~3]{BS16} for unweighted graphs, on $\{0,
+    1\}^n$, and for the semidefinite relaxation (the dual of these proofs) in \cite[Lemma~3.4,
     Lemma~3.5 and Corollary~5.1]{GW95}.}
 \end{fact}
 
@@ -933,9 +940,9 @@ inequality.
       x^\top A y \le K \|A\|_{\infty \to 1}.
   \]
   \lean{\nm{grothendieck}}{Hypercube/Rounding}
-  \source{Known; SoS proof in \cite[Lecture~2.3, Theorem~3]{BS16}, with Krivine's constant in its
-    proof, and for the semidefinite relaxation (the dual of these proofs) in \cite[Lemma~5.2 and
-    Theorem~5.3]{AN06}, after \cite{Kri79}.}
+  \source{Known; SoS proof in \cite[Lecture~2.3, Theorem~3]{BS16} (stated with an unspecified
+    constant; its proof gives Krivine's), and for the semidefinite relaxation (the dual of these
+    proofs) in \cite[Lemma~5.2 and Theorem~5.3]{AN06}, after \cite{Kri79}.}
 \end{fact}
 
 \subsection{Fourier analysis}
@@ -993,7 +1000,7 @@ $y_i$ uniform and equal with probability $(1 + \rho)/2$.
   $\hat f_{j,S}$ replaced by $\rho^{|S|} \hat f_{j,S}$, as $(2t - 1) \rho^2 \le 1$.
   \lean{\nm{hypercontractive}}{Hypercube/Hypercontractivity}
   \source{Known; SoS proofs in \cite[Theorem~4.4]{OZ13} (two functions) and, for any number of
-    functions, \cite[Theorem~3.4]{KOTZ16}.}
+    functions, \cite[Theorem~3.4]{KOTZ16} (for $\rho  \ge  0$); here also $\rho  < 0$.}
 \end{fact}
 
 \begin{fact}[Bonami's lemma]\label{f:bonamis-lemma}
@@ -1054,7 +1061,8 @@ $y_i$ uniform and equal with probability $(1 + \rho)/2$.
   \source{Extends \cite[Theorem~5.1]{OZ13} ($\rho  = 1/\sqrt{3}$, exponent $5/4$): every $\rho  \le
     9^{-\beta }$, with exponent $1 + \beta$. \cite[Theorem~6.11]{BBHKSZ12} (pseudo-expectations,
     under $f^{2} \le  f$, $\rho  = 1 - \gamma$, exponent $1 + \Omega (\gamma )$) also allows
-    fractional $f$; for $f^{2} = f$ it follows from the statement here, with exponent $1 + \beta$.}
+    fractional $f$; for $f^{2} = f$ it follows from the statement here, with exponent $1 + \beta$
+    for $9^{-\beta } = 1 - \gamma$.}
 \end{fact}
 
 \begin{fact}[Level-$k$ inequality]\label{f:level-k-inequality}
@@ -1096,8 +1104,8 @@ $y_i$ uniform and equal with probability $(1 + \rho)/2$.
   is $x$ with every bit flipped: the level-1 coefficients of $F$ are $\hat f(\emptyset)$ and the
   $\hat f(\{i\})$.
   \lean{\nm{fkn\_const}, \nm{fkn}}{Hypercube/FKN}
-  \source{Extends \cite[Theorem~2.15]{BMW26} (constant $O(1)$): the constant $4$, also with the
-    constant term.}
+  \source{Extends \cite[Theorem~2.15]{BMW26} (a degree-$4$ SoS proof of the sums over $|S| = 1$,
+    with a constant $O(1)$): the constant $4$, and the sums over $|S| \le  1$.}
 \end{fact}
 
 \begin{fact}[KKL]\label{f:kkl}
@@ -1160,8 +1168,8 @@ $y_i$ uniform and equal with probability $(1 + \rho)/2$.
   \lean{\nm{majority\_is\_stablest}}{Hypercube/MajorityIsStablest}
   \source{Extends \cite[\S1.2]{DMN13} ($\rho  > 0$, one function of mean $1/2$, unspecified degree,
     stated without proof as a modification of \cite[Theorem~6.1]{DMN13} for $\rho  < 0$): two
-    functions of any means, explicit degree and constants; classical \cite[Theorem~4.4]{MOO10} (one
-    function).}
+    functions of any means, explicit degree and constants. The classical statement, for one
+    function, is \cite[Theorem~4.4]{MOO10}.}
 \end{fact}
 
 \begin{fact}[Majority is Stablest for negative correlation]\label{f:majority-is-stablest-for-negative-correlation}
@@ -1208,8 +1216,9 @@ and $\mathrm{I}[f] = \sum_i \mathrm{Inf}_i[f]$.
   \]
   At $k = 1$ the left side is $\mathrm{Var}[f] = Q - (\mathbb{E}_x f(x))^2$.
   \lean{\nm{efron\_stein}}{Product/Influence}
-  \source{No SoS source found; classical, the Efron--Stein inequality (\cite[Theorem~2]{ES81},
-    \cite[(2.1)]{Ste86}) at every level, see \cite[Proposition~8.23]{ODo14}.}
+  \source{No SoS source found; classical: the bound on the variance is the Efron--Stein inequality
+    \cite[Theorem~2]{ES81}, \cite[(2.1)]{Ste86}, and every level follows from the formula for the
+    total influence in \cite[Proposition~8.23]{ODo14}.}
 \end{fact}
 
 \begin{fact}[Hypercontractivity with derivatives]\label{f:hypercontractivity-with-derivatives}
@@ -1237,10 +1246,11 @@ and $\mathrm{I}[f] = \sum_i \mathrm{Inf}_i[f]$.
   \]
   For $r \ge 1$, $\omega = \log(2t)/(4t)$ gives every $\rho \le \log(2t) / (16 t\, r^{1 - 1/t})$.
   \lean{\nm{global\_hypercontractive}}{Product/Global}
-  \source{Extends \cite[Theorem~1.3]{KLM26} (every real exponent at least $2$, with an explicit
-    range of $\rho$, not an SoS proof): an SoS proof for every even exponent at least $4$, from the
-    globalness hypotheses; in SoS, \cite[Theorem~3.17]{BM24} proves expansion of pseudorandom
-    functions on noisy Johnson graphs.}
+  \source{Extends \cite[Theorem~1.3]{KLM26} (every real exponent at least $2$, not an SoS proof): an
+    SoS proof for every even exponent at least $4$, with the globalness conditions as hypotheses of
+    the proof, and for $r \ge  1$ a range of $\rho$ larger by a factor of at least $4$.
+    \cite[Theorem~3.17]{BM24} is an SoS proof of expansion for pseudorandom functions on noisy
+    Johnson graphs.}
 \end{fact}
 
 \section{Gaussian space}
@@ -1273,8 +1283,8 @@ $U_\rho f = \sum_\alpha \rho^{|\alpha|} \hat f_\alpha H_\alpha$.
   $\sos{2t}{\hat f} \mathbb{E}_g[(U_\rho f)(g)^{2t}] \le (\sum_\alpha \hat f_\alpha^2)^t$.
   \lean{\nm{gaussian\_hypercontractive}}{Gaussian/Hypercontractivity}
   \source{Extends \cite[Theorem~3.4]{KOTZ16} (multilinear polynomials and $\rho  \ge  0$, for
-    coordinates under moment conditions that Gaussians satisfy): any Hermite expansion, and $\rho  <
-    0$.}
+    coordinates under moment conditions that Gaussians satisfy): every polynomial, in its Hermite
+    coefficients, and $\rho  < 0$.}
 \end{fact}
 
 \begin{fact}[Gaussian Bonami's lemma]\label{f:gaussian-bonamis-lemma}
@@ -1292,9 +1302,9 @@ $U_\rho f = \sum_\alpha \rho^{|\alpha|} \hat f_\alpha H_\alpha$.
   \mbox{$\sos{2t}{Q} \mathbb{E}_g (g^\top Q g - \operatorname{tr} Q)^{2t}
   \le (2t - 1)^{2t} (2 \|Q\|_F^2)^t$}.
   \lean{\nm{gaussian\_bonami}}{Gaussian/Hypercontractivity}
-  \source{Extends the Bonami corollary of \cite[Theorem~3.4]{KOTZ16} in \cite[\S1]{KOTZ16} at
-    Gaussian coordinates (one multilinear $f$): any number of functions, of any degrees, with any
-    Hermite expansion.}
+  \source{Extends \cite[Theorem~3.4]{KOTZ16} at Gaussian coordinates (multilinear polynomials; for
+    one function, the Bonami corollary in \cite[\S1]{KOTZ16}): every polynomial, in its Hermite
+    coefficients.}
 \end{fact}
 
 \begin{fact}[Gaussian reverse hypercontractivity]\label{f:gaussian-reverse-hypercontractivity}
@@ -1309,8 +1319,8 @@ $U_\rho f = \sum_\alpha \rho^{|\alpha|} \hat f_\alpha H_\alpha$.
   \]
   \lean{\nm{gaussian\_reverse\_hypercontractive}}{Gaussian/ReverseHypercontractivity}
   \source{Extends \cite[Theorem~4.1]{KOTZ16} (on the cube, equal exponents and $\rho  \ge  0$): on
-    Gaussian space, in Hermite coefficients, also for unequal exponents and negative $\rho$;
-    classically \cite[Corollary~4.1]{Bor82}.}
+    Gaussian space, in Hermite coefficients, also for unequal exponents and negative $\rho$. The
+    classical inequality is \cite[Corollary~4.1]{Bor82}.}
 \end{fact}
 
 \begin{fact}[Gaussian Poincar\'e inequality]\label{f:gaussian-poincare-inequality}
@@ -1371,9 +1381,10 @@ need only be positive on squares of low degree; random vectors are the main case
     degree, from no hypotheses, in degree $2t$, and any two product laws with vanishing odd moments
     and ordered even moments. Known; for Khintchine's inequality, SoS proofs in
     \cite[Lemma~5.9]{KS17a} and \cite[Lemma~A.7]{HL18} (subgaussian coordinates, odd moments not
-    required to vanish, constants of order $(Ct)^t$); here, for vanishing odd moments, the Gaussian
-    constant $(2t - 1)!!$. For uniform signs, SoS proof in \cite[Theorem~7.1]{OZ13} (for $2t \ge
-    4$); here homogeneous, in half its degree.}
+    required to vanish, the constant $(2t)^t$ up to a power of the subgaussian constant), and for
+    uniform signs in \cite[Theorem~7.1]{OZ13} (under $\sum_{i} a_{i}^{2} \le  1$, in degree $4t$);
+    here, for vanishing odd moments, the Gaussian constant $(2t - 1)!!$, from no hypotheses, in
+    degree $2t$.}
 \end{fact}
 
 \begin{fact}[Rosenthal's inequality]\label{f:rosenthals-inequality}
@@ -1406,11 +1417,12 @@ need only be positive on squares of low degree; random vectors are the main case
   has degree at most $d_j$, the right side is at most
   $c^{d_1 + \dots + d_t} \prod_j \sum_S \hat f_{j,S}^2$.
   \lean{\nm{bonami\_indep}, \nm{bonami\_indep\_of\_moment\_le\_gaussian}}{Distributions/ProductBonami}
-  \source{Known; SoS proof in \cite[Theorem~3.4]{KOTZ16} (vanishing odd moments, variance $1$ and a
-    bound on each even moment); here only $\mathbb{E} X_{i} = 0$ and the bound on the top moment,
-    with the constant doubled. For vanishing odd moments, it is \cite[Theorem~3.4]{KOTZ16} rescaled
-    (for the fourth moment, \cite[Theorem~4.4]{OZ13}) when the variances equal $L^{2}$; here they
-    are at most $L^{2}$.}
+  \source{No SoS source found; \cite[Theorem~3.4]{KOTZ16} (vanishing odd moments, variance $1$ and a
+    bound on each even moment) proves a sharper constant and shows that its conditions cannot be
+    relaxed for that constant; here only $\mathbb{E} X_{i} = 0$ and the bound on the top moment, at
+    the cost of a factor $2$ in the constant. Known; for vanishing odd moments, it is
+    \cite[Theorem~3.4]{KOTZ16} rescaled (for the fourth moment, \cite[Theorem~4.4]{OZ13}) when the
+    variances equal $L^{2}$; here they are at most $L^{2}$.}
 \end{fact}
 
 \begin{fact}[Invariance of moments]\label{f:invariance-of-moments}
@@ -1438,12 +1450,12 @@ need only be positive on squares of low degree; random vectors are the main case
   \source{Extends the lower bound of \cite[Theorem~7.1]{OZ13} (linear forms, signs against
     Gaussians, under $\sum_{i} a_{i}^{2} \le  1$, with error $\sum_{i} a_{i}^{4}$ times a factor
     depending on the moment, in degree $4t$): degree $d$, product laws with matching low moments,
-    explicit constants, from no hypotheses, in degree $2t$; an SoS form, for moments, of the
-    invariance principle \cite[Theorem~3.18]{MOO10}. Also extends the lower bound of
-    \cite[Theorem~7.1]{OZ13} for the fourth moment (linear forms, signs against Gaussians, under
-    $\sum_{i} a_{i}^{2} \le  1$, in degree $8$): degree $d$, the error $2 \cdot  9^{d-1} \sum_{i}
-    \mathrm{Inf}_{i}^{2}$, from no hypotheses, in degree $4$. \cite[Theorem~6.2]{BBHKSZ12} is a
-    fourth-moment invariance for a different, dependent ensemble.}
+    explicit constants, from no hypotheses, in degree $2t$. It is an SoS form, for moments, of the
+    invariance principle \cite[Theorem~3.18]{MOO10}. Also extends, for the fourth moment, the lower
+    bound of \cite[Theorem~7.1]{OZ13} (linear forms, signs against Gaussians, in degree $8$): degree
+    $d$, the error $2 \cdot  9^{d-1} \sum_{i} \mathrm{Inf}_{i}^{2}$, from no hypotheses, in degree
+    $4$. \cite[Theorem~6.2]{BBHKSZ12} is a fourth-moment invariance for a different, dependent
+    ensemble.}
 \end{fact}
 
 \begin{fact}[Moments of Poincar\'e distributions]\label{f:moments-of-poincare-distributions}
@@ -1475,8 +1487,8 @@ need only be positive on squares of low degree; random vectors are the main case
     \cite[Lemma~9.7]{BKRTV24} fails for large $t$ (see the Tightness appendix). For the Poincaré
     inequality in $L^{2t}$, an SoS form with an explicit constant, see \cite[\S3]{AW15}. Extends,
     for the second bound, the population statement of \cite[Theorem~4.1]{KS17b} (an unspecified
-    $C_{t}$, the Poincaré inequality for all functions): the constant $\prod_{j} (1 + j^{2})$, the
-    Poincaré inequality for polynomials of degree at most $t$.}
+    $C_{t}$, assuming the Poincaré inequality for all functions): the constant $\prod_{j} (1 +
+    j^{2})$, assuming it only for polynomials of degree at most $t$.}
 \end{fact}
 
 \begin{fact}[Moments of subgaussian distributions]\label{f:moments-of-subgaussian-distributions}
@@ -1495,9 +1507,9 @@ need only be positive on squares of low degree; random vectors are the main case
       \le \big(3072\, s \sqrt{2t}\big)^{2t} \|a\|^{2t}.
   \]
   \lean{\nm{moment\_le\_of\_mgf\_le}, \nm{moment\_le\_of\_subgaussian}}{Distributions/Subgaussian}
-  \source{Extends \cite[Theorem~1.6]{DHPT25} (with an unspecified constant): the explicit constants
-    $384$ and $3072$, and for the second form moments only up to the order $2 \max (\lceil n/2\rceil
-    , 4t)$.}
+  \source{Extends \cite[Theorem~1.6]{DHPT25} (an unspecified constant, assuming moment bounds of
+    every order): the explicit constants $384$ and $3072$, and for the second form moments only up
+    to the order $2 \max (\lceil n/2\rceil , 4t)$.}
 \end{fact}
 
 \subsection{Anti-concentration}
@@ -1550,11 +1562,16 @@ Fact~\ref{f:anti-concentration-of-log-concave-distributions}, of degree exponent
   \leanmany{\leanin{\nm{anti\_concentration\_of\_poincare\_pi\_of\_mgf\_le},
     \nm{anti\_concentration\_uniform}}{Distributions/AntiConcentration/Products}; for $b \ge 1$ on
     $[-\delta, \delta]$, \leanin{\nm{one\_le\_scaledBoxMajorant}}{Distributions/AntiConcentration/Endpoint}}
-  \source{Known; SoS proofs in \cite[Lemma~5.7]{KKK19} (Boolean directions, identically distributed
+  \source{No SoS source found; \cite[Lemma~5.7]{KKK19} (Boolean directions, identically distributed
     coordinates with light tails, degree $O(\delta ^{-2} \log ^{2}(1/\delta ))$) and
     \cite[Theorem~3.1]{BKRTV24} (another formulation, for a larger class including non-product laws,
-    degree growing with the dimension), neither needing a density or Poincaré bound; here all unit
-    directions, in degree polynomial in $1/\delta$ and independent of the dimension.}
+    degree growing with the dimension) are SoS proofs that need no density or Poincaré bound, and
+    \cite[Theorem~1.2]{Tie26} covers the products of log-concave laws, in degree $\exp (O(1/\delta
+    ))$ through the KLS theorem; here all unit directions, in degree polynomial in $1/\delta$ and
+    independent of the dimension, also for coordinates that are not log-concave. Known; for the
+    uniform distribution on a cube, a case of \cite[Theorem~1.2]{Tie26} (isotropic log-concave laws,
+    in degree $\exp (O(1/\delta ))$ with unspecified constants), which uses the KLS theorem; here
+    without it, in degree polynomial in $1/\delta$ and with explicit constants.}
 \end{fact}
 
 \begin{fact}[Anti-concentration of log-concave distributions]\label{f:anti-concentration-of-log-concave-distributions}
@@ -1593,8 +1610,8 @@ Fact~\ref{f:anti-concentration-of-log-concave-distributions}, of degree exponent
   \leanmany{\leanin{\nm{strongly\_log\_concave\_anti\_concentration}}{Distributions/AntiConcentration/StronglyLogConcave};
     for $b \ge 1$ on $[-\delta, \delta]$, \leanin{\nm{one\_le\_scaledBoxMajorant}}{Distributions/AntiConcentration/Endpoint}}
   \source{Known; SoS proof in \cite[Theorem~1.2]{Tie26}, in degree $O(\kappa ^{-1}\delta ^{-2} +
-    \delta ^{-30})$; here degree $O(\kappa ^{-1}\delta ^{-2} \log (1/\delta ) + \kappa ^{-4}\delta
-    ^{-24})$, with explicit constants.}
+    \delta ^{-30})$; here with explicit constants, in the incomparable degree $O(\kappa ^{-1}\delta
+    ^{-2} \log (1/\delta ) + \kappa ^{-4}\delta ^{-24})$.}
 \end{fact}
 
 \section{Graphs}
@@ -1619,7 +1636,7 @@ of the independent sets of $G$.
   $B = J - \frac{n}{d - \lambda} A$ give Hoffman's ratio bound $\theta = \frac{n (-\lambda)}{d - \lambda}$.
   \lean{\nm{lovasz\_theta\_weighted}, \nm{lovasz\_theta}, \nm{hoffman}}{Graphs/Theta}
   \source{Known; SoS form observed by Lovász \cite{Lov94}, see \cite[\S3.1]{GPT10}; here with the
-    explicit certificate of the dual matrix. For Hoffman's ratio bound, which also bounds $\vartheta
+    explicit certificate of the dual matrix. For Hoffman's ratio bound, which is at least $\vartheta
     (G)$ \cite[Theorem~1 and \S3]{Hae21}, the theta bound gives a degree-$2$ proof; here an explicit
     one.}
 \end{fact}
@@ -1636,12 +1653,13 @@ of the independent sets of $G$.
   Fact~\ref{f:completeness-on-the-hypercube} gives a lower degree when $\deg g < n$.
   \lean{\nm{independent\_set\_complete}, \nm{sum\_le\_indepNum}}{Graphs/Independent}
   \source{Extends \cite[\S3.1]{GPT10} (a linear $g$ nonnegative on the independent sets is a sum of
-    squares of polynomials of degree at most $\alpha (G)$ modulo the ideal of the system) and
-    \cite[Proposition~21]{Lau03} (the Lasserre hierarchy reaches the stable set polytope in degree
-    $2\alpha$): every $g$, with every term of degree at most $D$. Also extends the degree $2\alpha$
-    of \cite[\S3.1]{GPT10} and \cite[Proposition~21]{Lau03} for $\sum_{i} w_{i} \le  \alpha$: degree
-    $2\lfloor \alpha /2\rfloor  + 2$, through a univariate sum of squares in $\alpha  - \sum_{i}
-    w_{i}$, which takes only integer values in $[0, \alpha ]$ on the independent sets.}
+    squares of polynomials of degree at most $\alpha (G)$ modulo the ideal of the system, with no
+    bound on the degree of the ideal part) and \cite[Proposition~21]{Lau03} (the Lasserre hierarchy
+    reaches the stable set polytope in degree $2\alpha$): every $g$, with every term of the proof of
+    degree at most $D$. Also extends, for $\sum_{i} w_{i} \le  \alpha$, the degree $2\alpha$ of
+    \cite[\S3.1]{GPT10} and \cite[Proposition~21]{Lau03}: degree $2\lfloor \alpha /2\rfloor  + 2$,
+    through a univariate sum of squares in $\alpha  - \sum_{i} w_{i}$, which takes only integer
+    values in $[0, \alpha ]$ on the independent sets.}
 \end{fact}
 
 
@@ -1686,12 +1704,12 @@ $(A y)(v) = \sum_u A_{vu}\, y(u)$.
   the hypothesis when $3 \rho^2 \le 1$, and this gives
   Fact~\ref{f:small-sets-expand-in-the-noisy-hypercube}.
   \lean{\nm{small\_set\_expansion\_of\_hypercontractive}}{Graphs/SmallSetExpansion}
-  \source{Extends the first part of \cite[Lemma~4.3]{BBKSS21} (a Laplacian $L$ with the projection
-    onto its eigenvectors with eigenvalue at most $\lambda$, Boolean $f$, $\langle f, Lf\rangle  \ge
-    (\lambda /2) \mathbb{E} f$ when $\mathbb{E} f \le  \lambda ^{4}/(16K)$, which follows with
-    $\varepsilon  = \lambda /2$): any two matrices with the spectral bound, $f^{3} = f$, every
-    $\varepsilon  > 0$. \cite[Lemma~6.7]{BBHKSZ12} is a pseudo-expectation form for noise graphs,
-    under $f^{2} \le  f$.}
+  \source{Extends the first part of \cite[Lemma~4.3]{BBKSS21} (for a Laplacian $L$, the projection
+    onto its eigenvectors with eigenvalue at most $\lambda$, and Boolean $f$: $\langle f, Lf\rangle
+    \ge  (\lambda /2) \mathbb{E} f$ when $\mathbb{E} f \le  \lambda ^{4}/(16K)$), which follows from
+    the case $\varepsilon  = \lambda /2$: any two matrices with the spectral bound, $f^{3} = f$, and
+    every $\varepsilon  > 0$. \cite[Lemma~6.7]{BBHKSZ12} is a pseudo-expectation form for noise
+    graphs, under $f^{2} \le  f$.}
 \end{fact}
 \appendix
 

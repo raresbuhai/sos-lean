@@ -160,10 +160,10 @@ multilinear `f(x) = ∑_{|S| ≤ d} f̂_S ∏_{i ∈ S} xᵢ`, `d ≥ 1`, with i
 hypotheses, in degree `2t` and size `n K^t (α (θ + θ⁻¹) + β) + K^{2t} (P_X + P_Y)`, with
 `n = |ι|`, `K = ∑_{k ≤ d} C(n, k)` and `P_X = ∏ᵢ ∑_{k ≤ t} mX i (2k)`, `P_Y` alike.
 
-Extends the lower bound of [OZ13, Theorem 7.1] (linear forms, signs against Gaussians, under `∑ᵢ
-aᵢ² ≤ 1`, with error `∑ᵢ aᵢ⁴` times a factor depending on the moment, in degree `4t`): degree
-`d`, product laws with matching low moments, explicit constants, from no hypotheses, in degree
-`2t`; an SoS form, for moments, of the invariance principle [MOO10, Theorem 3.18]. -/
+Extends the lower bound of [OZ13, Theorem 7.1] (linear forms, signs against Gaussians, under `∑ᵢ aᵢ²
+≤ 1`, with error `∑ᵢ aᵢ⁴` times a factor depending on the moment, in degree `4t`): degree `d`,
+product laws with matching low moments, explicit constants, from no hypotheses, in degree `2t`. It
+is an SoS form, for moments, of the invariance principle [MOO10, Theorem 3.18]. -/
 theorem moment_invariance [DecidableEq ι] {mX mY : ι → ℕ → ℝ} {Γ : ℕ → ℝ} {t d : ℕ} {L θ : ℝ}
     (hX0 : ∀ i, mX i 0 = 1) (hX1 : ∀ i, mX i 1 = 0) (hX2 : ∀ i, mX i 2 = 1)
     (hY0 : ∀ i, mY i 0 = 1) (hY1 : ∀ i, mY i 1 = 0) (hY2 : ∀ i, mY i 2 = 1)
@@ -213,10 +213,10 @@ theorem moment_invariance [DecidableEq ι] {mX mY : ι → ℕ → ℝ} {Γ : �
 hypotheses, in degree `2t` and size `n K^t β + K^{2t} (P_X + P_Y)`; the discrepancies need only
 `|mY i r - mX i r| ≤ Γᵣ` for `4 ≤ r ≤ 2t`.
 
-Extends the lower bound of [OZ13, Theorem 7.1] (linear forms, signs against Gaussians, under `∑ᵢ
-aᵢ² ≤ 1`, with error `∑ᵢ aᵢ⁴` times a factor depending on the moment, in degree `4t`): degree
-`d`, product laws with matching low moments, explicit constants, from no hypotheses, in degree
-`2t`; an SoS form, for moments, of the invariance principle [MOO10, Theorem 3.18]. -/
+Extends the lower bound of [OZ13, Theorem 7.1] (linear forms, signs against Gaussians, under `∑ᵢ aᵢ²
+≤ 1`, with error `∑ᵢ aᵢ⁴` times a factor depending on the moment, in degree `4t`): degree `d`,
+product laws with matching low moments, explicit constants, from no hypotheses, in degree `2t`. It
+is an SoS form, for moments, of the invariance principle [MOO10, Theorem 3.18]. -/
 theorem moment_invariance_of_third_moment_eq [DecidableEq ι] {mX mY : ι → ℕ → ℝ} {Γ : ℕ → ℝ}
     {t d : ℕ} {L : ℝ} (hX0 : ∀ i, mX i 0 = 1) (hX1 : ∀ i, mX i 1 = 0) (hX2 : ∀ i, mX i 2 = 1)
     (hY0 : ∀ i, mY i 0 = 1) (hY1 : ∀ i, mY i 1 = 0) (hY2 : ∀ i, mY i 2 = 1)
@@ -259,10 +259,10 @@ multilinear `f(x) = ∑_{|S| ≤ d} f̂_S ∏_{i ∈ S} xᵢ`, `d ≥ 1`, with i
 degree `2t` and size `n K^t C_{t,d} + K^{2t} ((t + 1)^n + (∑_{k ≤ t} (2k - 1)!!)^n)`, with
 `n = |ι|` and `K = ∑_{k ≤ d} C(n, k)`.
 
-Extends the lower bound of [OZ13, Theorem 7.1] (linear forms, signs against Gaussians, under `∑ᵢ
-aᵢ² ≤ 1`, with error `∑ᵢ aᵢ⁴` times a factor depending on the moment, in degree `4t`): degree
-`d`, product laws with matching low moments, explicit constants, from no hypotheses, in degree
-`2t`; an SoS form, for moments, of the invariance principle [MOO10, Theorem 3.18]. -/
+Extends the lower bound of [OZ13, Theorem 7.1] (linear forms, signs against Gaussians, under `∑ᵢ aᵢ²
+≤ 1`, with error `∑ᵢ aᵢ⁴` times a factor depending on the moment, in degree `4t`): degree `d`,
+product laws with matching low moments, explicit constants, from no hypotheses, in degree `2t`. It
+is an SoS form, for moments, of the invariance principle [MOO10, Theorem 3.18]. -/
 theorem moment_invariance_sign_gaussian [DecidableEq ι] {t d : ℕ} (ht : 2 ≤ t) (hd : 1 ≤ d) :
     Derives (∅ : System (Finset ι)) (2 * t) 0
       (Fintype.card ι * (∑ k ∈ range (d + 1), ((Fintype.card ι).choose k : ℝ)) ^ t *
@@ -315,10 +315,10 @@ over the `2^n` points, `N = ∑_{|S| ≤ d} f̂_S²`, `Infᵢ[f] = ∑_{S ∋ i}
 `SoS.Derives.moment_invariance_sign_gaussian`: from no hypotheses, in degree `2t` and the same
 size. At `t = 2`, `C_{2,d} = 2 · 9^{d-1}`.
 
-Extends the lower bound of [OZ13, Theorem 7.1] (linear forms, signs against Gaussians, under `∑ᵢ
-aᵢ² ≤ 1`, with error `∑ᵢ aᵢ⁴` times a factor depending on the moment, in degree `4t`): degree
-`d`, product laws with matching low moments, explicit constants, from no hypotheses, in degree
-`2t`; an SoS form, for moments, of the invariance principle [MOO10, Theorem 3.18]. -/
+Extends the lower bound of [OZ13, Theorem 7.1] (linear forms, signs against Gaussians, under `∑ᵢ aᵢ²
+≤ 1`, with error `∑ᵢ aᵢ⁴` times a factor depending on the moment, in degree `4t`): degree `d`,
+product laws with matching low moments, explicit constants, from no hypotheses, in degree `2t`. It
+is an SoS form, for moments, of the invariance principle [MOO10, Theorem 3.18]. -/
 theorem moment_invariance_cube_gaussian [DecidableEq ι] {t d : ℕ} (ht : 2 ≤ t) (hd : 1 ≤ d) :
     Derives (∅ : System (Finset ι)) (2 * t) 0
       (Fintype.card ι * (∑ k ∈ range (d + 1), ((Fintype.card ι).choose k : ℝ)) ^ t *

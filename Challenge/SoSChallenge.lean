@@ -1145,8 +1145,8 @@ variable {ι : Type*} [Fintype ι]
 SoS-convex `f`, weights `wⱼ ≥ 0` with `∑ⱼ wⱼ = 1` and the points `yⱼ = (X (j, a))ₐ`: from no
 hypotheses, in degree `deg f` and size the `‖·‖₁` of the difference.
 
-Extends [AP13, Theorem 3.1] (the implication (c) ⇒ (a): two points with weights `1/2`): every finite
-convex combination (cf. [Las09, Theorem 2.6] for pseudo-expectations). -/
+Extends [AP13, Theorem 3.1] (two points with weights `1/2`): every finite convex combination.
+[Las09, Theorem 2.6] proves Jensen's inequality for pseudo-expectations. -/
 theorem jensen_of_isSoSConvex {J : Type*} [Fintype J] {f : MvPolynomial ι ℝ}
     (hf : IsSoSConvex f) {w : J → ℝ} (hw : ∀ j, 0 ≤ w j) (hw1 : ∑ j, w j = 1) :
     Derives (∅ : System (J × ι)) f.totalDegree 0
@@ -1160,8 +1160,8 @@ theorem jensen_of_isSoSConvex {J : Type*} [Fintype J] {f : MvPolynomial ι ℝ}
 an SoS-convex `f` and indeterminates `x_a = X (inl a)`, `y_a = X (inr a)`: from no hypotheses, in
 degree `deg f` and size the `‖·‖₁` of the difference.
 
-Known; for the first-order condition, SoS proof in [AP13, Theorem 3.1] (the implication (c) ⇒ (b)),
-and for constant `x` in [HN10, Lemma 8]. -/
+Known; for the first-order condition, SoS proof in [AP13, Theorem 3.1], and for constant `x` in
+[HN10, Lemma 8]. -/
 theorem first_order_of_isSoSConvex {f : MvPolynomial ι ℝ} (hf : IsSoSConvex f) :
     Derives (∅ : System (ι ⊕ ι)) f.totalDegree 0
       (coeffNorm1 (rename Sum.inr f - rename Sum.inl f -
@@ -1214,7 +1214,10 @@ variable {ι : Type*}
 weights `wᵢ ≥ 0`, `W = ∑ᵢ wᵢ`, `t ≥ 1` (Jensen's inequality for `y ↦ y^{2t}` and the weights
 `wᵢ / W`): from no hypotheses, in degree `2t` and size `2 W^{2t}`.
 
-Extends [BK20, Fact 3.18] (equal weights, stated without proof): weights `wᵢ ≥ 0`. -/
+Extends [KS17a, Lemma A.2] (an SoS proof for `wᵢ = 1` and two terms), [HL18, Fact A.6] at `wᵢ = 1`
+(an SoS proof for `n` terms and exponents a power of `2`, in a degree linear in the exponent with an
+unspecified constant) and [BK20, Fact 3.18] (`wᵢ = 1` and `n` terms, stated without proof): an SoS
+proof for `n` terms and every even exponent `2t`, in degree `2t`, and weights `wᵢ ≥ 0`. -/
 theorem pow_mean (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i) {t : ℕ} (ht : 1 ≤ t) :
     Derives (∅ : System ι) (2 * t) 0 (2 * (∑ i ∈ s, w i) ^ (2 * t))
       (C ((∑ i ∈ s, w i) ^ (2 * t - 1)) * ∑ i ∈ s, C (w i) * X i ^ (2 * t) -
@@ -1225,8 +1228,10 @@ theorem pow_mean (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i) 
 and `t ≥ 1`: from no hypotheses, in degree `2t` and size `2 r^{2t}`. The case `wᵢ = 1` of
 `SoS.Derives.pow_mean`.
 
-Known; for the almost triangle inequality (`wᵢ = 1`), SoS proof in [KS17a, Lemma A.2] for two terms,
-stated for `n` terms in [BK20, Fact 3.18]. -/
+Extends [KS17a, Lemma A.2] (an SoS proof for `wᵢ = 1` and two terms), [HL18, Fact A.6] at `wᵢ = 1`
+(an SoS proof for `n` terms and exponents a power of `2`, in a degree linear in the exponent with an
+unspecified constant) and [BK20, Fact 3.18] (`wᵢ = 1` and `n` terms, stated without proof): an SoS
+proof for `n` terms and every even exponent `2t`, in degree `2t`. -/
 theorem almost_triangle (s : Finset ι) {t : ℕ} (ht : 1 ≤ t) :
     Derives (∅ : System ι) (2 * t) 0 (2 * (s.card : ℝ) ^ (2 * t))
       (C ((s.card : ℝ) ^ (2 * t - 1)) * ∑ i ∈ s, X i ^ (2 * t) - (∑ i ∈ s, X i) ^ (2 * t)) := by
@@ -1238,8 +1243,10 @@ theorem almost_triangle (s : Finset ι) {t : ℕ} (ht : 1 ≤ t) :
 `w = (1/(1+δ), δ/(1+δ))`, `δ > 0`:
 `(X₀ + X₁)^{2t} ≤ (1 + δ)^{2t-1} X₀^{2t} + (1 + 1/δ)^{2t-1} X₁^{2t}`.
 
-Extends, for the weighted almost triangle inequality, [BK20, Fact 3.18] (equal weights, stated
-without proof): the coefficients `wᵢ^{1-2t}`. -/
+Extends [KS17a, Lemma A.2] (an SoS proof for `wᵢ = 1` and two terms), [HL18, Fact A.6] at `wᵢ = 1`
+(an SoS proof for `n` terms and exponents a power of `2`, in a degree linear in the exponent with an
+unspecified constant) and [BK20, Fact 3.18] (`wᵢ = 1` and `n` terms, stated without proof): an SoS
+proof for `n` terms and every even exponent `2t`, in degree `2t`, and weights `wᵢ ≥ 0`. -/
 theorem almost_triangle_weighted (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 < w i)
     (hw1 : ∑ i ∈ s, w i = 1) {t : ℕ} (ht : 1 ≤ t) :
     Derives (∅ : System ι) (2 * t) 0 (2 * ∑ i ∈ s, (w i)⁻¹ ^ (2 * t - 1))
@@ -1259,8 +1266,8 @@ for variables `xᵢ = X i`, `i ∈ s`, weights `wᵢ ≥ 0`, `W = ∑ᵢ wᵢ`, 
 hypotheses `xᵢ ≥ 0`, in degree `p`, with at most one hypothesis in each term of the proof and size
 `2 p (p - 1) W^p`. For even `p` no hypotheses are needed (`SoS.Derives.pow_mean`).
 
-Extends the power-mean case of [FH14, Theorem 4] (equal weights): weights `wᵢ ≥ 0`, with at most
-one hypothesis in each term of the proof. -/
+Extends the power mean inequality of [FH14, Theorem 4] (equal weights, with up to `n` hypotheses in
+each term of the proof): weights `wᵢ ≥ 0`, with at most one hypothesis in each term of the proof. -/
 theorem pow_mean_of_nonneg (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i) {p : ℕ}
     (hp : 1 ≤ p) :
     Derives (System.ineqs (X '' (s : Set ι))) p 1 (2 * p * (p - 1) * (∑ i ∈ s, w i) ^ p)
@@ -1280,8 +1287,8 @@ variable {ι : Type*}
 for weights `wᵢ ≥ 0`, `W = ∑ᵢ wᵢ` and every `p ≥ 1`, odd `p` included: from no hypotheses, in
 degree `2p` and size `2 W^p`.
 
-Extends, for squares, the power-mean case of [FH14, Theorem 4 and Lemma 1] (equal weights):
-weights `wᵢ ≥ 0`. -/
+Extends, for squares, the power mean inequality of [FH14, Theorem 4] at `xᵢ²`, a sum of squares by
+[FH14, Lemma 1] (equal weights): weights `wᵢ ≥ 0`. -/
 theorem pow_mean_sq (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i) {p : ℕ} (hp : 1 ≤ p) :
     Derives (∅ : System ι) (2 * p) 0 (2 * (∑ i ∈ s, w i) ^ p)
       (C ((∑ i ∈ s, w i) ^ (p - 1)) * ∑ i ∈ s, C (w i) * X i ^ (2 * p) -
@@ -1300,8 +1307,9 @@ variable {ι : Type*}
 `r ≤ q ≤ p`: from the hypotheses `xᵢ ≥ 0`, in degree `q (p - r)`, with at most two hypotheses in
 each term of the proof, one if `q (p - r)` is odd, and size `2 (p - q) (q - r) (p - r) W^{p-r}`.
 
-Extends the power-sum statement of [FH14, Theorem 5] (equal weights): weights `wᵢ ≥ 0`, at most two
-hypotheses in each term of the proof, one in odd degree. -/
+Extends Lyapunov's inequality for power sums in [FH14, Theorem 5] (equal weights, with up to `n`
+hypotheses in each term of the proof): weights `wᵢ ≥ 0`, at most two hypotheses in each term of the
+proof, one in odd degree. -/
 theorem lyapunov (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i) {p q r : ℕ} (hrq : r ≤ q)
     (hqp : q ≤ p) :
     Derives (System.ineqs (X '' (s : Set ι))) (q * (p - r)) (2 - q * (p - r) % 2)
@@ -1315,8 +1323,8 @@ and `p`, the weighted power sums `P_k = ∑ᵢ wᵢ xᵢ^k` of variables `xᵢ =
 `wᵢ ≥ 0`, `W = ∑ᵢ wᵢ`, and `r ≤ q ≤ p`: with no hypotheses, in degree `q (p - r)` and size
 `2 (p - q) (q - r) (p - r) W^{p-r}`.
 
-Extends, for even endpoint exponents, the power-sum statement of [FH14, Theorem 5] (equal weights):
-weights `wᵢ ≥ 0`, no hypotheses. -/
+Extends, for even smallest and largest exponents, Lyapunov's inequality for power sums in [FH14,
+Theorem 5] (equal weights): weights `wᵢ ≥ 0`, no hypotheses. -/
 theorem lyapunov_of_even (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i) {p q r : ℕ}
     (hrq : r ≤ q) (hqp : q ≤ p) (hr : Even r) (hp : Even p) :
     Derives (∅ : System ι) (q * (p - r)) 0
@@ -1417,8 +1425,9 @@ the proof
 and size `4 N (N - 1)`. For even `N` no hypotheses are needed (`SoS.Derives.amgm_pow_weighted`).
 At `aᵢ = 1` it is `SoS.Derives.amgm_pow_of_nonneg`.
 
-Known; SoS proof from `xᵢ ≥ 0` in [Hur91, (5) and (6)] and [KS17a, Lemma A.1] for `aᵢ = 1`; here
-with at most one hypothesis in each term of the proof. -/
+Known; SoS proofs from `xᵢ ≥ 0` in [Hur91, (5) and (6)] and [KS17a, Lemma A.1], for `aᵢ = 1` and so,
+by repeating variables, for every `a`; here with at most one hypothesis in each term of the proof.
+-/
 theorem amgm_pow_weighted_of_nonneg (s : Finset ι) (a : ι → ℕ) {N : ℕ}
     (hN : ∑ i ∈ s, a i = N) :
     Derives (System.ineqs (X '' (s : Set ι))) N 1 (4 * N * (N - 1))
@@ -1430,8 +1439,8 @@ theorem amgm_pow_weighted_of_nonneg (s : Finset ι) (a : ι → ℕ) {N : ℕ}
 `xᵢ = X i`, `i ∈ s`: from no hypotheses, in degree `N` and size `2 N (N - 1)`. At `aᵢ = 1` it is
 `SoS.Derives.amgm_pow`.
 
-Known; for an even total degree, without hypotheses, SoS proof in [Hur91, p. 268] for `aᵢ = 1`
-(every `aᵢ` by repeating variables), see [PR19, §2]. -/
+Known; for an even total degree, without hypotheses, SoS proof in [Hur91, p. 268] (see [PR19, §2]),
+for `aᵢ = 1` and so for every `a`. -/
 theorem amgm_pow_weighted (s : Finset ι) (a : ι → ℕ) {N : ℕ} (hN : ∑ i ∈ s, a i = N)
     (hNe : Even N) :
     Derives (∅ : System ι) N 0 (2 * N * (N - 1))
@@ -1444,8 +1453,9 @@ one hypothesis in each term of the proof and size `4 n (n - 1)`. For even `n` no
 needed
 (`SoS.Derives.amgm_pow`).
 
-Known; SoS proof from `xᵢ ≥ 0` in [Hur91, (5) and (6)] and [KS17a, Lemma A.1] for `aᵢ = 1`; here
-with at most one hypothesis in each term of the proof. -/
+Known; SoS proofs from `xᵢ ≥ 0` in [Hur91, (5) and (6)] and [KS17a, Lemma A.1], for `aᵢ = 1` and so,
+by repeating variables, for every `a`; here with at most one hypothesis in each term of the proof.
+-/
 theorem amgm_pow_of_nonneg (s : Finset ι) :
     Derives (System.ineqs (X '' (s : Set ι))) s.card 1 (4 * s.card * (s.card - 1))
       (∑ i ∈ s, X i ^ s.card - C (s.card : ℝ) * ∏ i ∈ s, X i) := by
@@ -1455,8 +1465,8 @@ theorem amgm_pow_of_nonneg (s : Finset ι) :
 even number `n = |s|` of variables `xᵢ = X i`, `i ∈ s`: from no hypotheses, in degree `n` and size
 `2 n (n - 1)`.
 
-Known; for an even total degree, without hypotheses, SoS proof in [Hur91, p. 268] for `aᵢ = 1`
-(every `aᵢ` by repeating variables), see [PR19, §2]. -/
+Known; for an even total degree, without hypotheses, SoS proof in [Hur91, p. 268] (see [PR19, §2]),
+for `aᵢ = 1` and so for every `a`. -/
 theorem amgm_pow (s : Finset ι) (hs : Even s.card) :
     Derives (∅ : System ι) s.card 0 (2 * s.card * (s.card - 1))
       (∑ i ∈ s, X i ^ s.card - C (s.card : ℝ) * ∏ i ∈ s, X i) := by
@@ -1476,8 +1486,9 @@ is a sum
 of squares) and size `2 M (M + 1)`. Both counts are optimal: for even `M ≥ 2` the polynomial is a
 nonzero form of odd degree.
 
-Known; the case of [Hur91, (5) and (6)] (every degree, from nonnegative variables; a sum of
-squares in even degree) with one variable equal to `s` and the others to `a`. -/
+Known; the case of [Hur91, (5) and (6)] with one variable equal to `s` and the others equal to `a`
+(Hurwitz's proof is from nonnegative variables in every degree, and a sum of squares in even
+degree). -/
 theorem pow_tangent_of_nonneg (M : ℕ) :
     Derives (System.ineqs {X 0, X 1} : System (Fin 2)) (M + 1) (min M ((M + 1) % 2))
       (2 * M * (M + 1))
@@ -1655,9 +1666,9 @@ open MvPolynomial Finset
 proof and
 size `8n`.
 
-Extends [BK20, Lemma 9.3] (with `a ≥ 0`, and the conclusion squared, in twice the degree): no
-sign condition, and the conclusion itself in the degree of the hypothesis, with at most one
-hypothesis in each term of the proof. -/
+Extends [BK20, Lemma 9.3] (with `a ≥ 0`, and a conclusion of twice the degree of the hypothesis): no
+sign condition, and a conclusion of the same degree as the hypothesis, with at most one hypothesis
+in each term of the proof. -/
 theorem cancel {n : ℕ} (hn : 1 ≤ n) :
     Derives (System.ineqs {X 1 * X 0 ^ (2 * n - 1) - X 0 ^ (2 * n)} : System (Fin 2)) (2 * n) 1
       (8 * n)
@@ -1712,8 +1723,8 @@ omit [Fintype σ] in
 and size
 `(1 + b)^m`.
 
-No SoS source found; classical, as the difference is `1 - p` times a geometric sum of powers of
-`p`. -/
+No SoS source found; one minus a power of a polynomial is one minus the polynomial times a sum of
+its powers. -/
 theorem one_sub_pow_of_mem {A : System σ} {p : MvPolynomial σ ℝ} (hp : IsSumSq p)
     (hf : 1 - p ∈ A.ineq) {e : ℕ} (hd : p.totalDegree ≤ e) {b : ℝ} (hn : coeffNorm1 p ≤ b)
     (m : ℕ) : Derives A (m * e) 1 ((1 + b) ^ m) (1 - p ^ m) := by
@@ -1722,8 +1733,8 @@ theorem one_sub_pow_of_mem {A : System σ} {p : MvPolynomial σ ℝ} (hp : IsSum
 /-- **Powers of the ball**: `{1 - ‖x‖² ≥ 0} ⊢ 1 - ‖x‖^{2m} ≥ 0`, in degree `2m`, with at most one
 hypothesis in each term of the proof and size `(n + 1)^m`.
 
-No SoS source found; for the example, classical, as the difference is `1 - ‖x‖²` times a
-geometric sum of powers of `‖x‖²`. -/
+No SoS source found; one minus a power of a polynomial is one minus the polynomial times a sum of
+its powers. -/
 theorem ball_pow (m : ℕ) :
     Derives (ballSystem σ) (2 * m) 1 (((Fintype.card σ : ℝ) + 1) ^ m)
       (1 - (∑ i, X i ^ 2) ^ m) := by
@@ -1758,8 +1769,8 @@ variable {σ : Type*} [Fintype σ]
 `a + b`, with `[p]` the Bombieri norm (`SoS.bombieriNorm`), from no hypotheses, in degree
 `2 max(a, b)` and size `[p] (n^a + n^b) + 2 ‖p‖₁`, `n = |σ|`.
 
-Extends [HL18, Fact A.3] (the bound for forms with `‖p‖₂` in place of `[p]/2`): half the
-constant, the Bombieri norm `[p] ≤ ‖p‖₂`, and every polynomial on the ball. -/
+Extends [HL18, Fact A.3] (for forms, the first bound with `‖p‖₂` in place of `[p]/2`): the factor
+`[p]/2 ≤ ‖p‖₂/2`, and the bound `-B ≤ p ≤ B` for every polynomial on the ball. -/
 theorem two_mul_le_bombieriNorm_mul {p : MvPolynomial σ ℝ} {a b : ℕ}
     (hp : p.IsHomogeneous (a + b)) :
     Derives (∅ : System σ) (2 * max a b) 0
@@ -1771,8 +1782,8 @@ theorem two_mul_le_bombieriNorm_mul {p : MvPolynomial σ ℝ} {a b : ℕ}
 `2D`, with `[p]` the Bombieri norm (`SoS.bombieriNorm`), from no hypotheses, in degree `2D` and size
 `[p] n^D + ‖p‖₁`, `n = |σ|`.
 
-Extends [HL18, Fact A.3] (the bound for forms with `‖p‖₂` in place of `[p]/2`): half the
-constant, the Bombieri norm `[p] ≤ ‖p‖₂`, and every polynomial on the ball. -/
+Extends [HL18, Fact A.3] (for forms, the first bound with `‖p‖₂` in place of `[p]/2`): the factor
+`[p]/2 ≤ ‖p‖₂/2`, and the bound `-B ≤ p ≤ B` for every polynomial on the ball. -/
 theorem le_bombieriNorm_mul_pow {p : MvPolynomial σ ℝ} {D : ℕ} (hp : p.IsHomogeneous (2 * D)) :
     Derives (∅ : System σ) (2 * D) 0 (bombieriNorm p * (Fintype.card σ : ℝ) ^ D + coeffNorm1 p)
       (C (bombieriNorm p) * (∑ i, X i ^ 2) ^ D - p) := by
@@ -1784,8 +1795,8 @@ degree `2D`, with at most one hypothesis in each term of the proof and size
 `2 (∑_k [p_k]) (n + 1)^D + ‖p‖₁`,
 `n = |σ|`.
 
-Extends [HL18, Fact A.3] (the bound for forms with `‖p‖₂` in place of `[p]/2`): half the
-constant, the Bombieri norm `[p] ≤ ‖p‖₂`, and every polynomial on the ball. -/
+Extends [HL18, Fact A.3] (for forms, the first bound with `‖p‖₂` in place of `[p]/2`): the factor
+`[p]/2 ≤ ‖p‖₂/2`, and the bound `-B ≤ p ≤ B` for every polynomial on the ball. -/
 theorem le_sum_bombieriNorm (p : MvPolynomial σ ℝ) {D : ℕ} (hp : p.totalDegree ≤ 2 * D) :
     Derives (ballSystem σ) (2 * D) 1
       (2 * (∑ k ∈ range (2 * D + 1), bombieriNorm (homogeneousComponent k p)) *
@@ -1798,8 +1809,8 @@ at most `2D`, with `p_k` its homogeneous components and `[·]` the Bombieri norm
 (`SoS.bombieriNorm`), in degree `2D`, with at most one hypothesis in each term of the proof and size
 `2 (∑_k [p_k]) (n + 1)^D + ‖p‖₁`, `n = |σ|`.
 
-Extends [HL18, Fact A.3] (the bound for forms with `‖p‖₂` in place of `[p]/2`): half the
-constant, the Bombieri norm `[p] ≤ ‖p‖₂`, and every polynomial on the ball. -/
+Extends [HL18, Fact A.3] (for forms, the first bound with `‖p‖₂` in place of `[p]/2`): the factor
+`[p]/2 ≤ ‖p‖₂/2`, and the bound `-B ≤ p ≤ B` for every polynomial on the ball. -/
 theorem neg_sum_bombieriNorm_le (p : MvPolynomial σ ℝ) {D : ℕ} (hp : p.totalDegree ≤ 2 * D) :
     Derives (ballSystem σ) (2 * D) 1
       (2 * (∑ k ∈ range (2 * D + 1), bombieriNorm (homogeneousComponent k p)) *
@@ -1853,10 +1864,10 @@ indeterminates, from no hypotheses, in degree `2 (|S| + |T|)` and size
 `2 (|S| + |T|)! N^{|S| + |T|}`, `N = |κ|`. For disjoint `S` and `T` it is Fischer's
 inequality.
 
-Extends Koteljanskii's inequality for positive definite matrices [HJ13, Theorem 7.8.9]
-(Koteljanskii [Kot63] proves it for matrices with nonnegative entries and minors, with ordered
-index blocks) and, for disjoint `S`, `T`, Fischer's inequality [Fis08, Satz III], neither an SoS
-proof: an explicit sum of squares in the entries, for every Gram matrix. -/
+Extends Koteljanskii's inequality for positive definite matrices [HJ13, Theorem 7.8.9] and, for
+disjoint `S` and `T`, Fischer's inequality [Fis08, Satz III] (neither an SoS proof): an explicit sum
+of squares in the matrix entries. Koteljanskii [Kot63] proves it for matrices with nonnegative
+entries and minors, with ordered index blocks. -/
 theorem koteljanskii [DecidableEq ι] (S T : Finset ι) :
     Derives (∅ : System (ι × κ)) (2 * (S.card + T.card)) 0
       (2 * ((S.card + T.card)! : ℝ) * (Fintype.card κ : ℝ) ^ (S.card + T.card))
@@ -1875,7 +1886,7 @@ variable {ι : Type*} [Fintype ι]
 /-- **Positive semidefinite forms**: `xᵀ M x ≥ 0` for a positive semidefinite `M` and
 indeterminates `xᵢ = X i`, from no hypotheses, in degree `2` and size `∑ᵢ ∑ⱼ |Mᵢⱼ|`.
 
-Known; classical (for definite forms in [Hil88, p. 342]). -/
+Known; classical, by diagonalizing `M` (for definite forms in [Hil88, p. 342]). -/
 theorem quad_form {M : Matrix ι ι ℝ} (hM : M.PosSemidef) :
     Derives (∅ : System ι) 2 0 (∑ i, ∑ j, |M i j|) (∑ i, ∑ j, C (M i j) * X i * X j) := by
   sorry
@@ -1890,8 +1901,7 @@ variable {ι : Type*} [Fintype ι]
 /-- **Largest eigenvalue bound** `xᵀ A x ≤ c ‖x‖²` for a matrix `A` with `c I - A` positive
 semidefinite: from no hypotheses, in degree `2` and size `|c| n + ∑ᵢ ∑ⱼ |Aᵢⱼ|`, `n = |ι|`.
 
-Known; classical, the case `c I - A` of a positive semidefinite form (for definite forms in [Hil88,
-p. 342]). -/
+Known; classical, the positive semidefinite form of `c I - A`. -/
 theorem quad_form_le [DecidableEq ι] {A : Matrix ι ι ℝ} {c : ℝ} (h : (c • 1 - A).PosSemidef) :
     Derives (∅ : System ι) 2 0 (|c| * Fintype.card ι + ∑ i, ∑ j, |A i j|)
       (C c * ∑ i, X i ^ 2 - ∑ i, ∑ j, C (A i j) * X i * X j) := by
@@ -2037,7 +2047,8 @@ open MvPolynomial
 every real `t` (in particular, if `Q ≥ 0` on `ℝ²`), then `Q ≥ 0` from no hypotheses, in degree `2d`
 and size `‖Q‖₁`.
 
-Known; classical (for definite forms in [Hil88, p. 342]). -/
+Known; classical, by dehomogenizing to a polynomial nonnegative on the real line (for definite forms
+in [Hil88, p. 342]). -/
 theorem binary_form {Q : MvPolynomial (Fin 2) ℝ} {d : ℕ} (hQ : Q.IsHomogeneous (2 * d))
     (hnn : ∀ t : ℝ, 0 ≤ eval ![t, 1] Q) :
     Derives (∅ : System (Fin 2)) (2 * d) 0 (coeffNorm1 Q) Q := by
@@ -2115,8 +2126,8 @@ the unit sphere. If `r ≥ n d (d - 1) Λ/(4 log 2 · λ) - (n + d)/2`, `n = |ι
 `(∑ᵢ xᵢ²)^r p` is a sum of squares, so it is `≥ 0` from no hypotheses, in degree `2r + d` and size
 `n^r ‖p‖₁`.
 
-Known; for the condition with `n Λ`, SoS form in [Rez95, Theorem 3.12] (there as a sum of powers of
-linear forms; the bound is restated in [Rez05, §2]). -/
+Known; for the condition with `n Λ`, SoS proof in [Rez95, Theorem 3.12] (there even a sum of even
+powers of linear forms; the bound is restated in [Rez05, §2]). -/
 theorem reznick {p : MvPolynomial ι ℝ} {d : ℕ} (hp : p.IsHomogeneous d) {lam Lam : ℝ}
     (hlam : 0 < lam) (hlo : ∀ u : ι → ℝ, ∑ i, u i ^ 2 = 1 → lam ≤ eval u p)
     (hhi : ∀ u : ι → ℝ, ∑ i, u i ^ 2 = 1 → eval u p ≤ Lam) {r : ℕ}
@@ -2131,8 +2142,8 @@ with `p ≥ λ > 0` on the unit sphere. If `r ≥ d (d - 1) ‖p‖₁/(4 log 2 
 `n = |ι|`, then `(∑ᵢ xᵢ²)^r p` is a sum of squares, so it is `≥ 0` from no hypotheses, in degree
 `2r + d` and size `n^r ‖p‖₁`.
 
-No SoS source found; for the condition with `‖p‖₁`, a variant of [Rez95, Theorem 3.12], whose
-condition with `n Λ` is incomparable with it. -/
+No SoS source found; for the condition with `‖p‖₁`, which is incomparable with that of [Rez95,
+Theorem 3.12], a variant of its proof. -/
 theorem reznick_of_coeffNorm1 {p : MvPolynomial ι ℝ} {d : ℕ} (hp : p.IsHomogeneous d) {lam : ℝ}
     (hlam : 0 < lam) (hlo : ∀ u : ι → ℝ, ∑ i, u i ^ 2 = 1 → lam ≤ eval u p) {r : ℕ}
     (hr : ((d * (d - 1) : ℕ) : ℝ) * coeffNorm1 p ≤
@@ -2161,10 +2172,10 @@ pseudo-expectation satisfying `A`, then `g ≥ 0` from `A`, in degree `d`, with 
 hypotheses in each term of the proof and size `κ ‖g‖₁ + (1 + κ) β² N P L₀(g) / τ`.
 
 Extends [Lau09, Theorem 6.1] (no duality gap, and attainment, when the set defined by the
-constraints has nonempty interior, without equalities or products of constraints) and
-[PS01, Proposition 2.6(b)] (closedness of the cone of proofs), both with no size bound: a
+constraints has nonempty interior, without equalities or products of constraints) and [PS01,
+Proposition 2.6(b)] (closedness of the cone of proofs), both with no size bound: a
 pseudo-expectation with a margin in place of an interior, and an explicit size, by the trace bound
-of [RW17, Theorem 4.1] (there for a given proof). -/
+of [RW17, Theorem 4.1] (there bounding the size of a proof assumed to exist). -/
 theorem of_forall_nonneg_pseudoExpectation {A : System σ} (hA : A.ineq.Finite) {d q : ℕ}
     {B : ℕ → Finset (MvPolynomial σ ℝ)} {β κ N P τ : ℝ}
     (hB : ∀ k, 2 * k ≤ d → ∀ b ∈ B k, b.totalDegree ≤ k ∧ coeffNorm1 b ≤ β)
@@ -2199,8 +2210,8 @@ variable [Finite σ]
 /-- **Duality with no constraints**: if `Ẽ g ≥ 0` for every degree-`d` pseudo-expectation and
 `deg g ≤ d`, then `g` is a sum of squares.
 
-Known; by duality, as the cone of sums of squares is closed [Lau09, Corollary 3.50] (cf. [Mar03,
-Theorem 3.1]). -/
+Known; by duality, as the cone of sums of squares is closed [Lau09, Corollary 3.50]; it is also the
+case with no constraints of [Mar03, Theorem 3.1]. -/
 theorem isSumSq_of_forall_nonneg_pseudoExpectation {d : ℕ} {g : MvPolynomial σ ℝ}
     (hg : g.totalDegree ≤ d) (h : ∀ E : PseudoExpectation σ d, 0 ≤ E g) : IsSumSq g := by
   sorry
@@ -2215,8 +2226,8 @@ variable [Finite σ]
 /-- **Duality with no constraints**: if `Ẽ g ≥ 0` for every degree-`d` pseudo-expectation and
 `deg g ≤ d`, then `g ≥ 0` from no hypotheses, in degree `d` and size `‖g‖₁`.
 
-Known; by duality, as the cone of sums of squares is closed [Lau09, Corollary 3.50] (cf. [Mar03,
-Theorem 3.1]). -/
+Known; by duality, as the cone of sums of squares is closed [Lau09, Corollary 3.50]; it is also the
+case with no constraints of [Mar03, Theorem 3.1]. -/
 theorem of_forall_nonneg_pseudoExpectation_empty {d : ℕ} {g : MvPolynomial σ ℝ}
     (hg : g.totalDegree ≤ d) (h : ∀ E : PseudoExpectation σ d, 0 ≤ E g) :
     Derives (∅ : System σ) d 0 (coeffNorm1 g) g := by
@@ -2233,8 +2244,9 @@ variable {τ : Type*} [Fintype τ]
 `xᵢ² = xᵢ` and `deg g ≤ d`, then `g ≥ 0` from these equalities, in degree `d` and size
 `(2d + (1 + 2d) 9^{⌊d/2⌋} N) ‖g‖₁`, `N = ∑_{j ≤ ⌊d/2⌋} binom(n, j)`.
 
-Extends [Mar03, Theorem 3.1] and [Lau09, Lemma 6.6] (on `{xᵢ² = xᵢ}`, no duality gap, with no
-size bound): an explicit size, by the trace bound as in [ODo17, §4] (there for `xᵢ² = 1`). -/
+Extends [Mar03, Theorem 3.1] (on `{xᵢ² = xᵢ}` and on `{xᵢ² = 1}`) and [Lau09, Lemma 6.6] (on `{xᵢ² =
+xᵢ}`), which give no duality gap, with no size bound: an explicit size, by the trace bound as in
+[ODo17, §4] (there on `{xᵢ² = 1}`). -/
 theorem boolean_of_forall_nonneg_pseudoExpectation {d : ℕ} {g : MvPolynomial τ ℝ}
     (hg : g.totalDegree ≤ d)
     (h : ∀ E : PseudoExpectation τ d, E.Satisfies (booleanSystem univ id) → 0 ≤ E g) :
@@ -2255,8 +2267,9 @@ variable [Fintype τ]
 satisfying `xᵢ² = 1` and `deg g ≤ d`, then `g ≥ 0` from these equalities, in degree `d` and size
 `(d + (1 + d) N) ‖g‖₁`, `N = ∑_{j ≤ ⌊d/2⌋} binom(n, j)`.
 
-Extends, on `{xᵢ² = 1}`, [Mar03, Theorem 3.1] (no duality gap, with no size bound): an explicit
-size, by the trace bound as in [ODo17, §4]. -/
+Extends [Mar03, Theorem 3.1] (on `{xᵢ² = xᵢ}` and on `{xᵢ² = 1}`) and [Lau09, Lemma 6.6] (on `{xᵢ² =
+xᵢ}`), which give no duality gap, with no size bound: an explicit size, by the trace bound as in
+[ODo17, §4] (there on `{xᵢ² = 1}`). -/
 theorem cube_of_forall_nonneg_pseudoExpectation {d : ℕ} {g : MvPolynomial τ ℝ}
     (hg : g.totalDegree ≤ d)
     (h : ∀ E : PseudoExpectation τ d, E.Satisfies (cubeSystem τ) → 0 ≤ E g) :
@@ -2275,8 +2288,9 @@ variable {ι : Type*} [Fintype ι]
 /-- **Duality on the sphere**: if a form `f` of degree `2t` has `Ẽ f ≥ 0` for every degree-`2t`
 pseudo-expectation on the sphere, then `f` is a sum of squares.
 
-Known; by duality, as the cone of sums of squares is closed [Lau09, Corollary 3.50] (cf. [JH16,
-Theorem 1], [FF21, Lemma 13]). -/
+Known; by duality, as the cone of sums of squares is closed [Lau09, Corollary 3.50]. [JH16, Theorem
+1] gives no duality gap for constraints that include a ball, and [FF21, Lemma 13] shows that a form
+with a proof on the sphere in its own degree is a sum of squares. -/
 theorem isSumSq_of_forall_nonneg_pseudoExpectation_sphere [Nonempty ι] {t : ℕ}
     {f : MvPolynomial ι ℝ} (hf : f.IsHomogeneous (2 * t))
     (h : ∀ E : PseudoExpectation ι (2 * t), E.Satisfies (sphereSystem ι) → 0 ≤ E f) :
@@ -2293,8 +2307,9 @@ variable {ι : Type*} [Fintype ι]
 pseudo-expectation on the sphere, then `f ≥ 0` from no hypotheses, in degree `2t` and size
 `‖f‖₁`.
 
-Known; by duality, as the cone of sums of squares is closed [Lau09, Corollary 3.50] (cf. [JH16,
-Theorem 1], [FF21, Lemma 13]). -/
+Known; by duality, as the cone of sums of squares is closed [Lau09, Corollary 3.50]. [JH16, Theorem
+1] gives no duality gap for constraints that include a ball, and [FF21, Lemma 13] shows that a form
+with a proof on the sphere in its own degree is a sum of squares. -/
 theorem of_forall_nonneg_pseudoExpectation_sphere [Nonempty ι] {t : ℕ} {f : MvPolynomial ι ℝ}
     (hf : f.IsHomogeneous (2 * t))
     (h : ∀ E : PseudoExpectation ι (2 * t), E.Satisfies (sphereSystem ι) → 0 ≤ E f) :
@@ -2306,8 +2321,9 @@ most `2t`, and `Ẽ g ≥ 0` for every degree-`2t` pseudo-expectation on the sph
 `‖v‖² = 1`, in degree `2t` and size `(t + 1) ∑_m |g_m| (n + 1)^{t - deg m/2}` (`SoS.sphereNorm`),
 at most `(t + 1)(n + 1)^t ‖g‖₁`.
 
-Known; by duality, as the cone of sums of squares is closed [Lau09, Corollary 3.50] (cf. [JH16,
-Theorem 1], [FF21, Lemma 13]). -/
+Known; by duality, as the cone of sums of squares is closed [Lau09, Corollary 3.50]. [JH16, Theorem
+1] gives no duality gap for constraints that include a ball, and [FF21, Lemma 13] shows that a form
+with a proof on the sphere in its own degree is a sum of squares. -/
 theorem of_forall_nonneg_pseudoExpectation_sphere_of_even [Nonempty ι] {t : ℕ}
     {g : MvPolynomial ι ℝ} (hg : g.totalDegree ≤ 2 * t) (heven : ∀ m ∈ g.support, Even m.degree)
     (h : ∀ E : PseudoExpectation ι (2 * t), E.Satisfies (sphereSystem ι) → 0 ≤ E g) :
@@ -2435,8 +2451,9 @@ Boolean variables `wⱼ = X (inl j)`, any `xⱼ = X (inr j)`, `j ∈ s`, and eve
 equalities `wⱼ² = wⱼ`, in degree `4t + 2`, with no hypotheses in any term of the proof and size
 `10 t² r^{2t}`, `r = |s|`.
 
-Extends the second inequality of [HL18, Fact A.6] (exponents a power of `2`, in degree linear in
-the exponent): every even exponent `2t`, in degree `4t + 2`. -/
+Extends the second inequality of [HL18, Fact A.6] (exponents a power of `2`, in a degree linear in
+the exponent with an unspecified constant): every even exponent `2t`, in the explicit degree `4t +
+2`. -/
 theorem pow_mean_boolean (s : Finset ι) {t : ℕ} (ht : 1 ≤ t) :
     Derives (booleanSystem s (Sum.inl : ι → ι ⊕ ι)) (4 * t + 2) 0
       (10 * (t : ℝ) ^ 2 * (s.card : ℝ) ^ (2 * t))
@@ -2521,9 +2538,9 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 (`Real.goemansWilliamson`, `≥ 0.878`), in degree `2` and size
 `(2 + 3 (n + 1)) (MaxCut(w)/α_GW + ∑ᵢⱼ wᵢⱼ/2)`, `n = |ι|`.
 
-Known; SoS proof in [BS16, Lecture 2.1, Theorem 3] for graphs (unweighted, on `{0, 1}^n`), and
-for the semidefinite relaxation (the dual of these proofs) in [GW95, Lemma 3.4, Lemma 3.5 and
-Corollary 5.1]. -/
+Known; SoS proof in [BS16, Lecture 2.1, Theorem 3] for unweighted graphs, on `{0, 1}^n`, and for the
+semidefinite relaxation (the dual of these proofs) in [GW95, Lemma 3.4, Lemma 3.5 and Corollary
+5.1]. -/
 theorem goemans_williamson {w : Matrix ι ι ℝ} (hw : ∀ i j, 0 ≤ w i j) :
     Derives (cubeSystem ι) 2 0
       ((2 + 3 * (Fintype.card ι + 1)) * (maxCut w / goemansWilliamson + ∑ i, ∑ j, w i j / 2))
@@ -2542,9 +2559,9 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 `X (inr j)`), in degree `2` and size `(2 + 3 (m + n + 1)) (K max_{s, t} sᵀ A t + ∑ᵢⱼ |Aᵢⱼ|)`,
 `m = |ι|`, `n = |κ|`.
 
-Known; SoS proof in [BS16, Lecture 2.3, Theorem 3], with Krivine's constant in its proof, and for
-the semidefinite relaxation (the dual of these proofs) in [AN06, Lemma 5.2 and Theorem 5.3], after
-[Kri79]. -/
+Known; SoS proof in [BS16, Lecture 2.3, Theorem 3] (stated with an unspecified constant; its proof
+gives Krivine's), and for the semidefinite relaxation (the dual of these proofs) in [AN06, Lemma 5.2
+and Theorem 5.3], after [Kri79]. -/
 theorem grothendieck {κ : Type*} [Fintype κ] [DecidableEq κ] (A : Matrix ι κ ℝ) :
     Derives (cubeSystem (ι ⊕ κ)) 2 0
       ((2 + 3 * (Fintype.card ι + Fintype.card κ + 1)) *
@@ -2582,8 +2599,8 @@ open MvPolynomial Finset
 `T_ρ fᵢ(x) = ∑_S ρ^{|S|} f̂ᵢ(S) χ_S(x)`, `E_x[fᵢ²] = ∑_S f̂ᵢ(S)²` and `E_x` the average over the
 `2^n` points, `n = |ι|`: from no hypotheses, in degree `2s` and size `2 · 4^{sn}`.
 
-Known; SoS proofs in [OZ13, Theorem 4.4] (two functions) and, for any number of functions,
-[KOTZ16, Theorem 3.4]. -/
+Known; SoS proofs in [OZ13, Theorem 4.4] (two functions) and, for any number of functions, [KOTZ16,
+Theorem 3.4] (for `ρ ≥ 0`); here also `ρ < 0`. -/
 theorem hypercontractive {ι : Type*} [Fintype ι] [DecidableEq ι] (s : ℕ) {ρ : ℝ}
     (hρ : (2 * s - 1 : ℝ) * ρ ^ 2 ≤ 1) :
     Derives (∅ : System (Fin s × Finset ι)) (2 * s) 0 (2 * 4 ^ (s * Fintype.card ι))
@@ -2671,10 +2688,10 @@ values in `{-1, 0, 1}` on the hypercube `ι → Bool`, given by its truth table,
 `E[f²] = ∑_S f̂(S)²`, in degree `4` and size `6 (ε^{4β} + ε^{4β-1}) (1 + ε)⁴ 16^n / ε³`, `n = |ι|`.
 At `β = 1/4` it is `SoS.Derives.small_set_expansion`.
 
-Extends [OZ13, Theorem 5.1] (`ρ = 1/√3`, exponent `5/4`): every `ρ ≤ 9^{-β}`, with exponent
-`1 + β`. [BBHKSZ12, Theorem 6.11] (pseudo-expectations, under `f² ≤ f`, `ρ = 1 - γ`, exponent
-`1 + Ω(γ)`) also allows fractional `f`; for `f² = f` it follows from the statement here, with
-exponent `1 + β`. -/
+Extends [OZ13, Theorem 5.1] (`ρ = 1/√3`, exponent `5/4`): every `ρ ≤ 9^{-β}`, with exponent `1 + β`.
+[BBHKSZ12, Theorem 6.11] (pseudo-expectations, under `f² ≤ f`, `ρ = 1 - γ`, exponent `1 + Ω(γ)`)
+also allows fractional `f`; for `f² = f` it follows from the statement here, with exponent `1 + β`
+for `9^{-β} = 1 - γ`. -/
 theorem small_set_expansion_rpow {ρ β ε : ℝ} (hρ0 : 0 ≤ ρ) (hβ : 0 < β) (hβ4 : β ≤ 1 / 4)
     (hρ : ρ ≤ (9 : ℝ) ^ (-β)) (hε : 0 < ε) :
     Derives (Cube.ternarySystem : System (ι → Bool)) 4 0
@@ -2738,7 +2755,8 @@ open Finset MvPolynomial
 `f̂(∅)⁴ + ∑ᵢ f̂(i)⁴ ≥ 1 - 4 (1 - f̂(∅)² - ∑ᵢ f̂(i)²)` in degree `4` and size `64 · 8^{n+1}`,
 `n = |ι|`, with no hypotheses in any term of the proof.
 
-Extends [BMW26, Theorem 2.15] (constant `O(1)`): the constant `4`, also with the constant term. -/
+Extends [BMW26, Theorem 2.15] (a degree-`4` SoS proof of the sums over `|S| = 1`, with a constant
+`O(1)`): the constant `4`, and the sums over `|S| ≤ 1`. -/
 theorem Derives.fkn_const {ι : Type*} [Fintype ι] [DecidableEq ι] :
     Derives (cubeSystem (ι → Bool)) 4 0 (64 * 8 ^ (Fintype.card ι + 1))
       (Cube.coeff ∅ ^ 4 + ∑ i, Cube.coeff {i} ^ 4 -
@@ -2750,7 +2768,8 @@ open Cube in
 `∑ᵢ f̂(i)⁴ ≥ 1 - 4 (1 - ∑ᵢ f̂(i)²)` in degree `4` and size `64 · 8^n`, `n = |ι|`, with no
 hypotheses in any term of the proof.
 
-Extends [BMW26, Theorem 2.15] (constant `O(1)`): the constant `4`, also with the constant term. -/
+Extends [BMW26, Theorem 2.15] (a degree-`4` SoS proof of the sums over `|S| = 1`, with a constant
+`O(1)`): the constant `4`. -/
 theorem Derives.fkn {ι : Type*} [Fintype ι] [DecidableEq ι] :
     Derives (cubeSystem (ι → Bool)) 4 0 (64 * 8 ^ Fintype.card ι)
       (∑ i, Cube.coeff {i} ^ 4 - (1 - C 4 * (1 - ∑ i, Cube.coeff {i} ^ 2))) := by
@@ -2827,9 +2846,9 @@ hypotheses in each term of the proof, and size `2¹² (n + 1) 16ⁿ 64^{d₀} ((
 `d₁ = ⌈(2/(κ s₀)) log(64/(κ⁴ s₀³))⌉ + 1` (`SoS.MIS.lowDegree`), `c = 256 · 9^{d₁}/(κ s₀)³`
 (`SoS.MIS.influenceCoeff`) and `s₀ = √(1 - ρ²)`.
 
-Extends [DMN13, §1.2] (`ρ > 0`, one function of mean `1/2`, unspecified degree, stated without
-proof as a modification of [DMN13, Theorem 6.1] for `ρ < 0`): two functions of any means,
-explicit degree and constants; classical [MOO10, Theorem 4.4] (one function). -/
+Extends [DMN13, §1.2] (`ρ > 0`, one function of mean `1/2`, unspecified degree, stated without proof
+as a modification of [DMN13, Theorem 6.1] for `ρ < 0`): two functions of any means, explicit degree
+and constants. The classical statement, for one function, is [MOO10, Theorem 4.4]. -/
 theorem Derives.majority_is_stablest {ι : Type*} [Fintype ι] [DecidableEq ι] {ρ κ μ ν : ℝ}
     (hρ : ρ ∈ Set.Ioo 0 1) (hκ : κ ∈ Set.Ioc 0 1) (hμ : μ ∈ Set.Icc 0 1) (hν : ν ∈ Set.Icc 0 1) :
     Derives (MIS.system ι μ ν) (MIS.degree ρ κ) 8 (MIS.size (Fintype.card ι) ρ κ)
@@ -2878,8 +2897,9 @@ variable {Ω ι : Type*} [Fintype Ω] [DecidableEq Ω] [Fintype ι] [DecidableEq
 `Q_E = ‖f^{=E}‖₂²`: from no hypotheses, in degree `2` and size `n 5^n`, `n = |ι|`. At `k = 1` it
 is `Var[f] ≤ ∑ᵢ E[Varᵢ f]`.
 
-No SoS source found; classical, the Efron–Stein inequality ([ES81, Theorem 2], [Ste86, (2.1)]) at
-every level, see [ODo14, Proposition 8.23]. -/
+No SoS source found; classical: the bound on the variance is the Efron–Stein inequality [ES81,
+Theorem 2], [Ste86, (2.1)], and every level follows from the formula for the total influence in
+[ODo14, Proposition 8.23]. -/
 theorem efron_stein (P : FinProb Ω) (k : ℕ) :
     Derives (∅ : System (ι → Ω)) 2 0 (Fintype.card ι * 5 ^ Fintype.card ι)
       (P.totalInf - C (k : ℝ) * ∑ E with k ≤ E.card, P.esSq E) := by
@@ -2924,10 +2944,10 @@ with at most one hypothesis in each term of the proof and size
 `6s (5 + (2 (1 + 1/ω) ρ (1 + r))^q)^n`,
 `n = |ι|`.
 
-Extends [KLM26, Theorem 1.3] (every real exponent at least `2`, with an explicit range of `ρ`,
-not an SoS proof): an SoS proof for every even exponent at least `4`, from the globalness
-hypotheses; in SoS, [BM24, Theorem 3.17] proves expansion of pseudorandom functions on noisy
-Johnson graphs. -/
+Extends [KLM26, Theorem 1.3] (every real exponent at least `2`, not an SoS proof): an SoS proof for
+every even exponent at least `4`, with the globalness conditions as hypotheses of the proof, and for
+`r ≥ 1` a range of `ρ` larger by a factor of at least `4`. [BM24, Theorem 3.17] is an SoS proof of
+expansion for pseudorandom functions on noisy Johnson graphs. -/
 theorem global_hypercontractive (P : FinProb Ω) {s : ℕ} (hs : 2 ≤ s) {r ω ρ : ℝ} (hr : 0 ≤ r)
     (hω : 0 < ω) (hρ : 0 ≤ ρ)
     (hcond : (2 * s - 1) * (1 + ω) ^ (2 * s - 2) * ρ ^ 2 +
@@ -2968,7 +2988,7 @@ Hermite coefficients `a_{i,α} = X (i, α)`, `E_g[∏_i (U_ρ f_i)(g)²] ≤ ∏
 hypotheses, in degree `2s` and size `|A|^s + (D!)^s (1 + n s (2s + 1))^{sD}`, `n = |ι|`.
 
 Extends [KOTZ16, Theorem 3.4] (multilinear polynomials and `ρ ≥ 0`, for coordinates under moment
-conditions that Gaussians satisfy): any Hermite expansion, and `ρ < 0`. -/
+conditions that Gaussians satisfy): every polynomial, in its Hermite coefficients, and `ρ < 0`. -/
 theorem gaussian_hypercontractive (s : ℕ) {ρ : ℝ} (hρ : (2 * s - 1 : ℝ) * ρ ^ 2 ≤ 1)
     {A : Finset (ι →₀ ℕ)} {D : ℕ} (hA : ∀ α ∈ A, α.degree ≤ D) :
     Derives (∅ : System (Fin s × (ι →₀ ℕ))) (2 * s) 0
@@ -2991,8 +3011,8 @@ degrees at most `d_i`, `E_g[∏_i f_i(g)²] ≤ (2s - 1)^{d_1 + ⋯ + d_s} ∏_i
 `E_g[f_i²] = ∑_α a_{i,α}²`: from no hypotheses, in degree `2s` and size
 `2 (2s - 1)^{sD} (|A|^s + (D!)^s (1 + n s (2s + 1))^{sD})`, `D = d_1 + ⋯ + d_s`.
 
-Extends the Bonami corollary of [KOTZ16, Theorem 3.4] in [KOTZ16, §1] at Gaussian coordinates
-(one multilinear `f`): any number of functions, of any degrees, with any Hermite expansion. -/
+Extends [KOTZ16, Theorem 3.4] at Gaussian coordinates (multilinear polynomials; for one function,
+the Bonami corollary in [KOTZ16, §1]): every polynomial, in its Hermite coefficients. -/
 theorem gaussian_bonami (s : ℕ) (d : Fin s → ℕ) (A : Finset (ι →₀ ℕ)) :
     Derives (∅ : System (Fin s × (ι →₀ ℕ))) (2 * s) 0
       (2 * (2 * s - 1 : ℝ) ^ (s * ∑ i, d i) * ((A.card : ℝ) ^ s +
@@ -3019,8 +3039,8 @@ variable {ι : Type*} [Fintype ι]
 and size `1 + |A|^{2k+2l} (2^D D!)^{k+l} ((2(k + l)D - 1)!!)^{2n}`, `n = |ι|`.
 
 Extends [KOTZ16, Theorem 4.1] (on the cube, equal exponents and `ρ ≥ 0`): on Gaussian space, in
-Hermite coefficients, also for unequal exponents and negative `ρ`; classically [Bor82,
-Corollary 4.1]. -/
+Hermite coefficients, also for unequal exponents and negative `ρ`. The classical inequality is
+[Bor82, Corollary 4.1]. -/
 theorem gaussian_reverse_hypercontractive {k l : ℕ} (hk : 1 ≤ k) (hl : 1 ≤ l) {ρ : ℝ}
     (hρ : 4 * k * l * ρ ^ 2 ≤ (2 * k - 1 : ℝ) * (2 * l - 1)) {A : Finset (ι →₀ ℕ)} {D : ℕ}
     (hA : ∀ α ∈ A, α.degree ≤ D) :
@@ -3104,8 +3124,10 @@ moments `E[Xᵢ^k] = m i k`, vanishing odd moments and even moments at most Gaus
 indeterminates `aᵢ = X i`, from no hypotheses, in degree `2t` and size `(2t - 1)!! (∑ᵢ sᵢ²)^t`.
 
 Known; for Khintchine's inequality, SoS proofs in [KS17a, Lemma 5.9] and [HL18, Lemma A.7]
-(subgaussian coordinates, odd moments not required to vanish, constants of order `(Ct)^t`); here,
-for vanishing odd moments, the Gaussian constant `(2t - 1)!!`. -/
+(subgaussian coordinates, odd moments not required to vanish, the constant `(2t)^t` up to a power of
+the subgaussian constant), and for uniform signs in [OZ13, Theorem 7.1] (under `∑ᵢ aᵢ² ≤ 1`, in
+degree `4t`); here, for vanishing odd moments, the Gaussian constant `(2t - 1)!!`, from no
+hypotheses, in degree `2t`. -/
 theorem khintchine_of_moment_le {m : ι → ℕ → ℝ} {s : ι → ℝ} (t : ℕ)
     (hodd : ∀ i, ∀ k ≤ 2 * t, Odd k → m i k = 0) (hnonneg : ∀ i, ∀ k ≤ t, 0 ≤ m i (2 * k))
     (hle : ∀ i, ∀ k ≤ t, m i (2 * k) ≤ (2 * k - 1)‼ * s i ^ (2 * k)) :
@@ -3119,8 +3141,11 @@ theorem khintchine_of_moment_le {m : ι → ℕ → ℝ} {s : ι → ℝ} (t : �
 over the `2^n` points `x` of the hypercube `ι → Bool`, `n = |ι|`: from no hypotheses, in degree
 `2t` and size `(2t - 1)!! n^t`.
 
-Known; for uniform signs, SoS proof in [OZ13, Theorem 7.1] (for `2t ≥ 4`); here homogeneous, in
-half its degree. -/
+Known; for Khintchine's inequality, SoS proofs in [KS17a, Lemma 5.9] and [HL18, Lemma A.7]
+(subgaussian coordinates, odd moments not required to vanish, the constant `(2t)^t` up to a power of
+the subgaussian constant), and for uniform signs in [OZ13, Theorem 7.1] (under `∑ᵢ aᵢ² ≤ 1`, in
+degree `4t`); here, for vanishing odd moments, the Gaussian constant `(2t - 1)!!`, from no
+hypotheses, in degree `2t`. -/
 theorem khintchine (t : ℕ) :
     Derives (∅ : System ι) (2 * t) 0
       (((2 * t - 1).doubleFactorial : ℝ) * (Fintype.card ι : ℝ) ^ t)
@@ -3194,8 +3219,10 @@ For `f_j` of degree at most `d_j` and `c ≥ 1` it gives
 `E[∏_j f_j²] ≤ c^{d_1 + ⋯ + d_s} ∏_j ∑_S f̂_{j,S}²`, and `f̂_{j,S} ↦ ρ^{|S|} f̂_{j,S}` with
 `c ρ² ≤ 1` gives `E[∏_j (T_ρ f_j)²] ≤ ∏_j ∑_S f̂_{j,S}²`.
 
-Known; SoS proof in [KOTZ16, Theorem 3.4] (vanishing odd moments, variance `1` and a bound on each
-even moment); here only `𝔼 Xᵢ = 0` and the bound on the top moment, with the constant doubled. -/
+No SoS source found; [KOTZ16, Theorem 3.4] (vanishing odd moments, variance `1` and a bound on each
+even moment) proves a sharper constant and shows that its conditions cannot be relaxed for that
+constant; here only `𝔼 Xᵢ = 0` and the bound on the top moment, at the cost of a factor `2` in the
+constant. -/
 theorem bonami_indep {L : ℝ} (hone : ∀ i, m i 0 = 1) (hmean : ∀ i, m i 1 = 0)
     (hpos : ∀ i, IsPosMoment (m i) s) (hle : ∀ i, m i (2 * s) ≤ L ^ (2 * s)) :
     Derives (∅ : System (Fin s × Finset ι)) (2 * s) 0
@@ -3242,10 +3269,10 @@ multilinear `f(x) = ∑_{|S| ≤ d} f̂_S ∏_{i ∈ S} xᵢ`, `d ≥ 1`, with i
 hypotheses, in degree `2t` and size `n K^t (α (θ + θ⁻¹) + β) + K^{2t} (P_X + P_Y)`, with
 `n = |ι|`, `K = ∑_{k ≤ d} C(n, k)` and `P_X = ∏ᵢ ∑_{k ≤ t} mX i (2k)`, `P_Y` alike.
 
-Extends the lower bound of [OZ13, Theorem 7.1] (linear forms, signs against Gaussians, under `∑ᵢ
-aᵢ² ≤ 1`, with error `∑ᵢ aᵢ⁴` times a factor depending on the moment, in degree `4t`): degree
-`d`, product laws with matching low moments, explicit constants, from no hypotheses, in degree
-`2t`; an SoS form, for moments, of the invariance principle [MOO10, Theorem 3.18]. -/
+Extends the lower bound of [OZ13, Theorem 7.1] (linear forms, signs against Gaussians, under `∑ᵢ aᵢ²
+≤ 1`, with error `∑ᵢ aᵢ⁴` times a factor depending on the moment, in degree `4t`): degree `d`,
+product laws with matching low moments, explicit constants, from no hypotheses, in degree `2t`. It
+is an SoS form, for moments, of the invariance principle [MOO10, Theorem 3.18]. -/
 theorem moment_invariance [DecidableEq ι] {mX mY : ι → ℕ → ℝ} {Γ : ℕ → ℝ} {t d : ℕ} {L θ : ℝ}
     (hX0 : ∀ i, mX i 0 = 1) (hX1 : ∀ i, mX i 1 = 0) (hX2 : ∀ i, mX i 2 = 1)
     (hY0 : ∀ i, mY i 0 = 1) (hY1 : ∀ i, mY i 1 = 0) (hY2 : ∀ i, mY i 2 = 1)
@@ -3280,10 +3307,10 @@ theorem moment_invariance [DecidableEq ι] {mX mY : ι → ℕ → ℝ} {Γ : �
 hypotheses, in degree `2t` and size `n K^t β + K^{2t} (P_X + P_Y)`; the discrepancies need only
 `|mY i r - mX i r| ≤ Γᵣ` for `4 ≤ r ≤ 2t`.
 
-Extends the lower bound of [OZ13, Theorem 7.1] (linear forms, signs against Gaussians, under `∑ᵢ
-aᵢ² ≤ 1`, with error `∑ᵢ aᵢ⁴` times a factor depending on the moment, in degree `4t`): degree
-`d`, product laws with matching low moments, explicit constants, from no hypotheses, in degree
-`2t`; an SoS form, for moments, of the invariance principle [MOO10, Theorem 3.18]. -/
+Extends the lower bound of [OZ13, Theorem 7.1] (linear forms, signs against Gaussians, under `∑ᵢ aᵢ²
+≤ 1`, with error `∑ᵢ aᵢ⁴` times a factor depending on the moment, in degree `4t`): degree `d`,
+product laws with matching low moments, explicit constants, from no hypotheses, in degree `2t`. It
+is an SoS form, for moments, of the invariance principle [MOO10, Theorem 3.18]. -/
 theorem moment_invariance_of_third_moment_eq [DecidableEq ι] {mX mY : ι → ℕ → ℝ} {Γ : ℕ → ℝ}
     {t d : ℕ} {L : ℝ} (hX0 : ∀ i, mX i 0 = 1) (hX1 : ∀ i, mX i 1 = 0) (hX2 : ∀ i, mX i 2 = 1)
     (hY0 : ∀ i, mY i 0 = 1) (hY1 : ∀ i, mY i 1 = 0) (hY2 : ∀ i, mY i 2 = 1)
@@ -3314,10 +3341,10 @@ multilinear `f(x) = ∑_{|S| ≤ d} f̂_S ∏_{i ∈ S} xᵢ`, `d ≥ 1`, with i
 degree `2t` and size `n K^t C_{t,d} + K^{2t} ((t + 1)^n + (∑_{k ≤ t} (2k - 1)!!)^n)`, with
 `n = |ι|` and `K = ∑_{k ≤ d} C(n, k)`.
 
-Extends the lower bound of [OZ13, Theorem 7.1] (linear forms, signs against Gaussians, under `∑ᵢ
-aᵢ² ≤ 1`, with error `∑ᵢ aᵢ⁴` times a factor depending on the moment, in degree `4t`): degree
-`d`, product laws with matching low moments, explicit constants, from no hypotheses, in degree
-`2t`; an SoS form, for moments, of the invariance principle [MOO10, Theorem 3.18]. -/
+Extends the lower bound of [OZ13, Theorem 7.1] (linear forms, signs against Gaussians, under `∑ᵢ aᵢ²
+≤ 1`, with error `∑ᵢ aᵢ⁴` times a factor depending on the moment, in degree `4t`): degree `d`,
+product laws with matching low moments, explicit constants, from no hypotheses, in degree `2t`. It
+is an SoS form, for moments, of the invariance principle [MOO10, Theorem 3.18]. -/
 theorem moment_invariance_sign_gaussian [DecidableEq ι] {t d : ℕ} (ht : 2 ≤ t) (hd : 1 ≤ d) :
     Derives (∅ : System (Finset ι)) (2 * t) 0
       (Fintype.card ι * (∑ k ∈ range (d + 1), ((Fintype.card ι).choose k : ℝ)) ^ t *
@@ -3345,10 +3372,10 @@ over the `2^n` points, `N = ∑_{|S| ≤ d} f̂_S²`, `Infᵢ[f] = ∑_{S ∋ i}
 `SoS.Derives.moment_invariance_sign_gaussian`: from no hypotheses, in degree `2t` and the same
 size. At `t = 2`, `C_{2,d} = 2 · 9^{d-1}`.
 
-Extends the lower bound of [OZ13, Theorem 7.1] (linear forms, signs against Gaussians, under `∑ᵢ
-aᵢ² ≤ 1`, with error `∑ᵢ aᵢ⁴` times a factor depending on the moment, in degree `4t`): degree
-`d`, product laws with matching low moments, explicit constants, from no hypotheses, in degree
-`2t`; an SoS form, for moments, of the invariance principle [MOO10, Theorem 3.18]. -/
+Extends the lower bound of [OZ13, Theorem 7.1] (linear forms, signs against Gaussians, under `∑ᵢ aᵢ²
+≤ 1`, with error `∑ᵢ aᵢ⁴` times a factor depending on the moment, in degree `4t`): degree `d`,
+product laws with matching low moments, explicit constants, from no hypotheses, in degree `2t`. It
+is an SoS form, for moments, of the invariance principle [MOO10, Theorem 3.18]. -/
 theorem moment_invariance_cube_gaussian [DecidableEq ι] {t d : ℕ} (ht : 2 ≤ t) (hd : 1 ≤ d) :
     Derives (∅ : System (Finset ι)) (2 * t) 0
       (Fintype.card ι * (∑ k ∈ range (d + 1), ((Fintype.card ι).choose k : ℝ)) ^ t *
@@ -3382,10 +3409,10 @@ same multilinear polynomial `f(g) = ∑_{|S| ≤ d} f̂_S ∏_{i ∈ S} g_i` on 
 hypotheses, in degree `4` and size
 `(2n + 2) 48ⁿ + 4n 81^{d-1} (4ⁿ + ((2(d - 1))!)² (1 + 10n)^{4(d-1)})`.
 
-Extends the lower bound of [OZ13, Theorem 7.1] for the fourth moment (linear forms, signs against
-Gaussians, under `∑ᵢ aᵢ² ≤ 1`, in degree `8`): degree `d`, the error `2 · 9^{d-1} ∑ᵢ Infᵢ²`, from
-no hypotheses, in degree `4`. [BBHKSZ12, Theorem 6.2] is a fourth-moment invariance for a
-different, dependent ensemble. -/
+Extends, for the fourth moment, the lower bound of [OZ13, Theorem 7.1] (linear forms, signs against
+Gaussians, in degree `8`): degree `d`, the error `2 · 9^{d-1} ∑ᵢ Infᵢ²`, from no hypotheses, in
+degree `4`. [BBHKSZ12, Theorem 6.2] is a fourth-moment invariance for a different, dependent
+ensemble. -/
 theorem fourth_moment_invariance {ι : Type*} [Fintype ι] [DecidableEq ι] (d : ℕ) :
     Derives (∅ : System (Finset ι)) 4 0
       ((2 * Fintype.card ι + 2) * 48 ^ Fintype.card ι + 4 * Fintype.card ι * 81 ^ (d - 1) *
@@ -3446,8 +3473,8 @@ indeterminates `aᵢ = X i`, from no hypotheses, in degree `2t` and size
 `∏_{j=1}^t (1 + j²) c^t (n^t + n^{2t})`, `n = |ι|`.
 
 Extends, for the second bound, the population statement of [KS17b, Theorem 4.1] (an unspecified
-`Cₜ`, the Poincaré inequality for all functions): the constant `∏ⱼ (1 + j²)`, the Poincaré
-inequality for polynomials of degree at most `t`. -/
+`Cₜ`, assuming the Poincaré inequality for all functions): the constant `∏ⱼ (1 + j²)`, assuming it
+only for polynomials of degree at most `t`. -/
 theorem moment_le_of_poincare {M : (ι →₀ ℕ) → ℝ} {c : ℝ} (t : ℕ) (hone : M 0 = 1)
     (hcenter : ∀ i, M (Finsupp.single i 1) = 0)
     (hpos : ∀ p : MvPolynomial ι ℝ, p.totalDegree ≤ t → 0 ≤ momentExpect M (p ^ 2))
@@ -3506,8 +3533,9 @@ measure `μ` on `ℝ^ι` with `e^{⟨h, x⟩}` integrable and `∫ e^{⟨h, x⟩
 real `h`, `E_μ ⟨a, x⟩^{2t} ≤ K ‖a‖^{2t}` with `K = (384 σ)^{2t} (2t - 1)!!` for indeterminates
 `aᵢ = X i`, from no hypotheses, in degree `2t` and size `K (n^t + n^{2t})`, `n = |ι|`.
 
-Extends [DHPT25, Theorem 1.6] (with an unspecified constant): the explicit constants `384` and
-`3072`, and for the second form moments only up to the order `2 max(⌈n/2⌉, 4t)`. -/
+Extends [DHPT25, Theorem 1.6] (an unspecified constant, assuming moment bounds of every order): the
+explicit constants `384` and `3072`, and for the second form moments only up to the order `2
+max(⌈n/2⌉, 4t)`. -/
 theorem moment_le_of_mgf_le (μ : Measure (ι → ℝ)) [IsProbabilityMeasure μ] (σ : ℝ) (t : ℕ)
     (hint : ∀ h : ι → ℝ, Integrable (fun x ↦ Real.exp (∑ i, h i * x i)) μ)
     (hmgf : ∀ h : ι → ℝ,
@@ -3525,8 +3553,9 @@ theorem moment_le_of_mgf_le (μ : Measure (ι → ℝ)) [IsProbabilityMeasure μ
 indeterminates `aᵢ = X i`, from no hypotheses, in degree `2t` and size
 `(2t)^t s^{2t} (3072^{2t} n^t + n^{2t})`.
 
-Extends [DHPT25, Theorem 1.6] (with an unspecified constant): the explicit constants `384` and
-`3072`, and for the second form moments only up to the order `2 max(⌈n/2⌉, 4t)`. -/
+Extends [DHPT25, Theorem 1.6] (an unspecified constant, assuming moment bounds of every order): the
+explicit constants `384` and `3072`, and for the second form moments only up to the order `2
+max(⌈n/2⌉, 4t)`. -/
 theorem moment_le_of_subgaussian (μ : Measure (ι → ℝ)) [IsProbabilityMeasure μ] (s : ℝ) (t : ℕ)
     (hint : Integrable (fun x ↦ (∑ i, x i ^ 2) ^ max ((Fintype.card ι + 1) / 2) (4 * t)) μ)
     (hsub : ∀ j ≤ max ((Fintype.card ι + 1) / 2) (4 * t), ∀ v : ι → ℝ,
@@ -3586,11 +3615,12 @@ the box majorant rescaled to `u = √(2^27 σ² log (112/δ))`, `m ≥ 2^26 σ²
 `2m + 10k + 2`, with size
 `(m + 5k + 2) (n + 1)^{m+5k+1} ((288 max(L, 1/√(2π)) + 2) δ + ‖q‖₁ E(1 + ‖X‖²)^m)`, `n = |ι|`.
 
-Known; SoS proofs in [KKK19, Lemma 5.7] (Boolean directions, identically distributed coordinates
+No SoS source found; [KKK19, Lemma 5.7] (Boolean directions, identically distributed coordinates
 with light tails, degree `O(δ⁻² log²(1/δ))`) and [BKRTV24, Theorem 3.1] (another formulation, for a
-larger class including non-product laws, degree growing with the dimension), neither needing a
-density or Poincaré bound; here all unit directions, in degree polynomial in `1/δ` and independent
-of the dimension. -/
+larger class including non-product laws, degree growing with the dimension) are SoS proofs that need
+no density or Poincaré bound, and [Tie26, Theorem 1.2] covers the products of log-concave laws, in
+degree `exp(O(1/δ))` through the KLS theorem; here all unit directions, in degree polynomial in
+`1/δ` and independent of the dimension, also for coordinates that are not log-concave. -/
 theorem anti_concentration_of_poincare_pi_of_mgf_le {σ : ℝ}
     (hL : ∀ i, ν i ≤ ENNReal.ofReal L • volume) (hvar : ∀ i, ∫ x, x ^ 2 ∂ν i = 1)
     (hpoinc : ∀ i, ∀ g : Polynomial ℝ, g.natDegree + 1 ≤ m →
@@ -3617,11 +3647,9 @@ theorem anti_concentration_of_poincare_pi_of_mgf_le {σ : ℝ}
 `{‖v‖² = 1} ⊢ E q(⟨ω, v⟩) ≤ (288/√(2π) + 2) δ`, in degree `2m + 10k + 2`, with size
 `(m + 5k + 2) (n + 1)^{m+5k+1} ((288/√(2π) + 2) δ + ‖q‖₁ E(1 + ‖ω‖²)^m)`, `n = |ι|`.
 
-Known; SoS proofs in [KKK19, Lemma 5.7] (Boolean directions, identically distributed coordinates
-with light tails, degree `O(δ⁻² log²(1/δ))`) and [BKRTV24, Theorem 3.1] (another formulation, for a
-larger class including non-product laws, degree growing with the dimension), neither needing a
-density or Poincaré bound; here all unit directions, in degree polynomial in `1/δ` and independent
-of the dimension. -/
+Known; for the uniform distribution on a cube, a case of [Tie26, Theorem 1.2] (isotropic log-concave
+laws, in degree `exp(O(1/δ))` with unspecified constants), which uses the KLS theorem; here without
+it, in degree polynomial in `1/δ` and with explicit constants. -/
 theorem anti_concentration_uniform (hδ : 0 < δ) (hδ1 : δ ≤ 1)
     (hm : 2 ^ 26 * Real.log (112 / δ) / δ ^ 2 ≤ m) (hk : 2 ^ 31 * (3 / 2) ^ 2 / δ ^ 12 ≤ k) :
     Derives (System.eqs {∑ i, X i ^ 2 - 1} : System ι) (2 * m + 10 * k + 2) 0
@@ -3739,8 +3767,8 @@ log-concave law `μ = p dx` on `ℝ^ι` with curvature `κ > 0` (`p e^{κ ‖·�
 `u = √(2^27 log (112/δ)/κ)`, in degree `2m + 10k + 2`, with size
 `(m + 5k + 2) (n + 1)^{m+5k+1} ((18 √2 + 2) δ + ‖q‖₁ E(1 + ‖X‖²)^m)`, `n = |ι|`.
 
-Known; SoS proof in [Tie26, Theorem 1.2], in degree `O(κ⁻¹δ⁻² + δ⁻³⁰)`; here degree
-`O(κ⁻¹δ⁻² log(1/δ) + κ⁻⁴δ⁻²⁴)`, with explicit constants. -/
+Known; SoS proof in [Tie26, Theorem 1.2], in degree `O(κ⁻¹δ⁻² + δ⁻³⁰)`; here with explicit
+constants, in the incomparable degree `O(κ⁻¹δ⁻² log(1/δ) + κ⁻⁴δ⁻²⁴)`. -/
 theorem strongly_log_concave_anti_concentration
     {μ : Measure (EuclideanSpace ℝ ι)} {p : EuclideanSpace ℝ ι → ℝ} {κ : ℝ}
     (hμ : IsStronglyLogConcaveLaw μ p κ) (hκ : 0 < κ) (hiso : IsIsotropic μ) {δ : ℝ}
@@ -3799,7 +3827,7 @@ open Matrix in
 (such as the least eigenvalue of `A`), `n = |V|`: in degree `2` and size
 `n (-λ)/(d - λ) + 5 n + 2 n (3d - 2λ)/(-λ)`.
 
-Known; for Hoffman's ratio bound, which also bounds `ϑ(G)` [Hae21, Theorem 1 and §3], the theta
+Known; for Hoffman's ratio bound, which is at least `ϑ(G)` [Hae21, Theorem 1 and §3], the theta
 bound gives a degree-`2` proof; here an explicit one. -/
 theorem hoffman (G : SimpleGraph V) [DecidableRel G.Adj] {d : ℕ} (hG : G.IsRegularOfDegree d)
     {lam : ℝ} (hlam : lam < 0) (hA : (G.adjMatrix ℝ - lam • 1).PosSemidef) :
@@ -3823,9 +3851,9 @@ and size
 `(2D + 2)(1 + 8^n) ‖g‖₁`, `n = |V|`.
 
 Extends [GPT10, §3.1] (a linear `g` nonnegative on the independent sets is a sum of squares of
-polynomials of degree at most `α(G)` modulo the ideal of the system) and [Lau03, Proposition 21]
-(the Lasserre hierarchy reaches the stable set polytope in degree `2α`): every `g`, with every term
-of degree at most `D`. -/
+polynomials of degree at most `α(G)` modulo the ideal of the system, with no bound on the degree of
+the ideal part) and [Lau03, Proposition 21] (the Lasserre hierarchy reaches the stable set polytope
+in degree `2α`): every `g`, with every term of the proof of degree at most `D`. -/
 theorem independent_set_complete (G : SimpleGraph V) {g : MvPolynomial V ℝ}
     (hg : ∀ T : Finset V, G.IsIndepSet (T : Set V) →
       0 ≤ eval (fun i ↦ if i ∈ T then (1 : ℝ) else 0) g) :
@@ -3839,9 +3867,9 @@ omit [DecidableEq V] in
 `α = α(G)`, in degree `D = 2⌊α/2⌋ + 2`, with no hypotheses in any term of the proof and size
 `2^{D+1} (α + n + 1)^D`, `n = |V|`.
 
-Extends the degree `2α` of [GPT10, §3.1] and [Lau03, Proposition 21] for `∑ᵢ wᵢ ≤ α`: degree
-`2⌊α/2⌋ + 2`, through a univariate sum of squares in `α - ∑ᵢ wᵢ`, which takes only integer values
-in `[0, α]` on the independent sets. -/
+Extends, for `∑ᵢ wᵢ ≤ α`, the degree `2α` of [GPT10, §3.1] and [Lau03, Proposition 21]: degree
+`2⌊α/2⌋ + 2`, through a univariate sum of squares in `α - ∑ᵢ wᵢ`, which takes only integer values in
+`[0, α]` on the independent sets. -/
 theorem sum_le_indepNum (G : SimpleGraph V) :
     Derives (indepSetSystem G) (2 * (G.indepNum / 2) + 2) 0
       (2 ^ (2 * (G.indepNum / 2) + 3) *
@@ -3888,11 +3916,11 @@ in degree `4`, with at most one hypothesis in each term of the proof, and size
 `P (|λ| + g + (5 (ε + m)⁴ + |K| P)/ε³)`, `P = ∑_v p_v`, `g = ∑_{v,w} |G_{vw}|`,
 `m = ∑_{v,w} |M_{vw}|`.
 
-Extends the first part of [BBKSS21, Lemma 4.3] (a Laplacian `L` with the projection onto its
-eigenvectors with eigenvalue at most `λ`, Boolean `f`, `⟨f, Lf⟩ ≥ (λ/2) 𝔼 f` when `𝔼 f ≤
-λ⁴/(16K)`, which follows with `ε = λ/2`): any two matrices with the spectral bound, `f³ = f`,
-every `ε > 0`. [BBHKSZ12, Lemma 6.7] is a pseudo-expectation form for noise graphs, under `f² ≤
-f`. -/
+Extends the first part of [BBKSS21, Lemma 4.3] (for a Laplacian `L`, the projection onto its
+eigenvectors with eigenvalue at most `λ`, and Boolean `f`: `⟨f, Lf⟩ ≥ (λ/2) 𝔼 f` when `𝔼 f ≤
+λ⁴/(16K)`), which follows from the case `ε = λ/2`: any two matrices with the spectral bound, `f³ =
+f`, and every `ε > 0`. [BBHKSZ12, Lemma 6.7] is a pseudo-expectation form for noise graphs, under
+`f² ≤ f`. -/
 theorem small_set_expansion_of_hypercontractive {p : V → ℝ} (hp : ∀ v, 0 ≤ p v)
     {G M : Matrix V V ℝ} {lam : ℝ}
     (hGM : ∀ y : V → ℝ, ∑ v, p v * y v * ∑ w, G v w * y w ≤

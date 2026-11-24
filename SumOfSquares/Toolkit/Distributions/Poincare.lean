@@ -275,8 +275,8 @@ indeterminates `aᵢ = X i`, from no hypotheses, in degree `2t` and size
 `∏_{j=1}^t (1 + j²) c^t (n^t + n^{2t})`, `n = |ι|`.
 
 Extends, for the second bound, the population statement of [KS17b, Theorem 4.1] (an unspecified
-`Cₜ`, the Poincaré inequality for all functions): the constant `∏ⱼ (1 + j²)`, the Poincaré
-inequality for polynomials of degree at most `t`. -/
+`Cₜ`, assuming the Poincaré inequality for all functions): the constant `∏ⱼ (1 + j²)`, assuming it
+only for polynomials of degree at most `t`. -/
 theorem moment_le_of_poincare {M : (ι →₀ ℕ) → ℝ} {c : ℝ} (t : ℕ) (hone : M 0 = 1)
     (hcenter : ∀ i, M (Finsupp.single i 1) = 0)
     (hpos : ∀ p : MvPolynomial ι ℝ, p.totalDegree ≤ t → 0 ≤ momentExpect M (p ^ 2))
