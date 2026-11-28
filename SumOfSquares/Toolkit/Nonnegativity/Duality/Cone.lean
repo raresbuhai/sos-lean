@@ -6,7 +6,7 @@ public import Mathlib.Analysis.LocallyConvex.Separation
 /-!
 # Conic duality with a margin
 
-Let `E = ℝ^J` for a finite `J`, `u : κ → κ → E` for a finite `κ`, `W ⊆ E` a subspace and
+Let `E = ℝ^J` for a finite `J`, `u : κ → κ → E` for a finite `κ`, `W ⊆ E` a subspace, and
 `C = {∑_{a,c} Y_{ac} u_{ac} + w : Y ⪰ 0, w ∈ W}` the convex cone of the positive semidefinite
 combinations of the `u_{ac}`, up to `W`.
 
@@ -23,7 +23,7 @@ combinations of the `u_{ac}`, up to `W`.
 `C` agrees with its part with `tr Y ≤ (ℓ₀(c) + 1) / τ`: the image of a compact set of `Y` plus the
 closed subspace `W`, which is closed; hence `C` is closed. If `g ∉ C`, the separation theorem for
 a point and a closed convex set (`geometric_hahn_banach_point_closed`) gives `ℓ` with
-`ℓ(g) < s < ℓ(C)`; as `C` is a cone containing `W`, `ℓ ≥ 0` on `C`, `ℓ = 0` on `W` and
+`ℓ(g) < s < ℓ(C)`; as `C` is a cone containing `W`, `ℓ ≥ 0` on `C`, `ℓ = 0` on `W`, and
 `ℓ(g) < 0`, against the hypothesis.
 -/
 
@@ -165,7 +165,7 @@ private theorem isClosed_cone {J : Type*} [Finite J] {u : κ → κ → J → �
   refine isClosed_of_closure_subset fun y hy ↦ ?_
   set D := combination u '' (psdKernels κ ∩ {K | ∑ a, K a a ≤ (ℓ₀ y + 1) / τ}) +
     (W : Set (J → ℝ))
-  have hD : IsClosed D := W.closed_of_finiteDimensional.add_left_of_isCompact
+  have hD : IsClosed D := W.isClosed_of_finiteDimensional.add_left_of_isCompact
     ((isCompact_psdKernels_inter _).image (LinearMap.continuous_of_finiteDimensional _))
   have hsub : {z | ℓ₀ z < ℓ₀ y + 1} ∩ C ⊆ D := by
     rintro _ ⟨hz, _, ⟨K, hK, rfl⟩, w, hw, rfl⟩

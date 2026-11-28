@@ -166,7 +166,7 @@ private theorem natCast_smul_expect {h : MvPolynomial ι (MvPolynomial ι ℝ)} 
       simp only [Gaussian.expect_X_mul]
     have hl := isHomogeneous_lap hh
     rw [show 2 * (m + 1) - 2 = 2 * m by lia] at hl
-    rw [show (lap ^ (m + 1)) h = (lap ^ m) (lap h) by rw [pow_succ, Module.End.mul_apply],
+    rw [show (lap ^ (m + 1)) h = (lap ^ m) (lap h) by rw [pow_succ, mul_apply_eq_comp],
       ← ih hl, ← hlap, smul_smul, Nat.factorial_succ]
     congr 1
     push_cast

@@ -12,9 +12,9 @@ of a finite type `σ` with `n` elements (the system `SoS.ballSystem σ`).
 
 * **Powers of a bound** (`SoS.Derives.one_sub_pow_of_mem`): `{1 - p ≥ 0} ⊢ 1 - p^m ≥ 0` for a sum
   of squares `p` of degree at most `e` with `‖p‖₁ ≤ b`, in degree `m e`, with at most one
-  hypothesis in each term of the proof and size `(1 + b)^m`: `1 - p^m = (∑_{i < m} pⁱ) (1 - p)`.
+  hypothesis in each term of the proof, and size `(1 + b)^m`: `1 - p^m = (∑_{i < m} pⁱ) (1 - p)`.
 * **Powers of the ball** (`SoS.Derives.ball_pow`): `1 - ‖x‖^{2m} ≥ 0`, in degree `2m`, with at
-  most one hypothesis in each term of the proof and size `(n + 1)^m`.
+  most one hypothesis in each term of the proof, and size `(n + 1)^m`.
 * **Dehomogenization** (`SoS.Derives.dehomogenize`): if `A` contains the ball constraint and
   `A ⊢ e ‖x‖^{2m} - g ≥ 0` in degree `k`, with at most `q` hypotheses in each term of the proof, and
   `e ≥ 0`, then `A ⊢ e - g ≥ 0` in degree `max k (2m)`, with at most `max q 1` hypotheses in each
@@ -31,7 +31,7 @@ of a finite type `σ` with `n` elements (the system `SoS.ballSystem σ`).
 * **The Bombieri bound on the ball** (`SoS.Derives.le_sum_bombieriNorm`,
   `SoS.Derives.neg_sum_bombieriNorm_le`): `-B ≤ p ≤ B` with `B = ∑_{k ≤ 2D} [p_k]` over the
   homogeneous components `p_k` of `p`, for every `p` of degree at most `2D`, in degree `2D`, with
-  at most one hypothesis in each term of the proof and size `2 B (n + 1)^D + ‖p‖₁`.
+  at most one hypothesis in each term of the proof, and size `2 B (n + 1)^D + ‖p‖₁`.
 * **The ℓ₁ norm**: as `[p] ≤ ‖p‖₁` and `B ≤ ‖p‖₁`
   (`SoS.sum_bombieriNorm_homogeneousComponent_le_coeffNorm1`), the bounds also hold with `‖p‖₁`.
 
@@ -39,7 +39,7 @@ The Bombieri bounds come from a quadratic form in the monomials. Each `α` with 
 multidegree of exactly `multinomial(α)` tuples `t ∈ σ^k` (compare the coefficients of
 `(∑ᵢ xᵢ)^k = ∑_t ∏ⱼ x_{tⱼ}`). So with `x^I = ∏ⱼ x_{Iⱼ}` for `I ∈ σ^a`, `J ∈ σ^b` and
 `K_{IJ} = c_α / multinomial(α)` for `α = deg I + deg J`: `p = ∑_{I,J} K_{IJ} x^I x^J`,
-`∑_{I,J} K_{IJ}² = [p]²` and `∑_{I,J} |K_{IJ}| = ‖p‖₁`. By Cauchy–Schwarz,
+`∑_{I,J} K_{IJ}² = [p]²`, and `∑_{I,J} |K_{IJ}| = ‖p‖₁`. By Cauchy–Schwarz,
 `2 uᵀ K w ≤ [p] (‖u‖² + ‖w‖²)`, so `[p] I - [[0, K], [Kᵀ, 0]]` is positive semidefinite, and
 `SoS.Derives.quad_form_le` with `u_I = x^I`, `w_J = x^J` gives the bound for forms, since
 `∑_I (x^I)² = ‖x‖^{2a}`. On the ball, apply it to each `p_k` with `a = ⌊k/2⌋`, `b = ⌈k/2⌉`, and
@@ -88,7 +88,7 @@ namespace Derives
 
 omit [Fintype σ] in
 /-- **Powers of a bound**: `{1 - p ≥ 0} ⊢ 1 - p^m ≥ 0` for a sum of squares `p` with
-`deg p ≤ e` and `‖p‖₁ ≤ b`, in degree `m e`, with at most one hypothesis in each term of the proof
+`deg p ≤ e` and `‖p‖₁ ≤ b`, in degree `m e`, with at most one hypothesis in each term of the proof,
 and size
 `(1 + b)^m`.
 
@@ -119,7 +119,7 @@ theorem one_sub_pow_of_mem {A : System σ} {p : MvPolynomial σ ℝ} (hp : IsSum
       (geom_sum_mul_le hb m)
 
 /-- **Powers of the ball**: `{1 - ‖x‖² ≥ 0} ⊢ 1 - ‖x‖^{2m} ≥ 0`, in degree `2m`, with at most one
-hypothesis in each term of the proof and size `(n + 1)^m`.
+hypothesis in each term of the proof, and size `(n + 1)^m`.
 
 No SoS source found; one minus a power of a polynomial is one minus the polynomial times a sum of
 its powers. -/
@@ -131,8 +131,8 @@ theorem ball_pow (m : ℕ) :
   rwa [mul_comm m 2, add_comm (1 : ℝ)] at this
 
 /-- **Dehomogenization**: if `A` contains the ball constraint and `A ⊢ e ‖x‖^{2m} - g ≥ 0` in
-degree `k`, with at most `q` hypotheses in each term of the proof and size `Z`, and `e ≥ 0`, then
-`A ⊢ e - g ≥ 0` in degree `max k (2m)`, with at most `max q 1` hypotheses in each term of the proof
+degree `k`, with at most `q` hypotheses in each term of the proof, and size `Z`, and `e ≥ 0`, then
+`A ⊢ e - g ≥ 0` in degree `max k (2m)`, with at most `max q 1` hypotheses in each term of the proof,
 and size
 `Z + e (n + 1)^m`. -/
 theorem dehomogenize {A : System σ} (hA : (1 - ∑ i, X i ^ 2 : MvPolynomial σ ℝ) ∈ A.ineq)
@@ -439,7 +439,7 @@ private theorem bombieriNorm_sub_of_isHomogeneous {q : MvPolynomial σ ℝ} {k D
 
 /-- **The Bombieri bound on the ball**: `{1 - ‖x‖² ≥ 0} ⊢ p ≤ ∑_k [p_k]` for `p` of degree at most
 `2D`, with `p_k` its homogeneous components and `[·]` the Bombieri norm (`SoS.bombieriNorm`), in
-degree `2D`, with at most one hypothesis in each term of the proof and size
+degree `2D`, with at most one hypothesis in each term of the proof, and size
 `2 (∑_k [p_k]) (n + 1)^D + ‖p‖₁`,
 `n = |σ|`.
 
@@ -459,8 +459,8 @@ theorem le_sum_bombieriNorm (p : MvPolynomial σ ℝ) {D : ℕ} (hp : p.totalDeg
 
 /-- **The Bombieri lower bound on the ball**: `{1 - ‖x‖² ≥ 0} ⊢ p ≥ -∑_k [p_k]` for `p` of degree
 at most `2D`, with `p_k` its homogeneous components and `[·]` the Bombieri norm
-(`SoS.bombieriNorm`), in degree `2D`, with at most one hypothesis in each term of the proof and size
-`2 (∑_k [p_k]) (n + 1)^D + ‖p‖₁`, `n = |σ|`.
+(`SoS.bombieriNorm`), in degree `2D`, with at most one hypothesis in each term of the proof, and
+size `2 (∑_k [p_k]) (n + 1)^D + ‖p‖₁`, `n = |σ|`.
 
 Extends [HL18, Fact A.3] (for forms, the first bound with `‖p‖₂` in place of `[p]/2`): the factor
 `[p]/2 ≤ ‖p‖₂/2`, and the bound `-B ≤ p ≤ B` for every polynomial on the ball. -/

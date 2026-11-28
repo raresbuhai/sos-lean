@@ -13,13 +13,13 @@ every `c ∈ ℕ`.
 
 * **Muirhead's inequality** (`SoS.Derives.muirhead`): if `α` majorizes `β`, then
   `{xᵢ ≥ 0} ⊢ [β] ≤ [α]`, in degree `d = ∑ᵢ αᵢ`, with at most `min(n, d - 2)` hypotheses in each
-  term of the proof and size `n! (∑ᵢ αᵢ² - ∑ᵢ βᵢ²)`.
+  term of the proof, and size `n! (∑ᵢ αᵢ² - ∑ᵢ βᵢ²)`.
 * **A transfer** (`SoS.Derives.muirhead_transfer`): for `αₖ ≥ αₗ + 2`, with `α'` equal to `α`
   except `α'ₖ = αₖ - 1` and `α'ₗ = αₗ + 1`, `{xᵢ ≥ 0} ⊢ [α'] ≤ [α]`, in degree `d`, with at most
-  `min(n, d - 2)` hypotheses in each term of the proof and size `2 n! (αₖ - αₗ - 1)`.
+  `min(n, d - 2)` hypotheses in each term of the proof, and size `2 n! (αₖ - αₗ - 1)`.
 
 **Proof.** For a transfer, `[α] = [α ∘ τ]` for the transposition `τ` of `k` and `l`, and with
-`a = αₗ`, `m = αₖ - αₗ ≥ 2` and `R = ∏_{i ≠ k, l} xᵢ^{αᵢ}`,
+`a = αₗ`, `m = αₖ - αₗ ≥ 2`, and `R = ∏_{i ≠ k, l} xᵢ^{αᵢ}`,
 
   `x^α + x^{α ∘ τ} - x^{α'} - x^{α' ∘ τ} = (xₖ - xₗ)² (xₖ xₗ)^a R ∑_{j < m - 1} xₖʲ xₗ^{m-2-j}`,
 
@@ -163,7 +163,7 @@ private theorem transfer_eq {α : ι → ℕ} {k l : ι} (hkl : k ≠ l) {c : �
     (X k * X l) ^ α l) * hgeom
 
 /-- The polynomial `G` of the transfer identity has nonnegative coefficients, degree at most
-`∑ᵢ αᵢ - 2` and `‖G‖₁ ≤ c + 1`. -/
+`∑ᵢ αᵢ - 2`, and `‖G‖₁ ≤ c + 1`. -/
 private theorem transfer_factor {α : ι → ℕ} {k l : ι} (hkl : k ≠ l) {c : ℕ}
     (hc : α k = α l + c + 2) :
     (∀ m, 0 ≤ (factor α k l c).coeff m) ∧ (factor α k l c).totalDegree ≤ ∑ i, α i - 2 ∧
@@ -209,7 +209,7 @@ variable [DecidableEq ι]
 
 /-- **A transfer**: `[α'] ≤ [α]` for `[γ] = ∑_σ x^{γ ∘ σ}`, `αₖ ≥ αₗ + 2`, and `α'` equal to `α`
 except `α'ₖ = αₖ - 1` and `α'ₗ = αₗ + 1`: from the hypotheses `xᵢ ≥ 0`, in degree `d = ∑ᵢ αᵢ`,
-with at most `min(n, d - 2)` hypotheses in each term of the proof and size `2 n! (αₖ - αₗ - 1)`,
+with at most `min(n, d - 2)` hypotheses in each term of the proof, and size `2 n! (αₖ - αₗ - 1)`,
 `n = |ι|`.
 
 Known; for one transfer, SoS proof in [Mui03, §1]. -/
@@ -426,7 +426,7 @@ variable [DecidableEq ι]
 
 /-- **Muirhead's inequality** `[β] ≤ [α]` for `[γ] = ∑_σ x^{γ ∘ σ}`, the sum over the permutations
 `σ` of `ι`, when `α` majorizes `β`: from the hypotheses `xᵢ ≥ 0`, in degree `d = ∑ᵢ αᵢ`, with at
-most `min(n, d - 2)` hypotheses in each term of the proof and size `n! (∑ᵢ αᵢ² - ∑ᵢ βᵢ²)`,
+most `min(n, d - 2)` hypotheses in each term of the proof, and size `n! (∑ᵢ αᵢ² - ∑ᵢ βᵢ²)`,
 `n = |ι|`.
 
 Known; SoS proof in [Mui03, §1], by a chain of transfers, and in [FH14, Lemma 2]. -/

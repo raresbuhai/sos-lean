@@ -31,7 +31,7 @@ namespace SoS
 
 namespace MIS
 
-open Set OAI.OptimalMaxCut.GaussianBellman
+open Set SoS.Gaussian.Borell
 
 /-- The values `J_t(xₖ, xₗ)` of Borell's function on the grid of `[a, 1 - a]` with `N` steps. -/
 noncomputable def kernelGrid (t a : ℝ) (N : ℕ) : ℕ → ℕ → ℝ :=
@@ -206,9 +206,9 @@ private theorem fdx_iter_fdy_iter_kernelGrid (t a : ℝ) (N j m k l : ℕ) :
   rw [kernelGrid_eq]
   exact fdx_iter_fdy_iter_eq (kernel t) a _ j m k l
 
-private theorem kernelGrid_symm (ht : t ∈ Ioo (0 : ℝ) 1) (k l : ℕ) :
+private theorem kernelGrid_symm (k l : ℕ) :
     kernelGrid t a N k l = kernelGrid t a N l k :=
-  kernel_symm (Ioo_subset_Ico_self ht) _ _
+  kernel_symm t _ _
 
 /-! ### Derivatives of `J_t` -/
 
@@ -223,10 +223,9 @@ private noncomputable def kx (t : ℝ) : ℕ → ℝ → ℝ → ℝ
 private theorem hasDerivAt_kx (ht : t ∈ Ioo (0 : ℝ) 1) {i : ℕ} (hi : i < 4) {x y : ℝ}
     (hx : x ∈ Ioo (0 : ℝ) 1) (hy : y ∈ Ioo (0 : ℝ) 1) :
     HasDerivAt (fun x' ↦ kx t i x' y) (kx t (i + 1) x y) x := by
-  have ht' : t ∈ Ico (0 : ℝ) 1 := Ioo_subset_Ico_self ht
   interval_cases i
-  · exact kernel_deriv_x ht' hx hy
-  · exact kernelX_deriv_x ht' hx
+  · exact kernel_deriv_x (Ioo_subset_Ioo_left (by norm_num) ht) hx hy
+  · exact kernelX_deriv_x hx
   · exact hasDerivAt_kernelXX_x ht hx y
   · exact hasDerivAt_kernelXXX_x ht hx y
 
@@ -275,7 +274,7 @@ private theorem fwdDiff_fwdDiff_kernel_mem (ht : t ∈ Ioo (0 : ℝ) 1) (ha : a 
     (by rw [Nat.cast_one, one_mul]; exact hy.trans hbox)
   rw [Nat.cast_one, one_mul] at hξ
   obtain ⟨η, hη, hηe⟩ := exists_fwdDiff_eq (f := kernelX t ξ) (f' := kernelXY t ξ) hh
-    fun y' hy' ↦ kernelX_deriv_y (Ioo_subset_Ico_self ht) (hbox (hy hy'))
+    fun y' hy' ↦ kernelX_deriv_y (hbox (hy hy'))
   have hval : (fwdDiff h)^[1] (fun x' ↦ (fwdDiff h)^[1] (kernel t x') y) x =
       h ^ 2 * kernelXY t ξ η := by
     rw [hξe]
@@ -349,7 +348,7 @@ theorem kernelGrid_mem (ht : t ∈ Ioo (0 : ℝ) 1) (ha : a ∈ Ioo (0 : ℝ) (1
   have hy := grid_mem ha hN hl
   rw [← grid_eq] at hx hy
   have ht' : t ∈ Ico (0 : ℝ) 1 := Ioo_subset_Ico_self ht
-  have h₁ := kernel_ge_product ht' (grid a (1 - 2 * a) N k) (grid a (1 - 2 * a) N l)
+  have h₁ := kernel_ge_product ht'.1 (grid a (1 - 2 * a) N k) (grid a (1 - 2 * a) N l)
   have h₂ := kernel_le_mul_add ht' (grid a (1 - 2 * a) N k) (grid a (1 - 2 * a) N l)
   have hxy : grid a (1 - 2 * a) N k * grid a (1 - 2 * a) N l ≤ 1 :=
     (mul_le_mul (by linarith [ha.1, hx.2]) (by linarith [ha.1, hy.2]) (by linarith [ha.1, hy.1])
@@ -376,7 +375,7 @@ theorem neg_fdy_two_kernelGrid_ge (ht : t ∈ Ioo (0 : ℝ) 1) (ha : a ∈ Ioo (
         Real.exp (-(2 * ((1 - 2 * a) / N) / (a * (1 - t))))) ≤
       -(fdy^[2] (kernelGrid t a N)) k l' := by
   rw [show fdy^[2] (kernelGrid t a N) = fdx^[0] (fdy^[2] (kernelGrid t a N)) from rfl,
-    fdx_iter_fdy_iter_swap (kernelGrid_symm ht)]
+    fdx_iter_fdy_iter_swap (kernelGrid_symm (t := t))]
   exact neg_fdx_two_kernelGrid_ge ht ha hN hl' hk hl₁ hl₂
 
 theorem fdx_fdy_kernelGrid_mem (ht : t ∈ Ioo (0 : ℝ) 1) (ha : a ∈ Ioo (0 : ℝ) (1 / 2))
@@ -407,9 +406,9 @@ theorem abs_fdx_fdy_kernelGrid_le (ht : t ∈ Ioo (0 : ℝ) 1) (ha : a ∈ Ioo (
     exact abs_fwdDiff_kernel_le ht ha (step_pos ha hN) hj₂ (by omega)
       (Icc_subset_box ha hN hk) (Icc_subset_box ha hN hl)
   rcases (by omega : j = 0 ∨ j = 1 ∨ 2 ≤ j) with rfl | rfl | hj₂
-  · rw [fdx_iter_fdy_iter_swap (kernelGrid_symm ht)]
+  · rw [fdx_iter_fdy_iter_swap (kernelGrid_symm (t := t))]
     simpa [bound4] using key (j := 4) (k := l) (l := k) (by norm_num) le_rfl (by omega) (by omega)
-  · rw [fdx_iter_fdy_iter_swap (kernelGrid_symm ht)]
+  · rw [fdx_iter_fdy_iter_swap (kernelGrid_symm (t := t))]
     simpa [bound4] using
       key (j := 3) (k := l) (l := k) (by norm_num) (by norm_num) (by omega) (by omega)
   · exact key hj₂ hj hk hl
@@ -461,7 +460,7 @@ theorem hess_kernelGrid (ht : t ∈ Ioo (0 : ℝ) 1) (ha : a ∈ Ioo (0 : ℝ) (
         (q * hessXY N (kernelGrid t a N) (1 - 2 * a) k l) ^ 2 := by ring
     _ ≤ (r * E' * t * kernelXY t x y) ^ 2 := pow_le_pow_left₀ (mul_nonneg hq hXY.1) h₁ 2
     _ = r * (-kernelXX t x y * E') * (r * (-kernelXX t y x * E')) := by
-        linear_combination (-(r ^ 2 * E' ^ 2)) * kernelXX_mul_kernelXX_swap ht' x y
+        linear_combination (-(r ^ 2 * E' ^ 2)) * kernelXX_mul_kernelXX_swap t x y
     _ ≤ _ := mul_le_mul hXX hYY hC.le (hA.le.trans hXX)
 
 end MIS

@@ -13,10 +13,10 @@ part `S = (H + Hᵀ)/2` (`SoS.Conditioning.symmPart`) and `E S² ⪯ K² I`
 (`SoS.Conditioning.SqMeanLE`).
 
 * **Variance conditioning** (`SoS.PseudoExpectation.exists_mixture_integral_var_le`): for a random
-  symmetric `S` with `E S² ⪯ K² I`, `k ≥ 1` and `ℓ ≥ 6k`, `L` is a mixture of degree
+  symmetric `S` with `E S² ⪯ K² I`, `k ≥ 1`, and `ℓ ≥ 6k`, `L` is a mixture of degree
   `2 ⌊ℓ/2⌋ - 2k` with `∑ pᵢ E Var_{Lᵢ}(vᵀ S v) ≤ 6 K²/k`.
-* **Combined conditioning** (`SoS.PseudoExpectation.exists_mixture_conditioned`): for `k ≥ 1` and
-  `ℓ ≥ 10k + 2`, `L` is a mixture of degree `ℓ - 8k` with
+* **Combined conditioning** (`SoS.PseudoExpectation.exists_mixture_conditioned`): for `k ≥ 1`,
+  `ℓ ≥ 6k`, and `ℓ ≥ 8`, `L` is a mixture of degree `2 ⌊ℓ/2⌋ - 4k` with
   `∑ pᵢ E Var_{Lᵢ}(vᵀ H v) ≤ 6 K²/k` and covariances `Σᵢ ⪯ ζᵢ I` with `∑ pᵢ ζᵢ ≤ k^{-1/2}`.
 
 **Proof sketch.** Variance conditioning: pull `L` back to `z = v^{⊗k}`
@@ -24,16 +24,21 @@ part `S = (H + Hᵀ)/2` (`SoS.Conditioning.symmPart`) and `E S² ⪯ K² I`
 (`SoS.PseudoExpectation.exists_sylvWeight_integral_le`) to the averaged operator `B = S^{[k]}`,
 which has `E B² ⪯ K² I`. Its weights `r(z)` pull back to sums of squares `r(v^{⊗k})` of degree `2k`
 summing to `‖v‖^{2k} = 1 + (‖v‖² - 1) ∑_{j<k} ‖v‖^{2j}`, so they partition `L`
-(`SoS.PseudoExpectation.exists_mixture_of_partition`). Since `zᵀ B z` pulls back to
+(`SoS.PseudoExpectation.exists_mixture_of_partition_of_sphere`). Since `zᵀ B z` pulls back to
 `‖v‖^{2(k-1)} vᵀ S v` and `‖v‖²` reduces to `1` within the degree (`ℓ ≥ 6k`), the weighted
 variances of `zᵀ B z` are `pᵢ Var_{Lᵢ}(vᵀ S v)`; and `L_z g_B = k⁻¹ L g_S ≤ K²/k`. The variance
 `Var_{Lᵢ}(vᵀ S v)` is a quadratic polynomial in the entries of `S`, hence integrable, so sums and
 integrals exchange. Combined: variance conditioning, then spectral conditioning
 (`SoS.PseudoExpectation.exists_mixture_cov_le`) on each child, composed
-(`SoS.PseudoExpectation.Mixture.exists_comp`) into a mixture of degree `2 ⌊ℓ/2⌋ - 4k ≥ ℓ - 8k`.
+(`SoS.PseudoExpectation.Mixture.exists_comp`) into a mixture of degree `2 ⌊ℓ/2⌋ - 4k ≥ 4`.
 The `ζ` bound averages over the first level; the variance bound survives the second level by the
 total variance inequality (`SoS.PseudoExpectation.Mixture.sum_mul_var_le`) for each `ω`,
 integrated, and `vᵀ H v = vᵀ S v`.
+
+## References
+
+* [S. Tiegel, *Dimension-independent anti-concentration certificates for log-concave
+  distributions*][Tie26]
 -/
 
 @[expose] public section
@@ -86,11 +91,12 @@ private theorem integrable_var_quadForm {ℓ' : ℕ} (E : PseudoExpectation ι �
       (hS a b).integrable_mul (memLp_apply_quadForm_mul E hS _)
   exact h2.sub h1.integrable_sq
 
-omit [DecidableEq ι] in
+omit [Fintype ι] [DecidableEq ι] in
 variable {L} in
 /-- Sums over a composed mixture are iterated sums. -/
-private theorem sum_comp_eq {ℓ' ℓ'' : ℕ} {Q : L.Mixture ℓ'} {R : ∀ i, (Q.child i).Mixture ℓ''}
-    {T : L.Mixture ℓ''} {e : Fin T.n ≃ (i : Fin Q.n) × Fin (R i).n}
+private theorem sum_comp_eq {A : System ι} {ℓ' ℓ'' : ℕ} {Q : L.Mixture A ℓ'}
+    {R : ∀ i, (Q.child i).Mixture A ℓ''} {T : L.Mixture A ℓ''}
+    {e : Fin T.n ≃ (i : Fin Q.n) × Fin (R i).n}
     (hT : ∀ x, T.p x = Q.p (e x).1 * (R (e x).1).p (e x).2)
     (g : (i : Fin Q.n) × Fin (R i).n → ℝ) :
     ∑ x, T.p x * g (e x) = ∑ i, Q.p i * ∑ j, (R i).p j * g ⟨i, j⟩ := by
@@ -100,8 +106,8 @@ private theorem sum_comp_eq {ℓ' ℓ'' : ℕ} {Q : L.Mixture ℓ'} {R : ∀ i, 
 
 omit [DecidableEq ι] in
 /-- The average expected variance over a mixture is at most the expected variance. -/
-private theorem sum_mul_integral_var_le {ℓ' ℓ'' : ℕ} {E : PseudoExpectation ι ℓ'}
-    (R : E.Mixture ℓ'') (hR : 4 ≤ ℓ'') {S : Ω → Matrix ι ι ℝ}
+private theorem sum_mul_integral_var_le {A : System ι} {ℓ' ℓ'' : ℕ}
+    {E : PseudoExpectation ι ℓ'} (R : E.Mixture A ℓ'') (hR : 4 ≤ ℓ'') {S : Ω → Matrix ι ι ℝ}
     (hS : ∀ a b, MemLp (fun ω ↦ S ω a b) 2 P) :
     ∑ j, R.p j * ∫ ω, (R.child j).var (quadForm (S ω)) ∂P ≤ ∫ ω, E.var (quadForm (S ω)) ∂P := by
   have hint : ∀ j, Integrable (fun ω ↦ (R.child j).var (quadForm (S ω))) P :=
@@ -141,12 +147,18 @@ end VarCond
 
 omit [DecidableEq ι] in
 /-- **Variance conditioning**: for a random symmetric `S` with square-integrable entries and
-`E S² ⪯ K² I`, `k ≥ 1` and `ℓ ≥ 6k`, a sphere pseudo-expectation is a mixture of degree
-`2 ⌊ℓ/2⌋ - 2k` whose children have average expected variance of `vᵀ S v` at most `6 K²/k`. -/
+`E S² ⪯ K² I`, `k ≥ 1`, and `ℓ ≥ 6k`, a sphere pseudo-expectation is a mixture of degree
+`2 ⌊ℓ/2⌋ - 2k` whose children have average expected variance of `vᵀ S v` at most `6 K²/k`.
+
+Extends, for variance conditioning, [Tie26, Lemma 4.6] (for `H` of operator norm at most `K` almost
+surely, from degree at least `10k`, a partition of degree `6k`, by sums of squares, with average
+expected variance at most `6K²/k`; its Lemma 4.7 gives the partition of degree `2k`): the hypothesis
+`𝔼 S² ⪯ K² I` with square-integrable entries (which is what its proof uses), from degree `6k`, with
+children of degree `2⌊ℓ/2⌋ - 2k`. -/
 theorem exists_mixture_integral_var_le (hL : L.Satisfies (sphereSystem ι))
     {S : Ω → Matrix ι ι ℝ} (hS : IsSqIntegrableSymm S P) {K : ℝ} (hK : SqMeanLE S P K) {k : ℕ}
     (hk : 1 ≤ k) (hℓ : 6 * k ≤ ℓ) :
-    ∃ Q : L.Mixture (2 * (ℓ / 2) - 2 * k),
+    ∃ Q : L.Mixture (sphereSystem ι) (2 * (ℓ / 2) - 2 * k),
       ∑ i, Q.p i * ∫ ω, (Q.child i).var (quadForm (S ω)) ∂P ≤ 6 * K ^ 2 / k := by
   classical
   have h6 : 6 ≤ ℓ / k := (Nat.le_div_iff_mul_le (by omega)).2 (by linarith)
@@ -158,7 +170,7 @@ theorem exists_mixture_integral_var_le (hL : L.Satisfies (sphereSystem ι))
       1 + (∑ i, X i ^ 2 - 1) * ∑ j ∈ range k, (∑ i, X i ^ 2 : MvPolynomial ι ℝ) ^ j := by
     rw [← map_sum, sum_sylvWeight hM, tensorSubst_sum_sq, mul_comm, geom_sum_mul]
     ring
-  obtain ⟨Q, e, hQ⟩ := L.exists_mixture_of_partition hL
+  obtain ⟨Q, e, hQ⟩ := L.exists_mixture_of_partition_of_sphere hL
     (fun o ↦ isSumSq_tensorSubst k (isSumSq_sylvWeight _ hw u o))
     (fun o ↦ (totalDegree_tensorSubst_le k (r o)).trans (by nlinarith [hrd o])) hρs
     (by omega : 2 * k + (2 * (ℓ / 2) - 2 * k) ≤ 2 * (ℓ / 2))
@@ -191,13 +203,21 @@ theorem exists_mixture_integral_var_le (hL : L.Satisfies (sphereSystem ι))
     _ ≤ 6 * K ^ 2 / k := hint.trans hg
 
 /-- **Combined conditioning**: for a random matrix `H` with square-integrable entries whose
-symmetric part has `E S² ⪯ K² I`, `k ≥ 1` and `ℓ ≥ 10k + 2`, a sphere pseudo-expectation is a
-mixture of degree `ℓ - 8k` whose children have covariances `Σᵢ ⪯ ζᵢ I` with
-`∑ pᵢ ζᵢ ≤ k^{-1/2}` and average expected variance of `vᵀ H v` at most `6 K²/k`. -/
+symmetric part has `E S² ⪯ K² I`, `k ≥ 1`, `ℓ ≥ 6k`, and `ℓ ≥ 8`, a sphere pseudo-expectation is
+a mixture of degree `2 ⌊ℓ/2⌋ - 4k` whose children have covariances `Σᵢ ⪯ ζᵢ I` with
+`∑ pᵢ ζᵢ ≤ k^{-1/2}` and average expected variance of `vᵀ H v` at most `6 K²/k`.
+
+Extends [Tie26, Lemma 4.4] (for `H` of operator norm at most `K` almost surely and sphere
+pseudo-expectations of degree at least `10k + 2`, a partition of degree `8k`, which is a mixture,
+whose children have average expected variance of `vᵀ H v` at most `6K²/k` and covariances of average
+operator norm at most `1/√k`; obtained there from its Lemmas 4.6 and 4.5): the hypothesis `𝔼 S² ⪯ K²
+I` on the symmetric part `S` of `H`, with square-integrable entries, from degree `max(6k, 8)`, with
+children of degree `2⌊ℓ/2⌋ - 4k`. -/
 theorem exists_mixture_conditioned (hL : L.Satisfies (sphereSystem ι)) {H : Ω → Matrix ι ι ℝ}
     (hH : ∀ a b, MemLp (fun ω ↦ H ω a b) 2 P) {K : ℝ}
-    (hK : SqMeanLE (fun ω ↦ symmPart (H ω)) P K) {k : ℕ} (hk : 1 ≤ k) (hℓ : 10 * k + 2 ≤ ℓ) :
-    ∃ (Q : L.Mixture (ℓ - 8 * k)) (ζ : Fin Q.n → ℝ), (∀ i, 0 ≤ ζ i) ∧
+    (hK : SqMeanLE (fun ω ↦ symmPart (H ω)) P K) {k : ℕ} (hk : 1 ≤ k) (hℓ : 6 * k ≤ ℓ)
+    (hℓ' : 8 ≤ ℓ) :
+    ∃ (Q : L.Mixture (sphereSystem ι) (2 * (ℓ / 2) - 4 * k)) (ζ : Fin Q.n → ℝ), (∀ i, 0 ≤ ζ i) ∧
       (∀ i, (ζ i • (1 : Matrix ι ι ℝ) - (Q.child i).cov).PosSemidef) ∧
       ∑ i, Q.p i * ζ i ≤ 1 / √k ∧
       ∑ i, Q.p i * ∫ ω, (Q.child i).var (quadForm (H ω)) ∂P ≤ 6 * K ^ 2 / k := by

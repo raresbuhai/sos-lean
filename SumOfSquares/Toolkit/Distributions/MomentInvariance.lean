@@ -11,9 +11,9 @@ Let `X` and `Y` have independent coordinates `Xᵢ`, `Yᵢ` (`i ∈ ι`, `n = |�
 `m i 1 = 0`, `m i 2 = 1`), positive up to degree `t ≥ 2` (`SoS.IsPosMoment`), with
 `m i (2t) ≤ L^{2t}` and `|mY i r - mX i r| ≤ Γᵣ` for `3 ≤ r ≤ 2t`. For the multilinear
 `f(x) = ∑_{|S| ≤ d} f̂_S ∏_{i ∈ S} xᵢ`, `d ≥ 1`, with indeterminates `f̂_S = X S`, let
-`N = ∑_{|S| ≤ d} f̂_S²`, `I = ∑_{|S| ≤ d} |S| f̂_S²` and `Infᵢ = ∑_{S ∋ i, |S| ≤ d} f̂_S²`; let
+`N = ∑_{|S| ≤ d} f̂_S²`, `I = ∑_{|S| ≤ d} |S| f̂_S²`, and `Infᵢ = ∑_{S ∋ i, |S| ≤ d} f̂_S²`; let
 `R = √(2(2t - 1)L²)`, `α = ½ C(2t, 3) Γ₃ R^{2td-3}`, `β = ∑_{4 ≤ r ≤ 2t} C(2t, r) Γᵣ R^{2td-r}`,
-`θ > 0`, `K = ∑_{k ≤ d} C(n, k)` and `P_X = ∏ᵢ ∑_{k ≤ t} mX i (2k)`, `P_Y` alike.
+`θ > 0`, `K = ∑_{k ≤ d} C(n, k)`, and `P_X = ∏ᵢ ∑_{k ≤ t} mX i (2k)`, `P_Y` alike.
 
 * **The invariance principle for moments** (`SoS.Derives.moment_invariance`):
   `E[f(Y)^{2t}] ≤ E[f(X)^{2t}] + α θ I N^{t-1} + (β + α θ⁻¹) (∑ᵢ Infᵢ²) N^{t-2}`: from no
@@ -27,7 +27,7 @@ Let `X` and `Y` have independent coordinates `Xᵢ`, `Yᵢ` (`i ∈ ι`, `n = |�
   degree `2t` and size `n K^t C_{t,d} + K^{2t} ((t + 1)^n + (∑_{k ≤ t} (2k - 1)!!)^n)`. On the
   hypercube (`SoS.Derives.moment_invariance_cube_gaussian`):
   `E_g f(g)^{2t} ≤ E_x f(x)^{2t} + C_{t,d} (∑ᵢ Infᵢ²) N^{t-2}` for `f = ∑_{|S| ≤ d} f̂_S χ_S`,
-  `E_x` the average over the `2^n` points of `ι → Bool` and `E_g` the Gaussian expectation
+  `E_x` the average over the `2^n` points of `ι → Bool`, and `E_g` the Gaussian expectation
   (`SoS.Gaussian.expect`), in the same degree and size. As `C_{2,d} = 2 · 9^{d-1}`, at `t = 2`
   this is the bound of `SoS.Derives.fourth_moment_invariance`.
 
@@ -49,10 +49,10 @@ moments.
 
 ## References
 
-* [B. Barak, F. G. S. L. Brandão, A. W. Harrow, J. A. Kelner, D. Steurer and Y. Zhou,
+* [B. Barak, F. G. S. L. Brandão, A. W. Harrow, J. A. Kelner, D. Steurer, and Y. Zhou,
   *Hypercontractivity, sum-of-squares proofs, and their applications*][BBHKSZ12]
 * [R. O'Donnell and Y. Zhou, *Approximability and proof complexity*][OZ13]
-* [E. Mossel, R. O'Donnell and K. Oleszkiewicz, *Noise stability of functions with low influences:
+* [E. Mossel, R. O'Donnell, and K. Oleszkiewicz, *Noise stability of functions with low influences:
   invariance and optimality*][MOO10]
 -/
 
@@ -154,11 +154,11 @@ open MomentInvariance
 with moments `mX i`, `mY i` normalized (`m i 0 = 1`, `m i 1 = 0`, `m i 2 = 1`), positive up to
 degree `t ≥ 2`, with `m i (2t) ≤ L^{2t}` and `|mY i r - mX i r| ≤ Γᵣ` for `3 ≤ r ≤ 2t`. For the
 multilinear `f(x) = ∑_{|S| ≤ d} f̂_S ∏_{i ∈ S} xᵢ`, `d ≥ 1`, with indeterminates `f̂_S = X S`,
-`N = ∑_{|S| ≤ d} f̂_S²`, `I = ∑_{|S| ≤ d} |S| f̂_S²` and `Infᵢ = ∑_{S ∋ i, |S| ≤ d} f̂_S²`, and for
-`R = √(2(2t - 1)L²)`, `α = ½ C(2t, 3) Γ₃ R^{2td-3}`, `β = ∑_{4 ≤ r ≤ 2t} C(2t, r) Γᵣ R^{2td-r}` and
+`N = ∑_{|S| ≤ d} f̂_S²`, `I = ∑_{|S| ≤ d} |S| f̂_S²`, and `Infᵢ = ∑_{S ∋ i, |S| ≤ d} f̂_S²`, and for
+`R = √(2(2t - 1)L²)`, `α = ½ C(2t, 3) Γ₃ R^{2td-3}`, `β = ∑_{4 ≤ r ≤ 2t} C(2t, r) Γᵣ R^{2td-r}`, and
 `θ > 0`, `E[f(Y)^{2t}] ≤ E[f(X)^{2t}] + α θ I N^{t-1} + (β + α θ⁻¹) (∑ᵢ Infᵢ²) N^{t-2}`: from no
 hypotheses, in degree `2t` and size `n K^t (α (θ + θ⁻¹) + β) + K^{2t} (P_X + P_Y)`, with
-`n = |ι|`, `K = ∑_{k ≤ d} C(n, k)` and `P_X = ∏ᵢ ∑_{k ≤ t} mX i (2k)`, `P_Y` alike.
+`n = |ι|`, `K = ∑_{k ≤ d} C(n, k)`, and `P_X = ∏ᵢ ∑_{k ≤ t} mX i (2k)`, `P_Y` alike.
 
 Extends the lower bound of [OZ13, Theorem 7.1] (linear forms, signs against Gaussians, under `∑ᵢ aᵢ²
 ≤ 1`, with error `∑ᵢ aᵢ⁴` times a factor depending on the moment, in degree `4t`): degree `d`,
@@ -208,7 +208,7 @@ theorem moment_invariance [DecidableEq ι] {mX mY : ι → ℕ → ℝ} {Γ : �
       (bonamiBound_hybrid hX0 hX1 hY0 hY1 hposX hposY hleX hleY) ht hd hθ
 
 /-- **The invariance principle for moments with matching third moments**: if moreover
-`mX i 3 = mY i 3`, then with `f`, `N`, `Infᵢ`, `β`, `n`, `K`, `P_X` and `P_Y` as in
+`mX i 3 = mY i 3`, then with `f`, `N`, `Infᵢ`, `β`, `n`, `K`, `P_X`, and `P_Y` as in
 `SoS.Derives.moment_invariance`, `E[f(Y)^{2t}] ≤ E[f(X)^{2t}] + β (∑ᵢ Infᵢ²) N^{t-2}`, from no
 hypotheses, in degree `2t` and size `n K^t β + K^{2t} (P_X + P_Y)`; the discrepancies need only
 `|mY i r - mX i r| ≤ Γᵣ` for `4 ≤ r ≤ 2t`.
@@ -253,7 +253,7 @@ theorem moment_invariance_of_third_moment_eq [DecidableEq ι] {mX mY : ι → �
 /-- **The invariance principle for moments, signs against Gaussians**: for independent uniform
 signs `X` (moments `1` and `0`) and standard Gaussians `Y` (`SoS.Gaussian.moment1`), and the
 multilinear `f(x) = ∑_{|S| ≤ d} f̂_S ∏_{i ∈ S} xᵢ`, `d ≥ 1`, with indeterminates `f̂_S = X S`,
-`N = ∑_{|S| ≤ d} f̂_S²` and `Infᵢ = ∑_{S ∋ i, |S| ≤ d} f̂_S²`,
+`N = ∑_{|S| ≤ d} f̂_S²`, and `Infᵢ = ∑_{S ∋ i, |S| ≤ d} f̂_S²`,
 `E[f(Y)^{2t}] ≤ E[f(X)^{2t}] + C_{t,d} (∑ᵢ Infᵢ²) N^{t-2}` for `t ≥ 2` and
 `C_{t,d} = ∑_{2 ≤ k ≤ t} C(2t, 2k) ((2k - 1)!! - 1) (2t - 1)^{td-k}`: from no hypotheses, in
 degree `2t` and size `n K^t C_{t,d} + K^{2t} ((t + 1)^n + (∑_{k ≤ t} (2k - 1)!!)^n)`, with
@@ -311,7 +311,7 @@ theorem moment_invariance_sign_gaussian [DecidableEq ι] {t d : ℕ} (ht : 2 ≤
 coefficients `f̂_S = X S`, and the same multilinear polynomial
 `f(g) = ∑_{|S| ≤ d} f̂_S ∏_{i ∈ S} gᵢ` on Gaussian space,
 `E_g f(g)^{2t} ≤ E_x f(x)^{2t} + C_{t,d} (∑ᵢ Infᵢ[f]²) N^{t-2}` for `t ≥ 2`, `E_x` the average
-over the `2^n` points, `N = ∑_{|S| ≤ d} f̂_S²`, `Infᵢ[f] = ∑_{S ∋ i} f̂_S²` and `C_{t,d}` as in
+over the `2^n` points, `N = ∑_{|S| ≤ d} f̂_S²`, `Infᵢ[f] = ∑_{S ∋ i} f̂_S²`, and `C_{t,d}` as in
 `SoS.Derives.moment_invariance_sign_gaussian`: from no hypotheses, in degree `2t` and the same
 size. At `t = 2`, `C_{2,d} = 2 · 9^{d-1}`.
 

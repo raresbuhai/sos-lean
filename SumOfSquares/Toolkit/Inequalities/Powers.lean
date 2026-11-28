@@ -13,7 +13,7 @@ public import SumOfSquares.Toolkit.Basic
   at most `a (b - a)`. Both counts are optimal: for even `t ≥ 2`, `b^t - a^t` is a form of even
   degree that is negative somewhere.
 * **Monotonicity of odd powers** (`SoS.Derives.pow_le_pow_left_odd`): `{b - a ≥ 0} ⊢ a^t ≤ b^t`
-  for odd `t = 2m + 1`, in degree `t`, with at most one hypothesis in each term of the proof and
+  for odd `t = 2m + 1`, in degree `t`, with at most one hypothesis in each term of the proof, and
   size `2t`:
   `2 (b^t - a^t) = (b - a) (a^{2m} + b^{2m} + ∑_{j < m} (bʲ a^{m-1-j} (a + b))²)`.
 * **Superadditivity** (`SoS.Derives.sum_pow_le_pow_sum`): `{xᵢ ≥ 0} ⊢ ∑ᵢ xᵢ^p ≤ (∑ᵢ xᵢ)^p`, for
@@ -66,7 +66,7 @@ private theorem pow_sub_pow_odd_eq {R : Type*} [CommRing R] (a b : R) (m : ℕ) 
 
 /-- **Monotonicity of odd powers** `a^t ≤ b^t` for `a ≤ b` and odd `t`, with `a = X 0` and
 `b = X 1`: from the hypothesis `b - a ≥ 0` alone, in degree `t`, with at most one hypothesis in
-each term of the proof and size `2t`.
+each term of the proof, and size `2t`.
 
 No SoS source found; for odd `t` without `a ≥ 0`, from `2 (b^t - a^t) = (b - a) σ` with `σ` a sum of
 squares. -/
@@ -149,7 +149,7 @@ private theorem pow_le_pow_left_aux (t : ℕ) :
 
 /-- **Monotonicity of powers** `a^t ≤ b^t` for `0 ≤ a ≤ b`, with `a = X 0` and `b = X 1`: from the
 hypotheses `a ≥ 0` and `b - a ≥ 0`, in degree `t`, with at most `min t (2 - t % 2)` hypotheses in
-each term of the proof (two for even `t ≥ 2`, one for odd `t`) and size `3^t - 1`.
+each term of the proof (two for even `t ≥ 2`, one for odd `t`), and size `3^t - 1`.
 
 Extends [OZ13, Fact 3.12] (exponent `2`): every exponent. -/
 theorem pow_le_pow_left (t : ℕ) :
@@ -184,7 +184,7 @@ variable {σ : Type*}
 
 /-- **The binomial step** of superadditivity: if `A` proves `u ≥ 0` and `v ≥ 0` linearly, in
 degree `1` with sizes `Zᵤ` and `Zᵥ`, it proves `(u + v)^{m+1} - u^{m+1} - v^{m+1} ≥ 0`, in degree
-`m + 1`, with at most `2 - (m + 1) % 2` hypotheses in each term of the proof and size
+`m + 1`, with at most `2 - (m + 1) % 2` hypotheses in each term of the proof, and size
 `(Zᵤ + Zᵥ)^{m+1} - Zᵤ^{m+1} - Zᵥ^{m+1}`: each `u^a v^b`, `a + b = m + 1`, is a square times
 `u^{a % 2} v^{b % 2}` (`Derives.pow`). -/
 private theorem add_pow_sub_pow_sub_pow {A : System σ} {u v : MvPolynomial σ ℝ} {Zu Zv : ℝ}
@@ -230,7 +230,7 @@ private theorem sum_pow_le_pow_sum_aux {A : System ι} (s : Finset ι) (hA : ∀
 
 /-- **Superadditivity of powers** `∑ᵢ xᵢ^p ≤ (∑ᵢ xᵢ)^p`, for `n = |s|` variables `xᵢ = X i`,
 `i ∈ s`, and `p ≥ 1`: from the hypotheses `xᵢ ≥ 0`, in degree `p`, with at most `2 - p % 2`
-hypotheses in each term of the proof (one for odd `p`, two for even `p`) and size `n^p - n`.
+hypotheses in each term of the proof (one for odd `p`, two for even `p`), and size `n^p - n`.
 
 No SoS source found; classical, by the multinomial expansion. -/
 theorem sum_pow_le_pow_sum (s : Finset ι) {p : ℕ} (hp : 1 ≤ p) :

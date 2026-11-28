@@ -18,7 +18,7 @@ needs.
   law of `(Y, G)` (`SoS.AntiConcentration.jointLaw`) has the certified moments of a Poincaré
   inequality with constant `c ≥ 1`, that is, `∏_{s=1}^j (1 + s²) c^j ‖a‖^{2j} - E ⟨a, (Y, G)⟩^{2j}`
   is a sum of squares in `a` (the form of `SoS.Derives.moment_le_of_poincare`) for `j ≤ m - r`,
-  and `E ‖Y‖^{2m} < ∞`, `deg q ≤ m` and `a² c ≤ 2^{-8}`, such as `a = 1/(16 √c)`, then the
+  and `E ‖Y‖^{2m} < ∞`, `deg q ≤ m`, and `a² c ≤ 2^{-8}`, such as `a = 1/(16 √c)`, then the
   derivatives `q^{(r)}`, `r ≤ 2`, have the derivative bound `2^{14-3r} δ^{-r}`: `B₁ = 2^11/δ`,
   `B₂ = 2^8/δ²`.
 * **The Laplace endpoint from the exponential envelope**
@@ -28,7 +28,7 @@ needs.
 
 **Proof sketch.** *Derivatives*: by the envelope `|q^{(r)}(t)| ≤ 2^{12-3r} δ^{-r} e^{a|t|}`, the
 scalar envelope (`Polynomial.sq_eval_le_of_abs_eval_le_exp_abs`) at the degree `m - r` of
-`q^{(r)}`, `SoS.AntiConcentration.derivBound_of_envelope` and
+`q^{(r)}`, `SoS.AntiConcentration.derivBound_of_envelope`, and
 `SoS.AntiConcentration.integral_apply_interpPoly_pow_le`, it suffices that
 `2 (2^{12-3r} δ^{-r})² ∑_{j ≤ m-r} (12a)^{2j} ∏_{s=1}^j (1 + s²) c^j 2^j/(2j)!` is at most
 `(2^{14-3r} δ^{-r})²`. As `1 + s² ≤ s (2s - 1)` for `s ≥ 2`, `∏_{s=1}^j (1 + s²) ≤ 2 (2j)!/2^j`,
@@ -119,7 +119,7 @@ theorem coeff_laplaceMajorant_of_odd (a δ : ℝ) :
     rw [Polynomial.eval_comp, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
       neg_one_mul, eval_const_uniqueAlgEquiv, eval_const_uniqueAlgEquiv]
     exact eval_neg_laplaceMajorant a δ fun _ ↦ t
-  have h := congrArg (Polynomial.coeff · n) hf
+  have h := congrArg (·.coeff n) hf
   simp only [Polynomial.comp_C_mul_X_coeff, hn.neg_one_pow, mul_neg, mul_one] at h
   have h0 : f.coeff n = 0 := by linarith
   rwa [coeff_uniqueAlgEquiv, Fin.default_eq_zero] at h0

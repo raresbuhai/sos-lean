@@ -22,7 +22,7 @@ of `Y` (an inner integral against `gaussianReal 0 1`).
   `v ↦ v - μ` (`SoS.AntiConcentration.centerSubst`).
 * The **endpoint bound** `E q(⟨μ, Y⟩ + √(1 - ‖μ‖²) G) ≤ b` for `‖μ‖ ≤ 1`
   (`SoS.AntiConcentration.EndpointBound`), the **derivative bound** `E L' p(W_{ρ,μ}(v))² ≤ B²`
-  for `‖μ‖ ≤ 1`, `ρ ∈ [0, 1]` and sphere pseudo-expectations `L'` of degree `2m`
+  for `‖μ‖ ≤ 1`, `ρ ∈ [0, 1]`, and sphere pseudo-expectations `L'` of degree `2m`
   (`SoS.AntiConcentration.DerivBound`), and the interpolated value
   `F(ρ) = E L q(W_{ρ,μ}(v))` (`SoS.AntiConcentration.interpValue`).
 -/
@@ -85,7 +85,7 @@ structure SteinBounds (P : Measure Ω) (H : Ω → Matrix ι ι ℝ) (r : Ω →
   sqMeanLE : SqMeanLE H P Kh
   /-- `E r rᵀ ⪯ η² I`. -/
   residual_le : ∀ c : ι → ℝ, ∫ ω, (r ω ⬝ᵥ c) ^ 2 ∂P ≤ η ^ 2 * ∑ i, c i ^ 2
-  /-- `Var Tr (B H) ≤ J ζ^α` for `B ⪰ 0`, `Tr B ≤ 1`, `0 ≤ ζ` and `B ⪯ ζ I`. -/
+  /-- `Var Tr (B H) ≤ J ζ^α` for `B ⪰ 0`, `Tr B ≤ 1`, `0 ≤ ζ`, and `B ⪯ ζ I`. -/
   variance_trace_le : ∀ (B : Matrix ι ι ℝ) (ζ : ℝ), B.PosSemidef → B.trace ≤ 1 → 0 ≤ ζ →
     (ζ • (1 : Matrix ι ι ℝ) - B).PosSemidef → variance (fun ω ↦ (B * H ω).trace) P ≤ J * ζ ^ α
 
@@ -108,7 +108,7 @@ def EndpointBound (P : Measure Ω) (Y : Ω → ι → ℝ) (q : MvPolynomial (Fi
     ∫ ω, ∫ g, eval (fun _ ↦ ∑ i, μ i * Y ω i + √(1 - ∑ i, μ i ^ 2) * g) q
       ∂gaussianReal 0 1 ∂P ≤ b
 
-/-- The **derivative bound** `E L' p(W_{ρ,μ}(v))² ≤ B²` for every `‖μ‖ ≤ 1`, `ρ ∈ [0, 1]` and
+/-- The **derivative bound** `E L' p(W_{ρ,μ}(v))² ≤ B²` for every `‖μ‖ ≤ 1`, `ρ ∈ [0, 1]`, and
 pseudo-expectation `L'` of degree `2m` on the sphere. -/
 def DerivBound (P : Measure Ω) (Y : Ω → ι → ℝ) (p : MvPolynomial (Fin 1) ℝ) (m : ℕ) (B : ℝ) :
     Prop :=

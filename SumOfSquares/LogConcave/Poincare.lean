@@ -33,7 +33,7 @@ The standard Gaussian on `ℝ^ι` has Poincaré constant `1`
   two, `gₙ(x) = χ(x/R) f(x)` with `R = n + 1` (`ProbabilityTheory.LogConcave.cutoff`) is a
   compactly supported `C¹` test, equal to `f` near `x` once `R > ‖x‖`, with `|gₙ| ≤ |f|` and
   `‖∇gₙ‖ ≤ ‖∇f‖ + ‖Dχ‖_∞ |f|`.
-* Moments: for a unit `e`, `s = ⟨e, x⟩`, `t ≥ 2` and `a > 0`, the bounded `C¹` function
+* Moments: for a unit `e`, `s = ⟨e, x⟩`, `t ≥ 2`, and `a > 0`, the bounded `C¹` function
   `h_a(s) = s^t/(1 + a s^{2t})` has `h_a'(s) = t s^{t-1} (1 - a s^{2t})/(1 + a s^{2t})²`, so
   `|h_a'(s)| ≤ t |s|^{t-1}` and the cutoff extension gives
   `E h_a(s)² ≤ (E |s|^t)² + max(P, 0) t² E s^{2t-2}` for every `a`; Fatou's lemma as `a → 0`
@@ -48,7 +48,7 @@ The standard Gaussian on `ℝ^ι` has Poincaré constant `1`
   smooth compactly supported tests (`ProbabilityTheory.IsSmoothStronglyLogConcave.variance_le`). A
   compactly supported `C¹` test `f` is the pointwise limit of the mollifications `φₙ * f` (bumps
   `φₙ` of radius `(n + 1)⁻¹`), with
-  `D(φₙ * f) = φₙ * Df → Df`, `|φₙ * f| ≤ 3 sup |f|` and `‖φₙ * Df‖ ≤ 3 sup ‖Df‖`.
+  `D(φₙ * f) = φₙ * Df → Df`, `|φₙ * f| ≤ 3 sup |f|`, and `‖φₙ * Df‖ ≤ 3 sup ‖Df‖`.
 -/
 
 @[expose] public section
@@ -132,10 +132,10 @@ private lemma integrable_of_tendsto_of_integral_le {Ω : Type*} [MeasurableSpace
     (hlim : ∀ x, Tendsto (fun n ↦ g n x) atTop (𝓝 (F x))) : Integrable F ν := by
   refine ⟨aestronglyMeasurable_of_tendsto_ae _ (fun n ↦ (hg n).1) (ae_of_all _ hlim), ?_⟩
   have h1 : ∫⁻ x, ‖F x‖ₑ ∂ν ≤ liminf (fun n ↦ ∫⁻ x, ‖g n x‖ₑ ∂ν) atTop :=
-    (lintegral_congr fun x ↦ ((hlim x).enorm.liminf_eq).symm).trans_le
-      (lintegral_liminf_le' fun n ↦ (hg n).1.aemeasurable.enorm)
+    (lintegral_congr fun x ↦ ((hlim x).eNorm.liminf_eq).symm).trans_le
+      (lintegral_liminf_le' fun n ↦ (hg n).1.aemeasurable.eNorm)
   have h2 : ∀ n, ∫⁻ x, ‖g n x‖ₑ ∂ν ≤ ENNReal.ofReal B := fun n ↦ by
-    rw [← ofReal_integral_norm_eq_lintegral_enorm (hg n)]
+    rw [← ofReal_integral_norm_eq_lintegral_eNorm (hg n)]
     refine ENNReal.ofReal_le_ofReal ((integral_congr_ae (ae_of_all _ fun x ↦ ?_)).trans_le (hgB n))
     exact Real.norm_of_nonneg (hg0 n x)
   exact h1.trans_lt ((liminf_le_of_frequently_le' (Frequently.of_forall h2)).trans_lt

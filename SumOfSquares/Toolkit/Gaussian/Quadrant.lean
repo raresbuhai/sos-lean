@@ -1,8 +1,9 @@
 module
 
 public import SumOfSquares.Toolkit.Basic
-public import OAI.Computability.MaxCut.Estimates.Density
+public import SumOfSquares.Toolkit.Gaussian.Borell
 public import Mathlib.Probability.CDF
+import Mathlib.Analysis.Calculus.ParametricIntegral
 
 /-!
 # The Gaussian quadrant probability
@@ -13,15 +14,16 @@ probability is `J_ρ(μ, ν) = P[Φ(G₁) ≤ μ, Φ(G₂) ≤ ν]` (`SoS.Gaussi
 `0 < μ, ν < 1` it is `P[G₁ ≤ Φ⁻¹(μ), G₂ ≤ Φ⁻¹(ν)]`.
 
 * **Plackett's identity** (`SoS.Gaussian.quadrant_eq_kernel`): for `-1 < ρ < 1` and
-  `0 < μ, ν < 1`, `J_ρ(μ, ν) = μ ν + ∫₀^ρ φ_r(Φ⁻¹(μ), Φ⁻¹(ν)) dr`, OpenAI's Borell function
-  `OAI.OptimalMaxCut.GaussianBellman.kernel ρ μ ν`, with `φ_r` the density of a pair of standard
-  Gaussians with correlation `r`.
+  `0 < μ, ν < 1`, `J_ρ(μ, ν) = μ ν + ∫₀^ρ φ_r(Φ⁻¹(μ), Φ⁻¹(ν)) dr`, Borell's function
+  `SoS.Gaussian.Borell.kernel ρ μ ν`, with `φ_r` the density of a pair of standard Gaussians with
+  correlation `r`; equivalently, `J_ρ(μ, ν) = ∫_{x ≤ Φ⁻¹(μ)} φ(x) Φ((Φ⁻¹(ν) - ρ x)/σ) dx` with
+  `σ = √(1 - ρ²)` (`SoS.Gaussian.kernel_eq_setIntegral`).
 * `J_ρ(μ, ν) ≥ μ ν` for `0 ≤ ρ < 1` and `μ, ν ∈ [0, 1]` (`SoS.Gaussian.mul_le_quadrant`), and
   Sheppard's formula `J_ρ(1/2, 1/2) = 1/4 + arcsin ρ/(2π)` (`SoS.Gaussian.quadrant_half`).
 
-**Proof of Plackett's identity.** OpenAI's distribution function is Mathlib's
-(`SoS.Gaussian.cdf_eq`). Conditioning on `Z₁` (Tonelli on the product measure),
-`J_ρ = ∫_{x ≤ z} φ(x) Φ((w - ρ x)/σ) dx` with `z = Φ⁻¹(μ)`, `w = Φ⁻¹(ν)` and `σ = √(1 - ρ²)`.
+**Proof of Plackett's identity.** The distribution function `SoS.Gaussian.Borell.cdf` is
+Mathlib's (`SoS.Gaussian.cdf_eq`). Conditioning on `Z₁` (Tonelli on the product measure),
+`J_ρ = ∫_{x ≤ z} φ(x) Φ((w - ρ x)/σ) dx` with `z = Φ⁻¹(μ)`, `w = Φ⁻¹(ν)`, and `σ = √(1 - ρ²)`.
 Differentiating under the integral sign (the derivatives are dominated on compact subintervals of
 `(-1, 1)` by a multiple of `(1 + |x|) φ(x)`), `∂_ρ J_ρ = ∫_{x ≤ z} ∂_x φ_ρ(x, w) dx = φ_ρ(z, w)`,
 since `∂_ρ Φ((w - ρx)/σ) = φ((w - ρx)/σ) (ρ w - x)/σ³` and `∂_x φ_ρ(x, w) = φ_ρ(x, w) (ρ w - x)/σ²`.
@@ -45,19 +47,20 @@ noncomputable def quadrant (ρ μ ν : ℝ) : ℝ :=
     {p : ℝ × ℝ | cdf (gaussianReal 0 1) p.1 ≤ μ ∧
       cdf (gaussianReal 0 1) (ρ * p.1 + √(1 - ρ ^ 2) * p.2) ≤ ν}
 
-/-- OpenAI's standard Gaussian distribution function `1/2 + ∫₀ˣ φ` is Mathlib's. -/
-theorem cdf_eq (x : ℝ) : OAI.OptimalMaxCut.GaussianBellman.cdf x = cdf (gaussianReal 0 1) x := by
+/-- The standard Gaussian distribution function `1/2 + ∫₀ˣ φ` of `SoS.Gaussian.Borell` is
+Mathlib's. -/
+theorem cdf_eq (x : ℝ) : Borell.cdf x = cdf (gaussianReal 0 1) x := by
   rw [cdf_eq_real, measureReal_def, gaussianReal_apply_eq_integral _ one_ne_zero,
     ENNReal.toReal_ofReal (integral_nonneg fun _ ↦ gaussianPDFReal_nonneg _ _ _),
-    OAI.OptimalMaxCut.GaussianBellman.cdf_eq_integral]
+    Borell.cdf_eq_integral]
   rfl
 
 open Set Filter Topology
 
-open OAI.OptimalMaxCut.GaussianBellman hiding cdf
+open Borell hiding cdf
 
-/-- OpenAI's standard Gaussian distribution function. -/
-local notation "Φ" => OAI.OptimalMaxCut.GaussianBellman.cdf
+/-- The standard Gaussian distribution function `SoS.Gaussian.Borell.cdf`. -/
+local notation "Φ" => Borell.cdf
 
 /-! ### The standard Gaussian density -/
 
@@ -92,15 +95,6 @@ private lemma integrable_abs_mul_density : Integrable fun x ↦ |x| * density x 
     abs_of_nonneg (inv_nonneg.mpr (Real.sqrt_nonneg _)), density, gaussianPDFReal,
     NNReal.coe_one, mul_one]
   ring_nf
-
-/-- `x ↦ φ(x) Φ(g(x))` is integrable for measurable `g`. -/
-private lemma integrable_density_mul_cdf {g : ℝ → ℝ} (hg : Measurable g) :
-    Integrable fun x ↦ density x * Φ (g x) := by
-  refine density_integrable.mono'
-    (density_continuous.measurable.mul (cdf_continuous.measurable.comp hg)).aestronglyMeasurable
-    (ae_of_all _ fun x ↦ ?_)
-  rw [Real.norm_eq_abs, abs_mul, abs_of_pos (density_pos x), abs_of_pos (cdf_mem_Ioo _).1]
-  exact mul_le_of_le_one_right (density_nonneg x) (cdf_mem_Ioo _).2.le
 
 /-- The conditional argument `(w - t x)/σ(t)` is continuous in `x`. -/
 private lemma continuous_conditionalArg (t w : ℝ) : Continuous fun x ↦ conditionalArg t x w := by
@@ -143,7 +137,7 @@ private lemma measureReal_prod_eq_setIntegral {g : ℝ → ℝ} (hg : Measurable
   have hS : MeasurableSet {p : ℝ × ℝ | p.1 ≤ z ∧ p.2 ≤ g p.1} :=
     (measurableSet_le measurable_fst measurable_const).inter
       (measurableSet_le measurable_snd (hg.comp measurable_fst))
-  have hint := (integrable_density_mul_cdf hg).integrableOn (s := Iic z)
+  have hint := (integrable_density_mul_cdf hg.aemeasurable).integrableOn (s := Iic z)
   have hnn : 0 ≤ᵐ[volume.restrict (Iic z)] fun x ↦ density x * Φ (g x) :=
     ae_of_all _ fun x ↦ mul_nonneg (density_nonneg x) (cdf_mem_Ioo _).1.le
   have hmul (x : ℝ) : (gaussianPDF 0 1 * fun x ↦ ENNReal.ofReal (Φ (g x))) x =
@@ -220,7 +214,7 @@ private lemma hasDerivAt_setIntegral_aux {ρ : ℝ} (hρ : ρ ∈ Ioo (-1) 1) (z
     (Icc_mem_nhds (by linarith [hρ.1]) (by linarith [hρ.2]))
     (Eventually.of_forall fun t ↦ (density_continuous.mul
       (cdf_continuous.comp (continuous_conditionalArg t w))).aestronglyMeasurable)
-    (integrable_density_mul_cdf hcw.measurable).integrableOn ?_ ?_ hb.integrableOn
+    (integrable_density_mul_cdf hcw.aemeasurable).integrableOn ?_ ?_ hb.integrableOn
     (ae_of_all _ fun x t ht ↦ hasDerivAt_density_mul_cdf (hK t ht) x w)
   · exact (((density_continuous.mul (density_continuous.comp hcw)).mul
       (continuous_const.sub continuous_id)).div_const _).aestronglyMeasurable
@@ -246,8 +240,8 @@ private lemma setIntegral_deriv_eq_plackett {ρ : ℝ} (hρ : ρ ∈ Ioo (-1) 1)
     ∫ x in Iic z, density x * density (conditionalArg ρ x w) * (ρ * w - x) / sigma ρ ^ 3 =
       plackett ρ z w := by
   rw [integral_Iic_of_hasDerivAt_of_tendsto (f := fun u ↦ plackett ρ u w)
-    (plackett_deriv_u hρ z w).continuousAt.continuousWithinAt
-    (fun x _ ↦ plackett_deriv_u hρ x w) hint (tendsto_plackett_atBot hρ w), sub_zero]
+    (plackett_deriv_u ρ z w).continuousAt.continuousWithinAt
+    (fun x _ ↦ plackett_deriv_u ρ x w) hint (tendsto_plackett_atBot hρ w), sub_zero]
 
 /-- `∂_ρ ∫_{x ≤ z} φ(x) Φ((w - ρ x)/σ) dx = φ_ρ(z, w)`. -/
 private lemma hasDerivAt_setIntegral {ρ : ℝ} (hρ : ρ ∈ Ioo (-1) 1) (z w : ℝ) :
@@ -270,7 +264,7 @@ private lemma uIcc_subset {ρ : ℝ} (hρ : ρ ∈ Ioo (-1) 1) : uIcc 0 ρ ⊆ I
 /-- **Plackett's identity**: the Gaussian quadrant probability is Borell's function
 `μ ν + ∫₀^ρ φ_r(Φ⁻¹(μ), Φ⁻¹(ν)) dr`. -/
 theorem quadrant_eq_kernel {ρ μ ν : ℝ} (hρ : ρ ∈ Set.Ioo (-1) 1) (hμ : μ ∈ Set.Ioo 0 1)
-    (hν : ν ∈ Set.Ioo 0 1) : quadrant ρ μ ν = OAI.OptimalMaxCut.GaussianBellman.kernel ρ μ ν := by
+    (hν : ν ∈ Set.Ioo 0 1) : quadrant ρ μ ν = kernel ρ μ ν := by
   have hcont : ContinuousOn (fun r ↦ plackett r (quantile μ) (quantile ν)) (uIcc 0 ρ) := by
     refine plackett_continuousOn.comp (f := fun r : ℝ ↦ (r, quantile μ, quantile ν))
       (by fun_prop) fun r hr ↦ ?_
@@ -281,6 +275,13 @@ theorem quadrant_eq_kernel {ρ μ ν : ℝ} (hρ : ρ ∈ Set.Ioo (-1) 1) (hμ :
   rw [setIntegral_zero, cdf_quantile hμ, cdf_quantile hν] at h
   rw [quadrant_eq_setIntegral hρ hμ hν, kernel]
   linarith
+
+/-- For `-1 < t < 1` and `0 < x, y < 1`, Borell's function is
+`J_t(x, y) = ∫_{s ≤ Φ⁻¹(x)} φ(s) Φ((Φ⁻¹(y) - t s)/σ) ds`, by Plackett's identity. -/
+theorem kernel_eq_setIntegral {t x y : ℝ} (ht : t ∈ Set.Ioo (-1) 1) (hx : x ∈ Set.Ioo 0 1)
+    (hy : y ∈ Set.Ioo 0 1) :
+    kernel t x y = ∫ s in Iic (quantile x), density s * Φ (conditionalArg t s (quantile y)) := by
+  rw [← quadrant_eq_kernel ht hx hy, quadrant_eq_setIntegral ht hx hy]
 
 /-! ### Consequences -/
 
@@ -308,7 +309,7 @@ theorem mul_le_quadrant {ρ μ ν : ℝ} (hρ : ρ ∈ Set.Ico 0 1) (hμ : μ �
   have hin (μ' : ℝ) (hμ' : μ' ∈ Ioo 0 1) (ν' : ℝ) (hν' : ν' ∈ Ioo 0 1) :
       μ' * ν' ≤ quadrant ρ μ' ν' := by
     rw [quadrant_eq_kernel ⟨by linarith [hρ.1], hρ.2⟩ hμ' hν']
-    exact kernel_ge_product hρ _ _
+    exact kernel_ge_product hρ.1 _ _
   have h1 (μ' : ℝ) (hμ' : μ' ∈ Ioo 0 1) : μ' * ν ≤ quadrant ρ μ' ν :=
     le_of_forall_mul_le fun a ha ↦ calc
       a * (μ' * ν) = μ' * (a * ν) := by ring
@@ -325,18 +326,7 @@ theorem mul_le_quadrant {ρ μ ν : ℝ} (hρ : ρ ∈ Set.Ico 0 1) (hμ : μ �
 theorem quadrant_half {ρ : ℝ} (hρ : ρ ∈ Set.Ioo (-1) 1) :
     quadrant ρ (1 / 2) (1 / 2) = 1 / 4 + Real.arcsin ρ / (2 * Real.pi) := by
   have hh : (1 / 2 : ℝ) ∈ Ioo 0 1 := ⟨by norm_num, by norm_num⟩
-  have hi : IntervalIntegrable (fun r ↦ 1 / sigma r) volume 0 ρ :=
-    (continuousOn_const.div sigma_continuous.continuousOn fun r hr ↦
-      (sigma_pos (uIcc_subset hρ hr)).ne').intervalIntegrable
-  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (f := Real.arcsin)
-    (f' := fun r ↦ 1 / sigma r)
-    (fun r hr ↦ Real.hasDerivAt_arcsin (uIcc_subset hρ hr).1.ne' (uIcc_subset hρ hr).2.ne) hi
-  rw [quadrant_eq_kernel hρ hh hh]
-  simp only [kernel, quantile_half, plackett, conditionalArg, mul_zero, sub_zero, zero_div,
-    ← pow_two, density_zero_sq]
-  simp only [div_eq_mul_inv, one_mul, intervalIntegral.integral_const_mul] at h ⊢
-  rw [h, Real.arcsin_zero, sub_zero]
-  ring
+  rw [quadrant_eq_kernel hρ hh hh, kernel_half hρ]
 
 end Gaussian
 

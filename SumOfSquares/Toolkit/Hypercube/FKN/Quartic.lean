@@ -9,7 +9,7 @@ Definitions for the sum-of-squares proof of the FKN theorem with constant `4`
 (`SoS.Derives.fkn`). The Fourier coefficients of a function on the hypercube `ι → Bool` are
 arbitrary polynomials `z S`, `S ⊆ ι`; write `aᵢ = z {i}` for the level-one coefficients and `b_T`
 for the others, with `b_{{i}} = 0`, so that `f = ℓ + g` with `ℓ = ∑ᵢ aᵢ χᵢ` and
-`g = ∑_T b_T χ_T`. With `s = ∑ᵢ aᵢ²`, `h = ∑_T b_T²`, `K = ∑_{i<j} aᵢ² aⱼ²` and
+`g = ∑_T b_T χ_T`. With `s = ∑ᵢ aᵢ²`, `h = ∑_T b_T²`, `K = ∑_{i<j} aᵢ² aⱼ²`, and
 `X_{S,i} = aᵢ b_{S ∆ {i}}` (so that `E[(ℓ g)²] = ∑_S (∑ᵢ X_{S,i})²` and
 `E[ℓ³ g] = 6 ∑_{i<j<k} aᵢ aⱼ a_k b_{ijk}`), the quartic is
 `Q = 2K + s h + E[ℓ² g²] + 2 E[ℓ³ g] + 3 h²` (`SoS.Cube.FKN.Q`).

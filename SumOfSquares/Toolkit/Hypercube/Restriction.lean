@@ -6,7 +6,7 @@ public import SumOfSquares.Toolkit.Hypercube.Influence
 # Restrictions of a truth table
 
 For the truth table `f(x) = X x` of a function on the hypercube `ι → Bool`, a set `K` of live
-coordinates and a point `z` fixing the others, the restriction is `y ↦ f(merge K y z)`, where
+coordinates, and a point `z` fixing the others, the restriction is `y ↦ f(merge K y z)`, where
 `merge K y z` agrees with `y` on `K` and with `z` outside `K` (`SoS.Cube.merge`). Substituting
 `X y ↦ X (merge K y z)` is a linear substitution of degree `1` and `‖·‖₁ = 1`, which maps the
 system `{f(x)² = 1}` into itself (`SoS.Cube.map_merge_cubeSystem_subset`).
@@ -154,7 +154,7 @@ theorem map_merge_cubeSystem_subset (K : Finset ι) (z : ι → Bool) :
   exact ⟨merge K x z, by simp⟩
 
 /-- The Fourier coefficient at `U` of `z ↦ rcoeff K (|·| ≤ d) {i} z`, for `i ∈ K`:
-`f̂(U ∪ {i})` when `i ∉ U`, `U` is disjoint from `K` and `|U| + 1 ≤ d`, and `0` otherwise. -/
+`f̂(U ∪ {i})` when `i ∉ U`, `U` is disjoint from `K`, and `|U| + 1 ≤ d`, and `0` otherwise. -/
 noncomputable def bcoeff (K : Finset ι) (d : ℕ) (i : ι) (U : Finset ι) :
     MvPolynomial (ι → Bool) ℝ :=
   if i ∉ U ∧ Disjoint U K ∧ U.card + 1 ≤ d then coeff (insert i U) else 0

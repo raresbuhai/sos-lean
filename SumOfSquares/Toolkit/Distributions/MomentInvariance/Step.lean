@@ -9,11 +9,11 @@ Replacing the law of one coordinate `xₑ` in the invariance principle for momen
 (`SoS.MomentInvariance.isSumSq_of_bonamiBound`) costs at most
 `α θ h N^{t-1} + (β + α θ⁻¹) h² N^{t-2}` (`SoS.MomentInvariance.isSumSq_step`). Write
 `F = A + xₑ B` with `B = ∂ₑ F` and `A = F - xₑ B` multilinear and not involving `xₑ`,
-`u = W_1(A)`, `h = W_1(B)` and `N = u + h = W_1(F)`, and let
+`u = W_1(A)`, `h = W_1(B)`, and `N = u + h = W_1(F)`, and let
 `E` be the expectation over independent coordinates satisfying the product Bonami bound with
 constant `R² ≥ 1` (`SoS.BonamiBound`). Then
 `E'[F^{2t}] - E[F^{2t}] = ∑ⱼ C(2t, j) δⱼ E[Bʲ A^{2t-j}]`, with `δⱼ` the difference of the `j`-th
-moments of `xₑ`, `δⱼ = 0` for `j ≤ 2` and `|δⱼ| ≤ Γⱼ`.
+moments of `xₑ`, `δⱼ = 0` for `j ≤ 2`, and `|δⱼ| ≤ Γⱼ`.
 
 * **Even products**: for `A`, `B` of degrees at most `d` and `d - 1`,
   `E[B^{2k} A^{2t-2k}] ≤ R^{2td-2k} u^{t-k} h^k`, by the Bonami bound for `t - k` copies of `A` and
@@ -133,7 +133,7 @@ private theorem isSumSq_even_one (hR : 1 ≤ R) (hd : 1 ≤ d) (hBon : BonamiBou
   convert h'.add h using 1
   ring
 
-/-- `E[B^{2k} A^{2t-2k}] ≤ R^{2td-2k} N^{t-2} h²` for `N = W_1(A) + W_1(B)`, `h = W_1(B)` and
+/-- `E[B^{2k} A^{2t-2k}] ≤ R^{2td-2k} N^{t-2} h²` for `N = W_1(A) + W_1(B)`, `h = W_1(B)`, and
 `2 ≤ k ≤ t`. -/
 private theorem isSumSq_even_two_le (hR : 1 ≤ R) (hd : 1 ≤ d) (hBon : BonamiBound σ μ t (R ^ 2))
     (hA : ∀ β ∈ A.support, ∀ i, β i ≤ 1) (hB : ∀ β ∈ B.support, ∀ i, β i ≤ 1)
@@ -185,7 +185,7 @@ private theorem isSumSq_term_even (hpos : ∀ i, IsPosMoment (μ i) t) (hR : 1 �
   ring
 
 /-- **Odd terms**: `Γ R^{2td-2k-1} N^{t-2} h² - δ E[B^{2k+1} A^{2t-2k-1}]` is a sum of squares
-for `|δ| ≤ Γ`, `2 ≤ k` and `k + 1 ≤ t`. -/
+for `|δ| ≤ Γ`, `2 ≤ k`, and `k + 1 ≤ t`. -/
 private theorem isSumSq_term_odd (hpos : ∀ i, IsPosMoment (μ i) t) (hR : 1 ≤ R) (hd : 1 ≤ d)
     (hBon : BonamiBound σ μ t (R ^ 2)) (hA : ∀ β ∈ A.support, ∀ i, β i ≤ 1)
     (hB : ∀ β ∈ B.support, ∀ i, β i ≤ 1) (hAd : A.totalDegree ≤ d)
@@ -219,7 +219,7 @@ private theorem isSumSq_term_odd (hpos : ∀ i, IsPosMoment (μ i) t) (hR : 1 �
   exact h
 
 /-- **The cubic term**: `(Γ/2) R^{2td-3} (θ N^{t-1} h + θ⁻¹ N^{t-2} h²) - δ E[B³ A^{2t-3}]` is a
-sum of squares for `|δ| ≤ Γ`, `θ > 0` and `t ≥ 2`. -/
+sum of squares for `|δ| ≤ Γ`, `θ > 0`, and `t ≥ 2`. -/
 private theorem isSumSq_term_three (hpos : ∀ i, IsPosMoment (μ i) t) (hR : 1 ≤ R) (hd : 1 ≤ d)
     (hBon : BonamiBound σ μ t (R ^ 2)) (hA : ∀ β ∈ A.support, ∀ i, β i ≤ 1)
     (hB : ∀ β ∈ B.support, ∀ i, β i ≤ 1) (hAd : A.totalDegree ≤ d)
@@ -273,7 +273,7 @@ private theorem isSumSq_term_four_le (hpos : ∀ i, IsPosMoment (μ i) t) (hR : 
 /-! ### One coordinate -/
 
 /-- **The terms summed**: for `N = W_1(A) + W_1(B)`, `h = W_1(B)`,
-`α = ½ C(2t, 3) Γ₃ R^{2td-3}` and `β = ∑_{4 ≤ r ≤ 2t} C(2t, r) Γᵣ R^{2td-r}`,
+`α = ½ C(2t, 3) Γ₃ R^{2td-3}`, and `β = ∑_{4 ≤ r ≤ 2t} C(2t, r) Γᵣ R^{2td-r}`,
 `α θ h N^{t-1} + (β + α θ⁻¹) h² N^{t-2} - ∑ⱼ C(2t, j) δⱼ E[Bʲ A^{2t-j}]` is a sum of squares
 when `δ₀ = δ₁ = δ₂ = 0` and `|δᵣ| ≤ Γᵣ` for `3 ≤ r ≤ 2t`. -/
 private theorem isSumSq_sub_sum (hpos : ∀ i, IsPosMoment (μ i) t) (hR : 1 ≤ R) (ht : 2 ≤ t)

@@ -10,10 +10,10 @@ For the weighted power sums `P_j = ∑ᵢ wᵢ xᵢ^j` of variables `xᵢ = X i`
 
 * `SoS.Lyapunov.balance_single`: for `j + 2 ∑_{i ∈ L} i = (2|L| + 1) k`,
   `P_j ∏_{i ∈ L} P_i² ≥ P_k^{2|L|+1}`, in degree `j + 2 ∑_{i ∈ L} i`, with `2 - j mod 2`
-  hypotheses in each term of the proof and size `2 V W^{2|L|+1}`, where
+  hypotheses in each term of the proof, and size `2 V W^{2|L|+1}`, where
   `V = (j - k)² + 2 ∑_{i ∈ L} (i - k)²` (`SoS.Lyapunov.potS`);
 * `SoS.Lyapunov.balance_pairs`: for `∑_{i ∈ L} i = |L| k`, `∏_{i ∈ L} P_i² ≥ P_k^{2|L|}`, in
-  degree `2 ∑_{i ∈ L} i`, with two hypotheses in each term of the proof and size `4 V W^{2|L|}`,
+  degree `2 ∑_{i ∈ L} i`, with two hypotheses in each term of the proof, and size `4 V W^{2|L|}`,
   where
   `V = ∑_{i ∈ L} (i - k)²` (`SoS.Lyapunov.potP`).
 
@@ -244,7 +244,7 @@ theorem single_step (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w 
 
 /-- **Balancing with an unpaired index**: for `j + 2 ∑_{i ∈ L} i = (2|L| + 1) k`,
 `P_j ∏_{i ∈ L} P_i² - P_k^{2|L|+1} ≥ 0`, in degree `j + 2 ∑_{i ∈ L} i`, with `2 - j mod 2`
-hypotheses in each term of the proof and size `2 V W^{2|L|+1}`,
+hypotheses in each term of the proof, and size `2 V W^{2|L|+1}`,
 `V = (j - k)² + 2 ∑_{i ∈ L} (i - k)²`. -/
 theorem balance_single (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i) (k : ℕ) :
     ∀ (N j : ℕ) (L : Multiset ℕ), potS k j L ≤ N → j + 2 * L.sum = (2 * L.card + 1) * k →
@@ -332,7 +332,7 @@ theorem pairs_step (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i
   exact Or.inr ⟨(u + 1) ::ₘ (u + 1 + d) ::ₘ R, by simp, by simp; omega, hpot, h⟩
 
 /-- **Balancing pairs**: for `∑_{i ∈ L} i = |L| k`, `∏_{i ∈ L} P_i² - P_k^{2|L|} ≥ 0`, in degree
-`2 ∑_{i ∈ L} i`, with two hypotheses in each term of the proof and size `4 V W^{2|L|}`,
+`2 ∑_{i ∈ L} i`, with two hypotheses in each term of the proof, and size `4 V W^{2|L|}`,
 `V = ∑_{i ∈ L} (i - k)²`. -/
 theorem balance_pairs (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i) (k : ℕ) :
     ∀ (N : ℕ) (L : Multiset ℕ), potP k L ≤ N → L.sum = L.card * k →

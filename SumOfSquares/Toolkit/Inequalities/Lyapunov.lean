@@ -313,7 +313,7 @@ private theorem stmt_sq_odd (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 
     show 2 * (r + a) + 1 = 2 * r + (2 * a + 1) by ring]
   ring
 
-/-- Lyapunov's inequality for `r = 2 r'`, `q = r + a`, `p = r + a + b` and even `a + b`, with
+/-- Lyapunov's inequality for `r = 2 r'`, `q = r + a`, `p = r + a + b`, and even `a + b`, with
 no hypotheses in each term of the proof. -/
 private theorem stmt_even (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i) (r a b : ℕ)
     (hab : (a + b) % 2 = 0) :

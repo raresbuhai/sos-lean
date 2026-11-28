@@ -39,6 +39,7 @@ and `|M(γ + δ)| ≤ (M(2γ) + M(2δ)) / 2` by positivity on `(x^γ ± x^δ)²`
 ## References
 
 * [P. K. Kothari and J. Steinhardt, *Better agnostic clustering via relaxed tensor norms*][KS17b]
+* [A. Storozhenko, *On the SoS certifiability of log-concave distributions*][Sto26]
 -/
 
 @[expose] public section
@@ -276,7 +277,8 @@ indeterminates `aᵢ = X i`, from no hypotheses, in degree `2t` and size
 
 Extends, for the second bound, the population statement of [KS17b, Theorem 4.1] (an unspecified
 `Cₜ`, assuming the Poincaré inequality for all functions): the constant `∏ⱼ (1 + j²)`, assuming it
-only for polynomials of degree at most `t`. -/
+only for polynomials of degree at most `t`. For the fourth moment of an isotropic `X`, [Sto26, §1.4]
+gives an SoS proof of `𝔼⟨a, X⟩⁴ ≤ (4P + 1) ‖a‖⁴`, for the Poincaré constant `P`. -/
 theorem moment_le_of_poincare {M : (ι →₀ ℕ) → ℝ} {c : ℝ} (t : ℕ) (hone : M 0 = 1)
     (hcenter : ∀ i, M (Finsupp.single i 1) = 0)
     (hpos : ∀ p : MvPolynomial ι ℝ, p.totalDegree ≤ t → 0 ≤ momentExpect M (p ^ 2))

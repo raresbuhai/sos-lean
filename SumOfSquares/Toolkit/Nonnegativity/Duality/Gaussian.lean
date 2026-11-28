@@ -18,9 +18,11 @@ Let `ℓ₀(p) = E p(G)` be the expectation under a standard Gaussian vector `G`
   family of polynomials is positive definite, with spectral decomposition `H = U diag(λ) Uᵀ`, then
   `q_a = λ_a^{-1/2} ∑_b U_{ba} v_b` is `ℓ`-orthonormal and spans the same polynomials. For the
   monomials of degree `t` and `ℓ = ℓ₀` this gives an `ℓ₀`-orthonormal basis of the forms of
-  degree `t` (`SoS.Duality.exists_orthonormal_forms`), and for the monomials of degree at most `k`
-  an `ℓ₀`-orthonormal basis of the polynomials of degree at most `k`
-  (`SoS.Duality.exists_orthonormal_le`).
+  degree `t` (`SoS.Duality.exists_orthonormal_forms`). For the monomials of degree at most `k`
+  and any `ℓ` with `ℓ(p²) > 0` for nonzero `p` of degree at most `k`, such as `ℓ₀`, it gives an
+  `ℓ`-orthonormal basis of the polynomials of degree at most `k`
+  (`SoS.Duality.exists_orthonormal_le`), also as a finite set
+  (`SoS.Duality.exists_orthonormal_finset`).
 * A form of degree `n` is `∑_{|β| = n} c_β v^β` (`SoS.Duality.eq_sum_monomial_of_isHomogeneous`).
 -/
 
@@ -120,7 +122,7 @@ private theorem dotProduct_gram_mulVec (ℓ : MvPolynomial ι ℝ →ₗ[ℝ] �
 variable [DecidableEq κ]
 
 /-- The spectral decomposition of a positive definite real matrix, entrywise:
-`∑_b ∑_{b'} U_{ba} U_{b'c} H_{bb'} = λ_a [a = c]`, `∑ₐ U_{ba} U_{b'a} = [b = b']` and `λ > 0`. -/
+`∑_b ∑_{b'} U_{ba} U_{b'c} H_{bb'} = λ_a [a = c]`, `∑ₐ U_{ba} U_{b'a} = [b = b']`, and `λ > 0`. -/
 private theorem exists_spectral {H : Matrix κ κ ℝ} (hH : H.PosDef) :
     ∃ (U : Matrix κ κ ℝ) (l : κ → ℝ), (∀ k, 0 < l k) ∧
       (∀ a c, ∑ b, ∑ b', U b a * U b' c * H b b' = if a = c then l a else 0) ∧
@@ -211,26 +213,28 @@ theorem exists_orthonormal_forms [Fintype ι] [DecidableEq ι] (t : ℕ) :
     rw [sum_comm]
     simp only [← sum_mul, ← map_sum]
 
-/-- **An `ℓ₀`-orthonormal basis of the polynomials of degree at most `k`**, for the Gaussian
-expectation `ℓ₀`. -/
-theorem exists_orthonormal_le [Finite ι] [DecidableEq ι] (k : ℕ) :
+/-- **An `ℓ`-orthonormal basis of the polynomials of degree at most `k`**, for a functional `ℓ`
+with `ℓ(p²) > 0` for every nonzero polynomial `p` of degree at most `k`. -/
+theorem exists_orthonormal_le [Finite ι] [DecidableEq ι] (ℓ : MvPolynomial ι ℝ →ₗ[ℝ] ℝ) {k : ℕ}
+    (hℓ : ∀ p : MvPolynomial ι ℝ, p.totalDegree ≤ k → p ≠ 0 → 0 < ℓ (p * p)) :
     ∃ q : monomialsLE ι k → MvPolynomial ι ℝ,
       (∀ a, (q a).totalDegree ≤ k) ∧
-      (∀ a c, gaussianExpect ι (q a * q c) = if a = c then 1 else 0) ∧
+      (∀ a c, ℓ (q a * q c) = if a = c then 1 else 0) ∧
       ∀ p : MvPolynomial ι ℝ, p.totalDegree ≤ k →
         ∃ x : monomialsLE ι k → ℝ, p = ∑ a, C (x a) * q a := by
   set v : monomialsLE ι k → MvPolynomial ι ℝ := fun α ↦ monomial (α : ι →₀ ℕ) 1
   have hv : ∀ α, (v α).totalDegree ≤ k :=
     fun α ↦ (isHomogeneous_monomial _ rfl).totalDegree_le.trans (mem_monomialsLE.1 α.2)
   have hpos : ∀ x : monomialsLE ι k → ℝ, x ≠ 0 →
-      0 < gaussianExpect ι ((∑ a, C (x a) * v a) * ∑ a, C (x a) * v a) := by
+      0 < ℓ ((∑ a, C (x a) * v a) * ∑ a, C (x a) * v a) := by
     intro x hx
-    refine gaussianExpect_mul_self_pos fun h0 ↦ hx (_root_.funext fun α ↦ ?_)
+    refine hℓ _ (totalDegree_finsetSum_le fun a _ ↦ (totalDegree_C_mul_le _ _).trans (hv a))
+      fun h0 ↦ hx (_root_.funext fun α ↦ ?_)
     have h := congrArg (fun p : MvPolynomial ι ℝ ↦ p.coeff (α : ι →₀ ℕ)) h0
     simp only [coeff_sum, coeff_C_mul, v, coeff_monomial, AddMonoidAlgebra.coeff_zero] at h
     rwa [sum_eq_single α (fun β _ hβ ↦ by rw [ite_eq_right fun h ↦ hβ (Subtype.ext h), mul_zero])
       (by simp), ite_eq_left rfl, mul_one] at h
-  obtain ⟨q, horth, hqv, hvq⟩ := exists_orthonormal (gaussianExpect ι) v hpos
+  obtain ⟨q, horth, hqv, hvq⟩ := exists_orthonormal ℓ v hpos
   choose y hy using hvq
   refine ⟨q, fun a ↦ ?_, horth, fun p hp ↦
     ⟨fun a ↦ ∑ α : monomialsLE ι k, p.coeff (α : ι →₀ ℕ) * y α a, ?_⟩⟩
@@ -244,6 +248,36 @@ theorem exists_orthonormal_le [Finite ι] [DecidableEq ι] (k : ℕ) :
     simp only [hmon, hy, mul_sum, ← mul_assoc, ← map_mul]
     rw [sum_comm]
     simp only [← sum_mul, ← map_sum]
+
+/-- **An `ℓ`-orthonormal finite set spanning the polynomials of degree at most `k`**, for a
+functional `ℓ` with `ℓ(p²) > 0` for every nonzero polynomial `p` of degree at most `k`:
+`ℓ((∑_{b ∈ B} x_b b)²) = ∑_{b ∈ B} x_b²` for all coefficients `x`. -/
+theorem exists_orthonormal_finset [Finite ι] (ℓ : MvPolynomial ι ℝ →ₗ[ℝ] ℝ)
+    {k : ℕ} (hℓ : ∀ p : MvPolynomial ι ℝ, p.totalDegree ≤ k → p ≠ 0 → 0 < ℓ (p * p)) :
+    ∃ B : Finset (MvPolynomial ι ℝ), (∀ b ∈ B, b.totalDegree ≤ k) ∧
+      (∀ x : MvPolynomial ι ℝ → ℝ, ℓ ((∑ b ∈ B, C (x b) * b) ^ 2) = ∑ b ∈ B, x b ^ 2) ∧
+      ∀ p : MvPolynomial ι ℝ, p.totalDegree ≤ k →
+        ∃ x : MvPolynomial ι ℝ → ℝ, p = ∑ b ∈ B, C (x b) * b := by
+  classical
+  obtain ⟨q, hqdeg, horth, hspan⟩ := exists_orthonormal_le ℓ hℓ
+  have hinj : Set.InjOn q ↑(univ : Finset (monomialsLE ι k)) := fun a _ c _ hac ↦ by
+    by_contra hne
+    have h₁ := horth a c
+    rw [ite_eq_right hne, hac, horth c c, ite_eq_left rfl] at h₁
+    exact one_ne_zero h₁
+  have : Nonempty (monomialsLE ι k) := ⟨⟨0, by simp⟩⟩
+  have hinv : ∀ a, Function.invFun q (q a) = a :=
+    Function.leftInverse_invFun fun a c hac ↦ hinj (mem_univ a) (mem_univ c) hac
+  refine ⟨univ.image q, fun b hb ↦ ?_, fun x ↦ ?_, fun p hp ↦ ?_⟩
+  · obtain ⟨a, -, rfl⟩ := mem_image.1 hb
+    exact hqdeg a
+  · rw [sum_image hinj, sum_image hinj, sq, apply_sum_mul_sum]
+    simp [horth, sq]
+  · obtain ⟨y, hy⟩ := hspan p hp
+    refine ⟨fun b ↦ y (Function.invFun q b), ?_⟩
+    rw [sum_image hinj]
+    simp only [hinv]
+    exact hy
 
 end Duality
 

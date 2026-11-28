@@ -8,7 +8,7 @@ public import SumOfSquares.Toolkit.Hypercube.ReverseHypercontractivity.Forms
 
 Points `x, y` of the cube `ι → Bool` are `ρ`-correlated (`SoS.Cube.corrWeight`) when the pairs
 `(xᵢ, yᵢ)` are independent pairs of uniform bits, equal with probability `(1 + ρ)/2`. For truth
-tables `f(x) = X (inl x)`, `g(y) = X (inr y)` and `E` the average over the `2^n` points, `n = |ι|`:
+tables `f(x) = X (inl x)`, `g(y) = X (inr y)`, and `E` the average over the `2^n` points, `n = |ι|`:
 
 * **Reverse hypercontractivity** (`SoS.Derives.reverse_hypercontractive`): for `k, l ≥ 1` and
   `4kl ρ² ≤ (2k - 1)(2l - 1)` (so `|ρ| < 1`; `ρ` may be negative),
@@ -27,7 +27,7 @@ The two-point inequality (the case `n = 1`, with any polynomials `F₀, F₁, G�
 holds for `|ρ| ≤ θ = σ_k σ_l`, `σ_m = √(1 - 1/(2m))`. Its difference `T_ρ(F, G)` is affine in
 `ρ`, and `T_{-ρ}(F, G) = T_ρ(F, (G₁, G₀))`, so at `ρ = λθ`, `|λ| ≤ 1`, it is
 `(1 + λ)/2 · T_θ(F, G) + (1 - λ)/2 · T_θ(F, (G₁, G₀))`. For `m ≥ 1` and `p± = (1 ± σ_m)/2` there
-are forms `Uᵣ, Vᵣ` with `∑ᵣ Uᵣ² = p₊ F₀^{2m} + p₋ F₁^{2m}`, `∑ᵣ Vᵣ² = p₋ F₀^{2m} + p₊ F₁^{2m}` and
+are forms `Uᵣ, Vᵣ` with `∑ᵣ Uᵣ² = p₊ F₀^{2m} + p₋ F₁^{2m}`, `∑ᵣ Vᵣ² = p₋ F₀^{2m} + p₊ F₁^{2m}`, and
 `∑ᵣ Uᵣ Vᵣ = E[F]^{2m}` (`SoS.Cube.ReverseHC.exists_forms`, from a factorization of polynomial
 matrices). With these forms `Uᵣ, Vᵣ` for `F` and `m = k`, and `U'ₛ, V'ₛ` for `G` and `m = l`,
 
@@ -37,7 +37,7 @@ as `p₊ p'₊ + p₋ p'₋ = (1 + θ)/2` and `p₊ p'₋ + p₋ p'₊ = (1 - θ
 
 ## References
 
-* [M. Kauers, R. O'Donnell, L.-Y. Tan and Y. Zhou, *Hypercontractive inequalities via SOS, and the
+* [M. Kauers, R. O'Donnell, L.-Y. Tan, and Y. Zhou, *Hypercontractive inequalities via SOS, and the
   Frankl–Rödl graph*][KOTZ16]
 -/
 
@@ -109,7 +109,7 @@ private theorem aeval_half (P Q : MvPolynomial κ ℝ) (c c' : ℝ) (n : ℕ) :
   simp only [map_add, map_mul, map_pow, map_sub, aeval_C, aeval_X, MvPolynomial.algebraMap_eq,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, e₁, e₂]
 
-/-- **The two-point inequality at `ρ = λστ`**, for `σ² = 1 - 1/(2k)`, `τ² = 1 - 1/(2l)` and
+/-- **The two-point inequality at `ρ = λστ`**, for `σ² = 1 - 1/(2k)`, `τ² = 1 - 1/(2l)`, and
 `|λ| ≤ 1`: with the forms `Uᵣ, Vᵣ` of `SoS.Cube.ReverseHC.exists_forms` for `F` and `U'ₛ, V'ₛ`
 for `G`, the difference is `(1 + λ)/4 ∑_{r,s} (Uᵣ U'ₛ - Vᵣ V'ₛ)²` plus the same with `G₀ ↔ G₁`
 and weight `(1 - λ)/4`. -/
@@ -179,7 +179,7 @@ private theorem abs_le_one_of_le {k l : ℕ} (hk : 1 ≤ k) (hl : 1 ≤ l) {ρ :
   exact abs_le_of_sq_le_sq (le_of_mul_le_mul_left h (by positivity)) zero_le_one
 
 /-- **The two-point inequality** for `4kl ρ² ≤ (2k - 1)(2l - 1)`: `ρ = λστ` for
-`σ = √(1 - 1/(2k))`, `τ = √(1 - 1/(2l))` and `|λ| ≤ 1`. -/
+`σ = √(1 - 1/(2k))`, `τ = √(1 - 1/(2l))`, and `|λ| ≤ 1`. -/
 private theorem isSumSq_twoPoint {k l : ℕ} (hk : 1 ≤ k) (hl : 1 ≤ l) {ρ : ℝ}
     (hρ : 4 * k * l * ρ ^ 2 ≤ (2 * k - 1 : ℝ) * (2 * l - 1)) (F₀ F₁ G₀ G₁ : MvPolynomial κ ℝ) :
     IsSumSq (twoPoint k l ρ F₀ F₁ G₀ G₁) := by

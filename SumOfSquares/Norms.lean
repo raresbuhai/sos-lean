@@ -17,7 +17,7 @@ proofs and the error of approximate satisfaction.
   `β^deg p` when polynomials of `‖·‖₁ ≤ β`, `β ≥ 1`, are substituted (`SoS.coeffNorm1_aeval_le`),
   and does not grow under renaming (`SoS.coeffNorm1_rename_le`, with equality for injective
   renamings, `SoS.coeffNorm1_rename_of_injective`).
-  Bounds on sums, products and powers follow from bounds on the parts
+  Bounds on sums, products, and powers follow from bounds on the parts
   (`SoS.coeffNorm1_mul_le_of_le`, `SoS.coeffNorm1_pow_le_of_le`, `SoS.coeffNorm1_sum_le_card_mul`).
   The squared norm has `‖∑ᵢ xᵢ²‖₁ = |σ|` (`SoS.coeffNorm1_sum_X_sq`).
 * `SoS.coeffNorm p`: the Euclidean norm `‖p‖₂`, with `‖h m‖₂ ≤ ‖h‖₂ ‖m‖₁`

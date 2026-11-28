@@ -56,8 +56,8 @@ edges and non-edges alike.
 ## References
 
 * [L. Lovász, *Stable sets and polynomials*][Lov94]
-* [J. Gouveia, P. A. Parrilo and R. R. Thomas, *Theta bodies for polynomial ideals*][GPT10]
-* [J. Banks, R. Kleinberg and C. Moore, *The Lovász theta function for random regular graphs and
+* [J. Gouveia, P. A. Parrilo, and R. R. Thomas, *Theta bodies for polynomial ideals*][GPT10]
+* [J. Banks, R. Kleinberg, and C. Moore, *The Lovász theta function for random regular graphs and
   community detection in the hard regime*][BKM19]
 * [W. H. Haemers, *Hoffman's ratio bound*][Hae21]
 -/

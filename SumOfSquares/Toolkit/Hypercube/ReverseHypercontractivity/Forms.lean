@@ -7,7 +7,7 @@ public import Mathlib.Algebra.Polynomial.Homogenize
 /-!
 # The forms of the two-point inequality
 
-For `m ≥ 1`, `σ² = 1 - 1/(2m)` and `p± = (1 ± σ)/2`, there are six binary forms `Uᵣ(x, y)` and six
+For `m ≥ 1`, `σ² = 1 - 1/(2m)`, and `p± = (1 ± σ)/2`, there are six binary forms `Uᵣ(x, y)` and six
 `Vᵣ(x, y)` of degree `m` (`SoS.Cube.ReverseHC.exists_forms`) with
 
   `∑ᵣ Uᵣ² = p₊ (y + x)^{2m} + p₋ (y - x)^{2m}`,  `∑ᵣ Vᵣ² = p₋ (y + x)^{2m} + p₊ (y - x)^{2m}`,
@@ -276,8 +276,8 @@ private theorem homogenize_polyA (m : ℕ) (σ : ℝ) :
   · simp [polyA, Polynomial.algebraMap_eq]
 
 /-- **The forms of the two-point inequality**: for `m ≥ 1` and `σ² = 1 - 1/(2m)`, with
-`p± = (1 ± σ)/2`, `x = X 0` and `y = X 1`, there are binary forms `Uᵣ`, `Vᵣ` of degree `m` with
-`∑ᵣ Uᵣ² = p₊ (y + x)^{2m} + p₋ (y - x)^{2m}`, `∑ᵣ Vᵣ² = p₋ (y + x)^{2m} + p₊ (y - x)^{2m}` and
+`p± = (1 ± σ)/2`, `x = X 0`, and `y = X 1`, there are binary forms `Uᵣ`, `Vᵣ` of degree `m` with
+`∑ᵣ Uᵣ² = p₊ (y + x)^{2m} + p₋ (y - x)^{2m}`, `∑ᵣ Vᵣ² = p₋ (y + x)^{2m} + p₊ (y - x)^{2m}`, and
 `∑ᵣ Uᵣ Vᵣ = y^{2m}`. -/
 theorem exists_forms {m : ℕ} (hm : 1 ≤ m) {σ : ℝ} (hσ : σ ^ 2 = 1 - 1 / (2 * m)) :
     ∃ U V : Fin 3 × Bool → MvPolynomial (Fin 2) ℝ,

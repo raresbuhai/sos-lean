@@ -22,9 +22,8 @@ remainder of order four written with the formal integral `𝒥(p) = ∫₀¹ p(z
   `((1 ± z)/2) x₊ + ((1 ∓ z)/2) x₋`; expanding the Bernstein basis polynomials there into
   products of the endpoint constraints with coefficients `𝒥(w · (1 ± z)ⁱ (1 ∓ z)ʲ ⋯) ≥ 0` proves
   `𝒥(w B_{m,k}(A + z εu) B_{m',l}(B + z ε'v)) ≥ 0` from the eight endpoint constraints, given in
-  degree `1` with size `s`, in degree `m + m'` with at most eight hypotheses in each term of the
-  proof and
-  size `C(m, k) C(m', l) 𝒥(w) (s/L)^{m+m'}` (`SoS.Derives.integral_bern_mul_bern`).
+  degree `1` with size `s`, in degree `m + m'`, with at most eight hypotheses in each term of the
+  proof, and size `C(m, k) C(m', l) 𝒥(w) (s/L)^{m+m'}` (`SoS.Derives.integral_bern_mul_bern`).
 -/
 
 @[expose] public section
@@ -193,7 +192,7 @@ variable {σ : Type*} {A : System σ}
 
 /-- A decomposition `F = ∑ₜ gₜ(z) Tₜ` of a polynomial in `z` over `ℝ[σ]`, with real polynomials
 `gₜ ≥ 0` on `[0, 1]` summing to `f` and proofs of the `Tₜ` of degree `k`, with `q` hypotheses in
-each term of the proof and size `Z`. -/
+each term of the proof, and size `Z`. -/
 private def Decomp (A : System σ) (k q : ℕ) (Z : ℝ) (f : Polynomial ℝ)
     (F : Polynomial (MvPolynomial σ ℝ)) : Prop :=
   ∃ (ι : Type) (s : Finset ι) (g : ι → Polynomial ℝ) (T : ι → MvPolynomial σ ℝ),
@@ -367,7 +366,7 @@ variable {σ : Type*} {A : System σ}
 
 /-- On segments between endpoints of the box, `𝒥(w B_{m,k}(A + z εu) B_{m',l}(B + z ε'v)) ≥ 0`,
 for a real polynomial `w ≥ 0` on `[0, 1]`, signs `ε, ε' = ±1`, `A = (x₊ + x₋)/2`,
-`u = (x₊ - x₋)/2`, `B = (y₊ + y₋)/2` and `v = (y₊ - y₋)/2`, from proofs of the eight endpoint
+`u = (x₊ - x₋)/2`, `B = (y₊ + y₋)/2`, and `v = (y₊ - y₋)/2`, from proofs of the eight endpoint
 constraints of degree `1` with at most one hypothesis in each term of the proof and size `s`. -/
 theorem integral_bern_mul_bern {xp xm yp ym : MvPolynomial σ ℝ} {a L s : ℝ} (hL : 0 < L)
     (hxp : Derives A 1 1 s (xp - C a)) (hxp' : Derives A 1 1 s (C (a + L) - xp))

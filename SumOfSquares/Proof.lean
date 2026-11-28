@@ -18,8 +18,8 @@ equality vanishes there. A certificate has *degree* at most `k` when every term 
 has at most `q` inequality constraints; and *size* `∑ ‖s‖₁ ∏_{p ∈ S} ‖p‖₁ + ∑ ‖r‖₁ ‖h‖₁`.
 
 * `SoS.Derives A k q Z g`: a certificate from `A` of value `g`, degree at most `k`, width at most
-  `q` and size at most `Z` (a degree-`k` sum-of-squares proof that `A` implies `g ≥ 0`).
-* `SoS.DerivesEq A k Z b`: a certificate of an equality from `A` of value `b`, degree at most `k`
+  `q`, and size at most `Z` (a degree-`k` sum-of-squares proof that `A` implies `g ≥ 0`).
+* `SoS.DerivesEq A k Z b`: a certificate of an equality from `A` of value `b`, degree at most `k`,
   and size at most `Z`, so that `A` implies `b = 0`.
 
 **Why this size.** The sum-of-squares algorithm finds a pseudo-expectation that satisfies the
@@ -31,13 +31,14 @@ bounds `‖g‖₁` (`SoS.Derives.coeffNorm1_le`), and is submultiplicative, sin
 (an equality constraint times any polynomial `r`, size `‖r‖₁ ‖h‖₁`), `add`, `sum`, `list_sum`,
 `mul_left` (times a sum of squares), `C_mul` (times a nonnegative constant), `mono` (with
 `mono_degree`, `mono_size`), `mono_width`, `congr`, `of_subset`, `of_width_zero` (a proof with no
-hypotheses in any of its terms, from every system with the same equalities), and the bounds
+hypotheses in any of its terms, from every system whose equalities include those of `A`), and
+the bounds
 `size_nonneg`, `coeffNorm1_le`, `totalDegree_le`, `min_ncard`; a proof from the empty system is a
 sum of squares (`isSumSq_of_empty`), and one from a single inequality `b ≥ 0` is `σ₀ + σ₁ b` for
 sums of squares `σ₀`, `σ₁` (`exists_isSumSq_eq_add_mul`). For derived equalities: `zero`, `of_mem`,
 `ideal`, `mul_left` (times any polynomial), `add`, `neg`, `sub`, `sum`, `list_sum`, `C_mul`, `mono`
 (with `mono_degree`, `mono_size`), `congr`, `of_subset`, and `SoS.DerivesEq.derives`. Products,
-substitution and composition are in `SumOfSquares/Calculus.lean`.
+substitution, and composition are in `SumOfSquares/Calculus.lean`.
 -/
 
 @[expose] public section
@@ -109,9 +110,9 @@ noncomputable def mulLeft (s : MvPolynomial σ ℝ) (c : IdealCertificate A) : I
     obtain ⟨u, hu, rfl⟩ := List.mem_map.1 ht
     exact c.mem_eq u hu⟩
 
-/-- A certificate from `A` is one from every system containing `A`. -/
-def ofSubset (hAB : A ⊆ B) (c : IdealCertificate A) : IdealCertificate B :=
-  ⟨c.terms, fun t ht ↦ hAB.2 (c.mem_eq t ht)⟩
+/-- A certificate from `A` is one from every system whose equalities include those of `A`. -/
+def ofSubset (hAB : A.eq ⊆ B.eq) (c : IdealCertificate A) : IdealCertificate B :=
+  ⟨c.terms, fun t ht ↦ hAB (c.mem_eq t ht)⟩
 
 @[simp] theorem value_zero : (zero A).value = 0 := by simp [zero, value]
 
@@ -280,9 +281,9 @@ noncomputable def mulSumSq {s : MvPolynomial σ ℝ} (hs : IsSumSq s) (c : Certi
 
 /-- A certificate from `A` is one from every system containing `A`. -/
 def ofSubset (hAB : A ⊆ B) (c : Certificate A) : Certificate B :=
-  ⟨c.pos, c.ideal.ofSubset hAB, fun t ht ↦ (c.subset_ineq t ht).trans hAB.1, c.isSumSq_pos⟩
+  ⟨c.pos, c.ideal.ofSubset hAB.2, fun t ht ↦ (c.subset_ineq t ht).trans hAB.1, c.isSumSq_pos⟩
 
-/-! #### Values, degrees and sizes of the constructions -/
+/-! #### Values, degrees, and sizes of the constructions -/
 
 @[simp] theorem value_zero : (zero A).value = 0 := by simp [zero, value, posValue]
 
@@ -389,10 +390,9 @@ end Certificate
 /-! ### Sum-of-squares proofs -/
 
 /-- `A` proves `g ≥ 0` in degree `k`, with at most `q` inequality hypotheses in each term of the
-proof and
-size at most `Z`: `g = ∑ s ∏_{p ∈ S} p + ∑ r h` for sums of squares `s`, finite sets `S` of at
-most `q` inequality constraints, equality constraints `h` and polynomials `r`, with every term of
-degree at most `k` and `∑ ‖s‖₁ ∏_{p ∈ S} ‖p‖₁ + ∑ ‖r‖₁ ‖h‖₁ ≤ Z`. -/
+proof, and size at most `Z`: `g = ∑ s ∏_{p ∈ S} p + ∑ r h` for sums of squares `s`, finite sets
+`S` of at most `q` inequality constraints, equality constraints `h`, and polynomials `r`, with
+every term of degree at most `k` and `∑ ‖s‖₁ ∏_{p ∈ S} ‖p‖₁ + ∑ ‖r‖₁ ‖h‖₁ ≤ Z`. -/
 def Derives (A : System σ) (k q : ℕ) (Z : ℝ) (g : MvPolynomial σ ℝ) : Prop :=
   ∃ c : Certificate A, c.value = g ∧ c.DegreeLE k ∧ c.WidthLE q ∧ c.size ≤ Z
 
@@ -515,8 +515,8 @@ theorem of_subset (hAB : A ⊆ B) (h : Derives A k q Z g) : Derives B k q Z g :=
   obtain ⟨c, hc, hd, hw, hs⟩ := h
   exact ⟨c.ofSubset hAB, hc, hd, hw, hs⟩
 
-/-- A proof with no hypotheses in any of its terms is a proof from every system with the
-same equalities. -/
+/-- A proof with no hypotheses in any of its terms is a proof from every system whose equalities
+include those of `A`. -/
 theorem of_width_zero (h : Derives A k 0 Z g) (hAB : A.eq ⊆ B.eq) : Derives B k 0 Z g := by
   obtain ⟨c, hc, hd, hw, hs⟩ := h
   have hpos : ∀ t ∈ c.pos, t.1 = ∅ := fun t ht ↦ Finset.card_eq_zero.1 (Nat.le_zero.1 (hw t ht))
@@ -633,8 +633,8 @@ theorem mono_size (h : DerivesEq A k Z b) (hZ : Z ≤ Z') : DerivesEq A k Z' b :
 
 theorem congr (h : DerivesEq A k Z b) (e : b = b') : DerivesEq A k Z b' := e ▸ h
 
-/-- A derived equality from `A` is one from every system containing `A`. -/
-theorem of_subset (hAB : A ⊆ B) (h : DerivesEq A k Z b) : DerivesEq B k Z b := by
+/-- A derived equality from `A` is one from every system whose equalities include those of `A`. -/
+theorem of_subset (hAB : A.eq ⊆ B.eq) (h : DerivesEq A k Z b) : DerivesEq B k Z b := by
   obtain ⟨c, hc, hd, hs⟩ := h
   exact ⟨c.ofSubset hAB, hc, hd, hs⟩
 

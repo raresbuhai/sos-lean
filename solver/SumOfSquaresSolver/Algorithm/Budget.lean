@@ -2,7 +2,7 @@ module
 
 public import SumOfSquaresSolver.Algorithm.PolyTime
 public import SumOfSquaresSolver.Algorithm.Padding
-public import Complexity.Computability.Machines.Turing.MultiTape.Encodings.Length
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Length
 
 /-!
 # The budget suffices
@@ -204,7 +204,7 @@ theorem BudgetOK.numVars_le {P : Problem} (hP : P.Valid) {L : ℕ} (hL : BudgetO
     _ ≤ L := hL.enough.vars
 
 /-- **A budget that suffices**: `L ≥ (n + m + 2)^(ℓ + 1)` and `L ≥ (|P| + 2)^min(m, ℓ)`, for `n`
-variables, `m` inequalities and degree `ℓ`. -/
+variables, `m` inequalities, and degree `ℓ`. -/
 theorem budgetOK_of_le {P : Problem} {L : ℕ}
     (h1 : (P.numVars + P.ineqs.length + 2) ^ (P.degree + 1) ≤ L)
     (h2 : ((encProblem P).length + 2) ^ min P.ineqs.length P.degree ≤ L) : BudgetOK P L := by

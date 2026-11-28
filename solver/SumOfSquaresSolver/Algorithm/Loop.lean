@@ -28,7 +28,7 @@ namespace SoS.Solver.Loop
 
 open Matrix
 
-/-! ### Rounding, clamping and square roots -/
+/-! ### Rounding, clamping, and square roots -/
 
 /-- `x` rounded down to a multiple of `2^-p`. -/
 def roundP (p : ℕ) (x : ℚ) : ℚ := (⌊x * 2 ^ p⌋ : ℚ) / 2 ^ p

@@ -14,17 +14,17 @@ themselves with coefficients polynomials in `v`.
 
 * **Coefficient maps** (`SoS.AntiConcentration.Interp.coeffMap`): a linear map `φ` applied to
   the coefficients. It commutes with sums, scalars, `X a * ·`, partial derivatives, Gaussian
-  expectations and moment expectations (`SoS.AntiConcentration.Interp.expect_coeffMap`,
+  expectations, and moment expectations (`SoS.AntiConcentration.Interp.expect_coeffMap`,
   `SoS.AntiConcentration.Interp.momentExpect_coeffMap`), does not raise the degree, and
   `eval x (coeffMap ψ K) = ψ (K(x))` (`SoS.AntiConcentration.Interp.eval_coeffMap`).
 * **Degree in `x`** (`SoS.AntiConcentration.Interp.XDegLE`): every coefficient in `g` has degree
-  at most `d` in `x`; stable under sums, products, powers and substitution into a real polynomial
+  at most `d` in `x`; stable under sums, products, powers, and substitution into a real polynomial
   (`SoS.AntiConcentration.Interp.XDegLE.aeval`), and then `E_g F` has degree at most `d`
   (`SoS.AntiConcentration.Interp.totalDegree_expect_le`).
 * **Gaussian expectations as integrals**
   (`SoS.AntiConcentration.Interp.integrable_integral_evG`): for linear `Λ`,
   `∫ Λ(K(g)) dN(0, 1) = Λ(E_g K)`, so `x ↦ ∫ Λ(F(x, g)) dN(0, 1)` is the real polynomial
-  `coeffMap Λ (E_g F)` (`SoS.AntiConcentration.Interp.eval_coeffMap_expect`); `evX`, `evG` and
+  `coeffMap Λ (E_g F)` (`SoS.AntiConcentration.Interp.eval_coeffMap_expect`); `evX`, `evG`, and
   `ev` evaluate `x` and `g`.
 * **Expectations as integrals** (`SoS.AntiConcentration.Interp.apply_momentExpect_expect`): for a
   Stein pair of order `m` and `F` of degree at most `2m` in `x`,

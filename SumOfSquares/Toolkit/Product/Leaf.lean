@@ -6,7 +6,7 @@ public import SumOfSquares.Toolkit.Hypercube.Hypercontractivity
 /-!
 # Hypercontractivity at the leaves
 
-For a finite probability space `(Ω, μ)` (`SoS.FinProb`), `S ⊆ ι`, `q = 2s` and `θ` with
+For a finite probability space `(Ω, μ)` (`SoS.FinProb`), `S ⊆ ι`, `q = 2s`, and `θ` with
 `(q - 1) θ² ≤ 1`, let `g` be the function on the hybrid space `(Ω × (Ω → Bool))^ι` (weights
 `μ(x) 2^{-|Ω|}` in each coordinate, `SoS.FinProb.hw`) with the kernel `Lᵢ` on the first
 component for `i ∈ S` (`SoS.FinProb.lift`), and the encoding by signs followed by cube noise `θ`
@@ -18,7 +18,7 @@ component for `i ∈ S` (`SoS.FinProb.lift`), and the encoding by signs followed
 **Proof.** A hybrid point is a point `x ∈ Ω^ι` with signs `ε ∈ {±1}^{ι × Ω}`, and the hybrid
 average is `E_x 2^{-|ι| |Ω|} ∑_ε`; fix `x`. In the coordinate `i`, the kernel is
 `∑_{U ⊆ Ω} θ^{|U|} χ_U(εᵢ) cᵢ(U, w)`, with `cᵢ(U, w) = [U = ∅] ([xᵢ = w] - μ(w))` for `i ∈ S`,
-and for `i ∉ S`, `cᵢ(∅, w) = μ(w)`, `cᵢ({v}, w) = √μ(v) ([v = w] - μ(w))` and `cᵢ(U, w) = 0` for
+and for `i ∉ S`, `cᵢ(∅, w) = μ(w)`, `cᵢ({v}, w) = √μ(v) ([v = w] - μ(w))`, and `cᵢ(U, w) = 0` for
 `|U| ≥ 2`. Expanding the product over the coordinates, `g(x, ε) = ∑_T θ^{|T|} χ_T(ε) a(T)` over
 `T ⊆ ι × Ω`, with `a(T) = ∑_w ∏ᵢ cᵢ(Tᵢ, wᵢ) f(w)` and `Tᵢ = {v : (i, v) ∈ T}`: the noise `θ` on
 the cube `{±1}^{ι × Ω}` applied to the function with the polynomial Fourier coefficients `a(T)`.
@@ -233,7 +233,7 @@ private theorem isSumSq_point (S : Finset ι) {s : ℕ} {θ : ℝ} (hθ : (2 * s
   rw [e1, e2]
   exact H
 
-/-- **Hypercontractivity at a leaf**: for `S ⊆ ι`, `q = 2s` and `θ` with `(q - 1) θ² ≤ 1`, on
+/-- **Hypercontractivity at a leaf**: for `S ⊆ ι`, `q = 2s`, and `θ` with `(q - 1) θ² ≤ 1`, on
 the hybrid space, the function with `L_S` on the coordinates of `S` and the encoding by signs
 followed by cube noise `θ` on the others satisfies `E_p[(op k p)^q] ≤ E_z A_{S,z}^s`, as a sum
 of squares. -/

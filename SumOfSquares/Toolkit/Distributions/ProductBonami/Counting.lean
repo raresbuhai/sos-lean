@@ -14,14 +14,14 @@ The coefficient of `v_W²`, `|W| = k`, in the diagonal bound on `M[∏_j (a_j + 
 * `H_k ≤ k (2s - 1)^{k - 1}` (`SoS.ProductBonami.oddSumHi_le`),
 
 for `1 ≤ k ≤ s`. Hence `diagCoeff ≤ c^k` for the weights `Γ_r = ℓ^r` (`r ≠ 1`), `Γ_1 = 0`,
-`θ = 1/(sℓ)` and `c = 2(2s - 1)ℓ²`, `ℓ > 0` (`SoS.ProductBonami.diagCoeff_le`), and for the weights
-`Γ_{2k} = μ_{2k} ≤ (2k - 1)!! ℓ^{2k}`, `Γ_{2k+1} = 0`, `θ = 1` and `c = (2s - 1)ℓ²`
+`θ = 1/(sℓ)`, and `c = 2(2s - 1)ℓ²`, `ℓ > 0` (`SoS.ProductBonami.diagCoeff_le`), and for the weights
+`Γ_{2k} = μ_{2k} ≤ (2k - 1)!! ℓ^{2k}`, `Γ_{2k+1} = 0`, `θ = 1`, and `c = (2s - 1)ℓ²`
 (`SoS.ProductBonami.diagCoeff_le_of_even`).
 
 **Proof.** With `C(2t, t) t! = 2^t (2t - 1)!!`, `C(2t + 1, t) (t + 1)! = 2^t (2t + 1)!!`,
-`C(n, t) t! ≤ n^t` and `(2k - 1)!! ≤ (2t - 1)!! (2k - 1)^{k - t}`, each term is at most a term of a
+`C(n, t) t! ≤ n^t`, and `(2k - 1)!! ≤ (2t - 1)!! (2k - 1)^{k - t}`, each term is at most a term of a
 binomial expansion: `(2k - 1)!! E_k ≤ ∑_t C(k, t) (2(s - k))^t (2k - 1)^{k - t} = (2s - 1)^k`,
-`L_k ≤ (s - k) ∑_t C(k, t) (2(s - k))^t` and `H_k ≤ k ∑_t C(k - 1, t) (2(s - k))^t`.
+`L_k ≤ (s - k) ∑_t C(k, t) (2(s - k))^t`, and `H_k ≤ k ∑_t C(k - 1, t) (2(s - k))^t`.
 -/
 
 @[expose] public section
@@ -255,7 +255,7 @@ private theorem evenSum_le {k : ℕ} (hk : k ≤ s) : evenSum s k ≤ (2 * s - 1
   nlinarith
 
 /-- The diagonal coefficients for `|μ_r| ≤ ℓ^r` (`r ≥ 2`) and `μ_1 = 0`: with `Γ_r = ℓ^r`
-(`r ≠ 1`), `Γ_1 = 0` and `θ = 1/(sℓ)`, `diagCoeff ≤ (2(2s - 1)ℓ²)^k` for `k ≤ s`. -/
+(`r ≠ 1`), `Γ_1 = 0`, and `θ = 1/(sℓ)`, `diagCoeff ≤ (2(2s - 1)ℓ²)^k` for `k ≤ s`. -/
 theorem diagCoeff_le {ℓ : ℝ} (hℓ : 0 < ℓ) (hs : 1 ≤ s) {k : ℕ} (hk : k ≤ s) :
     diagCoeff s (fun r ↦ if r = 1 then 0 else ℓ ^ r) ((s * ℓ)⁻¹) k ≤
       (2 * (2 * s - 1) * ℓ ^ 2) ^ k := by
@@ -309,7 +309,7 @@ theorem diagCoeff_le {ℓ : ℝ} (hℓ : 0 < ℓ) (hs : 1 ≤ s) {k : ℕ} (hk :
     _ = _ := by ring
 
 /-- The diagonal coefficients for vanishing odd moments and `μ_{2k} ≤ (2k - 1)!! ℓ^{2k}`: with
-`Γ_r = μ_r` (`r` even), `Γ_r = 0` (`r` odd) and `θ = 1`, `diagCoeff ≤ ((2s - 1)ℓ²)^k` for
+`Γ_r = μ_r` (`r` even), `Γ_r = 0` (`r` odd), and `θ = 1`, `diagCoeff ≤ ((2s - 1)ℓ²)^k` for
 `k ≤ s`. -/
 theorem diagCoeff_le_of_even {μ : ℕ → ℝ} {ℓ : ℝ}
     (hμ : ∀ k ≤ s, μ (2 * k) ≤ (2 * k - 1)‼ * ℓ ^ (2 * k)) {k : ℕ} (hk : k ≤ s) :

@@ -1,12 +1,21 @@
 # Comparator challenge: the solver's specification
 
-[`SolverChallenge.lean`](SolverChallenge.lean) states the two theorems of the solver,
-`SoS.Solver.exists_solver` and `SoS.Solver.exists_solver_quadratic`, with `sorry`. It restates
-every definition of this repository that they use: those of
-[`Spec.lean`](../SumOfSquaresSolver/Spec.lean) and [`Encoding.lean`](../SumOfSquaresSolver/Encoding.lean),
-and from the core library pseudo-expectations, systems, positive semidefiniteness of functionals
-and coefficient norms. It imports Mathlib and one CSLib module,
-`Cslib.Computability.Machines.Turing.MultiTape.Deterministic`, for Turing machines. complexitylib,
+[`SolverChallenge.lean`](SolverChallenge.lean) states the nine theorems of the solver, with
+`sorry`: `SoS.Solver.exists_solver` and `SoS.Solver.exists_solver_quadratic`;
+`SoS.Solver.Correct.neg_le_of_derives` and `SoS.Solver.Correct.abs_le_of_derivesEq`
+([`Soundness.lean`](../SumOfSquaresSolver/Soundness.lean): sum-of-squares proofs from the system
+apply to a correct output); the prover `SoS.Solver.exists_prover`
+([`ProverMain.lean`](../SumOfSquaresSolver/ProverMain.lean)); and
+`SoS.Solver.ProofData.IsProof.derives`, `SoS.Solver.ProofData.IsProof.derives_neg_one`,
+`SoS.Solver.ProverCorrect.not_derives_neg_one`, and `SoS.Solver.Correct.eq_none_of_derives_neg_one`
+([`ProverDecode.lean`](../SumOfSquaresSolver/ProverDecode.lean): the prover's output is a proof,
+and refutations). It restates every definition of this repository that they use: those of
+[`Spec.lean`](../SumOfSquaresSolver/Spec.lean), [`ProverSpec.lean`](../SumOfSquaresSolver/ProverSpec.lean),
+[`ProverDecode.lean`](../SumOfSquaresSolver/ProverDecode.lean), and
+[`Encoding.lean`](../SumOfSquaresSolver/Encoding.lean), and from the core library
+pseudo-expectations, systems, positive semidefiniteness of functionals, coefficient norms, and
+sum-of-squares proofs (`SoS.Derives`, `SoS.DerivesEq`). It imports Mathlib and one CSLib module,
+`Cslib.Computability.Machines.Turing.MultiTape.Deterministic`, for Turing machines. cslib-frontier,
 which the proof uses, is not needed. [`SolverSolution.lean`](SolverSolution.lean) imports the
 solver. `lake comparator` checks that the solver proves exactly these statements, using only the
 standard axioms.
@@ -25,14 +34,14 @@ three things:
 * The solver declares a theorem of that name whose statement is the one in
   `SolverChallenge.lean`. Every constant the statement uses, recursively through the types and
   values of definitions, must be the same constant in both, value included.
-* The proof uses no axioms beyond `propext`, `Quot.sound` and `Classical.choice`.
+* The proof uses no axioms beyond `propext`, `Quot.sound`, and `Classical.choice`.
 * Lean's kernel accepts the proof, replayed from an export.
 
-Besides the two theorems, `theorem_names` has two theorems that the definitions use. The encodings
+Besides the nine theorems, `theorem_names` has three theorems that the definitions use. The encodings
 are embeddings `α ↪ List Bool`, so their values contain proofs of injectivity, and the comparator
 compares those proofs as well. For a theorem in `theorem_names` it compares only the statement and
 checks the solver's proof. Proofs do not change what a definition means, so this certifies the
-same thing. The two are:
+same thing. The three are:
 
 * `SoS.Solver.Encoding.frame_append_inj`, a named lemma that `encPair` and `encList` use.
   `SolverChallenge.lean` states it with `sorry`.
@@ -40,6 +49,8 @@ same thing. The two are:
   from the definition. `omega` creates a private auxiliary lemma inside it, and a private name of
   another module cannot be declared in a challenge. The challenge copies the definition unchanged,
   so its abstracted proof has the same name and statement; only its proof is not compared.
+* `SoS.Solver.GramTerm.gram._proof_2`, the bound on the index of an exponent vector in
+  `SoS.Solver.GramTerm.gram`, which Lean abstracts from the definition in the same way.
 
 The other proofs inside the encodings (`encList`, `encNat`, `encRat`, `encOption`) are copied with
 the definitions, and the comparator checks that they are the same terms.
@@ -54,37 +65,43 @@ the definitions, and the comparator checks that they are the same terms.
   rest on these definitions (and the constructors and projections of its structures), and on
   nothing else from CSLib:
   * `Turing.MultiTapeTM.ComputableInTimeAndSpace`: some deterministic machine, with `k` work tapes,
-    the binary alphabet and finitely many states, computes `f`, from `encIn a` to `encOut (f a)`,
+    the binary alphabet, and finitely many states, computes `f`, from `encIn a` to `encOut (f a)`,
     within the time bound `t a` and the space bound `s a`. Its parts are
     `Turing.MultiTapeTM.ComputesFunInTimeAndSpace`, `Turing.MultiTapeTM.ComputesInTimeAndSpace`,
-    `Turing.MultiTapeTM.Computes`, `Turing.MultiTapeTM.runFrom` and `Turing.MultiTapeTM.step`
+    `Turing.MultiTapeTM.Computes`, `Turing.MultiTapeTM.runFrom`, and `Turing.MultiTapeTM.step`
     (`Deterministic.lean`).
   * `Turing.MultiTapeTM`: a nondeterministic machine `Turing.MultiTapeNTM` that is deterministic
     (`Turing.MultiTapeNTM.IsDeterministic`, `Turing.MultiTapeTM.toMultiTapeNTM`).
   * `Turing.MultiTapeNTM` and its runs: `Tr`, `q₀`, `Step`, `stepRel`, `initCfg`,
-    `ComputationPath` (with `time` and `toRunPath`), `RunPath` (with `time`) and `RunsInTime`
+    `ComputationPath` (with `time` and `toRunPath`), `RunPath` (with `time`), and `RunsInTime`
     (`Nondeterministic.lean`); `RunsInSpace`, `ComputationPath.space`, `RunPath.space`,
-    `RunPath.spaceUsedByTape` and `RunPath.visitedByTapeHead` (`Space.lean`).
+    `RunPath.spaceUsedByTape`, and `RunPath.visitedByTapeHead` (`Space.lean`).
   * Configurations and actions: `Turing.Cfg` (with `init`, `state`, `inputPos`, `inputSymbol`,
-    `workTapes`, `workTapePos`, `workTapeSymbols`, `output` and `Halted`), `Turing.Action` (with
-    `apply`, `state`, `inputTape`, `workTapes` and `output`) and `Turing.moveInputPos`
+    `workTapes`, `workTapePos`, `workTapeSymbols`, `output`, and `Halted`), `Turing.Action` (with
+    `apply`, `state`, `inputTape`, `workTapes`, and `output`), and `Turing.moveInputPos`
     (`Configuration.lean`).
 
   All are in `Cslib/Computability/Machines/Turing/MultiTape/`. The list is
   `allowed_module_constants` in [`generated.json`](generated.json).
 * `SolverChallenge.lean`: that its definitions mean what their docstrings say. The specification
-  is the module documentation of [`Spec.lean`](../SumOfSquaresSolver/Spec.lean).
+  is the module documentation of [`Spec.lean`](../SumOfSquaresSolver/Spec.lean) and
+  [`ProverSpec.lean`](../SumOfSquaresSolver/ProverSpec.lean).
 
-Nothing else needs to be trusted: the core library, the solver and complexitylib, all of which
-the comparator checks.
+As for the core's challenge (see [Challenge/README.md](../../Challenge/README.md)), the reading
+must account for docstrings, notations and instances in scope, and Lean's total versions of partial
+operations, which the comparator does not compare. Given these, no proof needs to be read: the core
+library, the solver, and cslib-frontier are checked by the comparator.
 
 ## Status
 
-As of 2026-11-20: **passed in full.** `lake comparator` (macOS, unsandboxed) accepted the solver,
-with the statements, the axioms and the kernel replay, on exports of the built files
-(`run-comparator.sh solver --from-oleans`), in under 2 minutes; on 2026-11-17 it had also passed
-on its own build and export. The quick check below passes too: the 4 statements and the 13,119
-constants they use agree.
+As of 2026-11-28, for the current statement file (the nine theorems of the solver and the
+prover): **passed in full.** `lake comparator` (macOS, unsandboxed, from the built files:
+`run-comparator.sh solver --from-oleans --paranoid`) accepted the solver, with the statements, the
+axioms, and the kernel replay, and printed `Your solution is okay!`. With `--paranoid`, every
+external checker bundled with Lean also accepted the exported closure of 47,385 declarations. The
+run took 4.4 minutes. On 2026-11-17 an earlier version, with the two theorems of the algorithm,
+had also passed on its own build and export. The quick check below passes too: the 12 statements
+(the nine theorems and three that the definitions use) and the 12,962 constants they use agree.
 
 ## Workflow
 
@@ -97,9 +114,9 @@ python3 scripts/challenge/generate.py solver
 scripts/challenge/check.sh solver
 ```
 
-Neither command replays proofs or rebuilds a library module. `check.sh` checks that both theorems
-are in `SolverChallenge.lean` and `comparator.json`, builds the module `SolverChallenge` (it
-imports only Mathlib and the CSLib module), and runs `Compare.lean` against the built solver:
+Neither command replays proofs or rebuilds a library module. `check.sh` checks that the nine
+theorems are in `SolverChallenge.lean` and `comparator.json`, builds the module `SolverChallenge`
+(it imports only Mathlib and the CSLib module), and runs `Compare.lean` against the built solver:
 
 ```sh
 cd solver && lake env lean --run ../scripts/challenge/Compare.lean SolverChallenge SumOfSquaresSolver Challenge/comparator.json
@@ -123,10 +140,10 @@ it, to the core package (`path = ".."`) and to the shared `../.lake/packages`. S
 needs the repository outside the home directory, which the sandbox hides, with the core package
 already built, since `..` is read-only in the sandbox. This is untested here. Where it fails,
 `scripts/challenge/run-comparator.sh solver --from-oleans` still runs the comparison, the axiom
-check and the kernel replay, with the build outside the sandbox.
+check, and the kernel replay, with the build outside the sandbox.
 
 See [`Challenge/README.md`](../../Challenge/README.md) for how the generator works. The solver's
 run differs in three ways. The CSLib module counts as trusted, together with what it imports. The
-imports cover only the files of the copied definitions, since the statements' own file,
-`Main.lean`, imports the whole proof. And theorems that definitions use become theorem targets, as
+imports cover only the files of the copied definitions, since two of the statements' own files,
+`Main.lean` and `ProverMain.lean`, import the whole proof. And theorems that definitions use become theorem targets, as
 above.

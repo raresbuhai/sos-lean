@@ -13,7 +13,7 @@ For `0 < ρ < 1` and an error `κ` below `min(ρ/4, arccos ρ/(2π))` (the nontr
   (`SoS.MIS.boxA`);
 * with `θ = arccos ρ`, the correlations `q = cos(θ - πκ/4)` of the tensorization and
   `R = cos(θ - πκ/2)` of the Bellman function, and the noise rate `r = √(ρ/q)`
-  (`SoS.MIS.corrQ`, `SoS.MIS.corrR`, `SoS.MIS.noiseR`), so `ρ < q < R < 1`, `q r² = ρ` and
+  (`SoS.MIS.corrQ`, `SoS.MIS.corrR`, `SoS.MIS.noiseR`), so `ρ < q < R < 1`, `q r² = ρ`, and
   `(arcsin R - arcsin ρ)/(2π) = κ/4`;
 * the Bernstein degree `N = max(4, ⌈(1 + 4L/(a (1 - R)))/(1 - q/R)⌉)` (`SoS.MIS.degN`), which
   makes `q exp(2hD) ≤ (1 - 1/N) exp(-2hD) R` for `h = L/N`, `D = 1/(a (1 - R))`
@@ -26,12 +26,12 @@ For `0 < ρ < 1` and an error `κ` below `min(ρ/4, arccos ρ/(2π))` (the nontr
 
 These are collected in `SoS.MIS.params`. The headline states closed forms instead
 (`SoS.MIS.degree`, `SoS.MIS.lowDegree`, `SoS.MIS.influenceCoeff`, and the size `SoS.MIS.size`):
-`d₀ = ⌈64/(κ² (1 - ρ)^{3/2})⌉`, `d₁ = ⌈(2/(κ s₀)) log(64/(κ⁴ s₀³))⌉ + 1` and
-`c = 256 · 9^{d₁}/(κ s₀)³`, with `2N + 2 ≤ d₀`, `d ≤ d₁` and `γ ≤ c`
+`d₀ = ⌈64/(κ² (1 - ρ)^{3/2})⌉`, `d₁ = ⌈(2/(κ s₀)) log(64/(κ⁴ s₀³))⌉ + 1`, and
+`c = 256 · 9^{d₁}/(κ s₀)³`, with `2N + 2 ≤ d₀`, `d ≤ d₁`, and `γ ≤ c`
 (`SoS.MIS.two_mul_degN_add_two_le`, `SoS.MIS.cutoff_le`, `SoS.MIS.coeffC_le`).
 
 **Proof.** With `θ = arccos ρ` and `πκ < θ/2`, concavity of `sin` on `[0, π]` gives
-`R - q ≥ (3/5) κ s₀`, `q - ρ ≥ κ s₀/2` and `1 - R ≥ (9/16) (1 - ρ)`; then
+`R - q ≥ (3/5) κ s₀`, `q - ρ ≥ κ s₀/2`, and `1 - R ≥ (9/16) (1 - ρ)`; then
 `a (1 - R) (R - q) ≥ (27/160) κ² (1 - ρ)^{3/2}`, `log(q/ρ) ≥ κ s₀/2`, and
 `C ≤ 5/(6 (a σ(R))³)` with `a σ(R) ≥ (3/8) κ s₀`.
 -/
@@ -95,7 +95,7 @@ variable {ρ κ : ℝ}
 
 section
 
-open OAI.OptimalMaxCut.GaussianBellman (sigma sigma_pos)
+open SoS.Gaussian.Borell (sigma sigma_pos)
 
 /-! ### Elementary inequalities -/
 
@@ -180,7 +180,7 @@ private theorem sin_ge {θ : ℝ} (hθ0 : 0 < θ) (hθ : θ < π / 2) (hκ0 : 0 
 
 /-! ### The parameters in the regime -/
 
-/-- The regime gives `θ = arccos ρ ∈ (0, π/2)`, `κ < 1/4` and `πκ < θ/2`. -/
+/-- The regime gives `θ = arccos ρ ∈ (0, π/2)`, `κ < 1/4`, and `πκ < θ/2`. -/
 private theorem regime (hρ : ρ ∈ Set.Ioo (0 : ℝ) 1) (hκρ : κ < ρ / 4) (hκθ : κ < arccos ρ /
     (2 * π)) :
     0 < arccos ρ ∧ arccos ρ < π / 2 ∧ κ < 1 / 4 ∧ π * κ < arccos ρ / 2 := by

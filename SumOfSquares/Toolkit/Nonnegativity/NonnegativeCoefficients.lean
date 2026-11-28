@@ -9,12 +9,12 @@ For variables `x = (xᵢ)_{i ∈ ι}`, `n = |ι|`:
 
 * **Nonnegative coefficients** (`SoS.Derives.of_coeff_nonneg`): `{xᵢ ≥ 0} ⊢ g ≥ 0` for every
   polynomial `g` with nonnegative coefficients and `deg g ≤ k`, in degree `k`, with at most
-  `min(n, k)` hypotheses in each term of the proof and size `‖g‖₁`.
+  `min(n, k)` hypotheses in each term of the proof, and size `‖g‖₁`.
 * **Squared differences** (`SoS.Derives.sq_sub_mul_of_coeff_nonneg`):
   `{xᵢ ≥ 0} ⊢ (xₐ - x_b)² g ≥ 0` for every such `g`, in degree `k + 2`, with at most `min(n, k)`
-  hypotheses in each term of the proof and size `4 ‖g‖₁`.
+  hypotheses in each term of the proof, and size `4 ‖g‖₁`.
 
-Nonnegative coefficients are kept by sums, products, powers and renamings
+Nonnegative coefficients are kept by sums, products, powers, and renamings
 (`MvPolynomial.coeff_mul_nonneg`, `MvPolynomial.coeff_rename_nonneg`, …).
 
 **Proof.** `b x^β = b (∏ᵢ xᵢ^{⌊βᵢ/2⌋})² ∏_{βᵢ odd} xᵢ`, a square times a product of at most
@@ -54,7 +54,7 @@ private theorem derives_monomial (m : ι →₀ ℕ) {c : ℝ} (hc : 0 ≤ c) {k
     Derives (System.ineqs (Set.range X)) k (min (Fintype.card ι) k) c (monomial m c) := by
   set S := univ.filter fun i ↦ m i % 2 = 1
   set Q : MvPolynomial ι ℝ := ∏ i, X i ^ (m i / 2)
-  have hP := Derives.prod S (A := System.ineqs (Set.range X)) (q := 1) (b := fun i ↦ X i)
+  have hP := Derives.prod S (A := System.ineqs (Set.range X)) (q := fun _ ↦ 1) (b := fun i ↦ X i)
     (k := fun _ ↦ 1) (Z := fun _ ↦ 1) fun i _ ↦ by
       simpa using Derives.of_mem (A := System.ineqs (Set.range X)) (p := X i) ⟨i, rfl⟩ (k := 1)
         (by simp)
@@ -68,7 +68,7 @@ private theorem derives_monomial (m : ι →₀ ℕ) {c : ℝ} (hc : 0 ≤ c) {k
   · simp only [sum_const, smul_eq_mul, mul_one]
     omega
   · simpa using mul_le_of_le_one_right hc (by simpa using coeffNorm1_pow_le_of_le hQn 2)
-  · simp only [mul_one]
+  · simp only [sum_const, smul_eq_mul, mul_one]
     exact le_min (card_le_univ S) (by omega)
   · rw [monomial_eq, Finsupp.prod_fintype _ _ fun _ ↦ pow_zero _, prod_X_pow_eq]
 
@@ -80,7 +80,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- **Nonnegative coefficients**: a polynomial `g` with nonnegative coefficients and `deg g ≤ k` is
 `≥ 0` from the hypotheses `xᵢ ≥ 0`, in degree `k`, with at most `min(n, k)` hypotheses in each
-term of the proof and size `‖g‖₁`, `n = |ι|`.
+term of the proof, and size `‖g‖₁`, `n = |ι|`.
 
 No SoS source found; each monomial is a square times at most `min(n, k)` of the hypotheses
 `xᵢ ≥ 0`. -/
@@ -94,7 +94,7 @@ theorem of_coeff_nonneg {g : MvPolynomial ι ℝ} (hg : ∀ m, 0 ≤ g.coeff m) 
 
 /-- `(xₐ - x_b)² g ≥ 0` for a polynomial `g` with nonnegative coefficients and `deg g ≤ k`, from
 the hypotheses `xᵢ ≥ 0`, in degree `k + 2`, with at most `min(n, k)` hypotheses in each term of the
-proof and
+proof, and
 size `4 ‖g‖₁`, `n = |ι|`. -/
 theorem sq_sub_mul_of_coeff_nonneg (a b : ι) {g : MvPolynomial ι ℝ} (hg : ∀ m, 0 ≤ g.coeff m)
     {k : ℕ} (hk : g.totalDegree ≤ k) :

@@ -11,7 +11,7 @@ For a polynomial `g` in Boolean variables `xᵢ = X i`, `i : τ`, `n = |τ|`, th
 
 * **Completeness on the cube** (`SoS.Derives.boolean_complete`): `g` is a sum of squares modulo
   the equalities `xᵢ² = xᵢ` (`SoS.booleanSystem univ id`), in degree `D = max (2K) (deg g)` with
-  `K = ⌊(n + min (deg g) n)/2⌋`, with no hypotheses in any term of the proof and size
+  `K = ⌊(n + min (deg g) n)/2⌋`, with no hypotheses in any term of the proof, and size
   `(4 D + 1) 18^n ‖g‖₁`.
   The squares are of polynomials of degree at most `K`. For `deg g ≥ n` the degree is
   `max (2n) (deg g)`.
@@ -53,9 +53,9 @@ degree at most `K' = ⌊(n + d - 1)/2⌋`: for `n + d` even, the only level `m` 
 
 ## References
 
-* [S. Sakaue, A. Takeda, S. Kim and N. Ito, *Exact semidefinite programming relaxations with
+* [S. Sakaue, A. Takeda, S. Kim, and N. Ito, *Exact semidefinite programming relaxations with
   truncated moment matrix for binary polynomial optimization problems*][STKI17]
-* [H. Fawzi, J. Saunderson and P. A. Parrilo, *Sparse sums of squares on finite abelian groups and
+* [H. Fawzi, J. Saunderson, and P. A. Parrilo, *Sparse sums of squares on finite abelian groups and
   improved semidefinite lifts*][FSP16]
 -/
 
@@ -563,7 +563,7 @@ private theorem card_le_of_fourierCoeff_ne_zero (g : MvPolynomial τ ℝ) {U : F
   rw [Cube.fourierCoeff, Cube.sum_eval_mul_chi_eq_zero g (not_le.1 hlt), zero_div]
 
 /-- Completeness on the cube in degree `D = max (2K) (deg g)`, with no hypotheses in any term of the
-proof and
+proof, and
 size `(4 D + 1) 18^n ‖g‖₁`, for `d` and a translation `A` as in `exists_isSumSq_eval_eq`. -/
 private theorem boolean_complete_of_translation (g : MvPolynomial τ ℝ)
     (hg : ∀ x : τ → ℝ, (∀ i, x i = 0 ∨ x i = 1) → 0 ≤ eval x g) (A : Finset τ → Finset τ) (K d : ℕ)
@@ -602,7 +602,7 @@ omit [DecidableEq τ] in
 /-- **Completeness on the cube**: a polynomial `g` in Boolean variables `xᵢ = X i`, `i : τ`, that
 is nonnegative on `{0, 1}^τ` is a sum of squares modulo the equalities `xᵢ² = xᵢ`, in degree
 `D = max (2K) (deg g)`, `K = ⌊(n + min (deg g) n)/2⌋`, `n = |τ|`, with no hypotheses in
-any term of the proof and size `(4 D + 1) 18^n ‖g‖₁`. For `deg g ≥ n` the degree is
+any term of the proof, and size `(4 D + 1) 18^n ‖g‖₁`. For `deg g ≥ n` the degree is
 `max (2n) (deg g)`.
 
 Known; for the semidefinite relaxation (the dual of these proofs), in this degree, in [STKI17]
@@ -639,7 +639,7 @@ omit [DecidableEq τ] in
 `xᵢ = X i`, `i : τ`, that is nonnegative on `{0, 1}^τ` and satisfies `g(1 - x) = g(x)` there
 (only even-degree monomials in the `±1` coordinates `1 - 2xᵢ`, e.g. Max-Cut) is a sum of squares
 modulo the equalities `xᵢ² = xᵢ`, in degree `D = max (2K) (deg g)`,
-`K = ⌊(n - 1)/2⌋ + ⌊min (deg g) n / 2⌋`, `n = |τ|`, with no hypotheses in any term of the proof and
+`K = ⌊(n - 1)/2⌋ + ⌊min (deg g) n / 2⌋`, `n = |τ|`, with no hypotheses in any term of the proof, and
 size
 `(4 D + 1) 18^n ‖g‖₁`.
 

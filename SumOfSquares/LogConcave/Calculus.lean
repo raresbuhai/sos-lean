@@ -27,13 +27,13 @@ Mathlib-general calculus on real normed and inner product spaces, used throughou
   function commute (`dirDeriv_comm`); `Δf = ∑ᵢ ∂ᵢ ∂ᵢ f` in an orthonormal basis and `∂ₐ Δw = Δ ∂ₐ w`
   (`fderiv_laplacian`).
 * Gradients: `⟨a, ∇f(x)⟩ = Df(x) a` (`inner_gradient`), the Hessian `D(∇f)` of a `C²` function is
-  symmetric (`inner_fderiv_gradient_comm`), gradients of constants, sums, products and linear
+  symmetric (`inner_fderiv_gradient_comm`), gradients of constants, sums, products, and linear
   forms, and the commutation `∇ 𝓛_V w = 𝓛_V ∇w - D²V ∇w`
   (`ProbabilityTheory.LogConcave.gradient_generator`).
 * A symmetric operator with `0 ≤ ⟨T v, v⟩ ≤ M ‖v‖²` has `‖T‖ ≤ M` (`norm_le_of_inner_le`).
 
 **Proof sketch.** Polynomial growth of `B (f, g)` for a bilinear `B` is the Leibniz bound for its
-iterated derivatives; the other closure properties follow from it, from linear images and from
+iterated derivatives; the other closure properties follow from it, from linear images, and from
 `‖D^j (Df)‖ = ‖D^{j+1} f‖`. Symmetry of second derivatives gives `∂ₐ ∂_b = ∂_b ∂ₐ`, hence
 `∂ₐ Δw = Δ ∂ₐ w`, and differentiating `𝓛_V w = Δw - Dw(∇V)` in a direction `a` gives
 `∂ₐ 𝓛_V w = 𝓛_V ∂ₐ w - ⟨D²V ∇w, a⟩`. The operator bound is `‖T‖ = sup_v |⟨T v, v⟩|/‖v‖²`

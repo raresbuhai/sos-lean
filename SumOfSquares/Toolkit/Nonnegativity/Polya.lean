@@ -8,14 +8,14 @@ public import Mathlib.Algebra.MvPolynomial.Coeff
 
 Let `p` be a form of degree `d` in `n = |ι| ≥ 1` variables with `p ≥ λ > 0` on the simplex,
 written `p = ∑_{|α| = d} a_α (d!/α!) x^α` with `a_α ≤ L`, and let `N ≥ d (d - 1) L / (2λ) - d` (the
-bound of de Klerk, Laurent and Parrilo, which refines the bound of Powers and Reznick, with
+bound of de Klerk, Laurent, and Parrilo, which refines the bound of Powers and Reznick, with
 `|a_α| ≤ L`).
 
 * **Pólya's theorem** (`SoS.Derives.polya`): `(∑ᵢ xᵢ)^N p` has nonnegative coefficients, so
   `{xᵢ ≥ 0} ⊢ (∑ᵢ xᵢ)^N p ≥ 0`, in degree `N + d`, with at most `min(n, N + d)` hypotheses in each
-  term of the proof and size `n^N ‖p‖₁`.
+  term of the proof, and size `n^N ‖p‖₁`.
 * **On the simplex** (`SoS.Derives.polya_simplex`): `{xᵢ ≥ 0, ∑ᵢ xᵢ = 1} ⊢ p ≥ 0`, in degree
-  `N + d`, with at most `min(n, N + d)` hypotheses in each term of the proof and size
+  `N + d`, with at most `min(n, N + d)` hypotheses in each term of the proof, and size
   `(N + 1) (n + 1)^N ‖p‖₁`.
 
 **Proof.** Let `|β| = M = N + d` and write `(m)_k = m (m - 1) ⋯ (m - k + 1)`. By the multinomial
@@ -25,7 +25,7 @@ theorem, with `c_α = [x^α] p = a_α d!/α!`,
 
 For `p = (∑ᵢ xᵢ)^d` this gives `∑_α (d!/α!) ∏ᵢ (βᵢ)_{αᵢ} = (M)_d`, next to
 `∑_α (d!/α!) ∏ᵢ βᵢ^{αᵢ} = M^d`. Since `∑_α c_α ∏ᵢ βᵢ^{αᵢ} = p(β) = M^d p(β/M) ≥ λ M^d`,
-`0 ≤ ∏ᵢ (βᵢ)_{αᵢ} ≤ ∏ᵢ βᵢ^{αᵢ}` and `a_α ≤ L`,
+`0 ≤ ∏ᵢ (βᵢ)_{αᵢ} ≤ ∏ᵢ βᵢ^{αᵢ}`, and `a_α ≤ L`,
 
   `∑_α c_α ∏ᵢ (βᵢ)_{αᵢ} ≥ λ M^d - L (M^d - (M)_d) ≥ M^{d-1} (λ M - L d (d - 1) / 2) ≥ 0`,
 
@@ -39,7 +39,7 @@ by `2 M (M^d - (M)_d) ≤ d (d - 1) M^d`, by induction on `d`, and `L ≥ 0` for
 * [G. Pólya, *Über positive Darstellung von Polynomen*][Pol28]
 * [V. Powers and B. Reznick, *A new bound for Pólya's theorem with applications to polynomials
   positive on polyhedra*][PR01]
-* [E. de Klerk, M. Laurent and P. A. Parrilo, *A PTAS for the minimization of polynomials of fixed
+* [E. de Klerk, M. Laurent, and P. A. Parrilo, *A PTAS for the minimization of polynomials of fixed
   degree over the simplex*][KLP06]
 * [B. Reznick, *On the absence of uniform denominators in Hilbert's 17th problem*][Rez05]
 -/
@@ -206,7 +206,7 @@ private theorem two_mul_pow_sub_descFactorial_le {M d : ℕ} (h : d ≤ M) :
     linear_combination h1 + h2
 
 /-- The final estimate: `λ M^d ≤ V`, `V - L (M^d - M(M - 1)⋯(M - d + 1)) ≤ E`,
-`d (d - 1) L ≤ 2 λ M` and `λ ≥ 0` give `E ≥ 0`, if `L ≥ 0` or `d = 0`. -/
+`d (d - 1) L ≤ 2 λ M`, and `λ ≥ 0` give `E ≥ 0`, if `L ≥ 0` or `d = 0`. -/
 private theorem nonneg_of_bounds {M d : ℕ} (hd : d ≤ M) (hM : (0 : ℝ) < M) {lam L V E : ℝ}
     (hlam : 0 ≤ lam) (hL : d ≠ 0 → 0 ≤ L) (hN : ((d * (d - 1) : ℕ) : ℝ) * L ≤ 2 * lam * M)
     (hV : lam * M ^ d ≤ V) (hE : V - L * ((M : ℝ) ^ d - M.descFactorial d) ≤ E) : 0 ≤ E := by
@@ -337,12 +337,12 @@ namespace Derives
 
 variable {ι : Type*} [Fintype ι]
 
-/-- **Pólya's theorem** with the degree bound of de Klerk, Laurent and Parrilo: let `p` be a form of
-degree `d` in `n = |ι| ≥ 1` variables with `p ≥ λ > 0` on the simplex, and write
+/-- **Pólya's theorem** with the degree bound of de Klerk, Laurent, and Parrilo: let `p` be a form
+of degree `d` in `n = |ι| ≥ 1` variables with `p ≥ λ > 0` on the simplex, and write
 `p = ∑_{|α| = d} a_α (d!/α!) x^α` with `a_α ≤ L`. If `d (d - 1) L ≤ 2λ (N + d)`, that is
 `N ≥ d (d - 1) L / (2λ) - d`, then `(∑ᵢ xᵢ)^N p` has nonnegative coefficients, so it is `≥ 0` from
 the hypotheses `xᵢ ≥ 0`, in degree `N + d`, with at most `min(n, N + d)` hypotheses in each term of
-the proof
+the proof,
 and size `n^N ‖p‖₁`.
 
 Known; from Pólya's theorem [Pol28, p. 141] (see [Rez05, §2]) with the bound of [KLP06, Theorem
@@ -359,7 +359,7 @@ theorem polya [Nonempty ι] {p : MvPolynomial ι ℝ} {d : ℕ} (hp : p.IsHomoge
 
 /-- **Pólya's theorem on the simplex**: under the hypotheses of `SoS.Derives.polya`, `p ≥ 0` from
 `xᵢ ≥ 0` and `∑ᵢ xᵢ = 1`, in degree `N + d`, with at most `min(n, N + d)` hypotheses in each
-term of the proof and size `(N + 1) (n + 1)^N ‖p‖₁`.
+term of the proof, and size `(N + 1) (n + 1)^N ‖p‖₁`.
 
 Known; from Pólya's theorem [Pol28, p. 141] (see [Rez05, §2]) with the bound of [KLP06, Theorem
 1.1], which refines [PR01, Theorem 1]. -/

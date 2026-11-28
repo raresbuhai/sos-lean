@@ -16,7 +16,7 @@ it has `E ‖(Y, G)‖^{2N} < ∞` when `E ‖Y‖^{2N} < ∞`
 (`SoS.AntiConcentration.integrable_jointLaw_sum_sq_pow`). With
 `W_{ρ,μ}(v) = ⟨ρ v + (1 - ρ) μ, Y⟩ + √(1 - ρ²) √(1 - ‖μ‖²) G`
 (`SoS.AntiConcentration.interpPoly`), the derivative bound `E L' p(W_{ρ,μ}(v))² ≤ B²` for
-`‖μ‖ ≤ 1`, `ρ ∈ [0, 1]` and sphere pseudo-expectations `L'` of degree `2m`
+`‖μ‖ ≤ 1`, `ρ ∈ [0, 1]`, and sphere pseudo-expectations `L'` of degree `2m`
 (`SoS.AntiConcentration.DerivBound`) follows from:
 
 * **An envelope** (`SoS.AntiConcentration.derivBound_of_envelope`): if
@@ -27,7 +27,7 @@ it has `E ‖(Y, G)‖^{2N} < ∞` when `E ‖Y‖^{2N} < ∞`
   if `D_j ‖a‖^{2j} - E ⟨a, (Y, G)⟩^{2j}` is a sum of squares in the indeterminates `a`, with
   `D_j ≥ 0`, for `j ≤ N ≤ m`, then `E L' W_{ρ,μ}(v)^{2j} ≤ D_j 2^j`.
 * **A Gaussian envelope** (`SoS.AntiConcentration.derivBound_of_abs_le_exp_sq`): for `deg p ≤ m`,
-  `b ≥ 0` and the certified moments for `j ≤ m`, if `|p(t)| ≤ c e^{b t²}`, then
+  `b ≥ 0`, and the certified moments for `j ≤ m`, if `|p(t)| ≤ c e^{b t²}`, then
   `DerivBound P Y p m B` when `2c² ∑_{j ≤ m} (144 b)^j D_j 2^j / j! ≤ B²`.
 
 **Proof sketch.** *Envelope*: `∑_j c_j t^{2j} - p(t)² ≥ 0` on the real line is a sum of two
@@ -213,7 +213,7 @@ private theorem sum_wvec_sq {μ : ι → ℝ} (hμ : ∑ i, μ i ^ 2 ≤ 1) {ρ 
   ring
 
 /-- **The weights on the sphere**: `L ‖w(v)‖^{2j} ≤ 2^j` for a sphere pseudo-expectation `L` of
-degree `2m`, `j ≤ m`, `‖μ‖ ≤ 1` and `ρ ∈ [0, 1]`. -/
+degree `2m`, `j ≤ m`, `‖μ‖ ≤ 1`, and `ρ ∈ [0, 1]`. -/
 private theorem apply_sum_wvec_sq_pow_le {m : ℕ} (L : PseudoExpectation ι (2 * m))
     (hL : L.Satisfies (sphereSystem ι)) {μ : ι → ℝ} (hμ : ∑ i, μ i ^ 2 ≤ 1) {ρ : ℝ}
     (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) {j : ℕ} (hj : j ≤ m) :
@@ -324,7 +324,7 @@ private theorem apply_aeval_sq_le {m N : ℕ} (L : PseudoExpectation ι (2 * m))
 
 /-- **Derivative bounds from an envelope**: if `p(t)² ≤ ∑_{j ≤ N} c_j t^{2j}` for all real `t`,
 with `c_j ≥ 0` and `N ≤ m`, and `E L' W_{ρ,μ}(v)^{2j} ≤ U_j` for every `‖μ‖ ≤ 1`, `ρ ∈ [0, 1]`,
-sphere pseudo-expectation `L'` of degree `2m` and `j ≤ N`, then `DerivBound P Y p m B` whenever
+sphere pseudo-expectation `L'` of degree `2m`, and `j ≤ N`, then `DerivBound P Y p m B` whenever
 `∑_{j ≤ N} c_j U_j ≤ B²`. -/
 theorem derivBound_of_envelope [IsProbabilityMeasure P] (hY : AEMeasurable Y P) {N m : ℕ}
     (hint : Integrable (fun ω ↦ (∑ i, Y ω i ^ 2) ^ N) P) {p : MvPolynomial (Fin 1) ℝ}
@@ -368,7 +368,7 @@ theorem derivBound_of_envelope [IsProbabilityMeasure P] (hY : AEMeasurable Y P) 
 /-- **Moments from certified moments of `(Y, G)`**: if
 `D_j ‖a‖^{2j} - E ⟨a, (Y, G)⟩^{2j}` is a sum of squares in the indeterminates `a` (on
 `Option ι`), with `D_j ≥ 0`, for every `j ≤ N ≤ m`, then `E L' W_{ρ,μ}(v)^{2j} ≤ D_j 2^j` for every
-`‖μ‖ ≤ 1`, `ρ ∈ [0, 1]`, sphere pseudo-expectation `L'` of degree `2m` and `j ≤ N`. -/
+`‖μ‖ ≤ 1`, `ρ ∈ [0, 1]`, sphere pseudo-expectation `L'` of degree `2m`, and `j ≤ N`. -/
 theorem integral_apply_interpPoly_pow_le [IsProbabilityMeasure P] (hY : AEMeasurable Y P)
     {N m : ℕ} (hint : Integrable (fun ω ↦ (∑ i, Y ω i ^ 2) ^ N) P) (hN : N ≤ m) {D : ℕ → ℝ}
     (hD : ∀ j ≤ N, 0 ≤ D j)

@@ -5,7 +5,7 @@ public import SumOfSquares.Toolkit.Distributions.ProductBonami.Basic
 /-!
 # The one-coordinate certificate for the product Bonami bound
 
-For moments `μ` with `|μ r| ≤ Γ r` for `r ≤ 2s`, a weight `θ > 0` for the odd pairs and a
+For moments `μ` with `|μ r| ≤ Γ r` for `r ≤ 2s`, a weight `θ > 0` for the odd pairs, and a
 constant `c` with `diagCoeff s Γ θ k ≤ c^k` for `k ≤ s`,
 `∏_j (a_j² + c b_j²) - M[∏_j (a_j + z b_j)²]` is a sum of squares in any `ℝ`-algebra
 (`SoS.ProductBonami.isSumSq_prod_sub_oneExpect`).
@@ -184,7 +184,7 @@ private theorem sum_diagCoeff_smul_eq (Γ : ℕ → ℝ) (θ : ℝ) (a b : Fin s
           mem_compl.1 (mem_powerset.1 hS (mem_powerset.1 hT hT')) hI
         simp only [G, card_union_of_disjoint hIT, Nat.add_sub_cancel]
 
-/-- **The one-coordinate certificate**: if `|μ r| ≤ Γ r` for `r ≤ 2s`, `θ > 0` and
+/-- **The one-coordinate certificate**: if `|μ r| ≤ Γ r` for `r ≤ 2s`, `θ > 0`, and
 `diagCoeff s Γ θ k ≤ c^k` for `k ≤ s`, then `∏_j (a_j² + c b_j²) - M[∏_j (a_j + z b_j)²]` is a
 sum of squares, for the moments `M[z^r] = μ r`. -/
 theorem isSumSq_prod_sub_oneExpect {μ Γ : ℕ → ℝ} {θ c : ℝ} (hθ : 0 < θ)

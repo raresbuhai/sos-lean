@@ -132,7 +132,7 @@ private theorem expect_term {p : MvPolynomial ι ℝ} {d : ℕ} (hp : p.IsHomoge
   refine sum_congr rfl fun j _ ↦ ?_
   rw [smul_smul, hobsonCoeff_eq r hl, coeff_eq hD,
     show (2 * r + d + 2 * j - (d - 2 * l)) / 2 = r + (l + j) by omega, ← map_lap_pow, diag_map,
-    ← Module.End.mul_apply (lap ^ j) (lap ^ l), ← pow_add, add_comm j l]
+    ← mul_apply_eq_comp (lap ^ j) (lap ^ l), ← pow_add, add_comm j l]
 
 private theorem sum_range_sum_range_tsub {M : Type*} [AddCommMonoid M] (m : ℕ)
     (f : ℕ → ℕ → M) :

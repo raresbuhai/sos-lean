@@ -295,7 +295,7 @@ private theorem sq_eval_le_of_le_mul_abs {R : ℝ[X]} {m : ℕ} (hR : R.natDegre
     _ = c ^ 2 * (exp m ^ 2 * (2 * |t| / L) ^ (2 * m)) := by rw [mul_pow, mul_pow, e3]; ring
     _ = c ^ 2 * (exp (2 * m) * (2 * (b * |t|) / m) ^ (2 * m)) := by rw [e1, e2]
 
-/-- **The Gaussian envelope**: if `deg R ≤ m`, `b ≥ 0` and `|R(t)| ≤ c e^{b t²}` for all `t`, then
+/-- **The Gaussian envelope**: if `deg R ≤ m`, `b ≥ 0`, and `|R(t)| ≤ c e^{b t²}` for all `t`, then
 `R(t)² ≤ 2c² ∑_{j ≤ m} (144 b)^j t^{2j}/j!`. -/
 theorem sq_eval_le_of_abs_eval_le_exp_sq {R : ℝ[X]} {m : ℕ} (hR : R.natDegree ≤ m) {b c : ℝ}
     (hb : 0 ≤ b) (h : ∀ t, |R.eval t| ≤ c * exp (b * t ^ 2)) (t : ℝ) :
@@ -339,7 +339,7 @@ theorem sq_eval_le_of_abs_eval_le_exp_sq {R : ℝ[X]} {m : ℕ} (hR : R.natDegre
   have h3 := single_le_sum hterm (self_mem_range_succ m)
   nlinarith [mul_le_mul_of_nonneg_left h2 hc2, mul_le_mul_of_nonneg_left h3 hc2]
 
-/-- **The exponential envelope**: if `deg R ≤ m`, `b ≥ 0` and `|R(t)| ≤ c e^{b |t|}` for all `t`,
+/-- **The exponential envelope**: if `deg R ≤ m`, `b ≥ 0`, and `|R(t)| ≤ c e^{b |t|}` for all `t`,
 then `R(t)² ≤ 2c² ∑_{j ≤ m} (12 b t)^{2j}/(2j)!`. -/
 theorem sq_eval_le_of_abs_eval_le_exp_abs {R : ℝ[X]} {m : ℕ} (hR : R.natDegree ≤ m) {b c : ℝ}
     (hb : 0 ≤ b) (h : ∀ t, |R.eval t| ≤ c * exp (b * |t|)) (t : ℝ) :

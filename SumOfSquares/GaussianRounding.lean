@@ -5,6 +5,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.PolarCoord
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+import Mathlib.Probability.Distributions.Gaussian.Fernique
 import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 import TauCeti.Probability.Distributions.Gaussian.Moments
@@ -19,9 +20,10 @@ and `sgn t = 1` for `t ≥ 0`, `-1` for `t < 0` (`SoS.pmSign`). For coordinates 
 * **Sheppard's formula** `E[sgn Xᵢ · sgn Xⱼ] = (2/π) arcsin Sᵢⱼ`
   (`ProbabilityTheory.integral_pmSign_mul_pmSign_multivariateGaussian`), when also `Sⱼⱼ = 1`.
 
-These are the expectations of Gaussian hyperplane rounding. Also: the coordinates have mean zero
-and second moments `E[Xᵢ Xⱼ] = Sᵢⱼ`
-(`ProbabilityTheory.integral_eval_mul_eval_multivariateGaussian`).
+These are the expectations of Gaussian hyperplane rounding. Also: the coordinates of a Gaussian
+vector with mean `μ` have means `μᵢ` and second moments `E[Xᵢ Xⱼ] = Sᵢⱼ + μᵢ μⱼ`
+(`ProbabilityTheory.integral_eval_multivariateGaussian`,
+`ProbabilityTheory.integral_eval_mul_eval_multivariateGaussian`).
 
 **Proof.** With `ρ = Sᵢⱼ`, the pair `(Xᵢ, Xⱼ - ρ Xᵢ)` is Gaussian and uncorrelated, hence
 independent, so `(Xᵢ, Xⱼ)` has the law of `(G₁, ρ G₁ + σ G₂)` for independent standard Gaussians
@@ -197,27 +199,30 @@ private theorem integral_pmSign_mul_pmSign_prod_gaussianReal {ρ : ℝ} (h1 : -1
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- The coordinates of a Gaussian vector are square-integrable. -/
-theorem memLp_eval_multivariateGaussian (S : Matrix ι ι ℝ) (i : ι) :
-    MemLp (fun x : EuclideanSpace ℝ ι ↦ x i) 2 (multivariateGaussian 0 S) :=
-  IsGaussian.memLp_dual _ (EuclideanSpace.proj i) 2 (by simp)
+/-- The coordinates of a Gaussian vector have finite moments of every order. -/
+theorem memLp_eval_multivariateGaussian (μ : EuclideanSpace ℝ ι) (S : Matrix ι ι ℝ) (i : ι)
+    {p : ENNReal} (hp : p ≠ ⊤) :
+    MemLp (fun x : EuclideanSpace ℝ ι ↦ x i) p (multivariateGaussian μ S) :=
+  IsGaussian.memLp_dual _ (EuclideanSpace.proj i) p hp
 
-/-- The coordinates of a centered Gaussian vector have mean zero. -/
-theorem integral_eval_multivariateGaussian {S : Matrix ι ι ℝ} (hS : S.PosSemidef)
-    (i : ι) : ∫ x, x i ∂(multivariateGaussian 0 S) = 0 := by
-  have h := integral_map (μ := multivariateGaussian 0 S) (φ := fun x ↦ x i) (f := id)
-    (by fun_prop) aestronglyMeasurable_id
-  rw [(measurePreserving_eval_multivariateGaussian hS).map_eq] at h
-  simpa using h.symm
+/-- The means `E[Xᵢ] = μᵢ` of a Gaussian vector with mean `μ`. -/
+theorem integral_eval_multivariateGaussian (μ : EuclideanSpace ℝ ι) (S : Matrix ι ι ℝ) (i : ι) :
+    ∫ x, x i ∂(multivariateGaussian μ S) = μ i := by
+  have h := (EuclideanSpace.proj (𝕜 := ℝ) i).integral_comp_comm
+    (IsGaussian.integrable_id (μ := multivariateGaussian μ S))
+  simpa using h
 
-/-- The second moments `E[Xᵢ Xⱼ] = Sᵢⱼ` of a centered Gaussian vector with covariance `S`. -/
-theorem integral_eval_mul_eval_multivariateGaussian {S : Matrix ι ι ℝ} (hS : S.PosSemidef)
-    (i j : ι) : ∫ x, x i * x j ∂(multivariateGaussian 0 S) = S i j := by
-  have h := covariance_eq_sub (memLp_eval_multivariateGaussian S i)
-    (memLp_eval_multivariateGaussian S j)
-  rw [covariance_eval_multivariateGaussian hS, integral_eval_multivariateGaussian hS,
-    integral_eval_multivariateGaussian hS, mul_zero, sub_zero] at h
-  exact h.symm
+/-- The second moments `E[Xᵢ Xⱼ] = Sᵢⱼ + μᵢ μⱼ` of a Gaussian vector with mean `μ` and covariance
+`S`. -/
+theorem integral_eval_mul_eval_multivariateGaussian (μ : EuclideanSpace ℝ ι) {S : Matrix ι ι ℝ}
+    (hS : S.PosSemidef) (i j : ι) :
+    ∫ x, x i * x j ∂(multivariateGaussian μ S) = S i j + μ i * μ j := by
+  have h := covariance_eq_sub (memLp_eval_multivariateGaussian μ S i ENNReal.ofNat_ne_top)
+    (memLp_eval_multivariateGaussian μ S j ENNReal.ofNat_ne_top)
+  rw [covariance_eval_multivariateGaussian hS, integral_eval_multivariateGaussian μ S,
+    integral_eval_multivariateGaussian μ S] at h
+  simp only [Pi.mul_apply] at h
+  linarith
 
 private theorem hasGaussianLaw_eval_prod_sub (S : Matrix ι ι ℝ) (i j : ι) (c : ℝ) :
     HasGaussianLaw (fun x : EuclideanSpace ℝ ι ↦ (x i, x j - c * x i))
@@ -229,18 +234,19 @@ private theorem hasGaussianLaw_eval_prod_sub (S : Matrix ι ι ℝ) (i j : ι) (
 
 private theorem covariance_eval_sub {S : Matrix ι ι ℝ} (hS : S.PosSemidef) (i j : ι) (c : ℝ) :
     cov[fun x ↦ x i, fun x ↦ x j - c * x i; multivariateGaussian 0 S] = S i j - c * S i i := by
-  rw [covariance_fun_sub_right (memLp_eval_multivariateGaussian S i)
-    (memLp_eval_multivariateGaussian S j) ((memLp_eval_multivariateGaussian S i).const_mul c),
-    covariance_const_mul_right, covariance_eval_multivariateGaussian hS,
+  have hi := memLp_eval_multivariateGaussian 0 S i (p := 2) ENNReal.ofNat_ne_top
+  rw [covariance_fun_sub_right hi (memLp_eval_multivariateGaussian 0 S j ENNReal.ofNat_ne_top)
+    (hi.const_mul c), covariance_const_mul_right, covariance_eval_multivariateGaussian hS,
     covariance_eval_multivariateGaussian hS]
 
 private theorem variance_eval_sub {S : Matrix ι ι ℝ} (hS : S.PosSemidef) (i j : ι) (c : ℝ) :
     Var[fun x ↦ x j - c * x i; multivariateGaussian 0 S] =
       S j j - 2 * c * S i j + c ^ 2 * S i i := by
-  rw [variance_fun_sub (memLp_eval_multivariateGaussian S j)
-    ((memLp_eval_multivariateGaussian S i).const_mul c), covariance_const_mul_right,
-    covariance_comm, covariance_eval_multivariateGaussian hS, variance_const_mul,
-    variance_eval_multivariateGaussian hS, variance_eval_multivariateGaussian hS]
+  rw [variance_fun_sub (memLp_eval_multivariateGaussian 0 S j ENNReal.ofNat_ne_top)
+    ((memLp_eval_multivariateGaussian 0 S i ENNReal.ofNat_ne_top).const_mul c),
+    covariance_const_mul_right, covariance_comm, covariance_eval_multivariateGaussian hS,
+    variance_const_mul, variance_eval_multivariateGaussian hS,
+    variance_eval_multivariateGaussian hS]
   ring
 
 /-- For `Sᵢᵢ = 1`, `(Xᵢ, Xⱼ)` has the law of `(G₁, Sᵢⱼ G₁ + √(Sⱼⱼ - Sᵢⱼ²) G₂)` for independent
@@ -264,10 +270,12 @@ private theorem map_eval_prod_multivariateGaussian {S : Matrix ι ι ℝ} (hS : 
       hvar]
     have hnn : 0 ≤ S j j - ρ ^ 2 := hvar ▸ variance_nonneg _ _
     congr 1
-    · rw [integral_sub ((memLp_eval_multivariateGaussian S j).integrable one_le_two)
-        (((memLp_eval_multivariateGaussian S i).integrable one_le_two).const_mul ρ),
-        integral_const_mul, integral_eval_multivariateGaussian hS,
-        integral_eval_multivariateGaussian hS]
+    · rw [integral_sub
+        ((memLp_eval_multivariateGaussian 0 S j ENNReal.ofNat_ne_top).integrable one_le_two)
+        (((memLp_eval_multivariateGaussian 0 S i ENNReal.ofNat_ne_top).integrable
+          one_le_two).const_mul ρ),
+        integral_const_mul, integral_eval_multivariateGaussian 0 S,
+        integral_eval_multivariateGaussian 0 S]
       simp
     · ext
       simp [sq_sqrt hnn, hnn]

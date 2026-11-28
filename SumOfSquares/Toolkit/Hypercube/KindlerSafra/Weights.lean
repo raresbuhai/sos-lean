@@ -9,7 +9,7 @@ Scalar facts for `SoS.Derives.kindler_safra`.
 
 * **Random sets of live coordinates.** A subset `K ⊆ O` has weight `p^{|K|} (1 - p)^{|O| - |K|}`
   (`SoS.KindlerSafra.weight`); the weights sum to `1` (`SoS.KindlerSafra.sum_weight`). For a set
-  `S` with `1 ≤ r = |S ∩ O| ≤ d`, `α > 0`, `c ≥ 0` and `p = α / (d (α + c))`,
+  `S` with `1 ≤ r = |S ∩ O| ≤ d`, `α > 0`, `c ≥ 0`, and `p = α / (d (α + c))`,
   `∑_K w_K (α [|S ∩ K| = 1] - 2c [|S ∩ K| ≥ 2]) ≥ α² / (d (α + c))`
   (`SoS.KindlerSafra.le_sum_weight`): pointwise
   `α [j = 1] - 2c [j ≥ 2] ≥ α j - (α + c) (j² - j)`, and `E |S ∩ K| = r p`,
@@ -114,7 +114,7 @@ private lemma bound_aux {α c d r : ℝ} (hα : 0 < α) (hc : 0 ≤ c) (hd : 1 �
     mul_nonneg (by positivity) (mul_nonneg (by linarith) (by linarith))
   linarith
 
-/-- **The averaged coefficient of a low set**: for `1 ≤ |S ∩ O| ≤ d`, `α > 0`, `c ≥ 0` and
+/-- **The averaged coefficient of a low set**: for `1 ≤ |S ∩ O| ≤ d`, `α > 0`, `c ≥ 0`, and
 `p = α / (d (α + c))`, `∑_K w_K (α [|S ∩ K| = 1] - 2c [|S ∩ K| ≥ 2]) ≥ α² / (d (α + c))`. -/
 theorem le_sum_weight {O S : Finset ι} {d : ℕ} (hd : 1 ≤ d) {α c : ℝ} (hα0 : 0 < α) (hc : 0 ≤ c)
     (hr1 : 1 ≤ (S ∩ O).card) (hrd : (S ∩ O).card ≤ d) :

@@ -8,7 +8,7 @@ public import SumOfSquares.Toolkit.Nonnegativity.Duality
 /-!
 # Moments of subgaussian distributions
 
-Let `μ` be a probability measure on `ℝ^ι`, `n = |ι|` and `t ≥ 0`.
+Let `μ` be a probability measure on `ℝ^ι`, `n = |ι|`, and `t ≥ 0`.
 
 * **Moments of subgaussian distributions**, moment generating function form
   (`SoS.Derives.moment_le_of_mgf_le`): if `e^{⟨h, x⟩}` is integrable and
@@ -47,7 +47,7 @@ gives the constant.
 
 ## References
 
-* [I. Diakonikolas, S. B. Hopkins, A. Pensia and S. Tiegel, *SoS certifiability of subgaussian
+* [I. Diakonikolas, S. B. Hopkins, A. Pensia, and S. Tiegel, *SoS certifiability of subgaussian
   distributions and its algorithmic applications*][DHPT25]
 -/
 
@@ -194,7 +194,7 @@ private theorem const_le {t : ℕ} (ht : 1 ≤ t) :
 
 /-- **The sum of squares for subgaussian moments**: for a probability measure `μ` on `ℝ^ι` with
 `∫ ‖x‖^{2k} dμ < ∞` and `∫ ⟨v, x⟩^{2j} dμ ≤ (2j ‖v‖²)^j` for every `j ≤ k`, where `4t ≤ k`,
-`|ι| ≤ 2k` and `t ≥ 1`, the polynomial `3072^{2t} (2t)^t ‖v‖^{2t} - E_μ ⟨v, x⟩^{2t}` in the
+`|ι| ≤ 2k`, and `t ≥ 1`, the polynomial `3072^{2t} (2t)^t ‖v‖^{2t} - E_μ ⟨v, x⟩^{2t}` in the
 indeterminates `v` is a sum of squares. -/
 theorem isSumSq_core (μ : Measure (ι → ℝ)) [IsProbabilityMeasure μ] {t k : ℕ} (ht : 1 ≤ t)
     (hk : 4 * t ≤ k) (hn : Fintype.card ι ≤ 2 * k)

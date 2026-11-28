@@ -8,9 +8,9 @@ Run as `lake env lean --run scripts/challenge/Closure.lean <module> <names> <out
 builds `<module>`. It imports `<module>`, resolves each name in the file `<names>` (one per
 line), and writes to `<out.json>`:
 
-* `cited`: for each name, whether it exists, its kind, module and declaration range;
+* `cited`: for each name, whether it exists, its kind, module, and declaration range;
 * `closure`: every project constant that the statements use, recursively through the types and
-  values of the project definitions they use, with kind, module and range;
+  values of the project definitions they use, with kind, module, and range;
 * `targets`: the project theorems in the closure that become theorem targets of the comparator,
   which compares their statements but not their proofs: the named theorems that definitions use,
   and the auxiliary proofs (`foo._proof_1`) whose terms reach a private constant other than
@@ -25,9 +25,9 @@ line), and writes to `<out.json>`:
   files of the copied declarations import (with `--footprint-with-theorems`, also the files of the
   statements), together with the `--allow` modules.
 
-A module is trusted when it belongs to Lean, Std, Mathlib or Mathlib's dependencies, or when one of
+A module is trusted when it belongs to Lean, Std, Mathlib, or Mathlib's dependencies, or when one of
 the `--allow` modules imports it (transitively); it belongs to the project when its name starts
-with `SumOfSquares`, `SumOfSquaresSolver`, `TauCeti` or `OAI`.
+with `SumOfSquares`, `SumOfSquaresSolver`, or `TauCeti`.
 -/
 
 open Lean
@@ -38,7 +38,7 @@ def trustedRoots : List Name :=
    `ImportGraph, `LeanSearchClient]
 
 /-- The roots of the project's modules. -/
-def projectRoots : List Name := [`SumOfSquares, `SumOfSquaresSolver, `TauCeti, `OAI]
+def projectRoots : List Name := [`SumOfSquares, `SumOfSquaresSolver, `TauCeti]
 
 def kindOf : ConstantInfo → String
   | .axiomInfo _ => "axiom" | .defnInfo _ => "def" | .thmInfo _ => "theorem"
@@ -56,13 +56,23 @@ def usedConsts (info : ConstantInfo) : Array Name := Id.run do
   | _ => pure ()
   return out
 
-/-- Whether `n` is an auxiliary constant that Lean names after the declaration being elaborated
-(`foo._proof_1`, `foo.match_1`, `foo._f`, ...), and if so that declaration. -/
+/-- The names of the leading `∀` binders of a type. -/
+def binderNames : Expr → Array String
+  | .forallE n _ b _ => #[n.toString] ++ binderNames b
+  | .mdata _ e => binderNames e
+  | _ => #[]
+
+/-- Whether `n` is an auxiliary constant that Lean names after a declaration, and if so that
+declaration: those it creates while elaborating it (`foo._proof_1`, `foo.match_1`, `foo._f`, the
+syntax `foo._auto_1` of a default tactic argument, ...), and the equation lemmas `foo.eq_1`,
+`foo.eq_def`, which it creates when a copied proof unfolds `foo`. -/
 def auxParent? (n : Name) : Option Name :=
   match n with
   | .str p s =>
     if s.startsWith "_proof_" || s.startsWith "match_" || s == "_f" || s.startsWith "_sunfold"
-        || s.startsWith "_unary" || s.startsWith "_mutual" || s.startsWith "proof_" then
+        || s.startsWith "_unary" || s.startsWith "_mutual" || s.startsWith "proof_"
+        || s.startsWith "_auto_" || s == "eq_def"
+        || (s.startsWith "eq_" && s.length > 3 && (s.drop 3).all Char.isDigit) then
       some p
     else none
   | _ => none
@@ -80,7 +90,8 @@ refer to themselves, so the recursion terminates. -/
 partial def targetOf (env : Environment) (isProject : Name → Bool) (cited : Array Name)
     (memo : IO.Ref (NameMap Bool)) (t : Name) : IO Bool := do
   let some (.thmInfo v) := env.find? t | return false
-  if cited.contains t then return false
+  -- A named theorem that a definition uses: stated once, before that definition.
+  if cited.contains t then return true
   if (auxParent? t).isNone then return true
   if let some b := (← memo.get).find? t then return b
   -- Search the value through project constants, without entering theorems: a target is cut, and
@@ -204,11 +215,13 @@ unsafe def main (args : List String) : IO Unit := do
         if !c.isInternalDetail && (auxParent? c).isNone then allowedUsed := allowedUsed.push c
         aWork := aWork ++ usedConsts info
   let inClosure := closure.foldl (·.insert ·) ({} : NameSet)
-  -- Auxiliary constants whose parent is not in the closure: its parent created it first.
+  -- Auxiliary constants whose parent is not in the closure: its parent created it first. A named
+  -- statement creates its own (the syntax of a default tactic argument, `foo._auto_1`).
   let mut origins : Array Name := #[]
   for c in closure do
     if let some p := auxParent? c then
-      unless inClosure.contains p || origins.contains p do origins := origins.push p
+      unless inClosure.contains p || origins.contains p || names.contains p do
+        origins := origins.push p
   let modIdx (c : Name) : Nat := (env.getModuleIdxFor? c).map (·.toNat) |>.getD 0
   let sortByModule (cs : Array Name) := cs.qsort fun a b =>
     modIdx a < modIdx b || (modIdx a == modIdx b && Name.lt a b)
@@ -252,10 +265,11 @@ unsafe def main (args : List String) : IO Unit := do
         ("auxParent", toJson (auxParent? c)),
         ("range", rangeJson (← findDeclarationRanges? c))]
     let cited ← names.mapM fun n => do
-      if (env.find? n).isNone then
-        return Json.mkObj [("name", toJson n), ("found", false)]
+      let some info := env.find? n | return Json.mkObj [("name", toJson n), ("found", false)]
       let j ← constJson n
-      return j.setObjVal! "found" true
+      -- The names of the statement's binders: the `variable`s that Lean included in it, which a
+      -- binder found only by instance resolution (`{mΩ : MeasurableSpace Ω}`) is among.
+      return (j.setObjVal! "found" true).setObjVal! "binders" (toJson (binderNames info.type))
     return Json.mkObj [
       ("modules", toJson (env.header.moduleNames.filter fun m => classify' m == "project")),
       ("cited", Json.arr cited),

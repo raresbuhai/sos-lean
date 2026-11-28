@@ -77,7 +77,7 @@ theorem uniform_le_smul_volume :
   rw [ProbabilityTheory.cond, volume_Icc_sqrt_three, ← ENNReal.ofReal_inv_of_pos (by positivity),
     Measure.le_iff']
   intro t
-  simp only [Measure.smul_apply, smul_eq_mul]
+  simp only [smul_apply, smul_eq_mul]
   gcongr
   exact Measure.restrict_le_self
 

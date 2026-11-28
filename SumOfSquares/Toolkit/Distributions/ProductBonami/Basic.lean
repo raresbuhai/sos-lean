@@ -16,7 +16,7 @@ Replacing `z^r` by a moment `μ r` gives the one-coordinate expectation
 The coefficients of the diagonal bound on `M[∏_j (a_j + z b_j)²]`: the weight of the square
 `v_{I ∪ T}²` from a pair `(T, T')` splitting `S` (`SoS.ProductBonami.pairWt`), and the total
 coefficient of `v_W²` for `|W| = k` (`SoS.ProductBonami.diagCoeff`), with its closed-form parts
-`SoS.ProductBonami.evenSum`, `SoS.ProductBonami.oddSumLo` and `SoS.ProductBonami.oddSumHi`.
+`SoS.ProductBonami.evenSum`, `SoS.ProductBonami.oddSumLo`, and `SoS.ProductBonami.oddSumHi`.
 -/
 
 @[expose] public section

@@ -41,7 +41,7 @@ private theorem eval_aeval_X_one (Q : MvPolynomial (Fin 2) ℝ) (t : ℝ) :
   rfl
 
 /-- The dehomogenization of a form of degree `n` has degree at most `n`. -/
-private theorem natDegree_aeval_X_one_le {Q : MvPolynomial (Fin 2) ℝ} {n : ℕ}
+theorem natDegree_aeval_X_one_le {Q : MvPolynomial (Fin 2) ℝ} {n : ℕ}
     (hQ : Q.IsHomogeneous n) : (aeval ![(Polynomial.X : Polynomial ℝ), 1] Q).natDegree ≤ n := by
   conv_lhs => rw [Q.as_sum, map_sum]
   refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun m hm ↦ ?_

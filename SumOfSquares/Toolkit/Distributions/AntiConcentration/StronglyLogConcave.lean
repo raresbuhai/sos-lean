@@ -12,14 +12,14 @@ Let `X` be an isotropic random vector on `ℝ^ι` whose law `μ = p dx` is stron
 log-concave with curvature `κ > 0`: `p e^{κ ‖·‖²/2}` is log-concave, that is, `p = e^{-V}` with
 `V - κ ‖·‖²/2` convex, `V = +∞` allowed (`ProbabilityTheory.IsStronglyLogConcaveLaw`,
 `ProbabilityTheory.IsIsotropic`; then `κ ≤ 1` for nonempty `ι`). For `0 < δ ≤ 1` let
-`ℓ = log (112/δ)`, `u = √(2^27 ℓ/κ)` (`SoS.AntiConcentration.stronglyLogConcaveScale`) and
+`ℓ = log (112/δ)`, `u = √(2^27 ℓ/κ)` (`SoS.AntiConcentration.stronglyLogConcaveScale`), and
 `q(t) = q_{δ/u}(t/u)` the rescaled box majorant.
 
 * **Anti-concentration of strongly log-concave laws**
   (`SoS.Derives.strongly_log_concave_anti_concentration`): for
   `m ≥ 2^26 ℓ/(κ δ²)` and `k ≥ 2^66 κ^{-4} δ^{-24}`, `{‖v‖² = 1} ⊢ E q(⟨X, v⟩) ≤ (18 √2 + 2) δ`,
-  in degree `2m + 10k + 2`, with size
-  `(m + 5k + 2) (n + 1)^{m+5k+1} ((18 √2 + 2) δ + ‖q‖₁ E(1 + ‖X‖²)^m)`, `n = |ι|`. As `q ≥ 0`
+  in degree `2m + 6k + 2`, with size
+  `(m + 3k + 2) (n + 1)^{m+3k+1} ((18 √2 + 2) δ + ‖q‖₁ E(1 + ‖X‖²)^m)`, `n = |ι|`. As `q ≥ 0`
   and `q ≥ 1` on `[-δ, δ]`, this certifies
   `P(|⟨X, v⟩| ≤ δ) ≤ (18 √2 + 2) δ` on the sphere.
 * **The pseudo-expectation bounds**
@@ -27,7 +27,7 @@ log-concave with curvature `κ > 0`: `p e^{κ ‖·‖²/2}` is log-concave, tha
   `SoS.AntiConcentration.apply_expect_le_of_isSmoothStronglyLogConcave` for a density `∝ e^{-V}`
   with a `C²` potential, `κ I ⪯ D²V ⪯ Λ I`, `0 < κ ≤ Λ`,
   `ProbabilityTheory.IsSmoothStronglyLogConcave`): under the same hypotheses, every sphere
-  pseudo-expectation of degree at least `2m + 10k + 2` has `L E q(⟨X, v⟩) ≤ (18 √2 + 2) δ`.
+  pseudo-expectation of degree at least `2m + 6k + 2` has `L E q(⟨X, v⟩) ≤ (18 √2 + 2) δ`.
 
 On the way, for the smooth case, the hypotheses of the interface
 (`SoS.AntiConcentration.apply_expect_le`) and of `SoS.Derives.anti_concentration_of_mgf_le`, for
@@ -36,7 +36,7 @@ On the way, for the smooth case, the hypotheses of the interface
 
 * the Stein pair of every order, for `u` of polynomial growth through order two
   (`SoS.AntiConcentration.steinPair_jacobian`); its bounds `K_s = K_h = K`, `η`, `J`, `α = 1/2`
-  from `‖Du‖ ≤ K`, `E ⟨r, c⟩² ≤ η² ‖c‖²` and `Var Tr (B Du) ≤ J ζ^{1/2}`
+  from `‖Du‖ ≤ K`, `E ⟨r, c⟩² ≤ η² ‖c‖²`, and `Var Tr (B Du) ≤ J ζ^{1/2}`
   (`SoS.AntiConcentration.steinBounds_jacobian_of_le`), hence `K = κ⁻¹`, `J = 20/κ` for an
   approximate Stein solution `u` with `0 ≤ η ≤ 1` (`SoS.AntiConcentration.steinBounds_jacobian`);
 * the moment generating function `E e^{⟨h, (X, G)⟩} ≤ e^{‖h‖²/(2κ)}` of `X` and an independent
@@ -51,21 +51,21 @@ and, if all moments of `μ` are finite, `L E F(X_ε) → L E F(X)` as `ε → 0`
 `X_ε = (X + ε G')/√(1 + ε²)` (`SoS.AntiConcentration.tendsto_apply_momentExpect_smoothedLaw`).
 
 **Proof sketch.** *Smooth laws*: work with `Y = WithLp.ofLp X`. Stein pair: the moments, the
-entries of `Du` and the coordinates of `r` are continuous of polynomial growth, hence square
+entries of `Du`, and the coordinates of `r` are continuous of polynomial growth, hence square
 integrable (`‖Δu‖ ≤ |ι| ‖D²u‖`, `‖∇V(x)‖ ≤ ‖∇V(0)‖ + Λ ‖x‖`); isotropy and the Stein identity for
 polynomials are those of `μ`. Bounds: `‖Hc‖, ‖Hᵀc‖ ≤ ‖Du‖ ‖c‖ ≤ κ⁻¹ ‖c‖` pointwise, hence also
 for `(H + Hᵀ)/2`; the residual and trace-variance bounds are those of the approximate Stein
 solution. MGF: `E e^{⟨a, X⟩ + b G} = E e^{⟨a, X⟩} e^{b²/2} ≤ e^{‖a‖²/(2κ)} e^{b²/(2κ)}`, as
 `κ ≤ 1`. Constants: with `t = 1/κ ≥ 1` and `w = 1/δ ≥ 1`, the four thresholds of `steinIndex` are
-`1`, `24576 t² w⁶`, `192⁴ t⁴ w¹²` and `64⁸ (20 t)⁴ w²⁴`, all at most `2^66 t⁴ w²⁴`. Take an
+`1`, `24576 t² w⁶`, `192⁴ t⁴ w¹²`, and `64⁸ (20 t)⁴ w²⁴`, all at most `2^66 t⁴ w²⁴`. Take an
 approximate Stein solution with `η = δ³/256`
 (`ProbabilityTheory.IsSmoothStronglyLogConcave.exists_isSteinSolution`), so that
 `η (16/δ + 16/δ²) = (δ² + δ)/16 ≤ δ/4`; with `c = 1/κ` the projections are sub-Gaussian, the
-derivative bounds are `16 δ^{-r}` and the endpoint bound is `(18 √2 + 1) δ` (density cap
+derivative bounds are `16 δ^{-r}`, and the endpoint bound is `(18 √2 + 1) δ` (density cap
 `B = √2`), and the interface gives `(18 √2 + 2) δ`. *General laws*: `κ ≤ 1`, so for `ε > 0` the
 smoothed law is isotropic and strongly log-concave with curvature in `[κ, (1 + ε²)/ε²]`
 (`ProbabilityTheory.LogConcave.isSmoothStronglyLogConcave_smoothedLaw_of_le_one`), and the smooth
-bound holds for it with the same `q`, `m` and `k`; a log-concave law has all moments, each moment
+bound holds for it with the same `q`, `m`, and `k`; a log-concave law has all moments, each moment
 of `X_ε` tends to that of `X`, and `L E q(⟨X, v⟩)` is a finite combination of moments.
 *Certificate*: duality on the sphere from the pseudo-expectation bounds
 (`SoS.Derives.anti_concentration_of_apply_expect_le`).
@@ -75,7 +75,7 @@ of `X_ε` tends to that of `X`, and `L E q(⟨X, v⟩)` is a finite combination 
 * [S. Tiegel, *Dimension-independent anti-concentration certificates for log-concave
   distributions*][Tie26]
 * [P. Raghavendra and M. Yau, *List decodable learning via sum of squares*][RY20]
-* [S. Karmalkar, A. R. Klivans and P. K. Kothari, *List-decodable linear regression*][KKK19]
+* [S. Karmalkar, A. R. Klivans, and P. K. Kothari, *List-decodable linear regression*][KKK19]
 -/
 
 @[expose] public section
@@ -90,7 +90,7 @@ namespace AntiConcentration
 /-- The scale `u = √(2^27 κ⁻¹ log (112/δ))` of the box majorant for a strongly log-concave law. -/
 noncomputable def stronglyLogConcaveScale (κ δ : ℝ) : ℝ := √(2 ^ 27 * κ⁻¹ * Real.log (112 / δ))
 
-/-- `steinIndex κ⁻¹ κ⁻¹ (20/κ) (1/2) (16/δ²) δ ≤ k` for `k ≥ 2^66 κ^{-4} δ^{-24}`, `0 < κ ≤ 1`
+/-- `steinIndex κ⁻¹ κ⁻¹ (20/κ) (1/2) (16/δ²) δ ≤ k` for `k ≥ 2^66 κ^{-4} δ^{-24}`, `0 < κ ≤ 1`,
 and `0 < δ ≤ 1`. -/
 theorem steinIndex_le_of_stronglyLogConcave {κ δ : ℝ} (hκ : 0 < κ) (hκ1 : κ ≤ 1) (hδ : 0 < δ)
     (hδ1 : δ ≤ 1) {k : ℕ} (hk : 2 ^ 66 / (κ ^ 4 * δ ^ 24) ≤ k) :
@@ -191,7 +191,7 @@ private theorem sum_symmPart_mulVec_sq_le_of_le {u : EuclideanSpace ℝ ι → E
   linarith
 
 /-- **The Stein bounds** `K_s = K_h = K`, `η`, `J`, `α = 1/2` of `H = Du` and `r = x + 𝓛_V u`,
-from `‖Du‖ ≤ K`, `E ⟨r, c⟩² ≤ η² ‖c‖²` and `Var Tr (B Du) ≤ J ζ^{1/2}` for `B ⪰ 0` with
+from `‖Du‖ ≤ K`, `E ⟨r, c⟩² ≤ η² ‖c‖²`, and `Var Tr (B Du) ≤ J ζ^{1/2}` for `B ⪰ 0` with
 `Tr B ≤ 1` and `B ⪯ ζ I`. -/
 theorem steinBounds_jacobian_of_le [IsProbabilityMeasure μ]
     {u : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι} {K η J : ℝ} (hη : 0 ≤ η)
@@ -302,7 +302,7 @@ private theorem eta_mul_le {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
   nlinarith
 
 /-- The rescaled box majorant `q` for `u = √(2^27 log (112/δ)/κ)` has degree at most `m` for
-`m ≥ 2^26 log (112/δ)/(κ δ²)`, `κ > 0` and `0 < δ ≤ 1`. -/
+`m ≥ 2^26 log (112/δ)/(κ δ²)`, `κ > 0`, and `0 < δ ≤ 1`. -/
 private theorem totalDegree_scaledBoxMajorant_stronglyLogConcaveScale_le {δ : ℝ} (hκ : 0 < κ)
     (hδ : 0 < δ) (hδ1 : δ ≤ 1) {m : ℕ} (hm : 2 ^ 26 * κ⁻¹ * Real.log (112 / δ) / δ ^ 2 ≤ m) :
     (scaledBoxMajorant (stronglyLogConcaveScale κ δ) δ).totalDegree ≤ m := by
@@ -314,14 +314,14 @@ private theorem totalDegree_scaledBoxMajorant_stronglyLogConcaveScale_le {δ : �
 /-! ### The pseudo-expectation bounds -/
 
 /-- **The pseudo-expectation bound for smooth laws**: for an isotropic strongly log-concave law
-with curvature at least `κ`, `0 < δ ≤ 1`, `m ≥ 2^26 log (112/δ)/(κ δ²)` and
-`k ≥ 2^66 κ^{-4} δ^{-24}`, every sphere pseudo-expectation of degree at least `2m + 10k + 2` has
+with curvature at least `κ`, `0 < δ ≤ 1`, `m ≥ 2^26 log (112/δ)/(κ δ²)`, and
+`k ≥ 2^66 κ^{-4} δ^{-24}`, every sphere pseudo-expectation of degree at least `2m + 6k + 2` has
 `L E q(⟨X, v⟩) ≤ (18 √2 + 2) δ` for the box majorant `q` rescaled to
 `u = √(2^27 log (112/δ)/κ)`. -/
 theorem apply_expect_le_of_isSmoothStronglyLogConcave
     (hμ : IsSmoothStronglyLogConcave μ V κ Λ) (hiso : IsIsotropic μ) {δ : ℝ} (hδ : 0 < δ)
     (hδ1 : δ ≤ 1) {m k : ℕ} (hm : 2 ^ 26 * κ⁻¹ * Real.log (112 / δ) / δ ^ 2 ≤ m)
-    (hk : 2 ^ 66 / (κ ^ 4 * δ ^ 24) ≤ k) {ℓ : ℕ} (hℓ : 2 * m + 10 * k + 2 ≤ ℓ)
+    (hk : 2 ^ 66 / (κ ^ 4 * δ ^ 24) ≤ k) {ℓ : ℕ} (hℓ : 2 * m + 6 * k + 2 ≤ ℓ)
     (L : PseudoExpectation ι ℓ) (hL : L.Satisfies (sphereSystem ι)) :
     L (momentExpect (measureMoment (μ.map WithLp.ofLp))
         (aeval (fun _ : Fin 1 ↦ (pairing : MvPolynomial ι (MvPolynomial ι ℝ)))
@@ -356,16 +356,22 @@ theorem apply_expect_le_of_isSmoothStronglyLogConcave
     (steinIndex_le_of_stronglyLogConcave hκ (hμ.curv_le_one hiso) hδ hδ1 hk) hℓ L hL
   linarith
 
+/-- The moments of the law on `ι → ℝ` of a measure `ν` on Euclidean space are integrals against
+`ν`. -/
+theorem measureMoment_map_ofLp (ν : Measure (EuclideanSpace ℝ ι)) (β : ι →₀ ℕ) :
+    measureMoment (ν.map WithLp.ofLp) β = ∫ x, ∏ i, x i ^ β i ∂ν :=
+  integral_map (PiLp.continuous_ofLp 2 _).aemeasurable
+    (by fun_prop : Continuous fun y : ι → ℝ ↦ ∏ i, y i ^ β i).aestronglyMeasurable
+
 section Smoothing
 
 open Filter
 open scoped Topology
 
-private theorem measureMoment_map_ofLp (ν : Measure (EuclideanSpace ℝ ι))
+private theorem measureMoment_map_ofLp_eq_integral_eval (ν : Measure (EuclideanSpace ℝ ι))
     (β : ι →₀ ℕ) :
     measureMoment (ν.map WithLp.ofLp) β = ∫ x, eval (WithLp.ofLp x) (monomial β 1) ∂ν := by
-  rw [measureMoment, integral_map (PiLp.continuous_ofLp 2 _).aemeasurable
-    (by fun_prop : Continuous fun y : ι → ℝ ↦ ∏ i, y i ^ β i).aestronglyMeasurable]
+  rw [measureMoment_map_ofLp]
   refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
   dsimp only
   rw [eval_monomial, one_mul, Finsupp.prod_fintype _ _ fun i ↦ pow_zero _]
@@ -378,18 +384,18 @@ theorem tendsto_apply_momentExpect_smoothedLaw [IsProbabilityMeasure μ]
     (F : MvPolynomial ι (MvPolynomial ι ℝ)) :
     Tendsto (fun ε ↦ L (momentExpect (measureMoment ((smoothedLaw μ ε).map WithLp.ofLp)) F))
       (𝓝 0) (𝓝 (L (momentExpect (measureMoment (μ.map WithLp.ofLp)) F))) := by
-  simp only [momentExpect, map_sum, map_smul, smul_eq_mul, measureMoment_map_ofLp]
+  simp only [momentExpect, map_sum, map_smul, smul_eq_mul, measureMoment_map_ofLp_eq_integral_eval]
   exact tendsto_finsetSum _ fun β _ ↦ (tendsto_integral_eval_smoothedLaw hmom _).mul_const _
 
 /-- **The pseudo-expectation bound**: for an isotropic strongly log-concave law `μ = p dx` with
-curvature `κ > 0` (`p e^{κ ‖·‖²/2}` log-concave), `0 < δ ≤ 1`, `m ≥ 2^26 log (112/δ)/(κ δ²)` and
-`k ≥ 2^66 κ^{-4} δ^{-24}`, every sphere pseudo-expectation of degree at least `2m + 10k + 2` has
+curvature `κ > 0` (`p e^{κ ‖·‖²/2}` log-concave), `0 < δ ≤ 1`, `m ≥ 2^26 log (112/δ)/(κ δ²)`, and
+`k ≥ 2^66 κ^{-4} δ^{-24}`, every sphere pseudo-expectation of degree at least `2m + 6k + 2` has
 `L E q(⟨X, v⟩) ≤ (18 √2 + 2) δ` for the box majorant `q` rescaled to
 `u = √(2^27 log (112/δ)/κ)`. -/
 theorem apply_expect_le_of_isStronglyLogConcaveLaw {p : EuclideanSpace ℝ ι → ℝ}
     (hμ : IsStronglyLogConcaveLaw μ p κ) (hκ : 0 < κ) (hiso : IsIsotropic μ) {δ : ℝ}
     (hδ : 0 < δ) (hδ1 : δ ≤ 1) {m k : ℕ} (hm : 2 ^ 26 * κ⁻¹ * Real.log (112 / δ) / δ ^ 2 ≤ m)
-    (hk : 2 ^ 66 / (κ ^ 4 * δ ^ 24) ≤ k) {ℓ : ℕ} (hℓ : 2 * m + 10 * k + 2 ≤ ℓ)
+    (hk : 2 ^ 66 / (κ ^ 4 * δ ^ 24) ≤ k) {ℓ : ℕ} (hℓ : 2 * m + 6 * k + 2 ≤ ℓ)
     (L : PseudoExpectation ι ℓ) (hL : L.Satisfies (sphereSystem ι)) :
     L (momentExpect (measureMoment (μ.map WithLp.ofLp))
         (aeval (fun _ : Fin 1 ↦ (pairing : MvPolynomial ι (MvPolynomial ι ℝ)))
@@ -426,10 +432,10 @@ variable {ι : Type*} [Fintype ι]
 
 /-- **Anti-concentration of strongly log-concave laws**: for an isotropic strongly
 log-concave law `μ = p dx` on `ℝ^ι` with curvature `κ > 0` (`p e^{κ ‖·‖²/2}` log-concave),
-`0 < δ ≤ 1`, `m ≥ 2^26 log (112/δ)/(κ δ²)` and `k ≥ 2^66 κ^{-4} δ^{-24}`:
+`0 < δ ≤ 1`, `m ≥ 2^26 log (112/δ)/(κ δ²)`, and `k ≥ 2^66 κ^{-4} δ^{-24}`:
 `{‖v‖² = 1} ⊢ E q(⟨X, v⟩) ≤ (18 √2 + 2) δ` for the box majorant `q` rescaled to
-`u = √(2^27 log (112/δ)/κ)`, in degree `2m + 10k + 2`, with size
-`(m + 5k + 2) (n + 1)^{m+5k+1} ((18 √2 + 2) δ + ‖q‖₁ E(1 + ‖X‖²)^m)`, `n = |ι|`.
+`u = √(2^27 log (112/δ)/κ)`, in degree `2m + 6k + 2`, with size
+`(m + 3k + 2) (n + 1)^{m+3k+1} ((18 √2 + 2) δ + ‖q‖₁ E(1 + ‖X‖²)^m)`, `n = |ι|`.
 
 Known; SoS proof in [Tie26, Theorem 1.2], in degree `O(κ⁻¹δ⁻² + δ⁻³⁰)`; here with explicit
 constants, in the incomparable degree `O(κ⁻¹δ⁻² log(1/δ) + κ⁻⁴δ⁻²⁴)`. -/
@@ -438,15 +444,15 @@ theorem strongly_log_concave_anti_concentration
     (hμ : IsStronglyLogConcaveLaw μ p κ) (hκ : 0 < κ) (hiso : IsIsotropic μ) {δ : ℝ}
     (hδ : 0 < δ) (hδ1 : δ ≤ 1) {m k : ℕ} (hm : 2 ^ 26 * κ⁻¹ * Real.log (112 / δ) / δ ^ 2 ≤ m)
     (hk : 2 ^ 66 / (κ ^ 4 * δ ^ 24) ≤ k) :
-    Derives (System.eqs {∑ i, X i ^ 2 - 1} : System ι) (2 * m + 10 * k + 2) 0
-      (((m : ℝ) + 5 * k + 2) * ((Fintype.card ι : ℝ) + 1) ^ (m + 5 * k + 1) *
+    Derives (System.eqs {∑ i, X i ^ 2 - 1} : System ι) (2 * m + 6 * k + 2) 0
+      (((m : ℝ) + 3 * k + 2) * ((Fintype.card ι : ℝ) + 1) ^ (m + 3 * k + 1) *
         ((18 * √2 + 2) * δ + coeffNorm1 (scaledBoxMajorant (stronglyLogConcaveScale κ δ) δ) *
           ∫ x, (1 + ∑ i, x i ^ 2) ^ m ∂(μ.map WithLp.ofLp)))
       (C ((18 * √2 + 2) * δ) - momentExpect (measureMoment (μ.map WithLp.ofLp))
         (aeval (fun _ : Fin 1 ↦ (pairing : MvPolynomial ι (MvPolynomial ι ℝ)))
           (scaledBoxMajorant (stronglyLogConcaveScale κ δ) δ))) := by
   have := hμ.isProbabilityMeasure
-  rw [show 2 * m + 10 * k + 2 = 2 * (m + 5 * k + 1) by ring]
+  rw [show 2 * m + 6 * k + 2 = 2 * (m + 3 * k + 1) by ring]
   refine (anti_concentration_of_apply_expect_le _ (coeff_scaledBoxMajorant_of_odd _ _)
     (totalDegree_scaledBoxMajorant_stronglyLogConcaveScale_le hκ hδ hδ1 hm) (by omega)
     (integrable_one_add_sum_sq_pow_map_ofLp hμ.integrable_norm_pow m) fun L hL ↦

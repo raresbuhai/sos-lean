@@ -45,8 +45,8 @@ theorem boxCuts_polytime : ComputableInPolyTime (fun x : ℚ × List ℚ => boxC
   unfold boxCuts
   have hz : ComputableInPolyTime (fun x : ℚ × List ℚ => x.2.zipIdx) (encPair encRat encPt)
       (encList (encPair encRat encUnary)) :=
-    .of_tidy ((ComputableTidilyInPolyTime.zipIdx encRat).comp (g := fun x : ℚ × List ℚ => x.2)
-      (ComputableTidilyInPolyTime.snd _ _))
+    (ComputableInPolyTime.zipIdx encRat).comp (g := fun x : ℚ × List ℚ => x.2)
+      (ComputableInPolyTime.snd _ _)
   have hf : ComputableInPolyTime (fun x : ℚ × List ℚ =>
       x.2.zipIdx.filter fun p => decide (x.1 < |p.1|)) (encPair encRat encPt)
       (encList (encPair encRat encUnary)) :=

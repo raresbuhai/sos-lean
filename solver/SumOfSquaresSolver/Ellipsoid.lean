@@ -220,7 +220,7 @@ theorem det_stepShape [DecidableEq ι] {a : ι → ℝ} {P : Matrix ι ι ℝ}
 /-! ### The scalar inequalities -/
 
 /-- The inequality behind a step, in the coordinates of the cut. With `s = âᵀ (x - c)` along the
-cut direction, `α` the component of `u` along it and `N` the rest, the old ellipsoid gives
+cut direction, `α` the component of `u` along it, and `N` the rest, the old ellipsoid gives
 `q² ≤ N (1 - s²)` for the remaining part `q` of `uᵀ (x - c)`. -/
 theorem step_scalar {σ q N α s : ℝ} (hσ : 0 < σ) (hσ' : σ ≤ 1 / 4) (hN : 0 ≤ N)
     (hq : q ^ 2 ≤ N * (1 - s ^ 2)) (hs₁ : -1 ≤ s) (hs₀ : s ≤ 0) :

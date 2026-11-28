@@ -17,23 +17,23 @@ hypotheses in each term of the proof:
 
 With the influence term added as a sum of squares, they prove Majority is Stablest for `κ ≥ ρ/4`,
 and its bound with any `J ≤ 1` in place of `J_ρ(μ, ν)` for `κ ≥ min(μ, ν) - J`, in the degree,
-width and size of the headline (`SoS.MIS.derives_regime_rho`, `SoS.MIS.derives_regime_min`).
+width, and size of the headline (`SoS.MIS.derives_regime_rho`, `SoS.MIS.derives_regime_min`).
 Raising the cutoff and the coefficient of the influence term,
 `(c'/2) (Inf^{≤d'})² - (c/2) (Inf^{≤d})²` for `c ≤ c'` and `d ≤ d'`, is a sum of squares
 (`SoS.MIS.derives_lowInf_sq_mono`).
 
 **Proof.** Modulo the means, `min(μ, ν) - E[f(x) g(y)]` is `E[f(x) (1 - g(y))]` or
 `E[(1 - f(x)) g(y)]`, and `μ ν + ρ/4 - E[f(x) g(y)]` is the sum of
-`∑_{S ≠ ∅} ((ρ/2) (f̂(S)² + ĝ(S)²) - ρ^{|S|} f̂(S) ĝ(S))`, `(ρ/2) (1/4 - Var f)` and
+`∑_{S ≠ ∅} ((ρ/2) (f̂(S)² + ĝ(S)²) - ρ^{|S|} f̂(S) ĝ(S))`, `(ρ/2) (1/4 - Var f)`, and
 `(ρ/2) (1/4 - Var g)`, with `Var ≤ 1/4` on the box (`SoS.MIS.derives_quarter_sub_var`). Then
-`μ ν ≤ J_ρ(μ, ν)` for Borell's function `J_ρ` (`OAI.OptimalMaxCut.GaussianBellman.kernel`).
+`μ ν ≤ J_ρ(μ, ν)` for Borell's function `J_ρ` (`SoS.Gaussian.Borell.kernel`).
 -/
 
 @[expose] public section
 
 namespace SoS
 
-open MvPolynomial Finset OAI.OptimalMaxCut.GaussianBellman
+open MvPolynomial Finset SoS.Gaussian.Borell
 
 namespace MIS
 
@@ -375,7 +375,7 @@ theorem derives_regime_rho {κ : ℝ} (hA : boxSystem _ ⊆ A)
   have hc := influenceCoeff_nonneg hρ hκ.1
   have hμ1 : |μ| ≤ 1 := abs_le.2 ⟨by linarith [hμ.1], hμ.2.le⟩
   have hν1 : |ν| ≤ 1 := abs_le.2 ⟨by linarith [hν.1], hν.2.le⟩
-  have hJ0 := kernel_ge_product (t := ρ) ⟨hρ.1.le, hρ.2⟩ μ ν
+  have hJ0 := kernel_ge_product (t := ρ) hρ.1.le μ ν
   have h1 := ((derives_mul_add_sub hA hμA hνA hρ.1.le hρ.2.le hμ1 hν1).mono_degree
     (k' := degree ρ κ) (by omega)).mono_width (by norm_num : 2 ≤ 8)
   have h2 := (((Derives.one A).C_mul (c := kernel ρ μ ν + κ - (μ * ν + ρ / 4))

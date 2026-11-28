@@ -8,23 +8,22 @@ public import SumOfSquares.Proof
 * **Products** (`SoS.Derives.mul`): degrees and widths add, sizes multiply. An inequality
   constraint in both products appears squared, and the square moves into the sum-of-squares
   multiplier, at no cost in size. A single term `s ∏_{p ∈ S} p` (`SoS.Derives.mul_prod`), finite
-  products (`SoS.Derives.prod`) and powers
+  products (`SoS.Derives.prod`), and powers
   (`SoS.Derives.pow`, which uses the hypotheses only for odd exponents).
 * **Using a proof from hypotheses** (`SoS.Derives.apply`), the way facts are used: substitute
   polynomials `φ` of degree `≤ e` and `‖·‖₁ ≤ L`, `L ≥ 1`, into a proof from `B` of degree `k`,
-  with `q` hypotheses in each term of the proof and size `Z`. If `A` proves each substituted
-  inequality
-  `b[φ]` of `B` with `q'` hypotheses in each term of the proof and derives each substituted
-  equality, in
-  degree `deg b[φ] + d` with size `c ‖b[φ]‖₁`, `c ≥ 1`, then `A` proves `g[φ]` in degree
-  `k e + q̄ d`, with `q q'` hypotheses in each term of the proof, and size `c^q̄ L^k Z`, where
-  `q̄ = max q 1`.
+  with at most `q` hypotheses in each term of the proof and size `Z`. If `A` proves each
+  substituted inequality `b[φ]` of `B` with at most `q'` hypotheses in each term of the proof and
+  derives each substituted equality, in degree `deg b[φ] + d` with size `c ‖b[φ]‖₁`, `c ≥ 1`, then
+  `A` proves `g[φ]` in degree `k e + q̄ d`, with at most `q q'` hypotheses in each term of the
+  proof, and size `c^q̄ L^k Z`, where `q̄ = max q 1`.
 * **Substitution** (`SoS.Derives.subst`) into the system itself, `A ↦ A.map φ`: degree `k e`,
-  size `L^k Z`.
-* **Composition** (`SoS.Derives.trans`) is the case `φ = X`.
-* The same for derived equalities (`SoS.DerivesEq.apply`, `SoS.DerivesEq.subst`,
-  `SoS.DerivesEq.trans`), which need only the equalities of `B`: degree `k e + d` and size
-  `c L^k Z` for `c ≥ 0`.
+  size `L^k Z`; **renaming** the indeterminates (`SoS.Derives.rename_vars`,
+  `SoS.DerivesEq.rename_vars`) changes neither.
+* **Composition** (`SoS.Derives.trans`) is the case `φ = X`: degree `k + q̄ d`, size `c^q̄ Z`.
+* The same for derived equalities, which need only the equalities of `B`: `SoS.DerivesEq.apply`
+  gives degree `k e + d` and size `c L^k Z` for `c ≥ 0`, `SoS.DerivesEq.subst` degree `k e` and
+  size `L^k Z`, and `SoS.DerivesEq.trans` degree `k + d` and size `c Z`.
 * **Evaluation** (`SoS.DerivesEq.sub_C_eval`): the equalities `X i = p i`, `|p i| ≤ 1`, derive
   `T = T(p)` for every polynomial `T`, in degree `deg T` with size `2 deg T ‖T‖₁`.
 -/
@@ -215,6 +214,13 @@ theorem subst {b : MvPolynomial σ ℝ} (h : DerivesEq A k Z b) (φ : σ → MvP
       (Set.mem_image_of_mem _ hb) le_rfl
   simpa using this
 
+/-- **Renaming** the indeterminates along `e`: the same degree and size. -/
+theorem rename_vars (e : σ → τ) {b : MvPolynomial σ ℝ} (h : DerivesEq A k Z b) :
+    DerivesEq (A.map (X ∘ e)) k Z (MvPolynomial.rename e b) := by
+  rw [rename_eq_aeval]
+  simpa using h.subst (X ∘ e) (e := 1) (L := 1) (fun _ ↦ (totalDegree_X _).le) le_rfl
+    (fun _ ↦ (coeffNorm1_X _).le)
+
 /-- **Composition.** If `A` derives every equality of `B` in degree `deg h + d` with size
 `c ‖h‖₁`, `c ≥ 0`, then a derived equality from `B` of degree `k` and size `Z` gives one from `A`
 of degree `k + d` and size `c Z`. -/
@@ -302,26 +308,26 @@ theorem mul (h₁ : Derives A k₁ q₁ Z₁ g₁) (h₂ : Derives A k₂ q₂ Z
     (Certificate.size_mul_le c₁ c₂).trans (mul_le_mul hs₁ hs₂ c₂.size_nonneg
       (c₁.size_nonneg.trans hs₁))⟩
 
-/-- **Finite products.** -/
-theorem prod {ι : Type*} (T : Finset ι) {b : ι → MvPolynomial σ ℝ} {k : ι → ℕ} {Z : ι → ℝ}
-    (h : ∀ j ∈ T, Derives A (k j) q (Z j) (b j)) :
-    Derives A (∑ j ∈ T, k j) (T.card * q) (∏ j ∈ T, Z j) (∏ j ∈ T, b j) := by
+/-- **Finite products**: degrees and numbers of hypotheses in each term of the proof add, sizes
+multiply. -/
+theorem prod {ι : Type*} (T : Finset ι) {b : ι → MvPolynomial σ ℝ} {k q : ι → ℕ} {Z : ι → ℝ}
+    (h : ∀ j ∈ T, Derives A (k j) (q j) (Z j) (b j)) :
+    Derives A (∑ j ∈ T, k j) (∑ j ∈ T, q j) (∏ j ∈ T, Z j) (∏ j ∈ T, b j) := by
   classical
   induction T using Finset.induction_on with
   | empty => simpa using one A
   | insert a T ha ih =>
-    rw [sum_insert ha, prod_insert ha, prod_insert ha, card_insert_of_notMem ha, Nat.succ_mul,
-      add_comm (T.card * q)]
+    rw [sum_insert ha, sum_insert ha, prod_insert ha, prod_insert ha]
     exact (h a (mem_insert_self a T)).mul (ih fun j hj ↦ h j (mem_insert_of_mem hj))
 
 /-- **A single term**: a sum of squares `s` times a product of inequality constraints `S`, in
-degree `deg s + ∑_{p ∈ S} deg p`, with `|S|` constraints in the product and size
+degree `deg s + ∑_{p ∈ S} deg p`, with `|S|` constraints in the product, and size
 `‖s‖₁ ∏_{p ∈ S} ‖p‖₁`. -/
 theorem mul_prod {S : Finset (MvPolynomial σ ℝ)} (hS : (S : Set (MvPolynomial σ ℝ)) ⊆ A.ineq)
     {s : MvPolynomial σ ℝ} (hs : IsSumSq s) (hk : s.totalDegree + ∑ p ∈ S, p.totalDegree ≤ k)
     (hq : S.card ≤ q) :
     Derives A k q (coeffNorm1 s * ∏ p ∈ S, coeffNorm1 p) (s * ∏ p ∈ S, p) := by
-  have h := (prod S (q := 1) (b := fun p ↦ p) (k := fun p ↦ p.totalDegree)
+  have h := (prod S (q := fun _ ↦ 1) (b := fun p ↦ p) (k := fun p ↦ p.totalDegree)
     (Z := coeffNorm1) fun p hp ↦ of_mem (hS hp) le_rfl le_rfl).mul_left hs
   exact (h.mono_degree hk).mono_width (by simpa using hq)
 
@@ -346,13 +352,12 @@ theorem pow (h : Derives A k q Z g) (n : ℕ) :
       (pow_nonneg h.size_nonneg _)
 
 /-- **Using a proof from hypotheses.** Substitute polynomials `φ` of degree `≤ e` and
-`‖·‖₁ ≤ L`, `L ≥ 1`, into a proof from `B` of degree `k`, with `q` hypotheses in each term of the
-proof and
-size `Z`. If `A` proves each substituted inequality `b[φ]` of `B` with `q'` hypotheses in each
-term of the proof and derives each substituted equality, in degree `deg b[φ] + d` with size
-`c ‖b[φ]‖₁`,
-`c ≥ 1`, then `A` proves `g[φ]` in degree `k e + max q 1 · d`, with `q q'` hypotheses in each
-term of the proof, and size `c^(max q 1) L^k Z`. -/
+`‖·‖₁ ≤ L`, `L ≥ 1`, into a proof from `B` of degree `k`, with at most `q` hypotheses in each term
+of the proof and size `Z`. If `A` proves each substituted inequality `b[φ]` of `B` with at most
+`q'` hypotheses in each term of the proof and derives each substituted equality, in degree
+`deg b[φ] + d` with size `c ‖b[φ]‖₁`, `c ≥ 1`, then `A` proves `g[φ]` in degree
+`k e + max q 1 · d`, with at most `q q'` hypotheses in each term of the proof, and size
+`c^(max q 1) L^k Z`. -/
 theorem apply {B : System τ} {g : MvPolynomial τ ℝ} (h : Derives B k q Z g)
     (φ : τ → MvPolynomial σ ℝ)
     (hφ : ∀ j, (φ j).totalDegree ≤ e) (hL : 1 ≤ L) (hφn : ∀ j, coeffNorm1 (φ j) ≤ L)
@@ -384,7 +389,7 @@ theorem apply {B : System τ} {g : MvPolynomial τ ℝ} (h : Derives B k q Z g)
       (Z := fun b ↦ c * coeffNorm1 (aeval φ b)) fun b hb ↦ hB b (hS hb)
     have hM := hP.mul_left ((cert.isSumSq_pos t ht).map (aeval φ))
     rw [map_mul, map_prod]
-    refine (hM.mono ?_ ?_).mono_width (Nat.mul_le_mul_right q' hcard)
+    refine (hM.mono ?_ ?_).mono_width (by simpa using Nat.mul_le_mul_right q' hcard)
     · -- the degree
       have h₁ : ∑ b ∈ t.1, ((aeval φ b).totalDegree + d) ≤ (∑ b ∈ t.1, b.totalDegree) * e +
           t.1.card * d := by
@@ -446,13 +451,19 @@ theorem subst (h : Derives A k q Z g) (φ : σ → MvPolynomial τ ℝ)
         (Set.mem_image_of_mem _ hb) le_rfl)
   simpa using this
 
-/-- **Composition.** If `A` proves every inequality of `B` with `q'` hypotheses in each term of the
-proof
-and derives every equality of `B`, in degree `deg b + d` with size `c ‖b‖₁`, `c ≥ 1`, then a proof
-from `B` of degree `k`, with `q` hypotheses in each term of the proof, and size `Z` gives one from
-`A` of
-degree `k + max q 1 · d`, with `q q'` hypotheses in each term of the proof, and size
-`c^(max q 1) Z`. -/
+/-- **Renaming** the indeterminates along `e`: the same degree, number of hypotheses in each term
+of the proof, and size. -/
+theorem rename_vars (e : σ → τ) (h : Derives A k q Z g) :
+    Derives (A.map (X ∘ e)) k q Z (MvPolynomial.rename e g) := by
+  rw [rename_eq_aeval]
+  simpa using h.subst (X ∘ e) (e := 1) (L := 1) (fun _ ↦ (totalDegree_X _).le) le_rfl
+    (fun _ ↦ (coeffNorm1_X _).le)
+
+/-- **Composition.** If `A` proves every inequality of `B` with at most `q'` hypotheses in each
+term of the proof and derives every equality of `B`, in degree `deg b + d` with size `c ‖b‖₁`,
+`c ≥ 1`, then a proof from `B` of degree `k`, with at most `q` hypotheses in each term of the
+proof, and size `Z` gives one from `A` of degree `k + max q 1 · d`, with at most `q q'` hypotheses
+in each term of the proof, and size `c^(max q 1) Z`. -/
 theorem trans (hc : 1 ≤ c)
     (hB : ∀ b ∈ B.ineq, Derives A (b.totalDegree + d) q' (c * coeffNorm1 b) b)
     (hEq : ∀ b ∈ B.eq, DerivesEq A (b.totalDegree + d) (c * coeffNorm1 b) b)

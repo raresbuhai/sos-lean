@@ -7,7 +7,7 @@ public import SumOfSquares.Toolkit.Inequalities.Maclaurin
 # The inequality of arithmetic and geometric means
 
 `{xᵢ ≥ 0} ⊢ ∏ᵢ xᵢ ≤ ((∑ᵢ xᵢ) / n)^n` for `n = |s|` variables `xᵢ = X i`, `i ∈ s`, in degree `n`,
-with at most `n - 2` hypotheses in each term of the proof (none for `n ≤ 2`) and size `n (n - 1)`
+with at most `n - 2` hypotheses in each term of the proof (none for `n ≤ 2`), and size `n (n - 1)`
 (`SoS.Derives.amgm`): the case `E_n ≤ E_1^n` of Maclaurin's inequalities (`SoS.Derives.maclaurin`
 with `r = 0`, `q = 1`, `p = n`), for the variables of `s` as a type.
 
@@ -22,9 +22,9 @@ For even `M`, each `aʲ s^{M-1-j}` is a square times `a` or `s`, since `j + (M-1
 `M` the polynomial is a sum of squares, nonnegative on all of `ℝ²` (`SoS.isSumSq_pow_tangent`).
 The proofs below use it in any system that proves `s ≥ 0` and `a ≥ 0` linearly, with size `1`.
 
-**The weighted power mean of nonnegative variables**: for weights `wᵢ ≥ 0`, `W = ∑ᵢ wᵢ` and every
+**The weighted power mean of nonnegative variables**: for weights `wᵢ ≥ 0`, `W = ∑ᵢ wᵢ`, and every
 `p ≥ 1`, `{xᵢ ≥ 0} ⊢ (∑ᵢ wᵢ xᵢ)^p ≤ W^{p-1} ∑ᵢ wᵢ xᵢ^p`, in degree `p`, with at most one
-hypothesis in each term of the proof and size `2 p (p - 1) W^p` (`SoS.Derives.pow_mean_of_nonneg`).
+hypothesis in each term of the proof, and size `2 p (p - 1) W^p` (`SoS.Derives.pow_mean_of_nonneg`).
 For
 even `p` no hypotheses are needed (`SoS.Derives.pow_mean`), and for `W = 0` it is `0`. For odd
 `p = 2r + 1`, with `λᵢ = wᵢ / W` and `μ = ∑ᵢ λᵢ xᵢ`, the difference is
@@ -36,7 +36,7 @@ consecutive terms paired, is
 squares times the hypotheses `xᵢ` and `μ = ∑ⱼ λⱼ xⱼ`, with `μ` expanded outside the squares.
 
 **The power form** `{xᵢ ≥ 0} ⊢ n ∏ᵢ xᵢ ≤ ∑ᵢ xᵢ^n`, in degree `n`, with at most one hypothesis in
-each term of the proof and size `4 n (n - 1)` (`SoS.Derives.amgm_pow_of_nonneg`), and for even `n`
+each term of the proof, and size `4 n (n - 1)` (`SoS.Derives.amgm_pow_of_nonneg`), and for even `n`
 from no
 hypotheses, in size `2 n (n - 1)` (`SoS.Derives.amgm_pow`). With `B_N(z) = ∑ᵢ zᵢ^N - N ∏ᵢ zᵢ`,
 by recursion on `N`:
@@ -49,7 +49,7 @@ by recursion on `N`:
   times sums of squares plus tangent line inequalities with `M` even.
 
 **The weighted power form** `{xᵢ ≥ 0} ⊢ N ∏ᵢ xᵢ^{aᵢ} ≤ ∑ᵢ aᵢ xᵢ^N`, for exponents `aᵢ ∈ ℕ` and
-`N = ∑ᵢ aᵢ`, in degree `N`, with at most one hypothesis in each term of the proof and size
+`N = ∑ᵢ aᵢ`, in degree `N`, with at most one hypothesis in each term of the proof, and size
 `4 N (N - 1)`
 (`SoS.Derives.amgm_pow_weighted_of_nonneg`), and for even `N` from no hypotheses, in size
 `2 N (N - 1)` (`SoS.Derives.amgm_pow_weighted`): the power form in `N` variables, with `xᵢ`
@@ -157,7 +157,7 @@ private theorem pow_tangent_of_derives_nonneg {A : System σ} {s a : MvPolynomia
 `a`), with `s = X 0` and `a = X 1`: in degree `M + 1`, with at most `min M ((M + 1) % 2)`
 hypotheses in each term of the proof (one for even `M ≥ 2`, none for odd `M`, where the polynomial
 is a sum
-of squares) and size `2 M (M + 1)`. Both counts are optimal: for even `M ≥ 2` the polynomial is a
+of squares), and size `2 M (M + 1)`. Both counts are optimal: for even `M ≥ 2` the polynomial is a
 nonzero form of odd degree.
 
 Known; the case of [Hur91, (5) and (6)] with one variable equal to `s` and the others equal to `a`
@@ -176,7 +176,7 @@ variable {ι : Type*}
 
 /-- **The inequality of arithmetic and geometric means** `∏ᵢ xᵢ ≤ ((∑ᵢ xᵢ) / n)^n`, for `n = |s|`
 variables `xᵢ = X i`, `i ∈ s`: from the hypotheses `xᵢ ≥ 0`, in degree `n`, with at most `n - 2`
-hypotheses in each term of the proof (none for `n ≤ 2`) and size `n (n - 1)`.
+hypotheses in each term of the proof (none for `n ≤ 2`), and size `n (n - 1)`.
 
 Known; SoS proof from `xᵢ ≥ 0` in [FH14, Theorem 4] (the case `E_n ≤ E_1^n` of Maclaurin's
 inequalities) and [Fuj18, §9]. -/
@@ -332,7 +332,7 @@ private theorem pow_mean_odd_of_nonneg {A : System ι} (s : Finset ι) {w : ι �
 
 /-- **The weighted power mean of nonnegative variables** `(∑ᵢ wᵢ xᵢ)^p ≤ W^{p-1} ∑ᵢ wᵢ xᵢ^p`,
 for variables `xᵢ = X i`, `i ∈ s`, weights `wᵢ ≥ 0`, `W = ∑ᵢ wᵢ`, and every `p ≥ 1`: from the
-hypotheses `xᵢ ≥ 0`, in degree `p`, with at most one hypothesis in each term of the proof and size
+hypotheses `xᵢ ≥ 0`, in degree `p`, with at most one hypothesis in each term of the proof, and size
 `2 p (p - 1) W^p`. For even `p` no hypotheses are needed (`SoS.Derives.pow_mean`).
 
 Extends the power mean inequality of [FH14, Theorem 4] (equal weights, with up to `n` hypotheses in
@@ -502,7 +502,7 @@ private theorem amgm_pow_of_card (n : ℕ) : ∀ s : Finset ι, s.card = n →
 
 /-- **The inequality of arithmetic and geometric means for powers** `n ∏ᵢ xᵢ ≤ ∑ᵢ xᵢ^n`, for
 `n = |s|` variables `xᵢ = X i`, `i ∈ s`: from the hypotheses `xᵢ ≥ 0`, in degree `n`, with at most
-one hypothesis in each term of the proof and size `4 n (n - 1)`. For even `n` no hypotheses are
+one hypothesis in each term of the proof, and size `4 n (n - 1)`. For even `n` no hypotheses are
 needed
 (`SoS.Derives.amgm_pow`).
 
@@ -546,7 +546,7 @@ private theorem aeval_amgm_pow_sigma (s : Finset ι) (a : ι → ℕ) {N : ℕ} 
 /-- **The weighted inequality of arithmetic and geometric means for powers**
 `N ∏ᵢ xᵢ^{aᵢ} ≤ ∑ᵢ aᵢ xᵢ^N`, for exponents `aᵢ ∈ ℕ` with `N = ∑ᵢ aᵢ` and variables `xᵢ = X i`,
 `i ∈ s`: from the hypotheses `xᵢ ≥ 0`, in degree `N`, with at most one hypothesis in each term of
-the proof
+the proof,
 and size `4 N (N - 1)`. For even `N` no hypotheses are needed (`SoS.Derives.amgm_pow_weighted`).
 At `aᵢ = 1` it is `SoS.Derives.amgm_pow_of_nonneg`.
 

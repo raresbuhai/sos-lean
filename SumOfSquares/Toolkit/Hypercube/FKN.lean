@@ -18,12 +18,12 @@ For a function `f` with values `±1` on the hypercube `ι → Bool` (the equalit
   degree `4` and size `64 · 8^n`, with `q = 0`.
 
 The two are equivalent. The first is the second for the function `F(x₀, x) = x₀ f(x₀ x)` on one
-more coordinate `x₀`, also with values `±1`, which has `F̂(∅) = 0`, `F̂({x₀}) = f̂(∅)` and
+more coordinate `x₀`, also with values `±1`, which has `F̂(∅) = 0`, `F̂({x₀}) = f̂(∅)`, and
 `F̂({i}) = f̂(i)`: its truth table is a linear substitution of that of `f`, of degree `1` and
 `‖·‖₁ = 1` (`SoS.Derives.subst`). The second follows from the first since `f̂(∅)² ≤ 1`.
 
 **Proof** of the second. Write `E` for the average over the cube, `aᵢ = f̂(i)`,
-`ℓ(x) = ∑ᵢ aᵢ χᵢ(x)`, `g = f - ℓ`, `s = ∑ᵢ aᵢ²`, `h = E g²` and `M = E f² = s + h`. The
+`ℓ(x) = ∑ᵢ aᵢ χᵢ(x)`, `g = f - ℓ`, `s = ∑ᵢ aᵢ²`, `h = E g²`, and `M = E f² = s + h`. The
 certificate is
 
   `∑ᵢ aᵢ⁴ - 1 + 4 (1 - s) = Q + 2 (M - 1)² - E[(ℓ² + 5h + 1)(f² - 1)]`,
@@ -42,8 +42,8 @@ equalities and violates the inequality for every constant below `4` (not formali
 
 ## References
 
-* [R.-D. Buhai, D. Mazzali and W. Wrzos-Kaminska, *Efficient recovery of latent coordinate structure
-  from sparse observations of the hypercube*][BMW26]
+* [R.-D. Buhai, D. Mazzali, and W. Wrzos-Kaminska, *Efficient recovery of latent coordinate
+  structure from sparse observations of the hypercube*][BMW26]
 -/
 
 @[expose] public section

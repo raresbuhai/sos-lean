@@ -21,8 +21,8 @@ namespace SoS.Solver
 `SoS.Solver.budget` (`SoS.Solver.PolyTime.core_polytime`,
 `SoS.Solver.exists_computableInTimeAndSpace_of_budget`), and its answer is correct
 (`SoS.Solver.Correctness.core_correct`). The squared terms are the form of the algorithm used by
-Buhai, Kothari and Steurer (*Algorithms approaching the threshold for semi-random planted clique*,
-STOC 2023, Fact 3.6). -/
+Buhai, Kothari, and Steurer (*Algorithms approaching the threshold for semi-random planted clique*,
+STOC 2023; arXiv 2212.05619v2, §2.3 and Algorithm 5.2). -/
 theorem exists_solver_quadratic : SolverExistsQuadratic := by
   obtain ⟨C, hC⟩ := exists_computableInTimeAndSpace_of_budget SoS.Solver.PolyTime.core_polytime
   exact ⟨C, fun x => SoS.Solver.Core.core (x, budget x), hC,

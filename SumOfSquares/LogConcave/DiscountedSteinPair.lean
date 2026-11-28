@@ -21,10 +21,10 @@ a centered `u` of polynomial growth through order three with `‖Du‖ ≤ s⁻�
   `μ` with Poincaré constant `P ≥ 1` (`ProbabilityTheory.HasPoincareConst`) and `0 < η ≤ 1/2`,
   there is `u` of polynomial growth through order three with `‖Du‖ ≤ P/η`, whose residual
   `r = x + 𝓛_V u` (`ProbabilityTheory.LogConcave.residual`) has `E ⟨r, c⟩² ≤ η² ‖c‖²`, and with
-  `Var Tr (B Du) ≤ 8 (P/η) ζ^{1/2}` for `B ⪰ 0`, `Tr B ≤ 1` and `B ⪯ ζ I`; take `s = η/P` and
+  `Var Tr (B Du) ≤ 8 (P/η) ζ^{1/2}` for `B ⪰ 0`, `Tr B ≤ 1`, and `B ⪯ ζ I`; take `s = η/P` and
   `ξ = η²/4`.
 
-For `u_c = ⟨c, u⟩`, `z = x - s u` and `F = Tr (B Du)`:
+For `u_c = ⟨c, u⟩`, `z = x - s u`, and `F = Tr (B Du)`:
 
 * **The energy identity**
   (`ProbabilityTheory.IsSmoothLogConcave.integral_inner_add_equationError_sq`), for every `u`:
@@ -40,7 +40,7 @@ For a discounted Stein solution `u` and isotropic `μ`
   (`integral_inner_residual_sq_le`);
 * **the Hessian energy** `E ‖D²u_c‖_F² ≤ (1 + ξ)² ‖c‖²` (`integral_hessNormSq_le`);
 * `E ⟨c, z⟩² ≤ (1 + ξ²) ‖c‖²` (`integral_inner_sub_smul_sq_le`);
-* **the trace variance** `Var Tr (B Du) ≤ 8 (P/η) ζ^{1/2}` for `s = η/P`, `ξ = η²/4`, `P ≥ 1` and
+* **the trace variance** `Var Tr (B Du) ≤ 8 (P/η) ζ^{1/2}` for `s = η/P`, `ξ = η²/4`, `P ≥ 1`, and
   `0 < η ≤ 1/2` (`variance_trace_le`).
 
 **Proof sketch.** Existence: `‖Du₀‖ ≤ 1/(s + κ) ≤ s⁻¹`
@@ -55,10 +55,10 @@ the Poincaré inequality for the centered `u_c`,
 energy identity. `z`: `E z_c² = ‖c‖² - s² E u_c² - 2s E ‖∇u_c‖² + 2s E e_c u_c ≤ ‖c‖² + E e_c²`.
 Trace identity: integrate `φ = xⱼ (F - E F)` by parts against `-𝓛_V uᵢ = zᵢ + eᵢ` and contract
 with `B`. Trace variance: write `B = ∑ₖ cₖ cₖᵀ`, so `zᵀ B x = ⟨B x, z⟩`,
-`F = ∑ₖ ⟨cₖ, ∇u_{cₖ}⟩`, `‖B‖_F² ≤ min(ζ, 1) ≤ √ζ` and `‖B‖_F Tr B ≤ √ζ`. With `y² = Var F`, the
+`F = ∑ₖ ⟨cₖ, ∇u_{cₖ}⟩`, `‖B‖_F² ≤ min(ζ, 1) ≤ √ζ`, and `‖B‖_F Tr B ≤ √ζ`. With `y² = Var F`, the
 Poincaré inequality for `g = zᵀ B x` (`‖∇g‖ ≤ ‖B z‖ + 2 ‖B x‖`, so
 `‖∇g‖₂ ≤ (√(1 + ξ²) + 2) ‖B‖_F`), `E (eᵀ B X)² ≤ (E ‖B X‖⁴)^{1/2} ξ² ≤ √(1 + 4P) ξ² ‖B‖_F²`,
-`‖∇F‖₂ ≤ ∑ₖ ‖cₖ‖ ‖D²u_{cₖ}‖_{F,2} ≤ (1 + ξ) Tr B` and `‖Du‖ ≤ P/η` turn the trace identity into
+`‖∇F‖₂ ≤ ∑ₖ ‖cₖ‖ ‖D²u_{cₖ}‖_{F,2} ≤ (1 + ξ) Tr B`, and `‖Du‖ ≤ P/η` turn the trace identity into
 `y² ≤ (13/4) √P ‖B‖_F y + (17/16) (P/η) ‖B‖_F Tr B`, so
 `y² ≤ (169/16) P ‖B‖_F² + (17/8) (P/η) ‖B‖_F Tr B ≤ 8 (P/η) √ζ`, as `P ≤ (P/η)/2`, with the
 Gram factorization of `SumOfSquares.LogConcave.StronglyLogConcaveSteinPair` and
@@ -192,7 +192,7 @@ theorem exists_isDiscountedSteinSolution (hμ : IsSmoothLogConcave μ V κ Λ)
     abel
 
 /-- **The energy identity** `E ⟨c, x + e⟩² = s² E u_c² + 2s E ‖∇u_c‖² + E (𝓛_V u_c)²` for the
-equation error `e = s u - 𝓛_V u - x`, `u_c = ⟨c, u⟩` and `u` of polynomial growth through order
+equation error `e = s u - 𝓛_V u - x`, `u_c = ⟨c, u⟩`, and `u` of polynomial growth through order
 two. -/
 theorem integral_inner_add_equationError_sq (hμ : IsSmoothLogConcave μ V κ Λ)
     {u : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι} (hu : HasPolyGrowth 2 u) (s : ℝ)
@@ -331,7 +331,7 @@ private theorem mul_add_sum_eq [DecidableEq ι] (B : Matrix ι ι ℝ)
   rw [← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun j _ ↦ by ring
 
-/-- **The trace identity**: for symmetric `B`, `F = Tr (B Du)`, `z = x - s u` and the equation
+/-- **The trace identity**: for symmetric `B`, `F = Tr (B Du)`, `z = x - s u`, and the equation
 error `e = s u - 𝓛_V u - x`, `Var F = E (zᵀ B x)(F - E F) + E (eᵀ B x)(F - E F) - E ⟨Duᵀ B x, ∇F⟩`,
 for `u` of polynomial growth through order three. -/
 theorem variance_trace_eq [DecidableEq ι] (hμ : IsSmoothLogConcave μ V κ Λ)
@@ -505,7 +505,7 @@ theorem integral_inner_sq_le (hμ : IsSmoothLogConcave μ V κ Λ) (hiso : IsIso
   exact h.trans_eq (by ring)
 
 /-- `E ⟨r, c⟩² ≤ (s P (1 + ξ)/(1 + s P) + ξ)² ‖c‖²` for the residual `r = x + 𝓛_V u`, isotropic
-`μ` with Poincaré constant `P > 0` and `ξ ≥ 0`. -/
+`μ` with Poincaré constant `P > 0`, and `ξ ≥ 0`. -/
 theorem integral_inner_residual_sq_le (hμ : IsSmoothLogConcave μ V κ Λ) (hiso : IsIsotropic μ)
     (hu : IsDiscountedSteinSolution μ V s ξ u) (hP : HasPoincareConst μ P) (hP0 : 0 < P)
     (hξ : 0 ≤ ξ) (c : EuclideanSpace ℝ ι) :
@@ -776,7 +776,7 @@ private theorem le_sq_add_of_le_mul_sqrt {Y a d : ℝ} (hY : 0 ≤ Y) (h : Y ≤
   nlinarith [sq_nonneg (√Y - a)]
 
 /-- **The trace variance** `Var Tr (B Du) ≤ 8 (P/η) ζ^{1/2}` for `B ⪰ 0` with `Tr B ≤ 1` and
-`B ⪯ ζ I`, for isotropic `μ` with Poincaré constant `P ≥ 1`, `0 < η ≤ 1/2` and a discounted Stein
+`B ⪯ ζ I`, for isotropic `μ` with Poincaré constant `P ≥ 1`, `0 < η ≤ 1/2`, and a discounted Stein
 solution with discount `η/P` and error `η²/4`. -/
 theorem variance_trace_le [DecidableEq ι] (hμ : IsSmoothLogConcave μ V κ Λ)
     (hiso : IsIsotropic μ) {η : ℝ} (hu : IsDiscountedSteinSolution μ V (η / P) (η ^ 2 / 4) u)

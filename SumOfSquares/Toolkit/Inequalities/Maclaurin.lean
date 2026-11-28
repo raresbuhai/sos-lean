@@ -13,15 +13,15 @@ For `n = |ι|` variables `xᵢ = X i`, let `e_k` be the elementary symmetric pol
 
 * **Maclaurin's inequalities** (`SoS.Derives.maclaurin`): for `r ≤ q ≤ p`,
   `{xᵢ ≥ 0} ⊢ E_p^{q-r} E_r^{p-q} ≤ E_q^{p-r}`, in degree `d = q (p - r)`, with at most
-  `min(n, d - 2)` hypotheses in each term of the proof and size `(p - q) (q - r) (p - r)`. For
+  `min(n, d - 2)` hypotheses in each term of the proof, and size `(p - q) (q - r) (p - r)`. For
   `r = 0` it is
   `E_p^q ≤ E_q^p`, that is `E_p^{1/p} ≤ E_q^{1/q}`, and for `r = q - 1`, `p = q + 1` Newton's
   inequality, which needs no hypotheses (`SoS.Derives.newton`).
 * **Newton's inequalities with a gap** (`SoS.Derives.newton_of_nonneg`): for `1 ≤ i ≤ k`,
   `{xᵢ ≥ 0} ⊢ E_{i-1} E_{k+1} ≤ E_i E_k`, in degree `i + k`, with at most `min(n, i + k - 2)`
-  hypotheses in each term of the proof and size `2 (k - i + 1)`.
+  hypotheses in each term of the proof, and size `2 (k - i + 1)`.
 
-**Proof.** For `k < n`, with `x_S = ∏_{j ∈ S} xⱼ`, `t = |S ∩ T|` and
+**Proof.** For `k < n`, with `x_S = ∏_{j ∈ S} xⱼ`, `t = |S ∩ T|`, and
 `λ = (k - i + 1)/(2 i (n - k) binom(n, i) binom(n, k))`,
 
   `E_i E_k - E_{i-1} E_{k+1} =`
@@ -436,7 +436,7 @@ variable {ι : Type*} [Fintype ι]
 /-- **Newton's inequalities with a gap** `E_{i-1} E_{k+1} ≤ E_i E_k` for the means
 `E_j = e_j / binom(n, j)` of the elementary symmetric polynomials of `n = |ι|` variables and
 `1 ≤ i ≤ k`: from the hypotheses `xᵢ ≥ 0`, in degree `i + k`, with at most `min(n, i + k - 2)`
-hypotheses in each term of the proof and size `2 (k - i + 1)`. For `i = k` these are Newton's
+hypotheses in each term of the proof, and size `2 (k - i + 1)`. For `i = k` these are Newton's
 inequalities
 (`SoS.Derives.newton`, from no hypotheses).
 
@@ -472,7 +472,7 @@ namespace Maclaurin
 variable {ι : Type*} [Fintype ι]
 
 /-- A product `E_{j₁}^{e₁} ⋯ E_{j₄}^{e₄}` of means is `≥ 0` from `xᵢ ≥ 0`, in degree `d = ∑ₜ eₜ jₜ`,
-with at most `min(n, d)` hypotheses in each term of the proof and size `1`: it has nonnegative
+with at most `min(n, d)` hypotheses in each term of the proof, and size `1`: it has nonnegative
 coefficients. -/
 private theorem derives_mean_prod (j₁ j₂ j₃ j₄ e₁ e₂ e₃ e₄ : ℕ) :
     Derives (System.ineqs (Set.range X)) (e₁ * j₁ + e₂ * j₂ + e₃ * j₃ + e₄ * j₄)
@@ -541,7 +541,7 @@ variable {ι : Type*} [Fintype ι]
 /-- **Maclaurin's inequalities**, in the generalized form `E_p^{q-r} E_r^{p-q} ≤ E_q^{p-r}` for the
 means `E_j = e_j / binom(n, j)` of the elementary symmetric polynomials of `n = |ι|` variables and
 `r ≤ q ≤ p`: from the hypotheses `xᵢ ≥ 0`, in degree `d = q (p - r)`, with at most `min(n, d - 2)`
-hypotheses in each term of the proof and size `(p - q) (q - r) (p - r)`. For `r = 0` it is
+hypotheses in each term of the proof, and size `(p - q) (q - r) (p - r)`. For `r = 0` it is
 `E_p^q ≤ E_q^p`, and for `r = q - 1`, `p = q + 1` Newton's inequality `E_{q-1} E_{q+1} ≤ E_q²`.
 
 Known; SoS proof in [FH14, Theorem 5]. -/

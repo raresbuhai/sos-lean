@@ -7,10 +7,10 @@ public import SumOfSquares.Toolkit.Hypercube.SmallSetExpansion
 
 For a function `f` with values `±1` on the hypercube `ι → Bool`, `n = |ι|`, given by its truth
 table (the equalities `f(x)² = 1`, `SoS.cubeSystem`), with Fourier coefficients `f̂(S)`,
-influences `Inf_i[f]` and total influence `I[f]` (`SoS.Cube.coeff`, `SoS.Cube.inf`,
+influences `Inf_i[f]`, and total influence `I[f]` (`SoS.Cube.coeff`, `SoS.Cube.inf`,
 `SoS.Cube.totalInf`), a set `J` of coordinates, and one more indeterminate `τ`:
 
-* **KKL outside `J`** (`SoS.Derives.kkl`): for reals `ε > 0`, `λ ≥ 0` and `κ` with
+* **KKL outside `J`** (`SoS.Derives.kkl`): for reals `ε > 0`, `λ ≥ 0`, and `κ` with
   `[S ⊄ J] ≤ λ |S \ J| ρ^{|S|-1} + κ |S|` for every `S ⊆ ι`, where `ρ = 1/√3`,
   `{f(x)² = 1}ₓ ∪ {Inf_i[f] ≤ τ}_{i ∉ J} ⊢
     ∑_{S ⊄ J} f̂(S)² ≤ λ (3ε/4 + τ/(4ε³)) ∑_{i ∉ J} Inf_i[f] + κ I[f]`,
@@ -25,7 +25,7 @@ elementary, and not formalized):
   `t ≤ c 3^{t/2}` for every real `t`:
   `Var[f] ≤ ((c 3^{(K-1)/2}/K)(3ε/4 + τ/(4ε³)) + 1/K) I[f]`.
 * For an actual function with all influences at most `τ ≤ 3^{-12}`: `ε = τ^{1/4}`,
-  `K = log₉(9/τ)`, `a = (ln 3)/2`, `λ = 3^{(K-1)/2}/(a K²)` and `κ = (a K - 1)/(a K²)` give
+  `K = log₉(9/τ)`, `a = (ln 3)/2`, `λ = 3^{(K-1)/2}/(a K²)`, and `κ = (a K - 1)/(a K²)` give
   `I[f] ≥ log₉(9/τ) Var[f]`.
 
 For every `J`, `λ = 3^{(K-1)/2}` and `κ = 1/(K + 1)`, for an integer `K ≥ 1`, give **Friedgut's
@@ -285,7 +285,7 @@ private theorem kkl_size_le (n : ℕ) {ε lam mu : ℝ} (hε : 0 < ε) (hlam0 : 
 
 /-- **The KKL theorem, outside a set `J` of coordinates**: for a function `f` with values `±1` on
 the hypercube `ι → Bool`, given by its truth table `f(x) = X (some x)`, an indeterminate
-`τ = X none`, and reals `ε > 0`, `λ ≥ 0` and `κ` with `[S ⊄ J] ≤ λ |S \ J| ρ^{|S|-1} + κ |S|` for
+`τ = X none`, and reals `ε > 0`, `λ ≥ 0`, and `κ` with `[S ⊄ J] ≤ λ |S \ J| ρ^{|S|-1} + κ |S|` for
 every `S ⊆ ι`, `ρ = 1/√3`, `{f(x)² = 1}ₓ ∪ {Inf_i[f] ≤ τ}_{i ∉ J} ⊢
 ∑_{S ⊄ J} f̂(S)² ≤ λ (3ε/4 + τ/(4ε³)) ∑_{i ∉ J} Inf_i[f] + κ I[f]`, in degree `4`, with at most
 one hypothesis in each term of the proof, and size `23 (λ + |κ|) n (1 + ε)⁴ 16^n / ε³`, `n = |ι|`.

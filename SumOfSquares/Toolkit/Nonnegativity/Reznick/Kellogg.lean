@@ -269,7 +269,7 @@ private theorem exists_radius_angle {k a b M : ℝ} (hk : 0 < k) (ha : |a| ≤ M
     have := lt_of_pow_lt_pow_left₀ 2 hb.le this
     linarith
 
-/-- With `K = k + 1`, `D(θ) = R cos(Kθ + c) - F(θ)` with `|F| ≤ M < R`, `D(0) = 0` and
+/-- With `K = k + 1`, `D(θ) = R cos(Kθ + c) - F(θ)` with `|F| ≤ M < R`, `D(0) = 0`, and
 `D'(0) < 0` has `2K + 1` zeros in `(τ, τ + 2π)`, `τ = (-π - c)/K`: one between any two consecutive
 extrema `τₘ = (mπ - c)/K < τₘ₊₁` of the cosine, `0 ≤ m < 2K - 1`, and `0` and one more in
 `(0, τ₀)`. -/
@@ -518,7 +518,7 @@ theorem abs_eval_lap_pow_le {f : MvPolynomial ι ℝ} {k : ℕ} (hf : f.IsHomoge
               abs_eval_pderiv_le hf.pderiv (fun w hw ↦ abs_eval_pderiv_le hf hM i hw) i hv
         _ = _ := by rw [sum_const, card_univ, nsmul_eq_mul]; ring
     have := ih (isHomogeneous_lap hf) hlap
-    rw [pow_succ (lap : Module.End ℝ (MvPolynomial ι ℝ)) l, Module.End.mul_apply,
+    rw [pow_succ (lap : Module.End ℝ (MvPolynomial ι ℝ)) l, mul_apply_eq_comp,
       descFactorial_two_mul_succ]
     refine this.trans_eq ?_
     push_cast

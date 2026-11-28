@@ -45,11 +45,11 @@ integration by parts. Let `c_j = ρ^j h_j(x)` and `p = ∑_{j ≤ N} c_j h_j`, s
 respect to `N(0, 1)`, and `E[H(g)²] = e^{ρ²x²/(1 + ρ²)}/(s √(1 + ρ²))`, since `H² φ` is a multiple
 of a Gaussian density; Cauchy–Schwarz `E[p H]² ≤ E[p²] E[H²]` is the Mehler bound for `r = ρ²`.
 For `r = √(n/(n + 1))`: `1/√(1 - r²) = √(n + 1)`, `r^j ≥ (n/(n + 1))^n ≥ 1/e` for `j ≤ 2n`,
-`r/(1 + r) ≤ 1/2` and `e ≤ 3`. The Hermite expansion is an induction on the degree; the
+`r/(1 + r) ≤ 1/2`, and `e ≤ 3`. The Hermite expansion is an induction on the degree; the
 Christoffel bound is Cauchy–Schwarz in it, and the Markov inequality is `h_i' = √i h_{i-1}` with
-Parseval. For the box majorant, `E[P_n(g)²] = 1/K_n`, `K_n ≥ √(n + 1)` and `deg P_n ≤ 2n` give
+Parseval. For the box majorant, `E[P_n(g)²] = 1/K_n`, `K_n ≥ √(n + 1)`, and `deg P_n ≤ 2n` give
 `P_n^{(r)}(x)² ≤ (2n)^r/K_n · 3 √(n + 1) e^{x²/2}`; then `q = (9/4) P²`, `q' = (9/2) P P'`,
-`q'' = (9/2) (P'² + P P'')` and `2n ≤ 1/(4δ²)`.
+`q'' = (9/2) (P'² + P P'')`, and `2n ≤ 1/(4δ²)`.
 -/
 
 @[expose] public section
@@ -338,7 +338,7 @@ theorem sum_eval_hermite_sq_le (n : ℕ) (x : ℝ) :
         have := (Real.exp_pos (x ^ 2 / 2)).le
         nlinarith [mul_nonneg this ‹0 ≤ √((n : ℝ) + 1)›]
 
-/-! ### The Hermite expansion, the Christoffel bound and the Markov inequality -/
+/-! ### The Hermite expansion, the Christoffel bound, and the Markov inequality -/
 
 private theorem coeff_hermite_self (k : ℕ) : (hermite k).coeff k = (√(k ! : ℝ))⁻¹ := by
   rw [hermite, Polynomial.coeff_C_mul, Polynomial.coeff_map, Polynomial.coeff_hermite_self,

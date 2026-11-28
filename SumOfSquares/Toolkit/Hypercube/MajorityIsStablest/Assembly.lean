@@ -7,7 +7,7 @@ public import SumOfSquares.Toolkit.Hypercube.MajorityIsStablest.FourthMoment
 /-!
 # Majority is Stablest: the main regime
 
-For `0 < ρ < 1` and `0 < κ < min(ρ/4, arccos ρ/(2π))`, Majority is Stablest in the degree, width
+For `0 < ρ < 1` and `0 < κ < min(ρ/4, arccos ρ/(2π))`, Majority is Stablest in the degree, width,
 and size of the headline, from any system containing the box and the mean equalities
 (`SoS.MIS.derives_regime_main`).
 
@@ -15,7 +15,7 @@ and size of the headline, from any system containing the box and the mean equali
 (`SoS.MIS.two_mul_degN_add_two_le`) with the cutoff `cutoff ρ κ ≤ d₁` and the coefficient
 `coeffC ρ κ ≤ c` of the proof (`SoS.MIS.cutoff_le`, `SoS.MIS.coeffC_le`), which are then raised
 to `d₁` and `c` (`SoS.MIS.derives_lowInf_sq_mono`). The sizes of the steps, `n` one-bit proofs
-(`SoS.MIS.oneBitSize`), two fourth-moment bounds (`SoS.MIS.fourthMomentSize`) and the grid term
+(`SoS.MIS.oneBitSize`), two fourth-moment bounds (`SoS.MIS.fourthMomentSize`), and the grid term
 `(8N + 1) (3/L)^{2N}`, are bounded by the size of the headline.
 -/
 
@@ -23,7 +23,7 @@ to `d₁` and `c` (`SoS.MIS.derives_lowInf_sq_mono`). The sizes of the steps, `n
 
 namespace SoS
 
-open MvPolynomial Finset OAI.OptimalMaxCut.GaussianBellman
+open MvPolynomial Finset SoS.Gaussian.Borell
 
 namespace MIS
 
@@ -304,7 +304,7 @@ private theorem derives_tensor_sub_mul {t a q r : ℝ} {N : ℕ} (ht : t ∈ Set
         (kernelGrid t a N - fun k l ↦ grid a L N k * grid a L N l) k l ≤ 1 / 4 := by
     intro k _ l _
     simp only [Pi.sub_apply, kernelGrid]
-    exact ⟨sub_nonneg.2 (kernel_ge_product ht _ _),
+    exact ⟨sub_nonneg.2 (kernel_ge_product ht.1 _ _),
       by linarith [kernel_le_mul_add ht (grid a L N k) (grid a L N l)]⟩
   have hxy : ∀ x y : ι → Bool, Derives (boxSystem ((ι → Bool) ⊕ (ι → Bool))) (2 * N) 4
       ((3 / L) ^ (2 * N))
@@ -394,7 +394,7 @@ private theorem mem_box_of_mem {a μ : ℝ} (ha : a ∈ Set.Ioo (0 : ℝ) (1 / 2
   ⟨by nlinarith [ha.2, hμ.1], by nlinarith [ha.2, hμ.2]⟩
 
 /-- The real inequality of the main regime: the value of the Bernstein polynomial at the shifted
-means, the fourth-moment tail and the cost of the box are at most `J_ρ(μ, ν) + κ`. -/
+means, the fourth-moment tail, and the cost of the box are at most `J_ρ(μ, ν) + κ`. -/
 private theorem main_real_le (hρ : ρ ∈ Set.Ioo (0 : ℝ) 1) (hκ0 : 0 < κ) (hκρ : κ < ρ / 4)
     (hκθ : κ < arccos ρ / (2 * π)) (hμ : μ ∈ Set.Ioo (0 : ℝ) 1) (hν : ν ∈ Set.Ioo (0 : ℝ) 1) :
     tensor (degN ρ κ) (degN ρ κ) (kernelGrid (corrR ρ κ) (boxA κ) (degN ρ κ)) (boxA κ)
@@ -757,7 +757,7 @@ private theorem derives_main (hA : boxSystem _ ⊆ A)
   · unfold coeffC
     ring
 
-/-- Majority is Stablest in the main regime `κ < min(ρ/4, arccos ρ/(2π))`, in the degree, width
+/-- Majority is Stablest in the main regime `κ < min(ρ/4, arccos ρ/(2π))`, in the degree, width,
 and size of the headline. -/
 theorem derives_regime_main (hA : boxSystem _ ⊆ A)
     (hμA : rename Sum.inl (Cube.coeff (∅ : Finset ι)) - C μ ∈ A.eq)

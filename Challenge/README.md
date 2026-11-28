@@ -1,11 +1,13 @@
-# Comparator challenge: the toolkit's statements
+# Comparator challenge: the library's statements
 
-[`SoSChallenge.lean`](SoSChallenge.lean) states every theorem that the toolkit's writeup
-([`toolkit.tex`](../docs/toolkit.tex)) cites, each with `sorry`, together with every definition
-of this repository that the statements use. It imports only Mathlib.
+[`SoSChallenge.lean`](SoSChallenge.lean) states every theorem of the core library (the framework,
+the toolkit, and the results outside SoS that they prove) that the reference
+([`reference.tex`](../docs/reference.tex)) cites, each with `sorry`, together with every definition of
+this repository that the statements use. It imports only Mathlib. The algorithm's theorems, which
+the reference also cites, are in [solver/Challenge](../solver/Challenge/).
 [`SoSSolution.lean`](SoSSolution.lean) imports the library. `lake comparator` checks that the
 library proves exactly these statements, using only the standard axioms. So a reader who trusts
-Lean, Mathlib and `SoSChallenge.lean` can trust the cited theorems without reading the library.
+Lean, Mathlib, and `SoSChallenge.lean` can trust the cited theorems without reading the library.
 
 ## What is certified
 
@@ -16,16 +18,21 @@ three things:
   Every constant the statement uses, recursively through the types and values of definitions,
   must be the same constant in both, value included. A definition of the library that differed
   from its copy in `SoSChallenge.lean`, even in a proof inside it, would be rejected.
-* The proof uses no axioms beyond `propext`, `Quot.sound` and `Classical.choice`. `sorryAx` and
+* The proof uses no axioms beyond `propext`, `Quot.sound`, and `Classical.choice`. `sorryAx` and
   `native_decide`'s `Lean.ofReduceBool` are excluded.
 * Lean's kernel accepts the library's proofs, replayed from an export (`leanchecker`).
 
-The names are those the writeup cites: `\nm{…}` (`SoS.Derives.…`), the names in `\lean{…}{…}` and
-`\leanmany{…}`, and `\texttt{SoS.…}` in the text. Today these are 135 theorems; the Facts come by
-section of the writeup, with the Fact's number, title and label above each statement. The writeup
-also cites the definitions `SoS.Cube.coeff`, `SoS.indepExpect` and `SoS.momentExpect`. They are
-not theorems, so they are not in `theorem_names`; the statements use them, so `SoSChallenge.lean`
-restates them and the comparator compares them. [`generated.json`](generated.json) records what the
+The names are those the reference cites: `\nm{…}` (`SoS.Derives.…`), the names in its Lean lines
+(`\lean`, `\leancore`, `\leanmany`), `\texttt{SoS.…}` in the text, and `\lname{…}` (names outside
+`SoS`, in Appendix B), except the algorithm's (`SoS.Solver.…`). Today these are 296 theorems; they
+come by section of the reference, with the number, title, and label of the Fact, Rule, or Definition
+citing them above each statement. A cited theorem that a copied definition uses is stated once,
+with `sorry`, before that definition. `comparator.json` also names six theorems that copied
+definitions use but the reference does not cite (such as `SoS.System.ext`, which the `@[ext]`
+attribute of a copied structure generates): 302 in all. The reference also cites 23 definitions
+(`SoS.Derives`, `SoS.PseudoExpectation`, `SoS.coeffNorm1`, …). They are not theorems, so they are
+not in `theorem_names`; the statements use them, so `SoSChallenge.lean` restates them and the
+comparator compares them. [`generated.json`](generated.json) records what the
 last generation found; a cited name that does not resolve fails the check.
 
 ## What a reader must trust
@@ -35,18 +42,24 @@ last generation found; a cited name that does not resolve fails the check.
   (`69552756cd8a2d2d48763cf7279fd814d6a1224d`). `SoSChallenge.lean` imports some of its modules (see
   below).
 * `SoSChallenge.lean`: that its definitions mean what their docstrings say, and that its statements
-  are the ones the writeup states.
+  are the ones the reference states.
 
-Nothing else needs to be trusted: the library (`SumOfSquares/`), the imported files under
-`Imported/`, and the proofs, all of which the comparator checks.
+The reading must account for what the comparator does not see: docstrings and comments (including
+the provenance lines copied into them), the notations, coercions, and instances in scope (with the
+file's own local notations, its hidden instance, and its `run_cmd` lines that reset Lean's cache of
+auxiliary proofs), and Lean's total versions of partial operations (division by zero, truncated
+subtraction, the integral of a non-integrable function). Given these, no proof needs to be read:
+the library (`SumOfSquares/`) and every proof it depends on are checked by the comparator, whose
+kernel replay covers the dependency closure of the cited theorems, Mathlib's declarations
+included. The toolchain's exporter, checker, and comparison code are trusted with Lean.
 
 ## How `SoSChallenge.lean` is built
 
 The file has two parts.
 
-1. **Definitions.** These are every definition, structure and instance of the library that the
+1. **Definitions.** These are every definition, structure, and instance of the library that the
    statements use, recursively, copied verbatim from the library file named in the header above
-   them. Each sits in that file's namespaces, `open`s and `variable`s, so that it elaborates to
+   them. Each sits in that file's namespaces, `open`s, and `variable`s, so that it elaborates to
    the same constant as in the library. The blocks are in import order. Three additions make the
    copies agree with the library:
    * `run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})` clears Lean's cache of
@@ -57,14 +70,17 @@ The file has two parts.
      of meaning would show up as a mismatch.
    * A definition that only creates an auxiliary proof other definitions use is copied too
      (`SoS.Cube.fourierCoeff`, `SoS.MIS.boxA`).
-   * `attribute [-instance] …` hides, in one file's block, a Mathlib instance that the library
-     file does not import (today only `InnerProductSpace.toNormedSpace`, in
-     `Toolkit/Distributions/Integral.lean`). Without it, instance search would find another,
+   * `attribute [-instance] …` hides, in one file's blocks (its definitions and its statements), a
+     Mathlib instance that the library file does not import (today
+     `InnerProductSpace.toNormedSpace`, in `Toolkit/Distributions/Integral.lean` and
+     `Expectation.lean`, and `StarOrderedRing.toExistsAddOfLE`, in `PseudoExpectation.lean` and
+     `GaussianComparison/Basic.lean`). Without it, instance search would find another,
      definitionally equal, instance than the library found.
 2. **Statements.** Each cited theorem is copied with its docstring, in its file's namespace and
    `open`s, with `sorry` for its proof. Only the `variable`s that Lean includes in the theorem are
-   kept: those the statement mentions, those their types mention, and the instance binders all of
-   whose variables are included. Earlier `Type*` binders are also kept, because they fix the
+   kept: those the statement mentions, those their types mention, the instance binders all of
+   whose variables are included, and those that the elaborated statement binds (such as
+   `{mΩ : MeasurableSpace Ω}`, which only instance resolution uses). Earlier `Type*` binders are also kept, because they fix the
    names of the universe parameters.
 
 Like the library's files, `SoSChallenge.lean` is a `module`, with `public import` and
@@ -79,11 +95,16 @@ instances that the library does not see would be found instead (for example
 
 ## Status
 
-As of 2026-11-20: **passed in full.** `lake comparator` (macOS, unsandboxed, from the built files:
-`run-comparator.sh root --from-oleans`) accepted the library for the 135 cited theorems, with the
-statements and every definition they use, the axioms of the proofs and the kernel replay, and
-printed `Your solution is okay!` in 6 minutes, with a peak memory footprint of about 2.5 GB. The
-quick check below passes too: the 135 statements and the 35,185 constants they use agree.
+As of 2026-11-28, for the current statement file (302 theorems): **passed in full.**
+`lake comparator` (macOS, unsandboxed, from the built files:
+`run-comparator.sh root --from-oleans --paranoid`) accepted the library for these theorems, with
+the statements and every definition they use, the axioms of the proofs, and the kernel replay, and
+printed `Your solution is okay!`. With `--paranoid`, every external checker bundled with Lean
+(Lean's paranoid kernel, lean4lean, nanoda, con-leche, con-ron) also accepted the exported closure
+of 85,306 declarations. The run took 13 minutes. The quick check below passes too: the 302
+statements and the 43,370 constants they use agree. The comparator workflow on GitHub Actions (`.github/workflows/comparator.yml`)
+also passed, on 2026-11-25, for an earlier version of this challenge; its sandboxed job is new and
+has not run yet.
 
 An earlier replay, on 2026-11-17, did not finish: one auxiliary lemma
 (`SoS.MIS.aeval_endpoints`, in `Toolkit/Hypercube/MajorityIsStablest/Tensorization.lean`) ended
@@ -104,7 +125,7 @@ scripts/challenge/check.sh root
 Neither command replays proofs or rebuilds a library module. The generator reads the built
 library, and stops if the sources are not the ones it was built from. `check.sh` checks that every
 cited name resolves and every cited theorem is in `SoSChallenge.lean` and in `comparator.json`
-(`generate.py root --check`), checks the writeup's provenance lines and bibliography
+(`generate.py root --check`), checks the reference's provenance lines and bibliography
 (`scripts/writeup/sources.py --check`), builds the module `SoSChallenge` (it imports only
 Mathlib), and runs
 [`Compare.lean`](../scripts/challenge/Compare.lean) against the built library:
@@ -122,7 +143,8 @@ the challenge sees, it names the instance and the entry to add to `erased_instan
 `generate.py`. Do not edit `SoSChallenge.lean` by hand.
 
 **Before publication.** Run the full comparator once, kernel replay included, on a lightly loaded
-machine (the run peaks at about 2.5 GB and takes about 6 minutes on a laptop) or in CI:
+machine (the run peaks at about 2.5 GB and takes about 4 minutes on a laptop, 11 with
+`--paranoid`) or in CI:
 
 ```sh
 lake build && lake build SoSChallenge
@@ -140,27 +162,29 @@ ends with `Your solution is okay!` and exit code 0 when the solution is accepted
   the solution then runs as an ordinary process on this machine. That is fine for this
   repository's own library, whose code we run anyway, but not for untrusted code: a hostile
   solution could, while being built, change files or the verdict. The checks themselves (the
-  comparison, the axioms and the kernel replay) are the same.
+  comparison, the axioms, and the kernel replay) are the same.
 * `scripts/challenge/run-comparator.sh root --from-oleans` builds nothing. It exports the already
   built `SoSChallenge` and `SoSSolution` with the toolchain's exporter (`leanexport`, the export the
   comparator makes) and passes them with `--challenge-from-export` and `--solution-from-export`.
   Use it while the library is being edited, so that the comparator does not rebuild shared
   modules.
 
-A CI recipe for Linux, with the library built inside the sandbox (untested here, since this
-machine runs macOS):
+On Linux, with the library built inside the sandbox (the job `comparator-sandboxed` of
+`.github/workflows/comparator.yml` does this on GitHub's Ubuntu runners; it has not been run on this
+machine, which runs macOS):
 
 ```sh
 sudo apt-get install -y bubblewrap   # needs unprivileged user namespaces, or a setuid bwrap
+sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0   # on Ubuntu 24.04
 scripts/get-cache.sh --core          # Mathlib's prebuilt files, from Mathlib's cache
-lake comparator --config Challenge/comparator.json
+scripts/challenge/run-comparator.sh root   # sandboxed when bwrap is present
 ```
 
 ## How the generator works
 
-[`generate.py`](../scripts/challenge/generate.py) collects the cited names from the writeup and
+[`generate.py`](../scripts/challenge/generate.py) collects the cited names from the reference and
 runs [`Closure.lean`](../scripts/challenge/Closure.lean) on the built library. That script
 resolves the names and computes three things: the definitions they use, the Mathlib modules to
 import, and the namespaces that exist. The generator then copies the declarations from the
-sources. It writes `SoSChallenge.lean`, `SoSSolution.lean`, `comparator.json` and `generated.json`.
+sources. It writes `SoSChallenge.lean`, `SoSSolution.lean`, `comparator.json`, and `generated.json`.
 Rerunning it on the same library gives the same files.

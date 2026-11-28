@@ -146,7 +146,7 @@ theorem commonDen_polytime : ComputableInPolyTime commonDen encRatRows encIntBin
   unfold commonDen
   have h : ComputableInPolyTime (fun rows : List (List ℚ) => rows.flatten.map fun q => (q.den : ℤ))
       encRatRows (encList encIntBin) := by fun_prop
-  exact .of_tidy (ComputableTidilyInPolyTime.intBin_prod.comp h.tidy)
+  exact ComputableInPolyTime.intBin_prod.comp h
 
 theorem scale_polytime : ComputableInPolyTime scale encRatRows PDTestRows.encRows := by
   unfold scale

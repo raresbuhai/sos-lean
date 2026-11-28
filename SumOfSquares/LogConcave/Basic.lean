@@ -50,7 +50,7 @@ generator `𝓛_V = 𝓛_{∇V}` and polynomial growth (`ProbabilityTheory.LogCo
   parts** `∫ f (-𝓛_V g) dμ = ∫ ⟨∇f, ∇g⟩ dμ` for `HasPolyGrowth 1 f`, `HasPolyGrowth 2 g`
   (`ProbabilityTheory.IsSmoothLogConcave.integral_mul_neg_generator`); hence `∫ 𝓛_V g dμ = 0`.
 * Isotropic laws (`ProbabilityTheory.IsIsotropic.*`): a finite second moment, `E ⟨a, X⟩ = 0`,
-  `E ⟨c, X⟩² = ‖c‖²` and `E (∑ⱼ wⱼ Xⱼ)² = ∑ⱼ wⱼ²`.
+  `E ⟨c, X⟩² = ‖c‖²`, and `E (∑ⱼ wⱼ Xⱼ)² = ∑ⱼ wⱼ²`.
 * The standard Gaussian has the density `φ(x) = e^{-‖x‖²/2}/∫ e^{-‖y‖²/2}`
   (`ProbabilityTheory.stdGaussianDensity`, `ProbabilityTheory.stdGaussian_eq_withDensity`), so it
   is strongly log-concave with potential `‖x‖²/2` and curvature one
@@ -58,7 +58,7 @@ generator `𝓛_V = 𝓛_{∇V}` and polynomial growth (`ProbabilityTheory.LogCo
   (`ProbabilityTheory.isIsotropic_stdGaussian`) and has all moments.
 * Mathlib-general integral inequalities: Cauchy–Schwarz `E F G ≤ (E F²)^{1/2} (E G²)^{1/2}`
   (`ProbabilityTheory.LogConcave.integral_mul_le_sqrt`), Jensen `(E F)² ≤ E F²`
-  (`ProbabilityTheory.LogConcave.sq_integral_le_integral_sq`) and Minkowski in `L²`
+  (`ProbabilityTheory.LogConcave.sq_integral_le_integral_sq`), and Minkowski in `L²`
   (`ProbabilityTheory.LogConcave.integral_sub_sq_le`, `integral_add_sq_le`).
 
 **Proof sketch.**
@@ -1078,7 +1078,7 @@ theorem integral_mul_neg_generator (hμ : IsSmoothLogConcave μ V κ Λ)
   exact hμ.toIsConvexPotential.integral_exp_smul_neg_generator hμ.integrable_exp hf hg
 
 /-- `∫ 𝓛_V g dμ = 0` for `g` of polynomial growth through order two. -/
-theorem integral_generator_eq_zero [CompleteSpace F] (hμ : IsSmoothLogConcave μ V κ Λ)
+theorem integral_generator_eq_zero (hμ : IsSmoothLogConcave μ V κ Λ)
     {g : EuclideanSpace ℝ ι → F} (hg : HasPolyGrowth 2 g) :
     ∫ x, generator (gradient V) g x ∂μ = 0 := by
   have h := hμ.toIsConvexPotential.integral_exp_smul_neg_generator hμ.integrable_exp

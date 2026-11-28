@@ -13,11 +13,11 @@ for polynomials `f` of degree at most `m - 1`. Its bounds (`SoS.AntiConcentratio
 `Var Tr (B H) ≤ J ζ^α` for `B ⪰ 0`, `Tr B ≤ 1`, `B ⪯ ζ I`.
 
 With `G` a standard Gaussian independent of `Y` (an inner integral against `gaussianReal 0 1`),
-`Z_μ = ⟨μ, Y⟩ + √(1 - ‖μ‖²) G` and the interpolation
+`Z_μ = ⟨μ, Y⟩ + √(1 - ‖μ‖²) G`, and the interpolation
 `W_{ρ,μ}(v) = ⟨ρ v + (1 - ρ) μ, Y⟩ + √(1 - ρ²) √(1 - ‖μ‖²) G`
 (`SoS.AntiConcentration.interpPoly`), a polynomial `q` in one variable has the **endpoint bound**
 `E q(Z_μ) ≤ b` for `‖μ‖ ≤ 1` (`SoS.AntiConcentration.EndpointBound`) and a **derivative bound**
-`E L' p(W_{ρ,μ}(v))² ≤ B²` for `p = q'`, `q''`, `‖μ‖ ≤ 1`, `ρ ∈ [0, 1]` and sphere
+`E L' p(W_{ρ,μ}(v))² ≤ B²` for `p = q'`, `q''`, `‖μ‖ ≤ 1`, `ρ ∈ [0, 1]`, and sphere
 pseudo-expectations `L'` of degree `2m` (`SoS.AntiConcentration.DerivBound`).
 
 * `F(ρ) = E L q(W_{ρ,μ}(v))` (`SoS.AntiConcentration.interpValue`) has `F(0) = E q(Z_μ)`,
@@ -30,7 +30,7 @@ pseudo-expectations `L'` of degree `2m` (`SoS.AntiConcentration.DerivBound`).
   `V = E Var_L (vᵀ H v)`.
 
 **Proof sketch.** Everything is polynomial, so `F` is computed in a polynomial ring with
-indeterminates `x` (for `Y`), `g` (for `G`) and `v`, along the linear path
+indeterminates `x` (for `Y`), `g` (for `G`), and `v`, along the linear path
 `W_ρ = ρ ⟨x, v⟩ + (1 - ρ) ⟨μ, x⟩ + √(1 - ρ²) √(1 - ‖μ‖²) g`, with no differentiation under the
 integral; Gaussian integration by parts and the Stein identity give `F'(ρ)`. For the bound take
 `μ = L v`; the mean value theorem gives `F(1) = F(0) + F'(c)` for some `0 < c < 1`. The
@@ -40,7 +40,7 @@ Cauchy–Schwarz inequality for `(D, D') ↦ E L (D D')` and the derivative boun
 
 The parts are in `…AntiConcentration.Interpolation.*`: `Basic` (the definitions), `Expectation`
 (symbolic expectations as integrals), `Path` (the symbolic path and Gaussian averages),
-`Derivative` (`F(0)`, `F(1)` and `F'`), `CauchySchwarz` (Cauchy–Schwarz and Minkowski for `E L`)
+`Derivative` (`F(0)`, `F(1)`, and `F'`), `CauchySchwarz` (Cauchy–Schwarz and Minkowski for `E L`),
 and `Weight` (the bound on `‖A‖`).
 -/
 

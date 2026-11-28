@@ -13,7 +13,7 @@ public import SumOfSquares.GaussianComparison.LocalGrowth
   centered process `X` whose increments are subgaussian for the canonical distance of `G` has
   `E max_T X ≤ 384 E max_T G`.
 
-**Proof of the comparison.** Fix `t₀`, a radius `D` with `T ⊆ B(t₀, D)` and `rⱼ = D 2^{-j}`.
+**Proof of the comparison.** Fix `t₀`, a radius `D` with `T ⊆ B(t₀, D)`, and `rⱼ = D 2^{-j}`.
 Choose a maximal subset `Sⱼ` of `B(t₀, rⱼ)` with pairwise distances `> rⱼ/2`, of size `nⱼ`; its
 balls of radius `rⱼ₊₁` cover `B(t₀, rⱼ)`, and by transitivity every ball of radius `rⱼ` has such
 a cover with `nⱼ` centers. Local growth at `ρ = rⱼ/8` gives
@@ -315,7 +315,7 @@ private lemma integral_sup'_le_chain {T : Type*} [Fintype T] [Nonempty T] [Decid
           exact integral_finset_sup'_le_sqrt_log _ _ _ (fun t ↦ c t (π L t))
             (fun t _ ↦ hX t (π L t)) fun t _ ↦ hL t
 
-/-- **The final chaining sum**: with `mⱼ ≤ ∏_{i ≤ j} nᵢ` edges at level `j`, `rⱼ = 2 rⱼ₊₁` and
+/-- **The final chaining sum**: with `mⱼ ≤ ∏_{i ≤ j} nᵢ` edges at level `j`, `rⱼ = 2 rⱼ₊₁`, and
 `∑ᵢ rᵢ √(log nᵢ) ≤ 128 W`, the subgaussian bounds `√(2 rⱼ² log mⱼ)` of the levels sum to at most
 `2√2 ∑ᵢ rᵢ √(log nᵢ) ≤ 384 W`. -/
 private lemma sum_sqrt_log_card_le (r : ℕ → ℝ) (hr0 : ∀ j, 0 ≤ r j)

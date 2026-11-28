@@ -138,7 +138,7 @@ private theorem eval_invForm_nonneg_of_sphere [Nonempty ι] {p : MvPolynomial ι
   obtain ⟨u0, hu0⟩ := exists_sum_sq_eq_one (ι := ι)
   have hlK : lam ≤ K := by
     have h := hK 0 u0 hu0
-    simp only [pow_zero, Module.End.one_apply, mul_zero, Nat.descFactorial_zero, Nat.cast_one,
+    simp only [pow_zero, one_apply_eq_self, mul_zero, Nat.descFactorial_zero, Nat.cast_one,
       one_mul] at h
     exact (hlo u0 hu0).trans ((le_abs_self _).trans h)
   have hK0 : 0 < K := hlam.trans_le hlK
@@ -168,7 +168,7 @@ private theorem eval_invForm_nonneg_of_sphere [Nonempty ι] {p : MvPolynomial ι
   have hD : invDenom (Fintype.card ι) r d 0 = 1 := prod_range_zero _
   rw [eval_invForm_of_sphere p d r hu, sum_range_succ']
   simp only [pow_zero, Nat.factorial_zero, Nat.cast_one, mul_one, hD, div_one,
-    Module.End.one_apply, one_mul]
+    one_apply_eq_self, one_mul]
   linarith [hlo u hu]
 
 end Positivity

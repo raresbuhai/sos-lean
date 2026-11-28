@@ -34,12 +34,22 @@ most `ℓ`. The rest of the library uses pseudo-expectations.
   coefficient norms `‖·‖₂`, as the sum-of-squares algorithm guarantees.
 * `SoS.PseudoExpectation.ofPoint ℓ y`: the evaluation at a point `y`; it satisfies every system
   whose constraints hold at `y` (`SoS.PseudoExpectation.satisfies_ofPoint`).
-* `SoS.PseudoExpectation.uniform ℓ y`: the uniform distribution on finitely many points `y a`; it
+* `SoS.PseudoExpectation.uniform ℓ y`: the average of the evaluations at finitely many points `y a`
+  (the uniform distribution on them when they are distinct); it
   satisfies every system whose constraints hold at all of them
   (`SoS.PseudoExpectation.satisfies_uniform`), and `Ẽ f ≤ ‖f‖₁` for points in `[-1, 1]^σ`
   (`SoS.PseudoExpectation.uniform_le_coeffNorm1`).
 * Satisfaction implies approximate satisfaction with `η = 0`, approximate satisfaction is monotone
   in `η`, and both pass to smaller systems.
+
+## References
+
+* [B. Barak, F. G. S. L. Brandão, A. W. Harrow, J. A. Kelner, D. Steurer, and Y. Zhou,
+  *Hypercontractivity, sum-of-squares proofs, and their applications*][BBHKSZ12]
+* [B. Barak and D. Steurer, *Proofs, beliefs, and algorithms through the lens of
+  sum-of-squares*][BS16]
+* [T. Ma, J. Shi, and D. Steurer, *Polynomial-time tensor decompositions with
+  sum-of-squares*][MSS16]
 -/
 
 @[expose] public section
@@ -121,8 +131,8 @@ section Uniform
 
 variable {α : Type*} [Fintype α] [Nonempty α]
 
-/-- The uniform distribution `f ↦ |α|⁻¹ ∑ₐ f(y a)` on finitely many points `y a`, `a : α`, a
-pseudo-expectation of every degree. -/
+/-- The average `f ↦ |α|⁻¹ ∑ₐ f(y a)` of the evaluations at finitely many points `y a`, `a : α`
+(the uniform distribution on them when they are distinct), a pseudo-expectation of every degree. -/
 noncomputable def uniform (ℓ : ℕ) (y : α → σ → ℝ) : PseudoExpectation σ ℓ where
   toLinearMap := (Fintype.card α : ℝ)⁻¹ • ∑ a, (aeval (y a)).toLinearMap
   map_one' := by simp
@@ -136,7 +146,10 @@ theorem uniform_apply (y : α → σ → ℝ) (f : MvPolynomial σ ℝ) :
   change ((Fintype.card α : ℝ)⁻¹ • ∑ a, (aeval (y a)).toLinearMap) f = _
   simp
 
-/-- `L₀(f) ≤ ‖f‖₁` for the uniform distribution `L₀` on points of `[-1, 1]^σ`. -/
+/-- `Ẽ f ≤ ‖f‖₁` for the average `Ẽ` of the evaluations at points of `[-1, 1]^σ`.
+
+No SoS source found; for the bound on values, every point `y` with coordinates in `[-1, 1]` has
+`|f(y)| ≤ ‖f‖₁`, and the bound averages. -/
 theorem uniform_le_coeffNorm1 {y : α → σ → ℝ} (hy : ∀ a i, |y a i| ≤ 1) (f : MvPolynomial σ ℝ) :
     uniform ℓ y f ≤ coeffNorm1 f := by
   have h : ∀ a, eval (y a) f ≤ coeffNorm1 f := fun a ↦ by
@@ -207,7 +220,11 @@ noncomputable def toPseudoExpectation (D : PseudoDistribution σ ℓ) : PseudoEx
 end PseudoDistribution
 
 /-- For finitely many variables, every pseudo-expectation agrees, on polynomials of degree at most
-`ℓ`, with the pseudo-expectation of a pseudo-distribution. -/
+`ℓ`, with the pseudo-expectation of a pseudo-distribution.
+
+Known; on the polynomials of degree at most `ℓ`, a pseudo-expectation is a linear combination of
+point evaluations by multivariate interpolation, as in [BS16, Lecture 5.2, proof of Theorem 8] and
+[MSS16, Appendix B, proof of Theorem 3.3]. -/
 theorem PseudoExpectation.exists_pseudoDistribution {σ : Type*} [Finite σ] {ℓ : ℕ}
     (E : PseudoExpectation σ ℓ) :
     ∃ D : PseudoDistribution σ ℓ, ∀ f : MvPolynomial σ ℝ, f.totalDegree ≤ ℓ → D.expect f = E f := by
@@ -309,7 +326,11 @@ def ApproxSatisfies (E : PseudoExpectation σ ℓ) (A : System σ) (η : ℝ) : 
   ∀ h ∈ A.eq, ∀ r : MvPolynomial σ ℝ, r.totalDegree + h.totalDegree ≤ ℓ →
     |E (r * h)| ≤ η * coeffNorm r * coeffNorm h
 
-/-- The evaluation at a point where the constraints hold satisfies them. -/
+/-- The evaluation at a point where the constraints hold satisfies them.
+
+Known; the expectation over a distribution is a pseudo-expectation of every degree [BBHKSZ12, §3,
+after Definition 3.2], and a distribution supported on the solutions of a system of inequalities
+satisfies it in every degree [MSS16, §3.1, after Definition 3.2]. -/
 theorem satisfies_ofPoint {A : System σ} {y : σ → ℝ} (hy : ∀ p ∈ A.ineq, 0 ≤ eval y p)
     (hyH : ∀ h ∈ A.eq, eval y h = 0) : (ofPoint ℓ y).Satisfies A := by
   refine ⟨fun S hS s hs _ ↦ ?_, fun h hh r _ ↦ ?_⟩
@@ -318,7 +339,12 @@ theorem satisfies_ofPoint {A : System σ} {y : σ → ℝ} (hy : ∀ p ∈ A.ine
       (Finset.prod_nonneg fun p hp ↦ hy p (hS hp))
   · rw [ofPoint_apply, eval_mul, hyH h hh, mul_zero]
 
-/-- The uniform distribution on finitely many points where the constraints hold satisfies them. -/
+/-- The average of the evaluations at finitely many points where the constraints hold satisfies
+them.
+
+Known; the expectation over a distribution is a pseudo-expectation of every degree [BBHKSZ12, §3,
+after Definition 3.2], and a distribution supported on the solutions of a system of inequalities
+satisfies it in every degree [MSS16, §3.1, after Definition 3.2]. -/
 theorem satisfies_uniform {α : Type*} [Fintype α] [Nonempty α] {A : System σ} {y : α → σ → ℝ}
     (hy : ∀ a, ∀ p ∈ A.ineq, 0 ≤ eval (y a) p) (hyH : ∀ a, ∀ h ∈ A.eq, eval (y a) h = 0) :
     (uniform ℓ y).Satisfies A := by
@@ -337,8 +363,17 @@ theorem Satisfies.approxSatisfies (hE : E.Satisfies A) : E.ApproxSatisfies A 0 :
   · simpa using hE.1 S hS s hs hd
   · simp [hE.2 h hh r hd]
 
+/-- Satisfaction passes to the restriction to a lower degree. -/
+theorem Satisfies.mono (hE : E.Satisfies A) {ℓ' : ℕ} (h : ℓ' ≤ ℓ) : (E.mono h).Satisfies A :=
+  ⟨fun S hS s hs hd ↦ hE.1 S hS s hs (hd.trans h), fun g hg r hd ↦ hE.2 g hg r (hd.trans h)⟩
+
+/-- Approximate satisfaction passes to the restriction to a lower degree. -/
+theorem ApproxSatisfies.mono (hE : E.ApproxSatisfies A η) {ℓ' : ℕ} (h : ℓ' ≤ ℓ) :
+    (E.mono h).ApproxSatisfies A η :=
+  ⟨fun S hS s hs hd ↦ hE.1 S hS s hs (hd.trans h), fun g hg r hd ↦ hE.2 g hg r (hd.trans h)⟩
+
 /-- Approximate satisfaction for `η` implies it for every `η' ≥ η`. -/
-theorem ApproxSatisfies.mono {η' : ℝ} (hE : E.ApproxSatisfies A η) (hη : η ≤ η') :
+theorem ApproxSatisfies.weaken {η' : ℝ} (hE : E.ApproxSatisfies A η) (hη : η ≤ η') :
     E.ApproxSatisfies A η' := by
   refine ⟨fun S hS s hs hd ↦ (hE.1 S hS s hs hd).trans' ?_, fun h hh r hd ↦
     (hE.2 h hh r hd).trans ?_⟩
@@ -346,6 +381,13 @@ theorem ApproxSatisfies.mono {η' : ℝ} (hE : E.ApproxSatisfies A η) (hη : η
     exact mul_le_mul_of_nonneg_right hη (by positivity)
   · rw [mul_assoc, mul_assoc]
     exact mul_le_mul_of_nonneg_right hη (by positivity)
+
+/-- Approximate satisfaction up to `η ≤ 0` is satisfaction. -/
+theorem ApproxSatisfies.satisfies_of_nonpos (hE : E.ApproxSatisfies A η) (hη : η ≤ 0) :
+    E.Satisfies A := by
+  have h0 := hE.weaken hη
+  exact ⟨fun S hS s hs hd ↦ by simpa using h0.1 S hS s hs hd,
+    fun h hh r hd ↦ by simpa using h0.2 h hh r hd⟩
 
 /-- Satisfaction of a larger system implies satisfaction of a smaller one. -/
 theorem Satisfies.of_subset (hAB : A ⊆ B) (hE : E.Satisfies B) : E.Satisfies A :=

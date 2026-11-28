@@ -146,7 +146,7 @@ theorem coeffNorm1_le_of_abs_eval_le {g : MvPolynomial (Fin 1) ℝ} {d : ℕ}
     rcases Nat.eq_zero_or_pos d with rfl | hd
     · omega
     · have hd' : (d : ℝ) ≠ 0 := by positivity
-      simpa [v, div_left_inj' hd'] using hij
+      simpa [v, div_left_inj₀ hd'] using hij
   have hdeg : p.degree < #s := by
     rw [card_range]
     refine Polynomial.degree_le_natDegree.trans_lt ?_

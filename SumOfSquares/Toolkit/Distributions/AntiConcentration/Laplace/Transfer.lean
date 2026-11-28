@@ -13,7 +13,7 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 * `|P_{2^M}''(x)| ≤ 32 e^{7|x|} (16 + (2(M + 1) + 16|x|)²)`
   (`SoS.AntiConcentration.abs_eval_derivative_derivative_sechKernelPoly_le`).
 
-**Proof.** Put `r_j = 1/((2j + 1) a_j²) ∈ [1, 2]` (increasing), `k_j = 2/(2j + 1)` and
+**Proof.** Put `r_j = 1/((2j + 1) a_j²) ∈ [1, 2]` (increasing), `k_j = 2/(2j + 1)`, and
 `W_j = (E_j(x), r_j O_{j-1}(x)) ∈ ℂ`. The shears give `W_{j+1} = T W_j` with
 `T(u, v) = ((1 - s²) u - s v, d (v + s u))`, `s = k_j x`, `d = r_{j+1}/r_j ≥ 1`, and
 `‖T w‖ ≤ d (1 + s²) ‖w‖`. Hence `‖W_j‖ ≤ r_j ∏_{i < j} (1 + k_i² x²) ≤ 2 e^{7|x|}`, since by
@@ -441,8 +441,8 @@ private lemma norm_vec_two_succ_le (x : ℝ) (j : ℕ) :
   linarith
 
 /-- If `w_{j+1} ≤ μ_j w_j`, `w'_{j+1} ≤ μ_j w'_j + μ_j τ_j w_j`,
-`w''_{j+1} ≤ μ_j w''_j + 2 μ_j τ_j w'_j + μ_j ρ_j w_j`, `w_0 ≤ P_0`, `w'_0 = w''_0 = 0` and
-`P_{j+1} = μ_j P_j`, then `w_J ≤ P_J`, `w'_J ≤ P_J ∑_{j < J} τ_j` and
+`w''_{j+1} ≤ μ_j w''_j + 2 μ_j τ_j w'_j + μ_j ρ_j w_j`, `w_0 ≤ P_0`, `w'_0 = w''_0 = 0`, and
+`P_{j+1} = μ_j P_j`, then `w_J ≤ P_J`, `w'_J ≤ P_J ∑_{j < J} τ_j`, and
 `w''_J ≤ P_J (∑_{j < J} ρ_j + (∑_{j < J} τ_j)²)`. -/
 private lemma seq_bounds {w w₁ w₂ μ τ ρ P : ℕ → ℝ} (hμ : ∀ j, 0 ≤ μ j) (hτ : ∀ j, 0 ≤ τ j)
     (hρ : ∀ j, 0 ≤ ρ j) (hP : ∀ j, 0 ≤ P j) (hPs : ∀ j, P (j + 1) = μ j * P j)
@@ -477,7 +477,7 @@ private lemma vec_one_zero (x : ℝ) : vec x 1 0 = 0 := by
 private lemma vec_two_zero (x : ℝ) : vec x 2 0 = 0 := by
   apply Complex.ext <;> simp [vec, evenShear_zero, oddShear_zero]
 
-/-- `‖W_J‖ ≤ Π_J`, `‖W'_J‖ ≤ Π_J ∑_{j < J} τ_j` and
+/-- `‖W_J‖ ≤ Π_J`, `‖W'_J‖ ≤ Π_J ∑_{j < J} τ_j`, and
 `‖W''_J‖ ≤ Π_J (∑_{j < J} 2k_j² + (∑_{j < J} τ_j)²)`. -/
 private lemma norm_vec_le (x : ℝ) (J : ℕ) :
     ‖vec x 0 J‖ ≤ bound x J ∧ ‖vec x 1 J‖ ≤ bound x J * ∑ j ∈ range J, drift x j ∧

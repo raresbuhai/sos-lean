@@ -7,7 +7,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 # Replacing the coordinates one at a time
 
 For a finite probability space `(Ω, μ)`, `q = 2s`, `s ≥ 2`, constants `a, ω > 0` with
-`a² (1 + ω)^{q-2} ≤ 1`, `β = a (1 + 1/ω)` and `θ`, the hybrid at stage `D ⊆ ι` is
+`a² (1 + ω)^{q-2} ≤ 1`, `β = a (1 + 1/ω)`, and `θ`, the hybrid at stage `D ⊆ ι` is
 `F_D = ∑_{S ⊆ D} β^{q|S|} E_p[(op (hk D S) p)^q]` (`SoS.FinProb.hyb`) over the hybrid space, with
 the kernels (`SoS.FinProb.hk`) `θ Lᵢ` on `S`, the encoding by signs followed by cube noise `θ` on
 `D \ S`, and the noise `T_{aθ}` off `D`.

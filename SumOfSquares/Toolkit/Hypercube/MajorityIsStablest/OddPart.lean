@@ -9,7 +9,7 @@ For the truth table `f(x) = X x` of a function on the cube `ι → Bool`, `n = |
 `-x = (!xᵢ)ᵢ`, the odd part `g(x) = (1 + f(x) - f(-x))/2` (`SoS.Cube.oddPart`) has mean `1/2`
 identically, and `1 - g(x) = g(-x)` (`SoS.Cube.one_sub_oddPart`):
 
-* its Fourier coefficients are `ĝ(∅) = 1/2`, `ĝ(S) = f̂(S)` for `|S|` odd and `ĝ(S) = 0` for `|S|`
+* its Fourier coefficients are `ĝ(∅) = 1/2`, `ĝ(S) = f̂(S)` for `|S|` odd, and `ĝ(S) = 0` for `|S|`
   even and nonempty (`SoS.Cube.aeval_oddPart_coeff`), as `χ_S(-x) = (-1)^{|S|} χ_S(x)`
   (`SoS.Cube.chi_not`); so
   `Inf_i^{≤d}[g] = ∑_{S ∋ i, |S| ≤ d, |S| odd} f̂(S)²` (`SoS.Cube.aeval_oddPart_lowInf`), and
@@ -20,8 +20,8 @@ identically, and `1 - g(x) = g(-x)` (`SoS.Cube.one_sub_oddPart`):
   1 + 2 (f̂(∅) - 1/2)² + 2 ∑_{S ≠ ∅, |S| even} ρ^{|S|} f̂(S)²`
   (`SoS.Cube.sum_corrWeight_add_oddPart`), a sum of squares plus `1`, in degree `2` and size
   `2ⁿ⁺¹ + 9/2` for `|ρ| ≤ 1` (`SoS.MIS.derives_sum_corrWeight_add_oddPart`);
-* on the box (`SoS.boxSystem`), `g(x) ≥ 0`, in degree `deg g(x)` with at most one hypothesis in
-  each term of the proof and size `‖g(x)‖₁` (`SoS.MIS.derives_oddPart`); so substituting `g` for
+* on the box (`SoS.boxSystem`), `g(x) ≥ 0`, in degree `deg g(x)`, with at most one hypothesis in
+  each term of the proof, and size `‖g(x)‖₁` (`SoS.MIS.derives_oddPart`); so substituting `g` for
   both
   functions maps the box of two functions to proofs from the box of `f`
   (`SoS.MIS.derives_aeval_oddPart`).
@@ -72,7 +72,7 @@ private theorem sum_C_chi_mul_X_not (S : Finset ι) :
   refine sum_congr rfl fun x _ ↦ ?_
   simp only [Function.Involutive.coe_toPerm, Bool.not_not, chi_not, C_mul, mul_assoc]
 
-/-- **The Fourier coefficients of the odd part**: `ĝ(∅) = 1/2`, `ĝ(S) = f̂(S)` for `|S|` odd and
+/-- **The Fourier coefficients of the odd part**: `ĝ(∅) = 1/2`, `ĝ(S) = f̂(S)` for `|S|` odd, and
 `ĝ(S) = 0` for `|S|` even and nonempty. -/
 theorem aeval_oddPart_coeff (S : Finset ι) :
     aeval oddPart (coeff S) = if S = ∅ then C (1 / 2) else if Even S.card then 0 else coeff S := by

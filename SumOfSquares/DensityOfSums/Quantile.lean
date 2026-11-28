@@ -77,7 +77,7 @@ theorem quantile_le_iff {u : ℝ} (hu : u ∈ Ioo 0 1) {x : ℝ} :
 end Quantile
 
 /-- The quantile function is measurable. -/
-theorem measurable_quantile (ρ : Measure ℝ) [IsProbabilityMeasure ρ] :
+theorem measurable_quantile (ρ : Measure ℝ) :
     Measurable (quantile ρ) := by
   refine measurable_of_Iic fun x ↦ ?_
   have : quantile ρ ⁻¹' Iic x = (Ioo 0 1 ∩ Iic (cdf ρ x)) ∪ ({_u | 0 ≤ x} ∩ (Ioo 0 1)ᶜ) := by
@@ -136,7 +136,7 @@ theorem mul_sub_le_quantile_sub {ρ : Measure ℝ} [IsProbabilityMeasure ρ] {κ
     have hI := (cdf ρ).measure_Ioc x (quantile ρ v)
     rw [measure_cdf] at hI
     have h := Measure.le_iff'.1 hρ (Ioc x (quantile ρ v))
-    rw [Measure.smul_apply, smul_eq_mul, hI, Real.volume_Ioc, ← ENNReal.ofReal_mul hκ.le,
+    rw [smul_apply, smul_eq_mul, hI, Real.volume_Ioc, ← ENNReal.ofReal_mul hκ.le,
       ENNReal.ofReal_le_ofReal_iff (by linarith)] at h
     have := mul_le_mul_of_nonneg_left
       (show v - u ≤ cdf ρ (quantile ρ v) - cdf ρ x by linarith) hκ.le

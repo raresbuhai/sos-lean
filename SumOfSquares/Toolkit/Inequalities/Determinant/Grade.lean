@@ -5,7 +5,7 @@ public import SumOfSquares.Toolkit.Inequalities.Determinant.Norm
 /-!
 # The product of two blades with common vectors
 
-Let `U` (`r` vectors), `P` (`p` vectors) and `Q` (`q` vectors) be families in `R^κ`, and let
+Let `U` (`r` vectors), `P` (`p` vectors), and `Q` (`q` vectors) be families in `R^κ`, and let
 `α = U ∧ P`, `β = U ∧ Q` be the blades of `U` followed by `P`, and of `U` followed by `Q`.
 
 * `SoS.Clifford.mul_blade_append_eq_zero`: the Clifford product `α β` has no component of grade

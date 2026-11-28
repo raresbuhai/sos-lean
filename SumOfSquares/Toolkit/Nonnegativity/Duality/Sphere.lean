@@ -21,7 +21,8 @@ Let `f` be a form of degree `2t` in `v = (vᵢ)_{i ∈ ι}`, `ι` nonempty.
   then `g ≥ 0` from `‖v‖² = 1`, in degree `2t` and size `(t + 1) ∑_m |g_m| (n + 1)^{t - deg m/2}`
   (`SoS.sphereNorm`): pad `g` to the form `G = ∑_m g_m v^m ‖v‖^{2t - deg m}`
   (`SoS.Duality.homogenize`), apply the form case to `G`, and `g - G` is a multiple of
-  `‖v‖² - 1`.
+  `‖v‖² - 1` (`SoS.Duality.derives_sphere_of_homogenize`, also used for Reznick's theorem on the
+  sphere).
 
 **Proof.** In the coefficient space of the forms of degree `2t`, apply conic duality with a
 margin (`SoS.Duality.exists_posSemidef_of_forall_nonneg`) to the products `q_a q_c` of a
@@ -156,6 +157,19 @@ theorem sphereNorm_le (t : ℕ) (g : MvPolynomial ι ℝ) :
     (pow_le_pow_right₀ (le_add_of_nonneg_left (Nat.cast_nonneg _)) (Nat.sub_le _ _))
     (abs_nonneg _)
 
+theorem sphereNorm_nonneg (t : ℕ) (g : MvPolynomial ι ℝ) : 0 ≤ sphereNorm t g :=
+  Finset.sum_nonneg fun _ _ ↦ by positivity
+
+/-- On polynomials of degree at most `2t`, `sphereNorm (r + t) g = (n + 1)^r sphereNorm t g`. -/
+theorem sphereNorm_add_eq_pow_mul {t : ℕ} (r : ℕ) {g : MvPolynomial ι ℝ}
+    (hg : g.totalDegree ≤ 2 * t) :
+    sphereNorm (r + t) g = ((Fintype.card ι : ℝ) + 1) ^ r * sphereNorm t g := by
+  rw [sphereNorm, sphereNorm, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun m hm ↦ ?_
+  have hm' : m.degree ≤ 2 * t := (le_totalDegree hm).trans hg
+  rw [show r + t - m.degree / 2 = r + (t - m.degree / 2) by omega, pow_add]
+  ring
+
 /-! ### Padding even polynomials to forms -/
 
 /-- For even `|m|`, padding `v^m` gives `v^m ‖v‖^{2(t - |m|/2)}`. -/
@@ -227,28 +241,51 @@ private theorem derivesEq_sub_homogenize {t : ℕ} {g : MvPolynomial ι ℝ}
   exact DerivesEq.sum _ fun m hm ↦ derivesEq_monomial_sub_liftMonomial (heven m hm) _
 
 /-- The padding of `g` is a form of degree `2t`. -/
-private theorem isHomogeneous_homogenize {t : ℕ} {g : MvPolynomial ι ℝ}
-    (hg : g.totalDegree ≤ 2 * t) (heven : ∀ m ∈ g.support, Even m.degree) :
-    (Duality.homogenize t g).IsHomogeneous (2 * t) := by
+theorem Duality.isHomogeneous_homogenize {t : ℕ} {g : MvPolynomial ι ℝ}
+    (hg : g.totalDegree ≤ 2 * t) : (Duality.homogenize t g).IsHomogeneous (2 * t) := by
   rw [Duality.homogenize_eq_sum]
   refine IsHomogeneous.sum _ _ _ fun m hm ↦ IsHomogeneous.C_mul ?_ _
   have hm2 : m.degree ≤ 2 * t := (le_totalDegree hm).trans hg
-  rw [liftMonomial_of_even (heven m hm)]
-  have := (isHomogeneous_monomial (d := m) (1 : ℝ) rfl).mul
-    (isHomogeneous_sum_X_sq.pow (t - m.degree / 2))
-  obtain ⟨k, hk⟩ := heven m hm
-  rwa [show m.degree + 2 * (t - m.degree / 2) = 2 * t by omega] at this
+  unfold Duality.liftMonomial
+  split_ifs with h
+  · have := (isHomogeneous_monomial (d := m) (1 : ℝ) rfl).mul
+      (isHomogeneous_sum_X_sq.pow (t - m.degree / 2))
+    rwa [show m.degree + 2 * (t - m.degree / 2) = 2 * t by omega] at this
+  · exact isHomogeneous_zero _ _ _
 
 /-- The padding of `g` has `‖G‖₁ ≤ sphereNorm t g`. -/
-private theorem coeffNorm1_homogenize_le {t : ℕ} {g : MvPolynomial ι ℝ}
-    (heven : ∀ m ∈ g.support, Even m.degree) :
+theorem Duality.coeffNorm1_homogenize_le {t : ℕ} {g : MvPolynomial ι ℝ} :
     coeffNorm1 (Duality.homogenize t g) ≤ sphereNorm t g := by
   rw [Duality.homogenize_eq_sum, sphereNorm]
-  refine (coeffNorm1_sum_le _ _).trans (Finset.sum_le_sum fun m hm ↦ ?_)
-  rw [coeffNorm1_C_mul, liftMonomial_of_even (heven m hm), coeffNorm1_monomial_mul]
-  refine mul_le_mul_of_nonneg_left
-    ((coeffNorm1_pow_le_of_le coeffNorm1_sum_X_sq.le _).trans ?_) (abs_nonneg _)
-  exact pow_le_pow_left₀ (Nat.cast_nonneg _) (by linarith) _
+  refine (coeffNorm1_sum_le _ _).trans (Finset.sum_le_sum fun m _ ↦ ?_)
+  rw [coeffNorm1_C_mul]
+  unfold Duality.liftMonomial
+  split_ifs with h
+  · rw [coeffNorm1_monomial_mul]
+    refine mul_le_mul_of_nonneg_left
+      ((coeffNorm1_pow_le_of_le coeffNorm1_sum_X_sq.le _).trans ?_) (abs_nonneg _)
+    exact pow_le_pow_left₀ (Nat.cast_nonneg _) (by linarith) _
+  · simp only [coeffNorm1_zero, mul_zero]
+    positivity
+
+/-- On the unit sphere, the padding of `g` takes the values of `g`. -/
+theorem Duality.eval_homogenize {t : ℕ} {g : MvPolynomial ι ℝ}
+    (heven : ∀ m ∈ g.support, Even m.degree) {u : ι → ℝ} (hu : ∑ i, u i ^ 2 = 1) :
+    eval u (Duality.homogenize t g) = eval u g := by
+  have h := (derivesEq_sub_homogenize (t := t) heven).eval_eq_zero (y := u) fun h hh ↦ by
+    rw [Set.mem_singleton_iff.1 hh]
+    simp [hu]
+  rw [map_sub, sub_eq_zero] at h
+  exact h.symm
+
+/-- If the padding of `g` to a form of degree `2t` is `≥ 0` from no hypotheses, in degree `2t`
+and size `Z`, then `g ≥ 0` from `‖v‖² = 1`, in degree `2t` and size `Z + t · sphereNorm t g`. -/
+theorem Duality.derives_sphere_of_homogenize {t : ℕ} {g : MvPolynomial ι ℝ}
+    (heven : ∀ m ∈ g.support, Even m.degree) {Z : ℝ}
+    (h : Derives (∅ : System ι) (2 * t) 0 Z (Duality.homogenize t g)) :
+    Derives (sphereSystem ι) (2 * t) 0 (Z + t * sphereNorm t g) g :=
+  ((h.of_subset System.empty_subset).add (derivesEq_sub_homogenize heven).derives).congr
+    (add_sub_cancel _ _)
 
 namespace Derives
 
@@ -278,15 +315,14 @@ theorem of_forall_nonneg_pseudoExpectation_sphere_of_even [Nonempty ι] {t : ℕ
     (h : ∀ E : PseudoExpectation ι (2 * t), E.Satisfies (sphereSystem ι) → 0 ≤ E g) :
     Derives (sphereSystem ι) (2 * t) 0 ((t + 1) * sphereNorm t g) g := by
   have hI := derivesEq_sub_homogenize (t := t) heven
-  have hG := of_forall_nonneg_pseudoExpectation_sphere (isHomogeneous_homogenize hg heven)
-    fun E hE ↦ by
+  have hG := of_forall_nonneg_pseudoExpectation_sphere
+    (Duality.isHomogeneous_homogenize hg) fun E hE ↦ by
       have h0 := hI.apply_eq_zero hE le_rfl
       rw [map_sub, sub_eq_zero] at h0
       rw [← h0]
       exact h E hE
-  refine (((hG.of_subset System.empty_subset).add hI.derives).congr
-    (add_sub_cancel _ _)).mono_size ?_
-  linarith [coeffNorm1_homogenize_le (t := t) heven]
+  refine (Duality.derives_sphere_of_homogenize heven hG).mono_size ?_
+  linarith [Duality.coeffNorm1_homogenize_le (t := t) (g := g)]
 
 end Derives
 

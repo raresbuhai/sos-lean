@@ -7,13 +7,13 @@ public import SumOfSquares.Toolkit.Product.Globalness
 # Global hypercontractivity
 
 For a finite probability space `(Ω, μ)` (`SoS.FinProb`), coordinates `ι`, `n = |ι|`, the truth
-table `f(w) = X w` of a function on `Ω^ι`, `Q = ‖f‖₂²` and `R_{S,z} = ‖f_{S→z}‖₂²`:
+table `f(w) = X w` of a function on `Ω^ι`, `Q = ‖f‖₂²`, and `R_{S,z} = ‖f_{S→z}‖₂²`:
 
 * **Global hypercontractivity** (`SoS.Derives.global_hypercontractive`): for `q = 2s`, `s ≥ 2`,
-  `r ≥ 0`, `ω > 0` and `ρ ≥ 0` with `(q - 1) (1 + ω)^{q-2} ρ² + (2r)^{q-2} (1 + 1/ω)^q ρ^q ≤ 1`,
+  `r ≥ 0`, `ω > 0`, and `ρ ≥ 0` with `(q - 1) (1 + ω)^{q-2} ρ² + (2r)^{q-2} (1 + 1/ω)^q ρ^q ≤ 1`,
   the globalness hypotheses `{R_{S,z} ≤ r^{2|S|} Q}_{S,z}` (`SoS.FinProb.globalSystem`; the
   global functions of [KLLM21]) prove
-  `E[(T_ρ f)^q] ≤ Q^s`, in degree `q`, with at most one hypothesis in each term of the proof and
+  `E[(T_ρ f)^q] ≤ Q^s`, in degree `q`, with at most one hypothesis in each term of the proof, and
   size
   `6s (5 + (2 (1 + 1/ω) ρ (1 + r))^q)^n`.
 
@@ -29,16 +29,16 @@ table `f(w) = X w` of a function on `Ω^ι`, `Q = ‖f‖₂²` and `R_{S,z} = �
   the globalness hypotheses give the first part (`SoS.Derives.derivSq_le_normSq`), and noise
   contracts the second (`SoS.FinProb.isSumSq_derivSq_noise`).
 
-**Size.** Since `‖A_{S,z}(g)‖₁ ≤ (4 η²)^{|S|}`, `‖M_S‖₁ ≤ m^{|S|}`, `‖Q‖₁ ≤ 1` and
-`‖Q_E‖₁ ≤ 4^{|E|}`, the three parts have sizes at most `(1 + w (4 η²)^s)^n + 1`, `5^n` and
+**Size.** Since `‖A_{S,z}(g)‖₁ ≤ (4 η²)^{|S|}`, `‖M_S‖₁ ≤ m^{|S|}`, `‖Q‖₁ ≤ 1`, and
+`‖Q_E‖₁ ≤ 4^{|E|}`, the three parts have sizes at most `(1 + w (4 η²)^s)^n + 1`, `5^n`, and
 `6 (s - 1) (1 + w (4 η² (1 + r²))^s)^n`, in total at most `6s (5 + w (4 η²)^s (1 + r²)^s)^n`.
 At `aθη = ρ`, `w (4 η²)^s = (2 (1 + 1/ω) ρ)^q`, and `(1 + r²)^s ≤ (1 + r)^q`.
 
 ## References
 
-* [P. Keevash, N. Lifshitz, E. Long and D. Minzer, *Global hypercontractivity and its
+* [P. Keevash, N. Lifshitz, E. Long, and D. Minzer, *Global hypercontractivity and its
   applications*][KLLM21]
-* [N. Keller, N. Lifshitz and O. Marcus, *Sharp hypercontractivity for global functions*][KLM26]
+* [N. Keller, N. Lifshitz, and O. Marcus, *Sharp hypercontractivity for global functions*][KLM26]
 * [M. Bafna and D. Minzer, *Solving unique games over globally hypercontractive graphs*][BM24]
 -/
 
@@ -170,8 +170,8 @@ private theorem derives_spectral (A : System (ι → Ω)) {s : ℕ} (hs : 1 ≤ 
       (coeffNorm1_nonneg _) zero_le_one).trans_eq (one_mul _)
 
 /-- The globalness terms `∑_S w^{|S|} E_z [W_{S,z} (M_S - A_{S,z}(T_η f))]`, `m = 4 η² r²`, from
-the globalness hypotheses, in degree `2s`, with at most one hypothesis in each term of the proof and
-size
+the globalness hypotheses, in degree `2s`, with at most one hypothesis in each term of the proof,
+and size
 `6 (s - 1) (1 + w (4 η² (1 + r²))^s)^n`. -/
 private theorem derives_globalness_terms {s : ℕ} (hs : 2 ≤ s) {r η w : ℝ} (hr : 0 ≤ r)
     (hη0 : 0 ≤ η) (hη1 : η ≤ 1) (hw0 : 0 ≤ w) :
@@ -222,10 +222,10 @@ private theorem derives_globalness_terms {s : ℕ} (hs : 2 ≤ s) {r η w : ℝ}
   ring
 
 /-- **Global hypercontractivity, with the parameters of the proof**: for `q = 2s`, `s ≥ 2`,
-`r ≥ 0`, `a, ω > 0` with `a² (1 + ω)^{q-2} ≤ 1`, `θ ≥ 0` with `(q - 1) θ² ≤ 1` and
+`r ≥ 0`, `a, ω > 0` with `a² (1 + ω)^{q-2} ≤ 1`, `θ ≥ 0` with `(q - 1) θ² ≤ 1`, and
 `0 ≤ η ≤ 1` with `η² (1 + (βθ)^q (4 η² r²)^{s-1}) ≤ 1`, `β = a (1 + 1/ω)`, the globalness
 hypotheses prove `E[(T_{aθη} f)^q] ≤ Q^s`, in degree `q`, with at most one hypothesis in each
-term of the proof and size `6s (5 + (βθ)^q (4 η²)^s (1 + r²)^s)^n`, `n = |ι|`. -/
+term of the proof, and size `6s (5 + (βθ)^q (4 η²)^s (1 + r²)^s)^n`, `n = |ι|`. -/
 private theorem global_hypercontractive_aux {s : ℕ} (hs : 2 ≤ s) {r a ω θ η : ℝ} (hr : 0 ≤ r)
     (ha : 0 < a) (hω : 0 < ω) (h : a ^ 2 * (1 + ω) ^ (2 * s - 2) ≤ 1) (hθ0 : 0 ≤ θ)
     (hθ : (2 * s - 1 : ℝ) * θ ^ 2 ≤ 1) (hη0 : 0 ≤ η) (hη1 : η ≤ 1)
@@ -329,9 +329,9 @@ namespace Derives
 variable {Ω ι : Type*} [Fintype Ω] [DecidableEq Ω] [Fintype ι] [DecidableEq ι]
 
 /-- **Global hypercontractivity**: for a finite probability space, `q = 2s`, `s ≥ 2`, `r ≥ 0`,
-`ω > 0` and `ρ ≥ 0` with `(q - 1) (1 + ω)^{q-2} ρ² + (2r)^{q-2} (1 + 1/ω)^q ρ^q ≤ 1`, the
+`ω > 0`, and `ρ ≥ 0` with `(q - 1) (1 + ω)^{q-2} ρ² + (2r)^{q-2} (1 + 1/ω)^q ρ^q ≤ 1`, the
 globalness hypotheses `{R_{S,z} ≤ r^{2|S|} Q}_{S,z}` prove `E[(T_ρ f)^q] ≤ Q^s`, in degree `q`,
-with at most one hypothesis in each term of the proof and size
+with at most one hypothesis in each term of the proof, and size
 `6s (5 + (2 (1 + 1/ω) ρ (1 + r))^q)^n`,
 `n = |ι|`.
 

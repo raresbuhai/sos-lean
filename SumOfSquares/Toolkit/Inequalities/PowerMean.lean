@@ -148,7 +148,7 @@ private theorem isSumSq_pow_mean_sq_of {V : MvPolynomial σ ℝ} {P : ℕ → Mv
     exact ((hVm m).mul (hC (m + 1))).add (hP.mul ih)
 
 /-- **The weighted power mean of squares** `(∑ᵢ wᵢ fᵢ²)^p ≤ W^{p-1} ∑ᵢ wᵢ fᵢ^{2p}` is a sum of
-squares, for weights `wᵢ ≥ 0`, `W = ∑ᵢ wᵢ` and every `p ≥ 1`. -/
+squares, for weights `wᵢ ≥ 0`, `W = ∑ᵢ wᵢ`, and every `p ≥ 1`. -/
 theorem isSumSq_pow_mean_sq {ι : Type*} (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i)
     (f : ι → MvPolynomial σ ℝ) {p : ℕ} (hp : 1 ≤ p) :
     IsSumSq (C ((∑ i ∈ s, w i) ^ (p - 1)) * ∑ i ∈ s, C (w i) * f i ^ (2 * p) -
@@ -243,8 +243,8 @@ weights `wᵢ ≥ 0`, `W = ∑ᵢ wᵢ`, `t ≥ 1` (Jensen's inequality for `y �
 
 Extends [KS17a, Lemma A.2] (an SoS proof for `wᵢ = 1` and two terms), [HL18, Fact A.6] at `wᵢ = 1`
 (an SoS proof for `n` terms and exponents a power of `2`, in a degree linear in the exponent with an
-unspecified constant) and [BK20, Fact 3.18] (`wᵢ = 1` and `n` terms, stated without proof): an SoS
-proof for `n` terms and every even exponent `2t`, in degree `2t`, and weights `wᵢ ≥ 0`. -/
+unspecified constant), and [BK20, Fact 3.18] (`wᵢ = 1` and `n` terms, stated without proof): an
+SoS proof for `n` terms and every even exponent `2t`, in degree `2t`, and weights `wᵢ ≥ 0`. -/
 theorem pow_mean (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i) {t : ℕ} (ht : 1 ≤ t) :
     Derives (∅ : System ι) (2 * t) 0 (2 * (∑ i ∈ s, w i) ^ (2 * t))
       (C ((∑ i ∈ s, w i) ^ (2 * t - 1)) * ∑ i ∈ s, C (w i) * X i ^ (2 * t) -
@@ -256,7 +256,7 @@ theorem pow_mean (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i) 
       (by rw [mul_one])
 
 /-- **The weighted power mean inequality for squares** `(∑ᵢ wᵢ Xᵢ²)^p ≤ W^{p-1} ∑ᵢ wᵢ Xᵢ^{2p}`,
-for weights `wᵢ ≥ 0`, `W = ∑ᵢ wᵢ` and every `p ≥ 1`, odd `p` included: from no hypotheses, in
+for weights `wᵢ ≥ 0`, `W = ∑ᵢ wᵢ`, and every `p ≥ 1`, odd `p` included: from no hypotheses, in
 degree `2p` and size `2 W^p`.
 
 Extends, for squares, the power mean inequality of [FH14, Theorem 4] at `xᵢ²`, a sum of squares by
@@ -293,8 +293,8 @@ and `t ≥ 1`: from no hypotheses, in degree `2t` and size `2 r^{2t}`. The case 
 
 Extends [KS17a, Lemma A.2] (an SoS proof for `wᵢ = 1` and two terms), [HL18, Fact A.6] at `wᵢ = 1`
 (an SoS proof for `n` terms and exponents a power of `2`, in a degree linear in the exponent with an
-unspecified constant) and [BK20, Fact 3.18] (`wᵢ = 1` and `n` terms, stated without proof): an SoS
-proof for `n` terms and every even exponent `2t`, in degree `2t`. -/
+unspecified constant), and [BK20, Fact 3.18] (`wᵢ = 1` and `n` terms, stated without proof): an
+SoS proof for `n` terms and every even exponent `2t`, in degree `2t`. -/
 theorem almost_triangle (s : Finset ι) {t : ℕ} (ht : 1 ≤ t) :
     Derives (∅ : System ι) (2 * t) 0 (2 * (s.card : ℝ) ^ (2 * t))
       (C ((s.card : ℝ) ^ (2 * t - 1)) * ∑ i ∈ s, X i ^ (2 * t) - (∑ i ∈ s, X i) ^ (2 * t)) := by
@@ -309,8 +309,8 @@ theorem almost_triangle (s : Finset ι) {t : ℕ} (ht : 1 ≤ t) :
 
 Extends [KS17a, Lemma A.2] (an SoS proof for `wᵢ = 1` and two terms), [HL18, Fact A.6] at `wᵢ = 1`
 (an SoS proof for `n` terms and exponents a power of `2`, in a degree linear in the exponent with an
-unspecified constant) and [BK20, Fact 3.18] (`wᵢ = 1` and `n` terms, stated without proof): an SoS
-proof for `n` terms and every even exponent `2t`, in degree `2t`, and weights `wᵢ ≥ 0`. -/
+unspecified constant), and [BK20, Fact 3.18] (`wᵢ = 1` and `n` terms, stated without proof): an
+SoS proof for `n` terms and every even exponent `2t`, in degree `2t`, and weights `wᵢ ≥ 0`. -/
 theorem almost_triangle_weighted (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 < w i)
     (hw1 : ∑ i ∈ s, w i = 1) {t : ℕ} (ht : 1 ≤ t) :
     Derives (∅ : System ι) (2 * t) 0 (2 * ∑ i ∈ s, (w i)⁻¹ ^ (2 * t - 1))

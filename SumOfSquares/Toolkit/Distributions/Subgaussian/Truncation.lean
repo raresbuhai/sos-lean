@@ -25,7 +25,7 @@ directional moments up to order `2k`: `∫ ⟨v, x⟩^{2j} dμ ≤ (2j ‖v‖²
   `∫ e^{⟨h, x⟩} dν ≤ e^{32 ‖h‖²}` (`SoS.Subgaussian.integral_exp_trunc_le`): by symmetry this is
   `∑_j ∫ ⟨h, x⟩^{2j} dν / (2j)!`, and `∫ ⟨h, x⟩^{2j} dν ≤ (32 j ‖h‖²)^j` for every `j`, from the
   hypothesis for `j ≤ k` and from `⟨h, x⟩² ≤ 32k ‖h‖²` on the ball for `j > k`.
-* `SoS.Subgaussian.isSumSq_tail`: for `4t ≤ k`, `n ≤ 2k` and `t ≥ 1`,
+* `SoS.Subgaussian.isSumSq_tail`: for `4t ≤ k`, `n ≤ 2k`, and `t ≥ 1`,
   `(2t)^t ‖v‖^{2t} + E_ν ⟨v, x⟩^{2t} - E_μ ⟨v, x⟩^{2t}` is a sum of squares in the indeterminates
   `v`: it is the form of the kernel `(2t)^t δ_{l l'} - ∫_{‖x‖ > R} x^{⊗t}_l x^{⊗t}_{l'} dμ`, whose
   quadratic form is nonnegative by the tail estimate.
@@ -155,7 +155,7 @@ private theorem integral_trunc (R : ℝ) {f : (ι → ℝ) → ℝ} (hf : Contin
 /-- The truncation is a probability measure. -/
 theorem isProbabilityMeasure_trunc (R : ℝ) : IsProbabilityMeasure (trunc μ R) := by
   constructor
-  rw [trunc, Measure.smul_apply, Measure.add_apply, measure_univ, measure_univ, smul_eq_mul,
+  rw [trunc, smul_apply, add_apply, measure_univ, measure_univ, smul_eq_mul,
     one_add_one_eq_two, ENNReal.inv_mul_cancel (by norm_num) (by norm_num)]
 
 /-! ### Gaussian averages -/
@@ -513,7 +513,7 @@ private theorem tailKernel_symm [DecidableEq ι] (t : ℕ) (R : ℝ) (l l' : Fin
 
 open MvPolynomial in
 /-- **The comparison with the truncation**: for `ν` the truncation at `R² = 32k`, with `4t ≤ k`,
-`n ≤ 2k` and `t ≥ 1`, `(2t)^t ‖v‖^{2t} + E_ν ⟨v, x⟩^{2t} - E_μ ⟨v, x⟩^{2t}` is a sum of squares in
+`n ≤ 2k`, and `t ≥ 1`, `(2t)^t ‖v‖^{2t} + E_ν ⟨v, x⟩^{2t} - E_μ ⟨v, x⟩^{2t}` is a sum of squares in
 the indeterminates `v`. -/
 theorem isSumSq_tail {t k : ℕ} (ht : 1 ≤ t) (hk : 4 * t ≤ k) (hn : Fintype.card ι ≤ 2 * k)
     (hint : Integrable (fun x ↦ (∑ i, x i ^ 2) ^ k) μ)

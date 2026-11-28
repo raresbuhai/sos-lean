@@ -1,11 +1,11 @@
 module
 
 public import SumOfSquaresSolver.PDTest
-public import Complexity.Computability.Circuit.Rational.Runtime.Determinant
-public import Complexity.Computability.PolyTime.Int.Table
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Option
-public import Complexity.Tactic.PolyTime
+public import CslibFrontier.Computability.Circuit.Rational.Runtime.Determinant
+public import CslibFrontier.Computability.PolyTime.Int.Table
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Option
+public import CslibFrontier.Tactic.PolyTime
 
 /-!
 # The positive definiteness test on lists of integers
@@ -18,7 +18,7 @@ By `SoS.Solver.PDTest.test_eq_find`, the test stops at the first leading block w
 `s = c det B - bᵀ adj(B) b` (`det B` times its Schur complement) is not positive, and returns
 that block's witness `(-adj(B) b, det B)` padded with zeros. Every quantity is a determinant of a
 submatrix: `det B`, and by Cramer's rule the entries of `adj(B) b`. They are computed with
-complexitylib's polynomial-time integer determinant `Cslib.Circuits.Rational.detRows`.
+cslib-frontier's polynomial-time integer determinant `Cslib.Circuits.Rational.detRows`.
 -/
 
 @[expose] public section
@@ -227,8 +227,7 @@ theorem test_polytime : ComputableInPolyTime test encRows (encOption (encList en
       (List.range rows.length).find? fun k => decide (schur rows k ≤ 0))
       encRows (encOption encUnary) :=
     ComputableInPolyTime.findWithInput (by fun_prop)
-      (.of_tidy (ComputableTidilyInPolyTime.intBin_le' schur_polytime.tidy
-        (ComputableTidilyInPolyTime.const 0)))
+      (ComputableInPolyTime.intBin_le' schur_polytime (ComputableInPolyTime.const 0))
   exact ComputableInPolyTime.of_tidy (ComputableTidilyInPolyTime.optionElimWithInput hfind.tidy
     (ComputableTidilyInPolyTime.const none)
     (ComputableTidilyInPolyTime.optionSome _ |>.comp witness_polytime.tidy))

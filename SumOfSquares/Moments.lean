@@ -14,16 +14,21 @@ public import Mathlib.RingTheory.MvPolynomial.Basic
 * **Positive semidefinite functionals.** `SoS.IsPosSemidef Λ D`: `Λ (g * g) ≥ 0` for every `g` of
   degree at most `D / 2`. Equivalently, the bilinear form `(f, g) ↦ Λ (f g)` on the polynomials of
   degree at most `D / 2` (`SoS.momentForm`) is positive semidefinite
-  (`SoS.isPosSemidef_iff_momentForm`), that is, the moment matrix `(y (α + β))_{α, β}` of
-  `Λ = riesz y` is. Such a functional is nonnegative on sums of squares of degree at most `D`, and
-  satisfies the Cauchy–Schwarz inequality `Λ (f g)² ≤ Λ (f f) Λ (g g)`
+  (`SoS.isPosSemidef_iff_momentForm`); for `Λ = riesz y`, its matrix in the basis of monomials
+  is the moment matrix `(y (α + β))_{α, β}`. Such a functional is nonnegative on sums of squares
+  of degree at most `D`, and satisfies the Cauchy–Schwarz inequality `Λ (f g)² ≤ Λ (f f) Λ (g g)`
   (`SoS.IsPosSemidef.sq_apply_mul_le`). A degree-`ℓ` pseudo-expectation is a positive
   semidefinite functional of degree `ℓ` with `Ẽ 1 = 1`.
 * `SoS.monomialsLE σ D`: the monomials of degree at most `D`, in finitely many variables.
 * **Expectations from moments.** `SoS.momentExpect M F` replaces each monomial `x^β` of `F` by
   `M β`, for polynomials `F` with coefficients in any `ℝ`-algebra; it is additive, linear over the
-  coefficients (`SoS.momentExpect_C_mul`) and commutes with `ℝ`-algebra maps of the coefficients
+  coefficients (`SoS.momentExpect_C_mul`), and commutes with `ℝ`-algebra maps of the coefficients
   (`SoS.momentExpect_map_algHom`).
+
+## References
+
+* [B. Barak, F. G. S. L. Brandão, A. W. Harrow, J. A. Kelner, D. Steurer, and Y. Zhou,
+  *Hypercontractivity, sum-of-squares proofs, and their applications*][BBHKSZ12]
 -/
 
 @[expose] public section
@@ -119,9 +124,9 @@ theorem abs_riesz_le {y : (σ →₀ ℕ) → ℝ} {h : MvPolynomial σ ℝ} {B 
 /-! ### Positive semidefinite functionals -/
 
 /-- `Λ` is positive semidefinite in degree `D`: `Λ (g * g) ≥ 0` for every polynomial `g` of degree
-at most `D / 2`. For `Λ = riesz y`, this says that the moment matrix `(y (α + β))_{α, β}`, indexed
-by the monomials of degree at most `D / 2`, is positive semidefinite
-(`SoS.isPosSemidef_iff_momentForm`). -/
+at most `D / 2`: the bilinear form `(f, g) ↦ Λ (f g)` on the polynomials of degree at most `D / 2`
+is positive semidefinite (`SoS.isPosSemidef_iff_momentForm`). For `Λ = riesz y`, its matrix in the
+basis of monomials is the moment matrix `(y (α + β))_{α, β}`. -/
 def IsPosSemidef (Λ : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) (D : ℕ) : Prop :=
   ∀ g : MvPolynomial σ ℝ, 2 * g.totalDegree ≤ D → 0 ≤ Λ (g * g)
 
@@ -166,7 +171,9 @@ theorem nonneg_of_isSumSq (hΛ : IsPosSemidef Λ D) {h : MvPolynomial σ ℝ} (h
   exact hΛ q (hL q hq)
 
 /-- **The Cauchy–Schwarz inequality** `Λ (f g)² ≤ Λ (f f) Λ (g g)` for `f`, `g` of degree at most
-`D / 2`. -/
+`D / 2`.
+
+Known; for pseudo-expectations in [BBHKSZ12, Lemma 3.5]. -/
 theorem sq_apply_mul_le (hΛ : IsPosSemidef Λ D) {f g : MvPolynomial σ ℝ}
     (hf : 2 * f.totalDegree ≤ D) (hg : 2 * g.totalDegree ≤ D) :
     Λ (f * g) ^ 2 ≤ Λ (f * f) * Λ (g * g) := by
@@ -183,15 +190,18 @@ theorem add (hΛ : IsPosSemidef Λ D) (hΛ' : IsPosSemidef Λ' D) : IsPosSemidef
 theorem smul (hΛ : IsPosSemidef Λ D) {c : ℝ} (hc : 0 ≤ c) : IsPosSemidef (c • Λ) D :=
   fun g hg ↦ mul_nonneg hc (hΛ g hg)
 
-/-- Localizing at a sum of squares `X` of degree at most `e`: `h ↦ Λ (X h)` is positive
-semidefinite in every degree `D'` with `e + D' ≤ D`. -/
-theorem comp_mulLeft (hΛ : IsPosSemidef Λ D) {X : MvPolynomial σ ℝ} (hX : IsSumSq X) {e D' : ℕ}
-    (hXe : X.totalDegree ≤ e) (hD : e + D' ≤ D) :
-    IsPosSemidef (Λ ∘ₗ LinearMap.mulLeft ℝ X) D' := by
+/-- Localizing at a sum of squares `p` of degree at most `e`: `h ↦ Λ (p h)` is positive
+semidefinite in every degree `D'` with `e + D' ≤ D`.
+
+No SoS source found; for positive semidefinite functionals, `Λ (p g²) ≥ 0` as `p g²` is a sum of
+squares of degree at most `D`. -/
+theorem comp_mulLeft (hΛ : IsPosSemidef Λ D) {p : MvPolynomial σ ℝ} (hp : IsSumSq p) {e D' : ℕ}
+    (hpe : p.totalDegree ≤ e) (hD : e + D' ≤ D) :
+    IsPosSemidef (Λ ∘ₗ LinearMap.mulLeft ℝ p) D' := by
   intro g hg
   simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply]
-  refine hΛ.nonneg_of_isSumSq (hX.mul (IsSumSq.mul_self g)) ?_
-  have := totalDegree_mul X (g * g)
+  refine hΛ.nonneg_of_isSumSq (hp.mul (IsSumSq.mul_self g)) ?_
+  have := totalDegree_mul p (g * g)
   have := totalDegree_mul g g
   omega
 
@@ -282,6 +292,12 @@ theorem momentExpect_map_algHom {R' : Type*} [CommRing R'] [Algebra ℝ R'] (f :
     rw [map_monomial, momentExpect_monomial, momentExpect_monomial, map_smul]
     rfl
   | add F G hF hG => rw [map_add, momentExpect_add, momentExpect_add, hF, hG, map_add]
+
+/-- On real polynomials, the expectation from moments `M` is the Riesz functional of `M`. -/
+theorem momentExpect_eq_riesz (M : (ι →₀ ℕ) → ℝ) (f : MvPolynomial ι ℝ) :
+    momentExpect M f = riesz M f := by
+  rw [momentExpect, riesz_apply]
+  exact Finset.sum_congr rfl fun m _ ↦ by rw [smul_eq_mul, mul_comm]
 
 end MomentExpect
 

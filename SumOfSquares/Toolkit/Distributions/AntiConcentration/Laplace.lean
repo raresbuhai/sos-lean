@@ -11,7 +11,7 @@ public import Mathlib.Algebra.MvPolynomial.PDeriv
 For `a, δ > 0` let `λ = a/64`, `M = ⌊1/(aδ)⌋`, `n = 2^M`
 (`SoS.AntiConcentration.laplaceIndex`), `n ≤ 2^{1/(aδ)}`
 (`SoS.AntiConcentration.laplaceIndex_le`). With the sech-orthonormal polynomials `L_k`,
-`a_j = 4^{-j} C(2j, j)`, `K = ∑_{j ≤ n} a_j²` and `P = K⁻¹ ∑_{j ≤ n} (-1)^j a_j L_{2j}`
+`a_j = 4^{-j} C(2j, j)`, `K = ∑_{j ≤ n} a_j²`, and `P = K⁻¹ ∑_{j ≤ n} (-1)^j a_j L_{2j}`
 (`SoS.AntiConcentration.sechKernelPoly`, see `…AntiConcentration.Laplace.Basic`), the **Laplace
 box majorant** is `q(t) = ((3/2) P(λt))²` (`SoS.AntiConcentration.laplaceMajorant`). It is an even
 square of degree at most `4n` (`SoS.AntiConcentration.isSumSq_laplaceMajorant`,
@@ -19,8 +19,8 @@ square of degree at most `4n` (`SoS.AntiConcentration.isSumSq_laplaceMajorant`,
 `SoS.AntiConcentration.totalDegree_laplaceMajorant_le`), and:
 
 * **The interval bound** (`SoS.Derives.one_le_laplaceMajorant`): `{δ² - x² ≥ 0} ⊢ q ≥ 1`, in
-  degree `4n` with at most one hypothesis in each term of the proof and size `16 n e^{1/(2δ)}`, for
-  `δ ≤ 1` and `aδ ≤ 1`;
+  degree `4n`, with at most one hypothesis in each term of the proof, and size `16 n e^{1/(2δ)}`,
+  for `δ ≤ 1` and `aδ ≤ 1`;
 * **the weighted integral** (`SoS.AntiConcentration.integral_laplaceMajorant_mul_exp_le`):
   `∫ q(t) e^{-a|t|} dt ≤ 1152 δ`;
 * **the envelope** (`SoS.AntiConcentration.abs_eval_iterate_pderiv_laplaceMajorant_le`):
@@ -29,7 +29,7 @@ square of degree at most `4n` (`SoS.AntiConcentration.isSumSq_laplaceMajorant`,
 Derivatives are `pderiv 0` iterated, and `q(t)` is the evaluation at `fun _ ↦ t`.
 
 **Proof.** `P(x) = P⁺(-x²)` with `P⁺` of degree at most `n`, nonnegative coefficients,
-`P⁺(0) = 1` and `P⁺(μ²) ≤ e^{6μ(M + 1)}`; so `p(t) = P(λt) = ∑_k (-1)^k b_k t^{2k}` with
+`P⁺(0) = 1`, and `P⁺(μ²) ≤ e^{6μ(M + 1)}`; so `p(t) = P(λt) = ∑_k (-1)^k b_k t^{2k}` with
 `b_0 = 1`, `b_k ≥ 0`, `∑_{k ≥ 1} b_k δ^{2k} = P⁺(λ²δ²) - 1 ≤ e^{3/16} - 1 ≤ 3/13`, and the
 identity `q - 1 = ((3/2) p - 1)² + 3B + ∑_{k even} 3 b_k (δ^{2k} + t^{2k}) +
 (δ² - t²) ∑_{k odd} ∑_{ℓ < k} 3 b_k δ^{2(k-1-ℓ)} t^{2ℓ}`, `B = 1/3 - ∑_{k ≥ 1} b_k δ^{2k}`, is the
@@ -61,7 +61,7 @@ noncomputable def laplaceMajorant (a δ : ℝ) : MvPolynomial (Fin 1) ℝ :=
 theorem isSumSq_laplaceMajorant (a δ : ℝ) : IsSumSq (laplaceMajorant a δ) :=
   (isSumSq_C (by norm_num)).mul (IsSumSq.sq _)
 
-/-! ### Evaluation, derivatives and coefficients -/
+/-! ### Evaluation, derivatives, and coefficients -/
 
 private theorem eval_aeval_C_mul_X (p : Polynomial ℝ) (c : ℝ) (x : Fin 1 → ℝ) :
     eval x (Polynomial.aeval (C c * X 0 : MvPolynomial (Fin 1) ℝ) p) = p.eval (c * x 0) := by
@@ -385,7 +385,7 @@ private theorem sq_mul_bound_le {a δ : ℝ} (ha : 0 < a) (hδ : 0 < δ) (haδ :
   nlinarith
 
 /-- **The envelope of the Laplace box majorant**: `|q^{(r)}(t)| ≤ 2^{12-3r} δ^{-r} e^{a|t|}` for
-`r ≤ 2`, `a, δ > 0` and `aδ ≤ 1`. -/
+`r ≤ 2`, `a, δ > 0`, and `aδ ≤ 1`. -/
 theorem abs_eval_iterate_pderiv_laplaceMajorant_le {a δ : ℝ} (ha : 0 < a) (hδ : 0 < δ)
     (haδ : a * δ ≤ 1) {r : ℕ} (hr : r ≤ 2) (t : ℝ) :
     |eval (fun _ ↦ t) ((pderiv 0)^[r] (laplaceMajorant a δ))| ≤
@@ -471,8 +471,8 @@ namespace Derives
 open AntiConcentration
 
 /-- **The Laplace box majorant is at least `1` on `[-δ, δ]`**: `{δ² - x² ≥ 0} ⊢ q ≥ 1`, in degree
-`4n`, `n = 2^{⌊1/(aδ)⌋}`, with at most one hypothesis in each term of the proof and size
-`16 n e^{1/(2δ)}`, for `a, δ > 0`, `δ ≤ 1` and `aδ ≤ 1`. -/
+`4n`, `n = 2^{⌊1/(aδ)⌋}`, with at most one hypothesis in each term of the proof, and size
+`16 n e^{1/(2δ)}`, for `a, δ > 0`, `δ ≤ 1`, and `aδ ≤ 1`. -/
 theorem one_le_laplaceMajorant {a δ : ℝ} (ha : 0 < a) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
     (haδ : a * δ ≤ 1) :
     Derives (System.ineqs {C (δ ^ 2) - X 0 ^ 2} : System (Fin 1)) (4 * laplaceIndex a δ) 1

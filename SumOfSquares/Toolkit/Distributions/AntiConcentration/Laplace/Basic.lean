@@ -16,7 +16,7 @@ Definitions and algebra behind the Laplace box majorant
   `(k + 2) L_{k+2} = 2x L_{k+1} - (k + 1) L_k`, orthonormal for `sech(πx) dx`.
 * `SoS.AntiConcentration.sechCoef j = a_j = 4^{-j} C(2j, j)` and
   `SoS.AntiConcentration.oddCoef j = c_j = 1/((2j + 1) a_j)`, with `a_j² ≤ 1/(j + 1)`,
-  `a_j² ≥ 1/(4j)` for `j ≥ 1` and `c_j² ≤ 2/(j + 1)`.
+  `a_j² ≥ 1/(4j)` for `j ≥ 1`, and `c_j² ≤ 2/(j + 1)`.
 * `SoS.AntiConcentration.laplaceKernel n = K_n = ∑_{j ≤ n} a_j²`, with `K_{2^M} ≥ (M + 1)/8`, and
   `SoS.AntiConcentration.sechKernelPoly n = P_n = K_n⁻¹ ∑_{j ≤ n} (-1)^j a_j L_{2j}`.
 * The shears (`SoS.AntiConcentration.evenShear j = E_j`,
@@ -24,7 +24,7 @@ Definitions and algebra behind the Laplace box majorant
   `L_{2j+1} = (-1)^j c_j O_j`, `O_j = O_{j-1} + 2 a_j² x E_j`, `E_{j+1} = E_j - 2 c_j² x O_j`,
   so `P_n = K_n⁻¹ ∑_{j ≤ n} a_j² E_j`.
 * `P_n(x) = P⁺_n(-x²)` for a polynomial `P⁺_n` (`SoS.AntiConcentration.posKernel`) of degree at
-  most `n` with nonnegative coefficients, `P⁺_n(0) = 1` and `P⁺_{2^M}(μ²) ≤ e^{6μ(M + 1)}`.
+  most `n` with nonnegative coefficients, `P⁺_n(0) = 1`, and `P⁺_{2^M}(μ²) ≤ e^{6μ(M + 1)}`.
 
 **Proof.** `E_j(x) = A_j(-x²)` and `O_j(x) = x B_j(-x²)`, where `B_j = B_{j-1} + 2 a_j² A_j` and
 `A_{j+1} = A_j + 2 c_j² y B_j` have nonnegative coefficients; the relations with `L_k` follow from
@@ -41,7 +41,7 @@ open Polynomial Finset
 
 /-! ### The orthonormal polynomials -/
 
-/-- The orthonormal polynomials `L_k` of the weight `sech(πx)`: `L_0 = 1`, `L_1 = 2x` and
+/-- The orthonormal polynomials `L_k` of the weight `sech(πx)`: `L_0 = 1`, `L_1 = 2x`, and
 `(k + 2) L_{k+2} = 2x L_{k+1} - (k + 1) L_k`. -/
 noncomputable def sechPoly : ℕ → ℝ[X]
   | 0 => 1
@@ -253,7 +253,7 @@ theorem inv_laplaceKernel_lt {a δ : ℝ} (ha : 0 < a) (hδ : 0 < δ) :
 
 /-! ### Shears -/
 
-/-- The pair `(A_j, B_{j-1})`: `A_0 = 1`, `B_{-1} = 0`, `B_j = B_{j-1} + 2 a_j² A_j` and
+/-- The pair `(A_j, B_{j-1})`: `A_0 = 1`, `B_{-1} = 0`, `B_j = B_{j-1} + 2 a_j² A_j`, and
 `A_{j+1} = A_j + 2 c_j² y B_j`. -/
 noncomputable def shearPair : ℕ → ℝ[X] × ℝ[X]
   | 0 => (1, 0)

@@ -8,10 +8,10 @@ public import SumOfSquares.Toolkit.Product.Young
 # Replacing one coordinate by signs
 
 For a finite probability space `(Ω, μ)` and a function `G` of one coordinate, with `e = E G`,
-`b = G - e` and `h(ε) = ∑_v √μ(v) (-1)^{ε_v} b(v)`:
+`b = G - e`, and `h(ε) = ∑_v √μ(v) (-1)^{ε_v} b(v)`:
 
 * **Local replacement** (`SoS.FinProb.isSumSq_local`): for `q = 2s`, `s ≥ 2`, `a, ω > 0` with
-  `a² (1 + ω)^{q-2} ≤ 1` and `β = a (1 + 1/ω)`,
+  `a² (1 + ω)^{q-2} ≤ 1`, and `β = a (1 + 1/ω)`,
   `E_ε (e + h(ε))^q + β^q E b^q - E (e + a b)^q` is a sum of squares.
 
 **Proof.** Average the scalar replacement polynomial (`SoS.isSumSq_replacement`)
@@ -42,7 +42,7 @@ theorem sum_C_μ_mul_sub_mean (G : Ω → MvPolynomial σ ℝ) :
 
 /-- **Local replacement**: `E_ε (e + h(ε))^q + β^q E b^q - E (e + a b)^q` is a sum of squares, for
 `e = E G`, `b = G - e`, `h(ε) = ∑_v √μ(v) (-1)^{ε_v} b(v)`, `q = 2s`, `s ≥ 2`, `a, ω > 0` with
-`a² (1 + ω)^{q-2} ≤ 1` and `β = a (1 + 1/ω)`. -/
+`a² (1 + ω)^{q-2} ≤ 1`, and `β = a (1 + 1/ω)`. -/
 theorem isSumSq_local (G : Ω → MvPolynomial σ ℝ) {s : ℕ} (hs : 2 ≤ s) {a ω : ℝ} (ha : 0 < a)
     (hω : 0 < ω) (h : a ^ 2 * (1 + ω) ^ (2 * s - 2) ≤ 1) :
     IsSumSq (C ((2 ^ Fintype.card Ω : ℝ)⁻¹) * ∑ ε : Ω → Bool, (P.mean G +

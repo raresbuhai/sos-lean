@@ -9,8 +9,8 @@ For `n = |ι|` and indeterminates `xᵢ = X (inl i)`, `yᵢ = X (inr i)`:
 
 * **Minkowski's inequality for the geometric mean** (`SoS.Derives.minkowski_geom_mean`):
   `{xᵢ ≥ 0, yᵢ ≥ 0} ⊢ (∏ᵢ xᵢ + ∏ᵢ yᵢ)^n ≤ ∏ᵢ (xᵢ^n + yᵢ^n)`, in degree `n²`, with at most `n`
-  hypotheses in each term of the proof and size `4 (n - 1) 2^n`. At `xᵢ = Xᵢ^{1/n}`, `yᵢ = Yᵢ^{1/n}`
-  it is
+  hypotheses in each term of the proof, and size `4 (n - 1) 2^n`. At `xᵢ = Xᵢ^{1/n}`,
+  `yᵢ = Yᵢ^{1/n}` it is
   the superadditivity `(∏ᵢ Xᵢ)^{1/n} + (∏ᵢ Yᵢ)^{1/n} ≤ (∏ᵢ (Xᵢ + Yᵢ))^{1/n}` of the geometric mean.
 
 **Proof.** Expanding both sides over the subsets `I ⊆ ι`,
@@ -140,7 +140,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- **Minkowski's inequality for the geometric mean** `(∏ᵢ xᵢ + ∏ᵢ yᵢ)^n ≤ ∏ᵢ (xᵢ^n + yᵢ^n)`,
 `n = |ι|`, for indeterminates `xᵢ = X (inl i)` and `yᵢ = X (inr i)`: from the hypotheses `xᵢ ≥ 0`
-and `yᵢ ≥ 0`, in degree `n²`, with at most `n` hypotheses in each term of the proof and size
+and `yᵢ ≥ 0`, in degree `n²`, with at most `n` hypotheses in each term of the proof, and size
 `4 (n - 1) 2^n`.
 
 Known; SoS proof in [FH14, Theorem 6] (as stated, with up to `2n` hypotheses in each term of the

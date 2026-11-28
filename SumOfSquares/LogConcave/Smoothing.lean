@@ -13,7 +13,7 @@ A **log-concave law** on `ℝ^ι` (`ProbabilityTheory.IsLogConcaveLaw μ p`) is 
 such as uniform densities on convex bodies, are included. It is **strongly log-concave** with
 curvature `κ` (`ProbabilityTheory.IsStronglyLogConcaveLaw μ p κ`) if moreover `p e^{κ ‖·‖²/2}` is
 log-concave, that is, `p = e^{-V}` with `V - κ ‖·‖²/2` convex (`V = +∞` allowed). For `X ∼ μ`, a
-standard Gaussian `G` on `ℝ^ι` independent of `X` and real `ε`, the **smoothed law**
+standard Gaussian `G` on `ℝ^ι` independent of `X`, and real `ε`, the **smoothed law**
 (`ProbabilityTheory.LogConcave.smoothedLaw μ ε`) is the law of `X_ε = (X + εG)/√(1 + ε²)`.
 
 * **Smoothness** (`ProbabilityTheory.LogConcave.isSmoothLogConcave_smoothedLaw`): for `ε > 0`,
@@ -37,7 +37,7 @@ standard Gaussian `G` on `ℝ^ι` independent of `X` and real `ε`, the **smooth
   then `E f(X_ε) → E f(X)` as `ε → 0` for every polynomial `f`
   (`ProbabilityTheory.LogConcave.tendsto_integral_eval_smoothedLaw`).
 
-**Proof sketch.** Write `s = √(1 + ε²)`, `k_y(x) = e^{-‖y - x‖²/(2ε²)}` and
+**Proof sketch.** Write `s = √(1 + ε²)`, `k_y(x) = e^{-‖y - x‖²/(2ε²)}`, and
 `f(y) = ∫ p k_y`, so that `V_ε(z) = -log f(s z)`; `f > 0` since `∫ p = 1`.
 * Density: the standard Gaussian has the density `e^{-‖g‖²/2}/∫ e^{-‖g‖²/2}`
   (`ProbabilityTheory.stdGaussian_eq_withDensity`). Tonelli and the substitution
@@ -285,7 +285,7 @@ private lemma continuous_integral_smul_comp_sub (hq : Integrable q) (hK : Contin
       rw [norm_smul]; exact mul_le_mul_of_nonneg_left (hC _) (norm_nonneg _))
     (hq.norm.mul_const C) (ae_of_all _ fun x ↦ by fun_prop)
 
-private lemma hasFDerivAt_integral_smul_comp_sub [CompleteSpace F] (hq : Integrable q)
+private lemma hasFDerivAt_integral_smul_comp_sub (hq : Integrable q)
     (hK : Continuous K) (hC : ∀ u, ‖K u‖ ≤ C) {K' : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι →L[ℝ] F}
     {C' : ℝ} (hK' : Continuous K') (hC' : ∀ u, ‖K' u‖ ≤ C') (hd : ∀ u, HasFDerivAt K (K' u) u)
     (y : EuclideanSpace ℝ ι) :
@@ -870,7 +870,7 @@ private lemma hasFDerivAt_comp_add_smul {E : Type*} [NormedAddCommGroup E] [Norm
   convert h' using 1 <;> ext <;> simp
 
 /-- The Poincaré inequality for the slices `x ↦ f(a x + c)`. -/
-private lemma variance_slice_le [IsProbabilityMeasure μ] (hP : HasPoincareConst μ P)
+private lemma variance_slice_le (hP : HasPoincareConst μ P)
     (hf : ContDiff ℝ 1 f) (hfc : HasCompactSupport f) {a : ℝ} (ha : a ≠ 0)
     (c : EuclideanSpace ℝ ι) :
     variance (fun x ↦ f (a • x + c)) μ ≤ P * (a ^ 2 * ∫ x, ‖fderiv ℝ f (a • x + c)‖ ^ 2 ∂μ) := by

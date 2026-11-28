@@ -470,7 +470,7 @@ theorem prodTerm_polytime : ComputableInPolyTime (fun x : ℕ × List (List ℕ 
         p.1.2.map fun t => t.1.getD p.2 0) (encPair (encPair encUnary encRaw) encUnary)
         (encList encNat) :=
       mapWithInput (by fun_prop) (by fun_prop)
-    exact .of_tidy (ComputableTidilyInPolyTime.binary_sum.comp this.tidy)
+    exact ComputableInPolyTime.binary_sum.comp this
   have h2 : ComputableInPolyTime (fun x : ℕ × List (List ℕ × ℚ) => (x.2.map Prod.snd).prod)
       (encPair encUnary encRaw) encRat := by fun_prop
   exact h1.prod h2
@@ -580,8 +580,8 @@ theorem degCap_polytime :
     have : ComputableInPolyTime (fun p : (ℕ × ℕ × RawPoly) × (List ℕ × ℚ) =>
         (expo p.1.1 p.2.1).sum) (encPair (encPair encUnary (encPair encUnary encRaw)) encTerm)
         encNat :=
-      .of_tidy (ComputableTidilyInPolyTime.binary_sum.comp (by fun_prop : ComputableInPolyTime
-        (fun p : (ℕ × ℕ × RawPoly) × (List ℕ × ℚ) => expo p.1.1 p.2.1) _ _).tidy)
+      ComputableInPolyTime.binary_sum.comp (by fun_prop : ComputableInPolyTime
+        (fun p : (ℕ × ℕ × RawPoly) × (List ℕ × ℚ) => expo p.1.1 p.2.1) _ _)
     fun_prop
   refine (foldl_spec (init := fun _ => 0) (step := max) hl (by fun_prop)
     (.of_tidy ComputableTidilyInPolyTime.unary_max)

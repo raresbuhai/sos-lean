@@ -3,7 +3,7 @@ module
 public import SumOfSquares.Toolkit.Inequalities.Determinant.Grade
 
 /-!
-# The inequalities of Hadamard, Fischer and Koteljanskii
+# The inequalities of Hadamard, Fischer, and Koteljanskii
 
 For a matrix `A = (X (i, j))` of indeterminates, with rows indexed by `ι` and columns by `κ`, let
 `G = A Aᵀ` be its Gram matrix (`SoS.Gram.mat`) and `D_S = det G_{S,S}` its principal minors

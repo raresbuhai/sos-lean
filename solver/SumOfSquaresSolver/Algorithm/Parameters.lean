@@ -8,7 +8,7 @@ public import SumOfSquaresSolver.GridMoments
 All parameters of the algorithm are powers of `2` in the size `Z ≥ 4` of the input and the
 budget: the box `R = 2^(3Z²+1)`, the slack `τ = 2^(-16Z⁴)`, the mixing weight `t = 2^(-8Z²)`, the
 starting ball `s = 2^(8Z²)`, the ball radius `ρ = 2^(-32Z⁴)` around each lifted competitor, the
-number of steps, the precision and the clamp. This file proves the inequalities between them that
+number of steps, the precision, and the clamp. This file proves the inequalities between them that
 the argument needs, as statements about real numbers.
 -/
 

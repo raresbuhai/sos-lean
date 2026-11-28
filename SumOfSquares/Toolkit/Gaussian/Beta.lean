@@ -232,7 +232,7 @@ private theorem mu_eq (m b h j : ℕ) :
     field_simp
 
 /-- The `j`-th orthogonal (Jacobi) polynomial `p` for the weight `tᵐ (1 - t)ᵇ`: `deg p ≤ j`,
-`[tʲ] p = (-1)ʲ C(m + b + 2j, j)` and `𝒥(tᵐ (1 - t)ᵇ tʰ p) = (-1)ʲ μ_{m,b}(h, j)`. -/
+`[tʲ] p = (-1)ʲ C(m + b + 2j, j)`, and `𝒥(tᵐ (1 - t)ᵇ tʰ p) = (-1)ʲ μ_{m,b}(h, j)`. -/
 private theorem exists_jacobi (m b j : ℕ) :
     ∃ p : R[X], p.natDegree ≤ j ∧
       p.coeff j = algebraMap ℝ R ((-1) ^ j * (m + b + 2 * j).choose j) ∧
@@ -307,7 +307,9 @@ private theorem integral_mul_sq_eq_sum (hdeg : ∀ j, (P j).natDegree ≤ j)
       ∑ j ∈ range n, (eta m b j)⁻¹ • integral (X ^ m * (1 - X) ^ b * u * P j) ^ 2 := by
   induction n generalizing u with
   | zero =>
-    obtain rfl : u = 0 := ext fun i ↦ by simpa using hu i (Nat.zero_le i)
+    obtain rfl : u = 0 := by
+      ext i
+      simpa using hu i (Nat.zero_le i)
     simp
   | succ n ih =>
     have hPn (j i : ℕ) (hi : j < i) : (P j).coeff i = 0 :=

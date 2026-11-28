@@ -14,16 +14,16 @@ For variables `xᵢ = X i`, `i : ι`, `n = |ι|`, on the `±1` cube `xᵢ² = 1`
 
 * **Nesterov's `π/2` theorem** (`SoS.Derives.nesterov`): for a positive semidefinite `A`,
   `xᵀ A x ≤ (π/2) max_{s ∈ {±1}^ι} sᵀ A s` (`SoS.cubeMax`), in degree `2`, with no hypotheses in
-  any term of the proof and size `(2 + 3 (n + 1)) ((π/2) max_s sᵀ A s + ∑ᵢⱼ |Aᵢⱼ|)`.
+  any term of the proof, and size `(2 + 3 (n + 1)) ((π/2) max_s sᵀ A s + ∑ᵢⱼ |Aᵢⱼ|)`.
 * **Goemans–Williamson** (`SoS.Derives.goemans_williamson`): for weights `wᵢⱼ ≥ 0`, the cut
   `∑ᵢⱼ wᵢⱼ (1 - xᵢ xⱼ)/4 ≤ MaxCut(w)/α_GW` (`SoS.maxCut`) for the Goemans–Williamson constant
   `α_GW = min_{0 < θ ≤ π} (2/π) θ/(1 - cos θ) ≥ 0.878` (`Real.goemansWilliamson`), in degree `2`,
-  with no hypotheses in any term of the proof and size
+  with no hypotheses in any term of the proof, and size
   `(2 + 3 (n + 1)) (MaxCut(w)/α_GW + ∑ᵢⱼ wᵢⱼ/2)`.
 * **Grothendieck's inequality** (`SoS.Derives.grothendieck`): for `A : Matrix ι κ ℝ` and the
   variables `xᵢ = X (inl i)`, `yⱼ = X (inr j)` on the cube of `ι ⊕ κ`, `m = |ι|`, `n = |κ|`,
   `xᵀ A y ≤ K max_{s ∈ {±1}^ι, t ∈ {±1}^κ} sᵀ A t` (`SoS.bilinMax`) with Krivine's constant
-  `K = π/(2 log(1 + √2))`, in degree `2`, with no hypotheses in any term of the proof and size
+  `K = π/(2 log(1 + √2))`, in degree `2`, with no hypotheses in any term of the proof, and size
   `(2 + 3 (m + n + 1)) (K max_{s, t} sᵀ A t + ∑ᵢⱼ |Aᵢⱼ|)`.
 
 **Proof.** By duality on the cube (`SoS.Derives.cube_of_forall_nonneg_pseudoExpectation`, size
@@ -83,7 +83,7 @@ namespace Rounding
 
 variable {κ : Type*} [Fintype κ] [DecidableEq κ]
 
-/-! ### Pseudo-moments, signs and Gaussian integrals -/
+/-! ### Pseudo-moments, signs, and Gaussian integrals -/
 
 omit [Fintype ι] [DecidableEq ι] in
 /-- A degree-`2` pseudo-expectation satisfying `xᵢ² = 1` has `Ẽ xᵢ² = 1`. -/
@@ -167,11 +167,13 @@ private theorem integrable_pmSign_mul_pmSign (S : Matrix ι ι ℝ) (i j : ι) :
 
 private theorem integrable_pmSign_mul_eval (S : Matrix ι ι ℝ) (i j : ι) :
     Integrable (fun x : EuclideanSpace ℝ ι ↦ pmSign (x i) * x j) (multivariateGaussian 0 S) :=
-  (memLp_pmSign S i).integrable_mul (memLp_eval_multivariateGaussian S j)
+  (memLp_pmSign S i).integrable_mul
+    (memLp_eval_multivariateGaussian 0 S j (p := 2) ENNReal.ofNat_ne_top)
 
 private theorem integrable_eval_mul_eval (S : Matrix ι ι ℝ) (i j : ι) :
     Integrable (fun x : EuclideanSpace ℝ ι ↦ x i * x j) (multivariateGaussian 0 S) :=
-  (memLp_eval_multivariateGaussian S i).integrable_mul (memLp_eval_multivariateGaussian S j)
+  (memLp_eval_multivariateGaussian 0 S i (p := 2) ENNReal.ofNat_ne_top).integrable_mul
+    (memLp_eval_multivariateGaussian 0 S j (p := 2) ENNReal.ofNat_ne_top)
 
 /-! ### Rounding -/
 
@@ -192,16 +194,19 @@ private theorem integral_nesterov_term (hS : S.PosSemidef) (hd : ∀ i, S i i = 
   rw [integral_add, integral_sub, integral_sub, integral_const_mul, integral_const_mul,
     integral_const_mul, integral_pmSign_mul_multivariateGaussian hS (hd i),
     integral_pmSign_mul_multivariateGaussian hS (hd j),
-    integral_eval_mul_eval_multivariateGaussian hS, Duality.posSemidef_apply_comm hS j i]
-  · linear_combination (-S i j) * Real.sq_sqrt (show (0 : ℝ) ≤ 2 / π by positivity)
+    integral_eval_mul_eval_multivariateGaussian 0 hS, Duality.posSemidef_apply_comm hS j i]
+  · simp only [PiLp.zero_apply, mul_zero, add_zero]
+    linear_combination (-S i j) * Real.sq_sqrt (show (0 : ℝ) ≤ 2 / π by positivity)
   exacts [h1, h2, h1.sub h2, h3, (h1.sub h2).sub h3, h4]
 
 private theorem integrable_nesterov_term (S : Matrix ι ι ℝ) (i j : ι) :
     Integrable (fun x : EuclideanSpace ℝ ι ↦
       (pmSign (x i) - √(2 / π) * x i) * (pmSign (x j) - √(2 / π) * x j))
       (multivariateGaussian 0 S) :=
-  ((memLp_pmSign S i).sub ((memLp_eval_multivariateGaussian S i).const_mul _)).integrable_mul
-    ((memLp_pmSign S j).sub ((memLp_eval_multivariateGaussian S j).const_mul _))
+  ((memLp_pmSign S i).sub
+      ((memLp_eval_multivariateGaussian 0 S i ENNReal.ofNat_ne_top).const_mul _)).integrable_mul
+    ((memLp_pmSign S j).sub
+      ((memLp_eval_multivariateGaussian 0 S j ENNReal.ofNat_ne_top).const_mul _))
 
 /-- Nesterov's rounding: `⟨A, S⟩ ≤ (π/2) max_s sᵀ A s` for `A, S ⪰ 0` with `Sᵢᵢ = 1`. -/
 private theorem sum_mul_le_cubeMax {A : Matrix ι ι ℝ} (hA : A.PosSemidef) (hS : S.PosSemidef)
@@ -370,7 +375,7 @@ theorem nesterov {A : Matrix ι ι ℝ} (hA : A.PosSemidef) :
 `(2 + 3 (n + 1)) (MaxCut(w)/α_GW + ∑ᵢⱼ wᵢⱼ/2)`, `n = |ι|`.
 
 Known; SoS proof in [BS16, Lecture 2.1, Theorem 3] for unweighted graphs, on `{0, 1}^n`, and for the
-semidefinite relaxation (the dual of these proofs) in [GW95, Lemma 3.4, Lemma 3.5 and Corollary
+semidefinite relaxation (the dual of these proofs) in [GW95, Lemma 3.4, Lemma 3.5, and Corollary
 5.1]. -/
 theorem goemans_williamson {w : Matrix ι ι ℝ} (hw : ∀ i j, 0 ≤ w i j) :
     Derives (cubeSystem ι) 2 0

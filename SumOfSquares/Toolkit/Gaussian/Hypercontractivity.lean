@@ -12,7 +12,7 @@ Functions on Gaussian space `ℝ^ι`, `n = |ι|`, are written in the normalized 
 (`SoS.Gaussian.expect`).
 
 * **Hypercontractivity** (`SoS.Derives.gaussian_hypercontractive`): for `(2s - 1) ρ² ≤ 1`, a
-  finite set `A` of multi-indices of degree at most `D` and `f_i = ∑_{α ∈ A} a_{i,α} H_α`,
+  finite set `A` of multi-indices of degree at most `D`, and `f_i = ∑_{α ∈ A} a_{i,α} H_α`,
   `E_g[∏_i (U_ρ f_i)(g)²] ≤ ∏_i E_g[f_i²]`: from no hypotheses (`q = 0`), in degree `2s` and size
   `|A|^s + (D!)^s (1 + n s (2s + 1))^{sD}`.
 * **Bonami's lemma** (`SoS.Derives.gaussian_bonami`): for `f_i = ∑_{α ∈ A, |α| ≤ d_i} a_{i,α} H_α`
@@ -34,8 +34,11 @@ both products over the choices `(α_i)_i`.
 
 ## References
 
-* [M. Kauers, R. O'Donnell, L.-Y. Tan and Y. Zhou, *Hypercontractive inequalities via SOS, and the
+* [M. Kauers, R. O'Donnell, L.-Y. Tan, and Y. Zhou, *Hypercontractive inequalities via SOS, and the
   Frankl–Rödl graph*][KOTZ16]
+* [I. Diakonikolas, S. B. Hopkins, D. Kane, and S. Karmalkar, *Robustly learning any clusterable
+  mixture of Gaussians*][DHKK20]
+* [A. Bakshi and P. K. Kothari, *Outlier-robust clustering of non-spherical mixtures*][BK20]
 -/
 
 @[expose] public section
@@ -257,7 +260,10 @@ degrees at most `d_i`, `E_g[∏_i f_i(g)²] ≤ (2s - 1)^{d_1 + ⋯ + d_s} ∏_i
 `2 (2s - 1)^{sD} (|A|^s + (D!)^s (1 + n s (2s + 1))^{sD})`, `D = d_1 + ⋯ + d_s`.
 
 Extends [KOTZ16, Theorem 3.4] at Gaussian coordinates (multilinear polynomials; for one function,
-the Bonami corollary in [KOTZ16, §1]): every polynomial, in its Hermite coefficients. -/
+the Bonami corollary in [KOTZ16, §1]): every polynomial, in its Hermite coefficients.
+[DHKK20, Theorem 5.4] (equal functions of any degree, an unspecified constant, in a degree of the
+order of the exponent times the degree of the functions) and [BK20, Fact 8.2] (quadratic forms, a
+larger constant) are stated without proof, with a reference to [KOTZ16]. -/
 theorem gaussian_bonami (s : ℕ) (d : Fin s → ℕ) (A : Finset (ι →₀ ℕ)) :
     Derives (∅ : System (Fin s × (ι →₀ ℕ))) (2 * s) 0
       (2 * (2 * s - 1 : ℝ) ^ (s * ∑ i, d i) * ((A.card : ℝ) ^ s +

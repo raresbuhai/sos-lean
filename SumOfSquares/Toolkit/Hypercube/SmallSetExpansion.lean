@@ -47,8 +47,10 @@ possible in degree `4`.
 ## References
 
 * [R. O'Donnell and Y. Zhou, *Approximability and proof complexity*][OZ13]
-* [B. Barak, F. G. S. L. Brandão, A. W. Harrow, J. A. Kelner, D. Steurer and Y. Zhou,
+* [B. Barak, F. G. S. L. Brandão, A. W. Harrow, J. A. Kelner, D. Steurer, and Y. Zhou,
   *Hypercontractivity, sum-of-squares proofs, and their applications*][BBHKSZ12]
+* [M. Bafna, B. Barak, P. K. Kothari, T. Schramm, and D. Steurer, *Playing unique games on certified
+  small-set expanders*][BBKSS21]
 -/
 
 @[expose] public section
@@ -62,7 +64,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 namespace Derives
 
 /-- **Small sets expand in the noisy hypercube**: for a function `f` with values in `{-1, 0, 1}` on
-the hypercube `ι → Bool`, given by its truth table, `3ρ² ≤ 1` and `ε > 0`,
+the hypercube `ι → Bool`, given by its truth table, `3ρ² ≤ 1`, and `ε > 0`,
 `{f(x)³ = f(x)}ₓ ⊢ Stab_ρ[f] ≤ E[f²] (3ε/4 + E[f²]/(4ε³))` with `E[f²] = ∑_S f̂(S)²`, in degree
 `4` and size `5 (1 + ε)⁴ 16^n / ε³`, `n = |ι|`.
 
@@ -195,7 +197,7 @@ private theorem pow_le_tangent {ρ β ε : ℝ} (hρ0 : 0 ≤ ρ) (hβ : 0 < β)
 
 /-- **Small sets expand in the noisy hypercube, for every noise rate**: for a function `f` with
 values in `{-1, 0, 1}` on the hypercube `ι → Bool`, given by its truth table, `0 < β ≤ 1/4`,
-`0 ≤ ρ ≤ 9^{-β}` and `ε > 0`,
+`0 ≤ ρ ≤ 9^{-β}`, and `ε > 0`,
 `{f(x)³ = f(x)}ₓ ⊢ Stab_ρ[f] ≤ E[f²] ((1 - β) ε^{4β} + β ε^{4β-4} E[f²])` with
 `E[f²] = ∑_S f̂(S)²`, in degree `4` and size `6 (ε^{4β} + ε^{4β-1}) (1 + ε)⁴ 16^n / ε³`, `n = |ι|`.
 At `β = 1/4` it is `SoS.Derives.small_set_expansion`.
@@ -203,7 +205,9 @@ At `β = 1/4` it is `SoS.Derives.small_set_expansion`.
 Extends [OZ13, Theorem 5.1] (`ρ = 1/√3`, exponent `5/4`): every `ρ ≤ 9^{-β}`, with exponent `1 + β`.
 [BBHKSZ12, Theorem 6.11] (pseudo-expectations, under `f² ≤ f`, `ρ = 1 - γ`, exponent `1 + Ω(γ)`)
 also allows fractional `f`; for `f² = f` it follows from the statement here, with exponent `1 + β`
-for `9^{-β} = 1 - γ`. -/
+for `9^{-β} = 1 - γ`. [BBKSS21, Lemma 4.3 with Theorem 5.2] is an SoS proof for every noise rate,
+for Boolean `f`, in degree `8`, of the weaker bound `(1 - λ/2) 𝔼 f` on the noise stability when
+`𝔼 f ≤ λ⁴/(16 · 9^k)`, for `λ = 1 - ρ^k` and an integer `k ≥ 1`. -/
 theorem small_set_expansion_rpow {ρ β ε : ℝ} (hρ0 : 0 ≤ ρ) (hβ : 0 < β) (hβ4 : β ≤ 1 / 4)
     (hρ : ρ ≤ (9 : ℝ) ^ (-β)) (hε : 0 < ε) :
     Derives (Cube.ternarySystem : System (ι → Bool)) 4 0

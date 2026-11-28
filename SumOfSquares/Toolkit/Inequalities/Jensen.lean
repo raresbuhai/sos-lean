@@ -13,11 +13,11 @@ that is, if `∇²f` is an SoS matrix.
   hypotheses, in degree `deg f` and size the `‖·‖₁` of the difference
   (`SoS.Derives.first_order_of_isSoSConvex`): the difference is a sum of squares jointly in
   `(x, y)` (`SoS.isSumSq_first_order_of_isSoSConvex`).
-* **Jensen's inequality**: for an SoS-convex `f`, weights `wⱼ ≥ 0` with `∑ⱼ wⱼ = 1` and points
+* **Jensen's inequality**: for an SoS-convex `f`, weights `wⱼ ≥ 0` with `∑ⱼ wⱼ = 1`, and points
   `yⱼ`, `f(∑ⱼ wⱼ yⱼ) ≤ ∑ⱼ wⱼ f(yⱼ)` from no hypotheses, in degree `deg f` and size the `‖·‖₁` of
   the difference (`SoS.Derives.jensen_of_isSoSConvex`, `SoS.isSumSq_jensen_of_isSoSConvex`).
 * **The vector power mean**: `‖y‖^{2t} = (∑ₐ y_a²)^t` is SoS-convex
-  (`SoS.isSoSConvex_sum_X_sq_pow`), and for weights `wⱼ ≥ 0`, `W = ∑ⱼ wⱼ`, `t ≥ 1` and points
+  (`SoS.isSoSConvex_sum_X_sq_pow`), and for weights `wⱼ ≥ 0`, `W = ∑ⱼ wⱼ`, `t ≥ 1`, and points
   `vⱼ ∈ ℝ^ι`, `‖∑ⱼ wⱼ vⱼ‖^{2t} ≤ W^{2t-1} ∑ⱼ wⱼ ‖vⱼ‖^{2t}` from no hypotheses, in degree `2t` and
   size `2 n^t W^{2t}`, `n = |ι|` (`SoS.Derives.pow_mean_sum_sq`,
   `SoS.isSumSq_pow_mean_sum_sq`).
@@ -253,7 +253,7 @@ theorem isSoSConvex_sum_X_sq_pow (t : ℕ) :
     (((isSumSq_C (by positivity)).mul (hN.pow _)).mul (IsSumSq.sum_sq _ _))
 
 /-- **The vector power mean** `‖∑ⱼ wⱼ vⱼ‖^{2t} ≤ W^{2t-1} ∑ⱼ wⱼ ‖vⱼ‖^{2t}` is a sum of squares, for
-weights `wⱼ ≥ 0`, `W = ∑ⱼ wⱼ`, `t ≥ 1` and the points `vⱼ = (X (j, a))ₐ`. -/
+weights `wⱼ ≥ 0`, `W = ∑ⱼ wⱼ`, `t ≥ 1`, and the points `vⱼ = (X (j, a))ₐ`. -/
 theorem isSumSq_pow_mean_sum_sq {J : Type*} [Fintype J] {w : J → ℝ} (hw : ∀ j, 0 ≤ w j) {t : ℕ}
     (ht : 1 ≤ t) :
     IsSumSq (C ((∑ j, w j) ^ (2 * t - 1)) * ∑ j, C (w j) * (∑ a, X (j, a) ^ 2) ^ t -
@@ -320,10 +320,11 @@ theorem first_order_of_isSoSConvex {f : MvPolynomial ι ℝ} (hf : IsSoSConvex f
     (totalDegree_rename_le _ _)) (totalDegree_finsetSum_le hL)).trans (by simp)
 
 /-- **Jensen's inequality for SoS-convex polynomials** `f(∑ⱼ wⱼ yⱼ) ≤ ∑ⱼ wⱼ f(yⱼ)`, for an
-SoS-convex `f`, weights `wⱼ ≥ 0` with `∑ⱼ wⱼ = 1` and the points `yⱼ = (X (j, a))ₐ`: from no
+SoS-convex `f`, weights `wⱼ ≥ 0` with `∑ⱼ wⱼ = 1`, and the points `yⱼ = (X (j, a))ₐ`: from no
 hypotheses, in degree `deg f` and size the `‖·‖₁` of the difference.
 
-Extends [AP13, Theorem 3.1] (two points with weights `1/2`): every finite convex combination.
+Extends [AP13, Theorem 3.1] (two points, with weights `1/2` and, by its footnote 1, any two
+weights): every finite convex combination.
 [Las09, Theorem 2.6] proves Jensen's inequality for pseudo-expectations. -/
 theorem jensen_of_isSoSConvex {J : Type*} [Fintype J] {f : MvPolynomial ι ℝ}
     (hf : IsSoSConvex f) {w : J → ℝ} (hw : ∀ j, 0 ≤ w j) (hw1 : ∑ j, w j = 1) :
@@ -344,7 +345,7 @@ theorem jensen_of_isSoSConvex {J : Type*} [Fintype J] {f : MvPolynomial ι ℝ}
     (totalDegree_C_mul_le _ _).trans (hy j)) hx).trans (by simp)
 
 /-- **The vector power mean inequality** `‖∑ⱼ wⱼ vⱼ‖^{2t} ≤ W^{2t-1} ∑ⱼ wⱼ ‖vⱼ‖^{2t}`, for weights
-`wⱼ ≥ 0`, `W = ∑ⱼ wⱼ`, `t ≥ 1` and the points `vⱼ = (X (j, a))ₐ`: from no hypotheses, in degree
+`wⱼ ≥ 0`, `W = ∑ⱼ wⱼ`, `t ≥ 1`, and the points `vⱼ = (X (j, a))ₐ`: from no hypotheses, in degree
 `2t` and size `2 n^t W^{2t}`, `n = |ι|`.
 
 Extends, for the example, [HL18, Fact A.2] (two vectors, exponent `2`, equal weights) and [HL18,

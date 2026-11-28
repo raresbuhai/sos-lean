@@ -158,7 +158,7 @@ private lemma isAntichain_cells [DecidableEq ι] {G : ι → ℝ → ℝ} {κ : 
 antichain of the box `∏ i, {0, …, M_i - 1}` has at most `c ∏ M_i` elements, then
 `P(∑ Y_i ∈ [z, z + t)) ≤ c`. -/
 private lemma measure_pi_le_of_antichain [DecidableEq ι] {ρ : ι → Measure ℝ}
-    [∀ i, IsProbabilityMeasure (ρ i)] {G : ι → ℝ → ℝ} (hGm : ∀ i, Measurable (G i))
+    {G : ι → ℝ → ℝ} (hGm : ∀ i, Measurable (G i))
     (hG : ∀ i, unif.map (G i) = ρ i) {κ : ι → ℝ} (hκ : ∀ i, 0 ≤ κ i)
     (hslope : ∀ i, ∀ u ∈ Ioo (0 : ℝ) 1, ∀ v ∈ Ioo (0 : ℝ) 1, u ≤ v →
       κ i * (v - u) ≤ G i v - G i u)
@@ -345,7 +345,7 @@ theorem measure_sum_mul_mem_Icc_le {ι : Type*} [Fintype ι] {ν : ι → Measur
     rcases eq_or_ne (θ i) 0 with h0 | h0
     · simp [h0, Measure.zero_le]
     refine Measure.le_iff.2 fun s hs ↦ ?_
-    rw [Measure.smul_apply, Measure.map_apply (by fun_prop) hs, smul_eq_mul]
+    rw [smul_apply, Measure.map_apply (by fun_prop) hs, smul_eq_mul]
     calc ENNReal.ofReal (|θ i| / L) * ν i ((θ i * ·) ⁻¹' s)
         ≤ ENNReal.ofReal (|θ i| / L) * (ENNReal.ofReal L * volume ((θ i * ·) ⁻¹' s)) := by
           gcongr
@@ -421,9 +421,9 @@ theorem le_smul_volume_of_measure_Icc_le {ν : Measure ℝ} [IsProbabilityMeasur
       (continuous_const.mul continuous_id).continuousWithinAt.sub ((cdf ν).right_continuous x)⟩
   have hG : ν + G.measure = ENNReal.ofReal B • volume := by
     refine Measure.ext_of_Ioc' _ _ (fun a b _ ↦ ?_) fun a b hab ↦ ?_
-    · rw [Measure.add_apply, StieltjesFunction.measure_Ioc, hI]
+    · rw [add_apply, StieltjesFunction.measure_Ioc, hI]
       exact ENNReal.add_ne_top.2 ⟨ENNReal.ofReal_ne_top, ENNReal.ofReal_ne_top⟩
-    · rw [Measure.add_apply, StieltjesFunction.measure_Ioc, hI, Measure.smul_apply,
+    · rw [add_apply, StieltjesFunction.measure_Ioc, hI, smul_apply,
         Real.volume_Ioc, smul_eq_mul, ← ENNReal.ofReal_mul hB,
         ← ENNReal.ofReal_add (sub_nonneg.2 (monotone_cdf ν hab.le)) (sub_nonneg.2 (hmono hab.le))]
       congr 1

@@ -189,7 +189,7 @@ end Matching
 
 /-- **Second-moment matching**: for `E B² ⪯ K² I` and a sphere pseudo-expectation `L` of degree at
 least `6`, finitely many weights `wᵢ ≥ 0` and unit vectors `uᵢ` have `∑ wᵢ = 1`,
-`∑ wᵢ uᵢ uᵢᵀ = L z zᵀ` and `∑ wᵢ g(uᵢ) ≤ 2 L g`. -/
+`∑ wᵢ uᵢ uᵢᵀ = L z zᵀ`, and `∑ wᵢ g(uᵢ) ≤ 2 L g`. -/
 theorem exists_atoms_sum_gFun_le (hB : IsSqIntegrableSymm B P) {K : ℝ} (hK : SqMeanLE B P K)
     (hℓ : 6 ≤ ℓ) (hL : L.Satisfies (sphereSystem κ)) :
     ∃ (n : ℕ) (w : Fin n → ℝ) (u : Fin n → κ → ℝ), (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1 ∧

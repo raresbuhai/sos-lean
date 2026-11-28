@@ -19,7 +19,7 @@ pseudo-inverse square root `M^{-1/2}` (`SoS.Conditioning.invSqrt`, `0` on the ke
 
 sums of squares of degree `2` (`SoS.Conditioning.isSumSq_sylvWeight`,
 `SoS.Conditioning.totalDegree_sylvWeight_le`) with `∑ r = ‖z‖²` exactly
-(`SoS.Conditioning.sum_sylvWeight`). For a symmetric `B`, `b = zᵀ B z` and `L` of degree at
+(`SoS.Conditioning.sum_sylvWeight`). For a symmetric `B`, `b = zᵀ B z`, and `L` of degree at
 least `6`, the weighted variances (`SoS.PseudoExpectation.weightedVar`) obey
 
   `∑_{L r > 0} (L (r b²) - L (r b)² / L r) ≤ 2 L (zᵀ B² z - b²) + 2 ∑ᵢ wᵢ g_B(uᵢ)`,
@@ -30,7 +30,7 @@ matching atoms (`SoS.PseudoExpectation.exists_atoms_sum_gFun_le`) and a random `
 (`SoS.PseudoExpectation.exists_sylvWeight_integral_le`).
 
 **Proof sketch.** Write `M = U diag(λ) Uᵀ`, `U` orthogonal, `λ ≥ 0`; a function of `M` is
-`U diag(f(λ)) Uᵀ`. So `Q = I - M^{-1/2} M M^{-1/2}` projects on the kernel, `M Q = 0` and
+`U diag(f(λ)) Uᵀ`. So `Q = I - M^{-1/2} M M^{-1/2}` projects on the kernel, `M Q = 0`, and
 `M^{-1/2} M = M^{1/2}`. As `∑ᵢ wᵢ uᵢᵀ Q uᵢ = Tr (Q M) = 0`, `Q uᵢ = 0` when `wᵢ > 0`, whence
 `L ⟨M^{-1/2} uᵢ, z⟩² = uᵢᵀ (I - Q) uᵢ = 1`; the kernel term has value `Tr (Q M) = 0`. Put
 `aᵢ = ⟨M^{-1/2} uᵢ, z⟩`, `cᵢ = uᵢᵀ B uᵢ`, `hᵢ = ⟨S uᵢ, z⟩` with `S = U (2 B̃ᵢⱼ/(√λᵢ + √λⱼ)) Uᵀ`,
@@ -279,7 +279,7 @@ private theorem sylv_facts {M : Matrix κ κ ℝ} (hM : M.PosSemidef) :
 
 omit [Fintype κ] [DecidableEq κ] in
 /-- `M = ∑ᵢ wᵢ uᵢ uᵢᵀ` with `wᵢ ≥ 0` is positive semidefinite. -/
-private theorem posSemidef_of_sum [Finite κ] {M : Matrix κ κ ℝ} {w : Fin n → ℝ} {u : Fin n → κ → ℝ}
+private theorem posSemidef_of_sum {M : Matrix κ κ ℝ} {w : Fin n → ℝ} {u : Fin n → κ → ℝ}
     (hw : ∀ i, 0 ≤ w i) (hM : ∑ i, w i • vecMulVec (u i) (u i) = M) : M.PosSemidef := by
   rw [← hM]
   refine posSemidef_sum _ fun i _ ↦ ?_
@@ -564,7 +564,7 @@ private theorem sum_mul_apply_sq_sub (hL : L.Satisfies (sphereSystem κ)) (hℓ 
       rw [hexp, map_add, map_sub, map_C_mul, h1, h2, h3]
       ring
 
-/-- `L (aᵢ hᵢ) = uᵢᵀ B uᵢ` for an atom of positive weight, `aᵢ = ⟨M^{-1/2} uᵢ, z⟩` and
+/-- `L (aᵢ hᵢ) = uᵢᵀ B uᵢ` for an atom of positive weight, `aᵢ = ⟨M^{-1/2} uᵢ, z⟩`, and
 `hᵢ = ⟨S uᵢ, z⟩`. -/
 private theorem apply_linForm_mul_sylv (hw : ∀ i, 0 ≤ w i)
     (hM : ∑ i, w i • vecMulVec (u i) (u i) = L.secondMoment) {B S : Matrix κ κ ℝ}

@@ -19,7 +19,7 @@ A function `f : E → ℝ` on a real vector space is **log-concave** (`IsLogConc
 `f(a x + b y) ≥ f(x)^a f(y)^b` for `a, b ≥ 0`, `a + b = 1`; densities with jumps at the ends of
 their support, such as uniform densities, are included.
 
-* `e^{-V}` is log-concave for convex `V` (`IsLogConcave.exp_neg`); nonnegative constants, products
+* `e^{-V}` is log-concave for convex `V` (`IsLogConcave.exp_neg`); nonnegative constants, products,
   and compositions with affine maps of log-concave functions are log-concave
   (`IsLogConcave.const`, `IsLogConcave.mul`, `IsLogConcave.comp_affineMap`). Superlevel sets are
   convex (`IsLogConcave.convex_setOf_le`), so log-concave functions on `ℝ` are measurable
@@ -204,7 +204,7 @@ private lemma setOf_le_toReal_min_one_eq_empty {s : ℝ} (hs : 1 < s) (φ : ℝ 
     simpa using ENNReal.toReal_mono ENNReal.one_ne_top (min_le_right (φ x) 1)
   exact absurd (lt_of_lt_of_le hs (hx.trans this)) (lt_irrefl _)
 
-/-- **Prékopa–Leindler for functions with peak at least one**: if `f x₀ ≥ 1`, `g y₀ ≥ 1` and
+/-- **Prékopa–Leindler for functions with peak at least one**: if `f x₀ ≥ 1`, `g y₀ ≥ 1`, and
 `h((1 - t) x + t y) ≥ f(x)^{1-t} g(y)^t`, then
 `∫ h ≥ (1 - t) ∫ min f 1 + t ∫ min g 1`. -/
 private lemma add_le_lintegral {f g h : ℝ → ℝ≥0∞} (hf : Measurable f) (hg : Measurable g)
@@ -417,7 +417,7 @@ theorem lintegral_rpow_mul_lintegral_rpow_le {E : Type*} [NormedAddCommGroup E]
   simpa only [Function.comp_apply, map_add, map_smul] using hfgh (φ.symm x) (φ.symm y)
 
 /-- **Prékopa–Leindler in dimension one**: for integrable log-concave `f, g`, an integrable
-`h ≥ 0` and `t ∈ [0, 1]` with `h((1 - t) x + t y) ≥ f(x)^{1-t} g(y)^t`,
+`h ≥ 0`, and `t ∈ [0, 1]` with `h((1 - t) x + t y) ≥ f(x)^{1-t} g(y)^t`,
 `∫ h ≥ (∫ f)^{1-t} (∫ g)^t`. -/
 theorem integral_rpow_mul_integral_rpow_le {f g h : ℝ → ℝ} (hf : IsLogConcave f)
     (hg : IsLogConcave g) (hfi : Integrable f) (hgi : Integrable g) (hh : ∀ x, 0 ≤ h x)

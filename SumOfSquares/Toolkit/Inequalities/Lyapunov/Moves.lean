@@ -104,7 +104,7 @@ theorem gap_bounds (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i
   linarith
 
 /-- `(xₐ - x_b)² xₐ^e x_b^f ≥ 0`, in degree `e + f + 2`, with `e mod 2 + f mod 2` hypotheses in
-each term of the proof and size `4`. -/
+each term of the proof, and size `4`. -/
 theorem derives_sq_sub_mul {s : Finset ι} {a b : ι} (ha : a ∈ s) (hb : b ∈ s) (e f : ℕ) :
     Derives (sys s) (e + f + 2) (e % 2 + f % 2) 4
       ((X a - X b) ^ 2 * (X a ^ e * X b ^ f)) := by
@@ -184,7 +184,7 @@ theorem isSumSq_gap (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w 
     (isSumSq_sub_mul_pow_sub_pow _ _ k)
 
 /-- **The gap** `K_{u,v} = P_u P_v - P_{u+1} P_{v-1} ≥ 0` for `u < v`, in degree `u + v`, with
-`u mod 2 + v mod 2` hypotheses in each term of the proof and size `2 (v - u - 1) W²`. -/
+`u mod 2 + v mod 2` hypotheses in each term of the proof, and size `2 (v - u - 1) W²`. -/
 theorem derives_gap (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i) {u v : ℕ}
     (huv : u + 1 ≤ v) :
     Derives (sys s) (u + v) (u % 2 + v % 2) (2 * ((v - u - 1 : ℕ) : ℝ) * (∑ i ∈ s, w i) ^ 2)
@@ -222,7 +222,7 @@ theorem sq_sum_eq (s : Finset ι) (w : ι → ℝ) (e : ℕ) (A B : MvPolynomial
   exact sum_congr rfl fun l _ ↦ by ring
 
 /-- `∑ₗ wₗ xₗ^e (P_{n+1} - P_n xₗ)² ≥ 0`, in degree `e + 2 (n + 1)`, with `e mod 2` hypotheses in
-each term of the proof and size `4 W³`. -/
+each term of the proof, and size `4 W³`. -/
 theorem derives_sq_sum (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i) (e n : ℕ) :
     Derives (sys s) (e + 2 * (n + 1)) (e % 2) (4 * (∑ i ∈ s, w i) ^ 3)
       (∑ l ∈ s, C (w l) * X l ^ e * (powerSum s w (n + 1) - powerSum s w n * X l) ^ 2) := by
@@ -252,7 +252,7 @@ theorem derives_sq_sum (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤
   ring
 
 /-- **The forward move** `P_j P_i² - P_{j+2} P_{i-1}² ≥ 0` for `i = j + 2 + d`, in degree
-`j + 2 i`, with `2 - j mod 2` hypotheses in each term of the proof and size `4 (d + 1) W³`. -/
+`j + 2 i`, with `2 - j mod 2` hypotheses in each term of the proof, and size `4 (d + 1) W³`. -/
 theorem derives_forward (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i) (j d : ℕ) :
     Derives (sys s) (3 * j + 4 + 2 * d) (2 - j % 2) (4 * (d + 1) * (∑ i ∈ s, w i) ^ 3)
       (powerSum s w j * powerSum s w (j + 2 + d) ^ 2 -
@@ -270,7 +270,7 @@ theorem derives_forward (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 �
   ring
 
 /-- **The backward move** `P_j P_i² - P_{j-2} P_{i+1}² ≥ 0` for `j = i + 2 + d`, in degree
-`j + 2 i`, with `2 - j mod 2` hypotheses in each term of the proof and size `4 (d + 1) W³`. -/
+`j + 2 i`, with `2 - j mod 2` hypotheses in each term of the proof, and size `4 (d + 1) W³`. -/
 theorem derives_backward (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i) (i d : ℕ) :
     Derives (sys s) (3 * i + 2 + d) (2 - (i + d) % 2) (4 * (d + 1) * (∑ i ∈ s, w i) ^ 3)
       (powerSum s w (i + 2 + d) * powerSum s w i ^ 2 -
@@ -288,7 +288,7 @@ theorem derives_backward (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 �
   ring
 
 /-- **The pair move** `P_u² P_v² - P_{u+1}² P_{v-1}² ≥ 0` for `v = u + 2 + d`, in degree
-`2 (u + v)`, with two hypotheses in each term of the proof and size `4 (d + 2) W⁴`. -/
+`2 (u + v)`, with two hypotheses in each term of the proof, and size `4 (d + 2) W⁴`. -/
 theorem derives_pair (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i) (u d : ℕ) :
     Derives (sys s) (4 * u + 4 + 2 * d) 2 (4 * (d + 2) * (∑ i ∈ s, w i) ^ 4)
       (powerSum s w u ^ 2 * powerSum s w (u + 2 + d) ^ 2 -
@@ -311,7 +311,7 @@ theorem derives_pair (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w
   ring
 
 /-- **The finishing move** `P_n² P_{n+2}² - P_{n+1}⁴ ≥ 0`, in degree `4 (n + 1)`, with
-`2 (n mod 2)` hypotheses in each term of the proof and size `8 W⁴`. -/
+`2 (n mod 2)` hypotheses in each term of the proof, and size `8 W⁴`. -/
 theorem derives_finish (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i) (n : ℕ) :
     Derives (sys s) (4 * n + 4) (2 * (n % 2)) (8 * (∑ i ∈ s, w i) ^ 4)
       (powerSum s w n ^ 2 * powerSum s w (n + 2) ^ 2 - powerSum s w (n + 1) ^ 4) := by
@@ -339,7 +339,7 @@ theorem derives_finish (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤
     nlinarith
 
 /-- **The endpoint step** `P_r P_{r+2k} - P_{r+k}² ≥ 0`, a sum of gaps, in degree `2 (r + k)`,
-with two hypotheses in each term of the proof and size `2 k² W²`. -/
+with two hypotheses in each term of the proof, and size `2 k² W²`. -/
 theorem derives_endpoints (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w i) :
     ∀ k r : ℕ, Derives (sys s) (2 * r + 2 * k) 2 (2 * k ^ 2 * (∑ i ∈ s, w i) ^ 2)
       (powerSum s w r * powerSum s w (r + 2 * k) - powerSum s w (r + k) ^ 2)

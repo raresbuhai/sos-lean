@@ -20,7 +20,7 @@ multilinear `F_j(x) = ∑_S F_{j,S} ∏_{i ∈ S} xᵢ` with coefficients in `�
   moments vanish up to `2s`, `c = (2s - 1)L²`.
 * **Gaussian-dominated coordinates** (`SoS.bonamiBound_of_moment_le_gaussian`): if the odd moments
   vanish and `E[Xᵢ^{2k}] ≤ (2k - 1)!! L^{2k}` for `k ≤ s`, `c = (2s - 1)L²`. For example, `L = 1`
-  for uniform signs, standard Gaussians and mixtures of the two; for `s = 1` this is
+  for uniform signs, standard Gaussians, and mixtures of the two; for `s = 1` this is
   `E[F²] ≤ W_1(F)`, an equality for `E Xᵢ² = 1`.
 * **As proofs** (`SoS.Derives.bonami_indep`, `SoS.Derives.bonami_indep_of_moment_le_gaussian`):
   for `f_j(x) = ∑_S f̂_{j,S} ∏_{i ∈ S} xᵢ` with indeterminates `f̂_{j,S} = X (j, S)`,
@@ -41,7 +41,7 @@ taking `z² b_j²` and `S` taking `2 z a_j b_j`. As `v_I v_{I ∪ S} = v_{I ∪ 
 (`η = 1` for even `|S|`, `η = θ` for odd `|S|`) bound the terms by squares `v_W²`, whose
 coefficient `Γ_{2k} E_k + θ Γ_{2k+1} L_k + θ⁻¹ Γ_{2k-1} H_k`, `k = |W|`, is compared with the
 coefficient `c^k` in `∏_j (a_j² + c b_j²) = ∑_W c^{|W|} v_W²` (`SoS.ProductBonami.diagCoeff`).
-Hankel positivity gives `|m r| ≤ |L|^r`; with `Γ_r = |L|^r`, `Γ_1 = 0` and `θ = 1/(s|L|)` the
+Hankel positivity gives `|m r| ≤ |L|^r`; with `Γ_r = |L|^r`, `Γ_1 = 0`, and `θ = 1/(s|L|)` the
 coefficient is at most `(k + 2)(2s - 1)^k L^{2k}`, and for symmetric coordinates, `Γ_{2k} = m(2k)`,
 it is `m(2k) E_k ≤ (2s - 1)^k L^{2k}`, as `(2k - 1)!! E_k ≤ (2s - 1)^k`. *Tensorization*
 (`SoS.ProductBonami.bonamiBound_of_isSumSq`), by induction on the coordinates: for
@@ -52,7 +52,7 @@ squares, and `E[∏_j (A_j² + c B_j²)]` expands into the products of the induc
 
 ## References
 
-* [M. Kauers, R. O'Donnell, L.-Y. Tan and Y. Zhou, *Hypercontractive inequalities via SOS, and the
+* [M. Kauers, R. O'Donnell, L.-Y. Tan, and Y. Zhou, *Hypercontractive inequalities via SOS, and the
   Frankl–Rödl graph*][KOTZ16]
 * [R. O'Donnell and Y. Zhou, *Approximability and proof complexity*][OZ13]
 -/
@@ -86,7 +86,7 @@ private theorem isSumSq_local_of_even {μ : ℕ → ℝ} {ℓ : ℝ} (hpos : IsP
   · rw [ite_eq_left (even_two_mul k), abs_of_nonneg (hpos.two_mul_nonneg (by omega))]
   · rw [hodd k hr, abs_zero, ite_eq_right (Nat.not_even_iff_odd.2 (odd_two_mul_add_one k))]
 
-/-- The one-coordinate certificate with constant `2(2s - 1)L²` for `μ 0 = 1`, `μ 1 = 0` and
+/-- The one-coordinate certificate with constant `2(2s - 1)L²` for `μ 0 = 1`, `μ 1 = 0`, and
 `μ(2s) ≤ L^{2s}`. -/
 private theorem isSumSq_local_of_moment_le {μ : ℕ → ℝ} {L : ℝ} (hs : 1 ≤ s) (hone : μ 0 = 1)
     (hmean : μ 1 = 0) (hpos : IsPosMoment μ s) (hle : μ (2 * s) ≤ L ^ (2 * s)) :
@@ -143,7 +143,7 @@ end ProductBonami
 open ProductBonami
 
 /-- **Bonami's lemma for product measures**: if the coordinates `Xᵢ` are independent with moments
-`m i`, `E Xᵢ = 0` (`m i 0 = 1`, `m i 1 = 0`), positive up to degree `s` and with
+`m i`, `E Xᵢ = 0` (`m i 0 = 1`, `m i 1 = 0`), positive up to degree `s`, and with
 `E[Xᵢ^{2s}] ≤ L^{2s}`, then they satisfy the product Bonami bound with `c = 2(2s - 1)L²`:
 `∏_j W_c(F_j) - E[∏_j F_j²]` is a sum of squares for multilinear `F_j`, `j < s`. -/
 theorem bonamiBound_of_moment_le {L : ℝ} (hone : ∀ i, m i 0 = 1) (hmean : ∀ i, m i 1 = 0)
@@ -191,7 +191,7 @@ For `f_j` of degree at most `d_j` and `c ≥ 1` it gives
 `E[∏_j f_j²] ≤ c^{d_1 + ⋯ + d_s} ∏_j ∑_S f̂_{j,S}²`, and `f̂_{j,S} ↦ ρ^{|S|} f̂_{j,S}` with
 `c ρ² ≤ 1` gives `E[∏_j (T_ρ f_j)²] ≤ ∏_j ∑_S f̂_{j,S}²`.
 
-No SoS source found; [KOTZ16, Theorem 3.4] (vanishing odd moments, variance `1` and a bound on each
+No SoS source found; [KOTZ16, Theorem 3.4] (vanishing odd moments, variance `1`, and a bound on each
 even moment) proves a sharper constant and shows that its conditions cannot be relaxed for that
 constant; here only `𝔼 Xᵢ = 0` and the bound on the top moment, at the cost of a factor `2` in the
 constant. -/

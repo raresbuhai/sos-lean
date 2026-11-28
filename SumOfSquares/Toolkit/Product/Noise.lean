@@ -14,10 +14,10 @@ For a finite probability space `(Ω, μ)` (`SoS.FinProb`) and the truth table `f
   (`SoS.Product.totalDegree_op_le`, `SoS.Product.coeffNorm1_op_le`), and averages with weights
   summing to `1` do not increase degrees or sizes (`SoS.FinProb.totalDegree_expect_le`,
   `SoS.FinProb.coeffNorm1_expect_le`).
-* `Q`, `Q_E`, `A_{S,z}` and `A_{S,z}(T_η f)` are quadratic forms, and the first three are sums
+* `Q`, `Q_E`, `A_{S,z}`, and `A_{S,z}(T_η f)` are quadratic forms, and the first three are sums
   of squares (`SoS.FinProb.isSumSq_normSq`, `SoS.FinProb.totalDegree_derivSq_noise_le`, …).
-* The rows of `Eᵢ`, `I` and `T_ρ` (`0 ≤ ρ ≤ 1`) have absolute sum `1`, and those of `Lᵢ` at
-  most `2`. So `‖Q‖₁ ≤ 1`, `‖T_ρ f(x)‖₁ ≤ 1`, `‖L_S f(x)‖₁ ≤ 2^{|S|}`, `‖A_{S,z}‖₁ ≤ 4^{|S|}` and
+* The rows of `Eᵢ`, `I`, and `T_ρ` (`0 ≤ ρ ≤ 1`) have absolute sum `1`, and those of `Lᵢ` at
+  most `2`. So `‖Q‖₁ ≤ 1`, `‖T_ρ f(x)‖₁ ≤ 1`, `‖L_S f(x)‖₁ ≤ 2^{|S|}`, `‖A_{S,z}‖₁ ≤ 4^{|S|}`, and
   `‖Q_E‖₁ ≤ 4^{|E|}` (`SoS.FinProb.coeffNorm1_normSq_le`, `SoS.FinProb.coeffNorm1_noise_le`,
   `SoS.FinProb.coeffNorm1_deriv_le`, `SoS.FinProb.coeffNorm1_derivSq_le`,
   `SoS.FinProb.coeffNorm1_esSq_le`). Since `Lᵢ T_η = η Lᵢ`, after substituting `T_η f` for `f`,

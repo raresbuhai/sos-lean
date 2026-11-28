@@ -18,7 +18,7 @@ For a smooth log-concave law `μ` with potential `V` (curvature in `[κ, Λ]`, `
   (`ProbabilityTheory.IsSmoothLogConcave.integral_hessNormSq_le`).
 
 For the Frobenius norm: `‖D²w‖_F²` has polynomial growth (`HasPolyGrowth.hessNormSq`),
-`‖D²w(x) v‖ ≤ ‖D²w(x)‖_F ‖v‖` (`ProbabilityTheory.LogConcave.norm_fderiv_gradient_apply_le`) and
+`‖D²w(x) v‖ ≤ ‖D²w(x)‖_F ‖v‖` (`ProbabilityTheory.LogConcave.norm_fderiv_gradient_apply_le`), and
 `‖∇⟨a, ∇w⟩‖ ≤ ‖a‖ ‖D²w‖_F` (`ProbabilityTheory.LogConcave.norm_gradient_inner_gradient_le`).
 
 **Proof sketch.** The commutation `∇ 𝓛_V w = 𝓛_V ∇w - D²V ∇w`

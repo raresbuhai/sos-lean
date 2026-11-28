@@ -36,7 +36,7 @@ An algebraic model of a standard Gaussian vector `g = (g_c)_{c ∈ ι}`, without
   (`coeffNorm1_hermiteMv_le`).
 * The Hermite basis: every polynomial is a combination `∑_α w_α H_α` (`exists_eq_sum_hermiteMv`);
   for `f = ∑_{α ∈ A} a_α H_α`, `E[f] = a_0` (`expect_sum_C_mul_hermiteMv`), Parseval
-  `E[f²] = ∑_α a_α²` (`expect_sum_C_mul_hermiteMv_sq`) and `E[f²] - E[f]² = ∑_{α ≠ 0} a_α²`
+  `E[f²] = ∑_α a_α²` (`expect_sum_C_mul_hermiteMv_sq`), and `E[f²] - E[f]² = ∑_{α ≠ 0} a_α²`
   (`expect_sum_C_mul_hermiteMv_sq_sub_sq`). So `E[W²]` is a sum of squares for every polynomial
   `W` (`isSumSq_expect_sq`).
 

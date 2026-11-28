@@ -10,11 +10,13 @@ public import Cslib.Computability.Machines.Turing.MultiTape.Deterministic
 The specification of the algorithm that finds pseudo-expectations, stated for multitape Turing
 machines (CSLib's `Turing.MultiTapeTM.ComputableInTimeAndSpace`). This file and
 `SumOfSquaresSolver/Encoding.lean`, with the core definitions they use (pseudo-expectations,
-systems, coefficient norms) and CSLib's Turing machines, are all a reader needs to check: the
-theorems are stated here, as `SoS.Solver.SolverExists` for linear objectives and
+systems, coefficient norms) and CSLib's Turing machines, are all a reader needs to check for the
+algorithm: the theorems are stated here, as `SoS.Solver.SolverExists` for linear objectives and
 `SoS.Solver.SolverExistsQuadratic` for the objectives below, and proved as
 `SoS.Solver.exists_solver` and `SoS.Solver.exists_solver_quadratic` in
-`SumOfSquaresSolver/Main.lean`.
+`SumOfSquaresSolver/Main.lean`. Sum-of-squares proofs applied to the output
+(`SumOfSquaresSolver/Soundness.lean`) also use the core's proofs, `SoS.Derives` and
+`SoS.DerivesEq`.
 
 ## What it computes
 
@@ -38,7 +40,8 @@ So the output is `some M` whenever some pseudo-expectation satisfies the system 
 (`SoS.Solver.Correct.isSome`). The evaluation at a real point where the constraints hold is one:
 it satisfies the system exactly (`SoS.PseudoExpectation.satisfies_ofPoint`), hence up to every
 `η ≥ 0` (`SoS.PseudoExpectation.Satisfies.approxSatisfies`,
-`SoS.PseudoExpectation.ApproxSatisfies.mono`). Conversely, `none` refutes the system.
+`SoS.PseudoExpectation.ApproxSatisfies.weaken`). Conversely, `none` shows that the constraints
+have no common real solution.
 
 The two accuracies make approximate optimality usable. A convex combination of the output with a
 true solution satisfies the system up to `(1 - λ)(η + γ)`, which is at most `η` when
@@ -70,7 +73,7 @@ accuracies such as `2^{-k}`).
 ## Encodings
 
 Polynomials are lists of terms (`SoS.Solver.RawPoly`), with no canonical form; their meaning is
-`SoS.Solver.RawPoly.toPoly`. Numbers, pairs, lists and options use
+`SoS.Solver.RawPoly.toPoly`. Numbers, pairs, lists, and options use
 `SumOfSquaresSolver/Encoding.lean`.
 -/
 
@@ -218,20 +221,21 @@ def timeBound (C : ℕ) (x : Input) : ℕ :=
   ((encProblem x.1).length + 2) ^ (C * (x.1.degree + 1)) *
     ((encPair encRat encRat x.2).length + 2) ^ C
 
-/-- **The sum-of-squares algorithm, for the objectives `Ẽ[q₀] + ∑ⱼ Ẽ[qⱼ]²`**: one multitape
-Turing machine `solve` answers every valid problem correctly, for all accuracies `η, γ > 0`,
-within the time bound `timeBound C`. (The space bound, the time plus the length of the input, is
-no restriction.) -/
+/-- **The sum-of-squares algorithm, for the objectives `Ẽ[q₀] + ∑ⱼ Ẽ[qⱼ]²`**: a function
+`solve`, computed by one multitape Turing machine within the time bound `timeBound C`, answers
+every valid problem correctly, for all accuracies `η, γ > 0`. (The space bound, the time plus the
+length of the input, is no restriction: a machine with `k` work tapes visits at most `k (T + 1)`
+cells in `T` steps, and `C` may be enlarged.) -/
 def SolverExistsQuadratic : Prop :=
   ∃ (C : ℕ) (solve : Input → Output),
     Turing.MultiTapeTM.ComputableInTimeAndSpace solve encInput encOutput
       (timeBound C) (fun x ↦ timeBound C x + (encInput x).length) ∧
     ∀ P : Problem, P.Valid → ∀ η γ : ℚ, 0 < η → 0 < γ → Correct P η γ (solve (P, η, γ))
 
-/-- **The sum-of-squares algorithm**: one multitape Turing machine `solve` answers every valid
-problem with a linear objective `Ẽ[q₀]` correctly, for all accuracies `η, γ > 0`, within the time
-bound `timeBound C`. For such problems the objective of `SoS.Solver.Correct` is `Ẽ[q₀]`
-(`SoS.Solver.Problem.objective_of_isLinear`). -/
+/-- **The sum-of-squares algorithm**: a function `solve`, computed by one multitape Turing machine
+within the time bound `timeBound C`, answers every valid problem with a linear objective `Ẽ[q₀]`
+correctly, for all accuracies `η, γ > 0`. For such problems the objective of
+`SoS.Solver.Correct` is `Ẽ[q₀]` (`SoS.Solver.Problem.objective_of_isLinear`). -/
 def SolverExists : Prop :=
   ∃ (C : ℕ) (solve : Input → Output),
     Turing.MultiTapeTM.ComputableInTimeAndSpace solve encInput encOutput

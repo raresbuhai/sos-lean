@@ -8,7 +8,7 @@ public import SumOfSquares.Toolkit.Hypercube.Influence
 
 The box `[0, 1]^α` is the system `{x_v ≥ 0, 1 - x_v ≥ 0}` (`SoS.boxSystem`). Proofs from it
 can be renamed (`SoS.MIS.derives_rename_boxSystem`), and for a truth table `Var[f] ≤ 1/4`, in
-degree `2` with at most two hypotheses in each term of the proof and size `5`
+degree `2`, with at most two hypotheses in each term of the proof, and size `5`
 (`SoS.MIS.derives_quarter_sub_var`):
 `1/4 - Var[f] = (E f - 1/2)² + E[f (1 - f)]`.
 
@@ -20,8 +20,8 @@ For the truth table
 * `F = a + L T_r f` (`SoS.MIS.condExp_smoothCoeff_univ`);
 * its conditional expectations `F_D(x) = a + L ∑_y K_D(x, y) f(y)`, with the kernel
   `K_D(x, y) = 2⁻ⁿ ∏_{j ∈ D} (1 + r (-1)^{x_j} (-1)^{y_j}) ≥ 0` of total mass `1`, lie in
-  `[a, a + L]`, proved from the box in degree `1` with at most one hypothesis in each term of the
-  proof
+  `[a, a + L]`, proved from the box in degree `1`, with at most one hypothesis in each term of the
+  proof,
   and size their `‖·‖₁` (`SoS.MIS.derives_condExp_smoothCoeff_sub`,
   `SoS.MIS.derives_sub_condExp_smoothCoeff`);
 * its martingale differences satisfy `|δᵢ| ≤ L r/2`, in degree `1` with size `2 L r`

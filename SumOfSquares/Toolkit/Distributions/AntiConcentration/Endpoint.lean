@@ -19,7 +19,7 @@ Let `n = ⌊u²/(8δ²)⌋ = boxIndex (δ/u)` (`SoS.AntiConcentration.boxIndex_d
   `SoS.AntiConcentration.four_mul_boxIndex_div_le`,
   `SoS.AntiConcentration.coeff_scaledBoxMajorant_of_odd`).
 * **The interval bound** (`SoS.Derives.one_le_scaledBoxMajorant`): `{δ² - x² ≥ 0} ⊢ q ≥ 1`, in
-  degree `4n` with at most one hypothesis in each term of the proof and size
+  degree `4n`, with at most one hypothesis in each term of the proof, and size
   `max(1, 1/u)^{4n} 16 u² e^{u/δ}/δ²`, for `0 < δ ≤ u`.
 * **The envelope** (`SoS.AntiConcentration.abs_eval_iterate_pderiv_scaledBoxMajorant_le`):
   `|q^{(r)}(t)| ≤ (27/4) δ^{-r} e^{t²/(2u²)}` for `r ≤ 2`, and
@@ -34,13 +34,13 @@ Let `n = ⌊u²/(8δ²)⌋ = boxIndex (δ/u)` (`SoS.AntiConcentration.boxIndex_d
 
 The endpoint bound uses two general bounds: `∫ f dν ≤ B ∫ f dμ` for `ν ≤ B μ` and `f ≥ 0`
 (`MeasureTheory.integral_le_mul_integral_of_le_smul`, in `SumOfSquares.DensityOfSums`), and
-`E e^{βX²} ≤ 1/√(1 - 2cβ)` for `X` sub-Gaussian with variance proxy `c`, `β ≥ 0` and `2cβ < 1`
+`E e^{βX²} ≤ 1/√(1 - 2cβ)` for `X` sub-Gaussian with variance proxy `c`, `β ≥ 0`, and `2cβ < 1`
 (`ProbabilityTheory.HasSubgaussianMGF.integral_exp_mul_sq_le`, in `SumOfSquares.SubgaussianMGF`).
 
 **Proof sketch.** Substituting `x ↦ x/u` into the interval certificate for `q_{δ/u}` gives the
 interval bound, and `q^{(r)}(t) = u^{-r} q_{δ/u}^{(r)}(t/u)` the envelope; the change of variables
 `t = u x` gives `∫ q(t) e^{-t²/(2u²)} dt = u √(2π) E q_{δ/u}(g) ≤ 7 √(2π) δ`. For the endpoint
-bound let `ℓ = log (112/δ)`, `K = e^{2^{-26}}` and `w = z²/(4c)`, so that
+bound let `ℓ = log (112/δ)`, `K = e^{2^{-26}}`, and `w = z²/(4c)`, so that
 `z²/(2u²) = w/(2^26 ℓ)`. Pointwise,
 `q(z) ≤ K q(z) e^{-z²/(2u²)} + (27/4) K (δ/112) e^{z²/(4c)}`: for `w ≤ ℓ` the first term is at
 least `q(z)`, and for `w ≥ ℓ` the second is at least `(27/4) e^{z²/(2u²)} ≥ q(z)`, since
@@ -159,7 +159,7 @@ private theorem eval_aeval_C_mul_X (a t : ℝ) (p : MvPolynomial (Fin 1) ℝ) :
   exact h
 
 /-- **The envelope of the rescaled box majorant**:
-`|q^{(r)}(t)| ≤ (27/4) δ^{-r} e^{t²/(2u²)}` for `r ≤ 2`, `δ > 0` and `u > 0`. -/
+`|q^{(r)}(t)| ≤ (27/4) δ^{-r} e^{t²/(2u²)}` for `r ≤ 2`, `δ > 0`, and `u > 0`. -/
 theorem abs_eval_iterate_pderiv_scaledBoxMajorant_le {u δ : ℝ} (hu : 0 < u) (hδ : 0 < δ) {r : ℕ}
     (hr : r ≤ 2) (t : ℝ) :
     |eval (fun _ ↦ t) ((pderiv 0)^[r] (scaledBoxMajorant u δ))| ≤
@@ -219,7 +219,7 @@ theorem integrable_scaledBoxMajorant_mul_exp {u : ℝ} (hu : u ≠ 0) (δ : ℝ)
   simp_rw [eval_scaledBoxMajorant_mul_exp hu]
   exact (integrable_eval_mul_exp (boxMajorant (δ / u))).comp_mul_left' (inv_ne_zero hu)
 
-/-- `∫ q(t) e^{-t²/(2u²)} dt ≤ 7 √(2π) δ` for the rescaled box majorant, `δ > 0` and `u > 0`. -/
+/-- `∫ q(t) e^{-t²/(2u²)} dt ≤ 7 √(2π) δ` for the rescaled box majorant, `δ > 0`, and `u > 0`. -/
 theorem integral_scaledBoxMajorant_mul_exp_le {u δ : ℝ} (hu : 0 < u) (hδ : 0 < δ) :
     ∫ t, eval (fun _ ↦ t) (scaledBoxMajorant u δ) * Real.exp (-t ^ 2 / (2 * u ^ 2)) ≤
       7 * √(2 * Real.pi) * δ := by
@@ -450,7 +450,7 @@ open AntiConcentration
 
 /-- **The rescaled box majorant is at least `1` on `[-δ, δ]`**: `{δ² - x² ≥ 0} ⊢ q ≥ 1` for
 `q(t) = q_{δ/u}(t/u)`, in degree `4n`, `n = ⌊u²/(8δ²)⌋`, with at most one hypothesis in each
-term of the proof and size `max(1, 1/u)^{4n} 16 u² e^{u/δ}/δ²`, for `0 < δ ≤ u`. -/
+term of the proof, and size `max(1, 1/u)^{4n} 16 u² e^{u/δ}/δ²`, for `0 < δ ≤ u`. -/
 theorem one_le_scaledBoxMajorant {u δ : ℝ} (hδ : 0 < δ) (hδu : δ ≤ u) :
     Derives (System.ineqs {C (δ ^ 2) - X 0 ^ 2} : System (Fin 1)) (4 * boxIndex (δ / u)) 1
       (max 1 u⁻¹ ^ (4 * boxIndex (δ / u)) * (16 * u ^ 2 * Real.exp (u / δ) / δ ^ 2))

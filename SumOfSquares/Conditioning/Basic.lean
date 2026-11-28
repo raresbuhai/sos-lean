@@ -1,6 +1,6 @@
 module
 
-public import SumOfSquares.Facts
+public import SumOfSquares.Mixture
 public import SumOfSquares.Gram
 public import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
 
@@ -8,43 +8,36 @@ public import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
 # Conditioning pseudo-expectations on the sphere: basic notions
 
 Pseudo-expectations `L` in the indeterminates `v = (vᵢ)_{i ∈ ι}` on the sphere `s = ‖v‖² = 1`
-(`SoS.sphereSystem`), and their finite mixture decompositions.
+(`SoS.sphereSystem`). Their moments are in `SumOfSquares/Covariance.lean`, and mixtures, zero
+factors, and partitions for any system in `SumOfSquares/Mixture.lean`.
 
 * Polynomials of matrices and vectors: the quadratic form `SoS.Conditioning.quadForm B = vᵀ B v`,
   the linear form `SoS.Conditioning.linForm c = ⟨c, v⟩`, and the symmetric part
-  `SoS.Conditioning.symmPart B = (B + Bᵀ)/2`, with `quadForm (symmPart B) = quadForm B`.
-* Pseudo-moments: the mean `L.mean = L v`, the second moment `L.secondMoment = L v vᵀ`, the
-  covariance `L.cov = M - μ μᵀ`, the variance `L.var f = L (f²) - (L f)²`, and the weighted
-  variance `L.weightedVar r f = L (r f²) - L (r f)² / L r`. For `ℓ ≥ 2`, `M ⪰ 0` and `Σ ⪰ 0`; on
-  the sphere `Tr M = 1` and `Tr Σ = 1 - ‖μ‖² ≤ 1`.
-* Sphere reductions: `L ((s - 1) r) = 0` and `L (s^j f) = L f` within the degree.
+  `SoS.Conditioning.symmPart B = (B + Bᵀ)/2`, with `quadForm (symmPart B) = quadForm B`;
+  `L (vᵀ B v) = Tr (B M)` and `Var_L ⟨c, v⟩ = cᵀ Σ c`.
+* Sphere reductions: `L ((s - 1) r) = 0` and `L (s^j f) = L f` within the degree; `Tr M = 1` and
+  `Tr Σ = 1 - ‖μ‖² ≤ 1`.
 * **Zero factors** (`apply_mul_eq_zero_of_isSumSq`, `apply_mul_eq_zero_of_apply_sq_eq_zero`): a sum
   of squares `r` of degree `≤ a` with `L r = 0` has `L (r f) = 0` for `a + deg f ≤ 2 ⌊ℓ/2⌋`; a
   linear `h` with `L (h²) = 0` has `L (h f) = 0` for `deg f + 1 ≤ 2 ⌊ℓ/2⌋`.
 * **Range restriction** (`apply_aeval_eq_of_apply_sq_eq_zero`): if every coordinate of `v - A v`
   is a kernel direction of `L`, then `L (F (A v)) = L (F v)` for `deg F ≤ 2 ⌊ℓ/2⌋`.
-* **Mixtures** (`SoS.PseudoExpectation.Mixture L ℓ'`): weights `pᵢ ≥ 0` with `∑ pᵢ = 1` and
-  sphere pseudo-expectations `Lᵢ` of degree `ℓ'` with `∑ pᵢ Lᵢ f = L f` for `deg f ≤ ℓ'`. They
-  restrict to lower degrees (`Mixture.mono`), compose with product weights
-  (`Mixture.exists_comp`), average the mean and second moment (`Mixture.mean_eq`,
-  `Mixture.secondMoment_eq`), split the covariance into within and between parts
-  (`Mixture.cov_eq`), and do not increase the variance on average (`Mixture.sum_mul_var_le`).
-* **Partitions** (`exists_mixture_of_partition`): sums of squares `r_j` of degree `≤ a` with
-  `∑ r_j = 1 + (s - 1) h` give a mixture of degree `ℓ'` for `a + ℓ' ≤ 2 ⌊ℓ/2⌋`, with weights
+* **Partitions** (`exists_mixture_of_partition_of_sphere`): sums of squares `r_j` of degree `≤ a`
+  with `∑ r_j = 1 + (s - 1) h` give a mixture of degree `ℓ'` on the sphere
+  (`SoS.PseudoExpectation.Mixture L (sphereSystem ι) ℓ'`) for `a + ℓ' ≤ 2 ⌊ℓ/2⌋`, with weights
   `L r_j` and children `f ↦ L (r_j f) / L r_j`, over the `j` with `L r_j > 0`.
 
 **Proof sketch.** Write `T = ⌊ℓ/2⌋`. Zero factors: if `L (g²) = 0` and `deg g < T`, then
-`∑ᵢ L ((g vᵢ)²) = L (g² s) = L (g²) = 0`, so every `L ((g vᵢ)²)` vanishes. Hence, peeling off one
-variable at a time, `L (g vᵐ) = 0` for every monomial `vᵐ` with `|m| + deg g ≤ 2T`, by
-Cauchy–Schwarz once `|m| ≤ T`. A sum of squares `r = ∑ qₖ²` of degree `≤ a` has `2 deg qₖ ≤ a`
-(no cancellation of leading terms), and `L r = 0` forces `L (qₖ²) = 0`. For odd `ℓ` the top degree
-is not controlled, whence `2T`. Range restriction: replacing the variables of a monomial one at a
-time by the coordinates of `A v` changes it by terms `(vₐ - (A v)ₐ) g` with `deg g < 2T`, which
-vanish by the linear case. Partitions: the children are reweightings
-(`SoS.PseudoExpectation.reweight`), zero weights drop out by zero factors, and `∑ pᵢ Lᵢ f = L f`
-is `L ((s - 1) h f) = 0`, within the degree since `deg h + deg (s - 1) = deg ((s - 1) h) ≤ a`
-(real polynomials have no zero divisors). The mixture facts are linearity, and
-`∑ pᵢ xᵢ² - (∑ pᵢ xᵢ)² = ∑ pᵢ (xᵢ - x̄)² ≥ 0`.
+`∑ᵢ L ((g vᵢ)²) = L (g² s) = L (g²) = 0`, so every `L ((g vᵢ)²)` vanishes, and the general zero
+factors (`SoS.PseudoExpectation.apply_mul_eq_zero_of_apply_mul_self_eq_zero`) apply. A sum of
+squares `r = ∑ qₖ²` of degree `≤ a` has `2 deg qₖ ≤ a` (no cancellation of leading terms), and
+`L r = 0` forces `L (qₖ²) = 0`. For odd `ℓ` the top degree is not controlled, whence `2T`. Range
+restriction: replacing the variables of a monomial one at a time by the coordinates of `A v`
+changes it by terms `(vₐ - (A v)ₐ) g` with `deg g < 2T`, which vanish by the linear case.
+Partitions: by the general partitions (`SoS.PseudoExpectation.exists_mixture_of_partition`), zero
+weights dropping out by zero factors, and `∑ⱼ L (r_j f) = L f` is `L ((s - 1) h f) = 0`, within
+the degree since `deg h + deg (s - 1) = deg ((s - 1) h) ≤ a` (real polynomials have no zero
+divisors).
 -/
 
 @[expose] public section
@@ -140,109 +133,9 @@ open Conditioning
 
 variable {ι : Type*} {ℓ : ℕ}
 
-/-- Satisfaction passes to the restriction to a lower degree. -/
-theorem Satisfies.mono {E : PseudoExpectation ι ℓ} {A : System ι} (hE : E.Satisfies A)
-    {ℓ' : ℕ} (h : ℓ' ≤ ℓ) : (E.mono h).Satisfies A :=
-  ⟨fun S hS s hs hd ↦ hE.1 S hS s hs (hd.trans h), fun g hg r hd ↦ hE.2 g hg r (hd.trans h)⟩
-
 variable (L : PseudoExpectation ι ℓ)
 
-/-! ### Pseudo-moments -/
-
-/-- The pseudo-mean `μ = L v`. -/
-noncomputable def mean : ι → ℝ := fun a ↦ L (X a)
-
-/-- The pseudo-second moment `M = L v vᵀ`. -/
-noncomputable def secondMoment : Matrix ι ι ℝ := Matrix.of fun a b ↦ L (X a * X b)
-
-/-- The pseudo-covariance `Σ = M - μ μᵀ`. -/
-noncomputable def cov : Matrix ι ι ℝ := L.secondMoment - vecMulVec L.mean L.mean
-
-/-- The pseudo-variance `L (f²) - (L f)²`. -/
-noncomputable def var (f : MvPolynomial ι ℝ) : ℝ := L (f ^ 2) - L f ^ 2
-
-/-- The weighted variance `L (r f²) - L (r f)² / L r`: for a sum of squares `r` with `L r > 0`,
-`L r` times the variance of `f` under the reweighting `g ↦ L (r g) / L r`
-(`SoS.PseudoExpectation.weightedVar_eq_mul_var`). -/
-noncomputable def weightedVar (r f : MvPolynomial ι ℝ) : ℝ := L (r * f ^ 2) - L (r * f) ^ 2 / L r
-
-/-- The variance is nonnegative for `2 deg f ≤ ℓ`. -/
-theorem var_nonneg {f : MvPolynomial ι ℝ} (hf : 2 * f.totalDegree ≤ ℓ) : 0 ≤ L.var f := by
-  have h := L.sq_apply_mul_le hf (g := 1) (by simp)
-  rw [mul_one, mul_one, map_one, mul_one] at h
-  rw [var, sq f]
-  linarith
-
-/-- A pseudo-expectation `L'` given by reweighting `L` by `r` has `L r · Var_{L'} f` equal to the
-weighted variance. -/
-theorem weightedVar_eq_mul_var {ℓ' : ℕ} {L' : PseudoExpectation ι ℓ'} {r : MvPolynomial ι ℝ}
-    (hr : 0 < L r) (hL' : ∀ g, L' g = L (r * g) / L r) (f : MvPolynomial ι ℝ) :
-    L.weightedVar r f = L r * L'.var f := by
-  simp only [weightedVar, var, hL']
-  field_simp
-
-/-- `L ((∑ᵢ cᵢ vᵢ)²) = ∑ᵢ ∑ⱼ cᵢ L (vᵢ vⱼ) cⱼ`. -/
-private theorem apply_sum_C_mul_X_sq (S : Finset ι) (c : ι → ℝ) :
-    L ((∑ i ∈ S, C (c i) * X i) ^ 2) = ∑ i ∈ S, ∑ j ∈ S, c i * L (X i * X j) * c j := by
-  rw [sq, sum_mul_sum, map_sum]
-  refine sum_congr rfl fun i _ ↦ ?_
-  rw [map_sum]
-  refine sum_congr rfl fun j _ ↦ ?_
-  rw [show C (c i) * X i * (C (c j) * X j) = C (c i * c j) * (X i * X j) by rw [map_mul]; ring,
-    map_C_mul]
-  ring
-
-/-- `L (∑ᵢ cᵢ vᵢ) = ∑ᵢ cᵢ μᵢ`. -/
-private theorem apply_sum_C_mul_X (S : Finset ι) (c : ι → ℝ) :
-    L (∑ i ∈ S, C (c i) * X i) = ∑ i ∈ S, c i * L.mean i := by
-  simp [map_sum, mean]
-
-private theorem totalDegree_sum_C_mul_X_le (S : Finset ι) (c : ι → ℝ) :
-    (∑ i ∈ S, C (c i) * X i : MvPolynomial ι ℝ).totalDegree ≤ 1 :=
-  totalDegree_finsetSum_le fun i _ ↦ (totalDegree_C_mul_le _ _).trans (totalDegree_X i).le
-
-/-- `M ⪰ 0` for `ℓ ≥ 2`. -/
-theorem posSemidef_secondMoment (hℓ : 2 ≤ ℓ) : L.secondMoment.PosSemidef := by
-  refine ⟨IsHermitian.ext fun a b ↦ ?_, fun x ↦ ?_⟩
-  · simp [secondMoment, mul_comm]
-  · have h := L.map_mul_self_nonneg (f := ∑ i ∈ x.support, C (x i) * X i)
-      (by have := totalDegree_sum_C_mul_X_le x.support x; omega)
-    rw [← sq, apply_sum_C_mul_X_sq] at h
-    simpa [Finsupp.sum, secondMoment] using h
-
-/-- `Σ ⪰ 0` for `ℓ ≥ 2`. -/
-theorem posSemidef_cov (hℓ : 2 ≤ ℓ) : L.cov.PosSemidef := by
-  refine ⟨IsHermitian.ext fun a b ↦ ?_, fun x ↦ ?_⟩
-  · simp [cov, secondMoment, Matrix.vecMulVec_apply, mul_comm]
-  · have h := L.var_nonneg (f := ∑ i ∈ x.support, C (x i) * X i)
-      (by have := totalDegree_sum_C_mul_X_le x.support x; omega)
-    rw [var, apply_sum_C_mul_X_sq, apply_sum_C_mul_X, sq, sum_mul_sum, ← sum_sub_distrib] at h
-    convert h using 1
-    simp only [Finsupp.sum, star_trivial]
-    refine sum_congr rfl fun i _ ↦ ?_
-    rw [← sum_sub_distrib]
-    refine sum_congr rfl fun j _ ↦ ?_
-    simp only [cov, secondMoment, Matrix.sub_apply, Matrix.of_apply, Matrix.vecMulVec_apply]
-    ring
-
-/-- Cauchy–Schwarz: `L (g²) = 0` gives `L (g q) = 0` for `2 deg g ≤ ℓ` and `2 deg q ≤ ℓ`. -/
-private theorem apply_mul_eq_zero_of_mul_self {g q : MvPolynomial ι ℝ}
-    (hg : 2 * g.totalDegree ≤ ℓ) (hq : 2 * q.totalDegree ≤ ℓ) (h0 : L (g * g) = 0) :
-    L (g * q) = 0 := by
-  have h := L.sq_apply_mul_le hg hq
-  rw [h0, zero_mul] at h
-  exact (pow_eq_zero_iff two_ne_zero).1 (le_antisymm h (sq_nonneg _))
-
-/-- A nonzero monomial exponent is `eᵢ + m'`. -/
-private theorem exists_eq_single_add {m : ι →₀ ℕ} (hm : m ≠ 0) :
-    ∃ i m', m = Finsupp.single i 1 + m' ∧ m'.degree + 1 = m.degree := by
-  obtain ⟨i, hi⟩ := Finsupp.support_nonempty_iff.2 hm
-  have hle : Finsupp.single i 1 ≤ m :=
-    Finsupp.single_le_iff.2 (Nat.one_le_iff_ne_zero.2 (Finsupp.mem_support_iff.1 hi))
-  have hm' : m = Finsupp.single i 1 + (m - Finsupp.single i 1) := (add_tsub_cancel_of_le hle).symm
-  refine ⟨i, m - Finsupp.single i 1, hm', ?_⟩
-  conv_rhs => rw [hm']
-  rw [map_add, Finsupp.degree_single, add_comm]
+/-! ### Linear and quadratic forms -/
 
 variable [Fintype ι]
 
@@ -320,57 +213,30 @@ theorem trace_cov_le_one (hL : L.Satisfies (sphereSystem ι)) (hℓ : 2 ≤ ℓ)
 
 /-! ### Zero factors and range restriction -/
 
-/-- Raising the degree of a kernel element: `L (g²) = 0` with `deg g < ⌊ℓ/2⌋` gives
+/-- Raising the degree of a kernel element: `L (g²) = 0` with `2 deg g + 2 ≤ ℓ` gives
 `L ((g vᵢ)²) = 0`. -/
 private theorem apply_mul_X_mul_self_eq_zero (hL : L.Satisfies (sphereSystem ι))
-    {g : MvPolynomial ι ℝ} {d : ℕ} (hg : g.totalDegree ≤ d) (hd : d + 1 ≤ ℓ / 2)
-    (h0 : L (g * g) = 0) (i : ι) : L (g * X i * (g * X i)) = 0 := by
+    {g : MvPolynomial ι ℝ} (hg : 2 * g.totalDegree + 2 ≤ ℓ) (h0 : L (g * g) = 0) (i : ι) :
+    L (g * X i * (g * X i)) = 0 := by
   have hdeg : ∀ j, 2 * (g * X j).totalDegree ≤ ℓ := fun j ↦ by
-    have := totalDegree_mul_le_of_le hg (totalDegree_X j).le
+    have := totalDegree_mul_le_of_le (le_refl g.totalDegree) (totalDegree_X (R := ℝ) j).le
     omega
   have hsum : ∑ j, L (g * X j * (g * X j)) = 0 := by
     have hs : ∑ j, g * X j * (g * X j) = g * g + g * g * (∑ j, X j ^ 2 - 1) := by
       rw [show g * g + g * g * (∑ j, X j ^ 2 - 1) = g * g * ∑ j, X j ^ 2 by ring, mul_sum]
       exact sum_congr rfl fun j _ ↦ by ring
-    have := totalDegree_mul_le_of_le hg hg
+    have := totalDegree_mul g g
     rw [← map_sum, hs, map_add, h0, apply_mul_sum_X_sq_sub_one hL (by omega), add_zero]
   exact (sum_eq_zero_iff_of_nonneg fun j _ ↦ L.map_mul_self_nonneg (hdeg j)).1 hsum i
     (mem_univ i)
 
-/-- Zero factors at a monomial, by induction on `⌊ℓ/2⌋ - d`: `L (g²) = 0` with `deg g ≤ d`
-gives `L (g vᵐ) = 0` for `|m| + d ≤ 2 ⌊ℓ/2⌋`. -/
-private theorem apply_mul_monomial_eq_zero (hL : L.Satisfies (sphereSystem ι)) (k : ℕ) :
-    ∀ d, d + k = ℓ / 2 → ∀ g : MvPolynomial ι ℝ, g.totalDegree ≤ d → L (g * g) = 0 →
-      ∀ m : ι →₀ ℕ, m.degree + d ≤ 2 * (ℓ / 2) → L (g * monomial m 1) = 0 := by
-  have hℓ : 2 * (ℓ / 2) ≤ ℓ := Nat.mul_div_le ℓ 2
-  induction k with
-  | zero =>
-    intro d hd g hg h0 m hm
-    refine apply_mul_eq_zero_of_mul_self L (by omega) ?_ h0
-    rw [totalDegree_monomial_one]
-    omega
-  | succ k ih =>
-    intro d hd g hg h0 m hm
-    by_cases hmT : m.degree ≤ ℓ / 2
-    · refine apply_mul_eq_zero_of_mul_self L (by omega) ?_ h0
-      rw [totalDegree_monomial_one]
-      omega
-    · obtain ⟨i, m', rfl, hdeg⟩ := exists_eq_single_add (m := m) (by rintro rfl; simp at hmT)
-      rw [monomial_single_add, pow_one, ← mul_assoc]
-      exact ih (d + 1) (by omega) (g * X i) (totalDegree_mul_le_of_le hg (totalDegree_X i).le)
-        (apply_mul_X_mul_self_eq_zero hL hg (by omega) h0 i) m' (by omega)
-
-/-- Zero factors: `L (g²) = 0` with `deg g ≤ d ≤ ⌊ℓ/2⌋` gives `L (g q) = 0` for
-`deg q + d ≤ 2 ⌊ℓ/2⌋`. -/
+/-- Zero factors on the sphere: `L (g²) = 0` with `2 deg g ≤ ℓ` gives `L (g q) = 0` for
+`deg q + deg g ≤ 2 ⌊ℓ/2⌋`. -/
 private theorem apply_mul_eq_zero_aux (hL : L.Satisfies (sphereSystem ι)) {g : MvPolynomial ι ℝ}
-    {d : ℕ} (hg : g.totalDegree ≤ d) (hd : d ≤ ℓ / 2) (h0 : L (g * g) = 0)
-    {q : MvPolynomial ι ℝ} (hq : q.totalDegree + d ≤ 2 * (ℓ / 2)) : L (g * q) = 0 := by
-  conv_lhs => rw [q.as_sum, mul_sum, map_sum]
-  refine sum_eq_zero fun m hm ↦ ?_
-  have hmq : m.degree ≤ q.totalDegree := le_totalDegree hm
-  rw [show monomial m (q.coeff m) = C (q.coeff m) * monomial m 1 by rw [C_mul_monomial, mul_one],
-    mul_left_comm, map_C_mul,
-    apply_mul_monomial_eq_zero hL (ℓ / 2 - d) d (by omega) g hg h0 m (by omega), mul_zero]
+    (hg : 2 * g.totalDegree ≤ ℓ) (h0 : L (g * g) = 0) {q : MvPolynomial ι ℝ}
+    (hq : q.totalDegree + g.totalDegree ≤ 2 * (ℓ / 2)) : L (g * q) = 0 :=
+  apply_mul_eq_zero_of_apply_mul_self_eq_zero
+    (fun _ hg' h0' i ↦ apply_mul_X_mul_self_eq_zero hL hg' h0' i) hg h0 hq
 
 /-- **Zero factors**: a sum of squares `r` of degree at most `a` with `L r = 0` has `L (r f) = 0`
 for `a + deg f ≤ 2 ⌊ℓ/2⌋`. -/
@@ -391,7 +257,7 @@ theorem apply_mul_eq_zero_of_isSumSq (hL : L.Satisfies (sphereSystem ι))
   have h1 := hl q hqm
   have h2 := totalDegree_mul q f
   simp only [Function.comp_apply, mul_assoc]
-  exact apply_mul_eq_zero_aux hL le_rfl (by omega) (hq q hqm) (by omega)
+  exact apply_mul_eq_zero_aux hL (by omega) (hq q hqm) (by omega)
 
 /-- **Zero factors, linear case**: a polynomial `h` of degree at most one with `L (h²) = 0` has
 `L (h f) = 0` for `deg f + 1 ≤ 2 ⌊ℓ/2⌋`. -/
@@ -399,7 +265,7 @@ theorem apply_mul_eq_zero_of_apply_sq_eq_zero (hL : L.Satisfies (sphereSystem ι
     {h : MvPolynomial ι ℝ} (hh : h.totalDegree ≤ 1) (h0 : L (h ^ 2) = 0)
     {f : MvPolynomial ι ℝ} (hf : f.totalDegree + 1 ≤ 2 * (ℓ / 2)) : L (h * f) = 0 := by
   rw [sq] at h0
-  exact apply_mul_eq_zero_aux hL hh (by omega) h0 hf
+  exact apply_mul_eq_zero_aux hL (by omega) h0 (by omega)
 
 /-- Range restriction at a monomial, by induction on its degree `n`. -/
 private theorem apply_mul_aeval_monomial (hL : L.Satisfies (sphereSystem ι)) (A : Matrix ι ι ℝ)
@@ -413,7 +279,8 @@ private theorem apply_mul_aeval_monomial (hL : L.Satisfies (sphereSystem ι)) (A
     simp
   | succ n ih =>
     intro m hm p hp
-    obtain ⟨i, m', rfl, hdeg⟩ := exists_eq_single_add (m := m) (by rintro rfl; simp at hm)
+    obtain ⟨i, m', rfl, hdeg⟩ :=
+      Finsupp.exists_eq_single_add_of_ne_zero (m := m) (by rintro rfl; simp at hm)
     have hpi := totalDegree_mul_le_of_le (le_refl p.totalDegree) (totalDegree_linForm_le (A i))
     have hpm := totalDegree_mul_le_of_le (le_refl p.totalDegree)
       (totalDegree_monomial_one (R := ℝ) m').le
@@ -442,142 +309,7 @@ theorem apply_aeval_eq_of_apply_sq_eq_zero (hL : L.Satisfies (sphereSystem ι))
   conv_rhs => rw [F.as_sum, map_sum]
   exact sum_congr rfl key
 
-/-! ### Mixtures -/
-
-variable (L) in
-/-- A **mixture decomposition** of `L` at degree `ℓ'`: weights `p i ≥ 0` with `∑ p i = 1` and
-pseudo-expectations `child i` of degree `ℓ'` on the sphere with `∑ p i (child i) f = L f` for every
-`f` of degree at most `ℓ'`. -/
-structure Mixture (ℓ' : ℕ) where
-  /-- The number of children. -/
-  n : ℕ
-  /-- The weights. -/
-  p : Fin n → ℝ
-  /-- The children. -/
-  child : Fin n → PseudoExpectation ι ℓ'
-  /-- The weights are nonnegative. -/
-  p_nonneg : ∀ i, 0 ≤ p i
-  /-- The weights sum to one. -/
-  sum_p : ∑ i, p i = 1
-  /-- The children lie on the sphere. -/
-  satisfies : ∀ i, (child i).Satisfies (sphereSystem ι)
-  /-- The children average to `L` in degree at most `ℓ'`. -/
-  sum_mul_apply : ∀ f : MvPolynomial ι ℝ, f.totalDegree ≤ ℓ' → ∑ i, p i * child i f = L f
-
-namespace Mixture
-
-variable {ℓ' ℓ'' : ℕ}
-
-/-- The trivial mixture: `L` itself, restricted to degree `ℓ' ≤ ℓ`. -/
-def single (hL : L.Satisfies (sphereSystem ι)) (h : ℓ' ≤ ℓ) : L.Mixture ℓ' where
-  n := 1
-  p _ := 1
-  child _ := L.mono h
-  p_nonneg _ := zero_le_one
-  sum_p := by simp
-  satisfies _ := hL.mono h
-  sum_mul_apply f _ := by simp
-
-/-- A mixture at degree `ℓ'` is one at every lower degree. -/
-def mono (Q : L.Mixture ℓ') (h : ℓ'' ≤ ℓ') : L.Mixture ℓ'' where
-  n := Q.n
-  p := Q.p
-  child i := (Q.child i).mono h
-  p_nonneg := Q.p_nonneg
-  sum_p := Q.sum_p
-  satisfies i := (Q.satisfies i).mono h
-  sum_mul_apply f hf := Q.sum_mul_apply f (hf.trans h)
-
-@[simp] theorem single_n (hL : L.Satisfies (sphereSystem ι)) (h : ℓ' ≤ ℓ) :
-    (single hL h).n = 1 := rfl
-
-@[simp] theorem single_p (hL : L.Satisfies (sphereSystem ι)) (h : ℓ' ≤ ℓ) (i : Fin 1) :
-    (single hL h).p i = 1 := rfl
-
-@[simp] theorem single_child (hL : L.Satisfies (sphereSystem ι)) (h : ℓ' ≤ ℓ) (i : Fin 1) :
-    (single hL h).child i = L.mono h := rfl
-
-@[simp] theorem mono_n (Q : L.Mixture ℓ') (h : ℓ'' ≤ ℓ') : (Q.mono h).n = Q.n := rfl
-
-@[simp] theorem mono_p (Q : L.Mixture ℓ') (h : ℓ'' ≤ ℓ') : (Q.mono h).p = Q.p := rfl
-
-@[simp] theorem mono_child (Q : L.Mixture ℓ') (h : ℓ'' ≤ ℓ') (i : Fin Q.n) :
-    (Q.mono h).child i = (Q.child i).mono h := rfl
-
-/-- **Composition**: mixtures `R i` of the children of `Q` give a mixture of `L`, whose children
-are those of the `R i` with the product weights. -/
-theorem exists_comp (Q : L.Mixture ℓ') (R : ∀ i, (Q.child i).Mixture ℓ'') (h : ℓ'' ≤ ℓ') :
-    ∃ (T : L.Mixture ℓ'') (e : Fin T.n ≃ (i : Fin Q.n) × Fin (R i).n), ∀ x,
-      T.p x = Q.p (e x).1 * (R (e x).1).p (e x).2 ∧ T.child x = (R (e x).1).child (e x).2 := by
-  let e : Fin (∑ i, (R i).n) ≃ (i : Fin Q.n) × Fin (R i).n := finSigmaFinEquiv.symm
-  have hsum : ∀ g : (i : Fin Q.n) × Fin (R i).n → ℝ, ∑ x, g (e x) = ∑ i, ∑ j, g ⟨i, j⟩ :=
-    fun g ↦ by rw [e.sum_comp g, Fintype.sum_sigma]
-  refine ⟨⟨∑ i, (R i).n, fun x ↦ Q.p (e x).1 * (R (e x).1).p (e x).2,
-    fun x ↦ (R (e x).1).child (e x).2, fun x ↦ mul_nonneg (Q.p_nonneg _) ((R _).p_nonneg _), ?_,
-    fun x ↦ (R _).satisfies _, fun f hf ↦ ?_⟩, e, fun x ↦ ⟨rfl, rfl⟩⟩
-  · refine (hsum fun y ↦ Q.p y.1 * (R y.1).p y.2).trans ?_
-    simp only [← mul_sum, Mixture.sum_p, mul_one]
-  · refine (hsum fun y ↦ Q.p y.1 * (R y.1).p y.2 * (R y.1).child y.2 f).trans ?_
-    simp only [mul_assoc, ← mul_sum]
-    rw [← Q.sum_mul_apply f (hf.trans h)]
-    exact sum_congr rfl fun i _ ↦ by rw [(R i).sum_mul_apply f hf]
-
-/-- The mean of `L` is the average of the means of the children. -/
-theorem mean_eq (Q : L.Mixture ℓ') (h : 1 ≤ ℓ') : L.mean = ∑ i, Q.p i • (Q.child i).mean := by
-  funext a
-  rw [Finset.sum_apply]
-  exact (Q.sum_mul_apply (X a) ((totalDegree_X a).le.trans h)).symm
-
-/-- The second moment of `L` is the average of those of the children. -/
-theorem secondMoment_eq (Q : L.Mixture ℓ') (h : 2 ≤ ℓ') :
-    L.secondMoment = ∑ i, Q.p i • (Q.child i).secondMoment := by
-  ext a b
-  rw [Matrix.sum_apply]
-  exact (Q.sum_mul_apply (X a * X b)
-    ((totalDegree_mul_le_of_le (totalDegree_X a).le (totalDegree_X b).le).trans h)).symm
-
-/-- **Total covariance**: `Σ = ∑ pᵢ Σᵢ + ∑ pᵢ (μᵢ - μ)(μᵢ - μ)ᵀ`. -/
-theorem cov_eq (Q : L.Mixture ℓ') (h : 2 ≤ ℓ') :
-    L.cov = ∑ i, Q.p i • ((Q.child i).cov +
-      vecMulVec ((Q.child i).mean - L.mean) ((Q.child i).mean - L.mean)) := by
-  ext a b
-  have hM := congrFun (congrFun (Q.secondMoment_eq h) a) b
-  have hμa := congrFun (Q.mean_eq (by omega)) a
-  have hμb := congrFun (Q.mean_eq (by omega)) b
-  simp only [Matrix.sum_apply, Finset.sum_apply, Matrix.smul_apply, Pi.smul_apply, smul_eq_mul]
-    at hM hμa hμb
-  simp only [cov, Matrix.sum_apply, Matrix.smul_apply, Matrix.add_apply, Matrix.sub_apply,
-    Matrix.vecMulVec_apply,
-    Pi.sub_apply, smul_eq_mul]
-  have e : ∀ i, Q.p i * ((Q.child i).secondMoment a b - (Q.child i).mean a * (Q.child i).mean b
-      + ((Q.child i).mean a - L.mean a) * ((Q.child i).mean b - L.mean b)) =
-      Q.p i * (Q.child i).secondMoment a b - Q.p i * (Q.child i).mean a * L.mean b -
-        L.mean a * (Q.p i * (Q.child i).mean b) + Q.p i * (L.mean a * L.mean b) :=
-    fun i ↦ by ring
-  rw [sum_congr rfl fun i _ ↦ e i, sum_add_distrib, sum_sub_distrib, sum_sub_distrib,
-    ← sum_mul, ← mul_sum, ← sum_mul, ← hM, ← hμa, ← hμb, Q.sum_p]
-  ring
-
-/-- **Total variance**: `∑ pᵢ Var_{Lᵢ} f ≤ Var_L f` for `2 deg f ≤ ℓ'`. -/
-theorem sum_mul_var_le (Q : L.Mixture ℓ') {f : MvPolynomial ι ℝ} (hf : 2 * f.totalDegree ≤ ℓ') :
-    ∑ i, Q.p i * (Q.child i).var f ≤ L.var f := by
-  have h1 := Q.sum_mul_apply (f ^ 2) ((totalDegree_pow_le_of_le 2 le_rfl).trans hf)
-  have h2 := Q.sum_mul_apply f (by omega)
-  have h3 : 0 ≤ ∑ i, Q.p i * ((Q.child i) f - L f) ^ 2 :=
-    sum_nonneg fun i _ ↦ mul_nonneg (Q.p_nonneg i) (sq_nonneg _)
-  have h4 : ∑ i, Q.p i * ((Q.child i) f - L f) ^ 2 = ∑ i, Q.p i * (Q.child i) f ^ 2 -
-      2 * L f * ∑ i, Q.p i * (Q.child i) f + L f ^ 2 * ∑ i, Q.p i := by
-    rw [mul_sum, mul_sum, ← sum_sub_distrib, ← sum_add_distrib]
-    exact sum_congr rfl fun i _ ↦ by ring
-  have h5 : ∑ i, Q.p i * (Q.child i).var f =
-      ∑ i, Q.p i * (Q.child i) (f ^ 2) - ∑ i, Q.p i * (Q.child i) f ^ 2 := by
-    rw [← sum_sub_distrib]
-    exact sum_congr rfl fun i _ ↦ by rw [var]; ring
-  rw [h5, h1, var]
-  rw [h4, h2, Q.sum_p] at h3
-  linarith
-
-end Mixture
+/-! ### Partitions -/
 
 /-- `deg h + deg (‖v‖² - 1) ≤ a` when `(‖v‖² - 1) h = ∑ r j - 1` has degree at most `a`. -/
 private theorem totalDegree_add_le_of_mul_eq {κ : Type*} [Fintype κ] {r : κ → MvPolynomial ι ℝ}
@@ -605,35 +337,21 @@ private theorem apply_sum_mul_eq (hL : L.Satisfies (sphereSystem ι)) {κ : Type
   rw [show (∑ i, X i ^ 2 - 1) * h * g = h * g * (∑ i, X i ^ 2 - 1) by ring]
   exact hL.2 _ (by simp [sphereSystem]) _ (by omega)
 
-/-- **Partitions**: sums of squares `r j` of degree at most `a` with `∑ r j = 1 + (‖v‖² - 1) h`
-give a mixture of degree `ℓ'`, for `a + ℓ' ≤ 2 ⌊ℓ/2⌋`, indexed by the `j` with `L (r j) > 0`, with
-weights `L (r j)` and children `f ↦ L (r j f) / L (r j)`. -/
-theorem exists_mixture_of_partition (hL : L.Satisfies (sphereSystem ι)) {κ : Type*} [Fintype κ]
-    {r : κ → MvPolynomial ι ℝ} (hr : ∀ j, IsSumSq (r j)) {a ℓ' : ℕ}
+/-- **Partitions on the sphere**: sums of squares `r j` of degree at most `a` with
+`∑ r j = 1 + (‖v‖² - 1) h` give a mixture of degree `ℓ'` on the sphere, for `a + ℓ' ≤ 2 ⌊ℓ/2⌋`,
+indexed by the `j` with `L (r j) > 0`, with weights `L (r j)` and children
+`f ↦ L (r j f) / L (r j)`. -/
+theorem exists_mixture_of_partition_of_sphere (hL : L.Satisfies (sphereSystem ι)) {κ : Type*}
+    [Fintype κ] {r : κ → MvPolynomial ι ℝ} (hr : ∀ j, IsSumSq (r j)) {a ℓ' : ℕ}
     (hra : ∀ j, (r j).totalDegree ≤ a) {h : MvPolynomial ι ℝ}
     (hsum : ∑ j, r j = 1 + (∑ i, X i ^ 2 - 1) * h) (hℓ : a + ℓ' ≤ 2 * (ℓ / 2)) :
-    ∃ (Q : L.Mixture ℓ') (e : Fin Q.n ≃ {j // 0 < L (r j)}), ∀ x,
+    ∃ (Q : L.Mixture (sphereSystem ι) ℓ') (e : Fin Q.n ≃ {j // 0 < L (r j)}), ∀ x,
       Q.p x = L (r (e x)) ∧ ∀ f, Q.child x f = L (r (e x) * f) / L (r (e x)) := by
-  classical
   have hℓ2 : 2 * (ℓ / 2) ≤ ℓ := Nat.mul_div_le ℓ 2
-  have haℓ : a ≤ ℓ := by omega
-  let e : Fin (Fintype.card {j // 0 < L (r j)}) ≃ {j // 0 < L (r j)} :=
-    (Fintype.equivFin _).symm
-  have hsub : ∀ g, g.totalDegree ≤ ℓ' → ∑ x, L (r (e x) * g) = L g := by
-    intro g hg
-    rw [e.sum_comp (fun j ↦ L (r j * g)), ← apply_sum_mul_eq hL hra hsum (by omega) hg,
-      sum_mul, map_sum, ← Fintype.sum_subtype_add_sum_subtype (fun j ↦ 0 < L (r j))
-        (fun j ↦ L (r j * g)), left_eq_add]
-    exact sum_eq_zero fun j _ ↦ apply_mul_eq_zero_of_isSumSq hL (hr j) (hra j)
-      (le_antisymm (not_lt.1 j.2) (L.nonneg_of_isSumSq (hr j) ((hra j).trans haℓ))) (by omega)
-  refine ⟨⟨Fintype.card {j // 0 < L (r j)}, fun x ↦ L (r (e x)),
-    fun x ↦ (L.reweight a (r (e x)) (hr _) (hra _) haℓ (e x).2.ne').mono (by omega : ℓ' ≤ ℓ - a),
-    fun x ↦ (e x).2.le, ?_, fun x ↦ hL.reweight.mono _, fun f hf ↦ ?_⟩, e,
-    fun x ↦ ⟨rfl, fun f ↦ by simp⟩⟩
-  · simpa using hsub 1 (by simp)
-  · simp only [mono_apply, reweight_apply]
-    rw [← hsub f hf]
-    exact sum_congr rfl fun x _ ↦ mul_div_cancel₀ _ (e x).2.ne'
+  refine L.exists_mixture_of_partition hL hr hra (by omega) (fun g hg ↦ ?_)
+    (fun j h0 g hg ↦ apply_mul_eq_zero_of_isSumSq hL (hr j) (hra j) h0 (by omega))
+  rw [← map_sum, ← sum_mul]
+  exact apply_sum_mul_eq hL hra hsum (by omega) hg
 
 end PseudoExpectation
 

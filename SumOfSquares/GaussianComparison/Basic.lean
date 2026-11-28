@@ -21,8 +21,9 @@ symmetries of a process are then copies and coordinate permutations of `g`.
 * `ProbabilityTheory.expMax φ S = E max_{t ∈ S} G_t` for a nonempty finite `S`, and `0` for
   `S = ∅`.
 
-The basic facts: the coordinates `g_l` and `⟨v, g⟩` have mean `0`, maxima of finitely many affine
-functions of `g` are integrable, and `expMax` is nonnegative and monotone in `S`.
+The basic facts: the coordinates `g_l` have finite moments of every order
+(`ProbabilityTheory.memLp_eval_gaussianPi`), `g_l` and `⟨v, g⟩` have mean `0`, maxima of finitely
+many affine functions of `g` are integrable, and `expMax` is nonnegative and monotone in `S`.
 -/
 
 @[expose] public section
@@ -30,7 +31,7 @@ functions of `g` are integrable, and `expMax` is nonnegative and monotone in `S`
 namespace ProbabilityTheory
 
 open MeasureTheory Finset Matrix
-open scoped NNReal
+open scoped NNReal ENNReal
 
 /-- The standard Gaussian measure `N(0, 1)^P` on `ℝ^P`. -/
 noncomputable def gaussianPi (P : Type*) [Fintype P] : Measure (P → ℝ) :=
@@ -107,11 +108,17 @@ theorem mem_gaussBall_self [Fintype T] (φ : T → P → ℝ) (c : T) {r : ℝ} 
     c ∈ gaussBall φ c r := by
   rwa [mem_gaussBall, gaussDist_self]
 
+/-- A coordinate `g_l` of `g ~ N(0, 1)^P` has finite moments of every order `p < ∞`. -/
+theorem memLp_eval_gaussianPi (l : P) (p : ℝ≥0∞) (hp : p ≠ ∞) :
+    MemLp (fun g : P → ℝ ↦ g l) p (gaussianPi P) := by
+  have h := memLp_id_gaussianReal' (μ := 0) (v := 1) p hp
+  rw [← (measurePreserving_eval (fun _ : P ↦ gaussianReal 0 1) l).map_eq] at h
+  exact (memLp_map_measure_iff aestronglyMeasurable_id (measurable_pi_apply l).aemeasurable).1 h
+
 /-- A coordinate `g_l` of `g ~ N(0, 1)^P` is integrable. -/
 theorem integrable_eval_gaussianPi (l : P) :
     Integrable (fun g : P → ℝ ↦ g l) (gaussianPi P) :=
-  ((measurePreserving_eval _ l).integrable_comp aestronglyMeasurable_id).2
-    (memLp_one_iff_integrable.1 (by simpa using memLp_id_gaussianReal (μ := 0) (v := 1) 1))
+  memLp_one_iff_integrable.1 (memLp_eval_gaussianPi l 1 ENNReal.one_ne_top)
 
 /-- `E g_l = 0` for `g ~ N(0, 1)^P`. -/
 theorem integral_eval_gaussianPi (l : P) : ∫ g : P → ℝ, g l ∂gaussianPi P = 0 := by

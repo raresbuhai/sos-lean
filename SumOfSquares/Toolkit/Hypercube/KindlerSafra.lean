@@ -185,7 +185,7 @@ private theorem certP (K : Finset ι) (z : ι → Bool) :
     linear_combination 3 * hsplit
 
 /-- **The transfer for a restricted singleton coefficient**: for `a = b + c` the restricted
-coefficient at `{i}`, `b` its low part (`|S| ≤ d`) and `c` its high part,
+coefficient at `{i}`, `b` its low part (`|S| ≤ d`), and `c` its high part,
 `b⁴ + a² + 8 c² - 2 a⁴ + 4 b c ≥ 0`, from the equalities `f(x)² = 1`, in degree `4` and size
 `42 · 2^{5n}`. It equals `(c (2a - c))² + 6 (a c)² + (a + 2c)² (1 - a²)`, with
 `1 - a² = ∑_{T ≠ {i}} A_T² - (∑_T A_T² - 1)`, an equality. The term `4 b c` vanishes on averaging
@@ -282,7 +282,7 @@ private theorem certQ (K : Finset ι) (z : ι → Bool) (d : ℕ) (i : ι) :
 /-- **Bonami and the influence hypothesis** for the low part `b(z) = rcoeff K (|·| ≤ d) {i} z`,
 `i ∈ K`, a function of degree at most `d - 1` of `z`: `E_z b(z)⁴ ≤ 9^{d-1} v²` (Bonami's lemma)
 and `v² ≤ τ v`, from `Inf_i^{≤d}[f] ≤ τ`, where `v = ∑_{S ∩ K = {i}, |S| ≤ d} f̂(S)²`; so
-`9^{d-1} τ v - E_z b(z)⁴ ≥ 0`, in degree `4`, with at most one hypothesis in each term of the proof
+`9^{d-1} τ v - E_z b(z)⁴ ≥ 0`, in degree `4`, with at most one hypothesis in each term of the proof,
 and size
 `7 · 81^{d-1} · 2^{4n}`: `τ v - v² = v (τ - Inf_i^{≤d}[f]) + v (Inf_i^{≤d}[f] - v)`. -/
 private theorem certL {Sys : System (ι → Bool)} {K : Finset ι} {d : ℕ} {i : ι} (hi : i ∈ K)
@@ -703,7 +703,7 @@ namespace Derives
 
 open KindlerSafra in
 /-- **The Kindler–Safra theorem**: for a function `f` with values `±1` on the hypercube `ι → Bool`,
-given by its truth table `f(x) = X x`, a set `J` of coordinates, `d ≥ 1` and `0 ≤ τ` with
+given by its truth table `f(x) = X x`, a set `J` of coordinates, `d ≥ 1`, and `0 ≤ τ` with
 `9^{d-1} τ < 1`, writing `δ = 1 - 9^{d-1} τ`,
 `{f(x)² = 1}ₓ ∪ {Inf_i^{≤d}[f] ≤ τ}_{i ∉ J} ⊢
 ∑_{S ⊄ J, |S| ≤ d} f̂(S)² ≤ (7 d (δ + 3) / δ²) ∑_{|S| > d} f̂(S)²`, in degree `4`, with at most

@@ -7,7 +7,7 @@ public import SumOfSquares.Toolkit.Hypercube.Cube
 # The one-bit inequality
 
 For grid values `c` on `[a, a + L]` and the tensor Bernstein polynomial `P` of degree `(N, N)`,
-the endpoints `x₊ = X 0`, `x₋ = X 1`, `y₊ = X 2`, `y₋ = X 3` of the box (`SoS.MIS.endpointBox`)
+the endpoints `x₊ = X 0`, `x₋ = X 1`, `y₊ = X 2`, `y₋ = X 3` of the box (`SoS.MIS.endpointBox`),
 and `A = (x₊ + x₋)/2`, `u = (x₊ - x₋)/2`, `B = (y₊ + y₋)/2`, `v = (y₊ - y₋)/2`, the average of
 `P` at the four corners under a pair of `q`-correlated signs is at most
 `P(A, B) + C (u⁴ + v⁴)` (`SoS.Derives.one_bit`), when
@@ -19,7 +19,7 @@ and `A = (x₊ + x₋)/2`, `u = (x₊ - x₋)/2`, `B = (y₊ + y₋)/2`, `v = (y
   `C = (M₄ + 4 M₃ + 3 M₂)/24`;
 
 from the eight endpoint constraints, in degree `2N + 2`, with at most eight hypotheses in each
-term of the proof and size `(16 N²/L² + 4 C) (4/L + 2)^{2N}` (`SoS.MIS.oneBitSize`).
+term of the proof, and size `(16 N²/L² + 4 C) (4/L + 2)^{2N}` (`SoS.MIS.oneBitSize`).
 
 **Proof.** Along each segment `z ↦ (A + z εu, B + z ε'v)`, Taylor's formula of order three with
 integral remainder. The averages over the signs `ε, ε'` with `E[ε ε'] = q` cancel the first and
@@ -398,7 +398,7 @@ private theorem rem_corner_eq (N : ℕ) (c : ℕ → ℕ → ℝ) (a L : ℝ) {M
     simp only [gam, mono, map_mul, map_pow, map_natCast, mul_pow]
     ring
 
-/-! ### Sums of squares, norms and degrees -/
+/-! ### Sums of squares, norms, and degrees -/
 
 private theorem coeffNorm1_halfX_le : coeffNorm1 halfX ≤ 1 := by
   rw [halfX, coeffNorm1_C_mul]

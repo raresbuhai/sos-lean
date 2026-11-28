@@ -1,8 +1,8 @@
 module
 
 public import SumOfSquaresSolver.Algorithm.Core
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Sqrt
-public import Complexity.Computability.Machines.Turing.MultiTape.Encodings.NatLength
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Sqrt
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.NatLength
 
 /-!
 # Polynomial time: encodings and coordinates
@@ -88,8 +88,8 @@ theorem yv_polytime : ComputableInPolyTime
   unfold yv
   have hs : ComputableInPolyTime (fun x : List Crd × List ℚ × List ℕ => x.2.2.sum)
       (encPair (encList encCrd) (encPair encPt encE)) encNat :=
-    .of_tidy (ComputableTidilyInPolyTime.binary_sum.comp (g := fun x : List Crd × List ℚ × List ℕ =>
-      x.2.2) ((ComputableTidilyInPolyTime.snd _ _).snd'))
+    ComputableInPolyTime.binary_sum.comp (g := fun x : List Crd × List ℚ × List ℕ =>
+      x.2.2) ((ComputableInPolyTime.snd _ _).snd')
   have hv : ComputableInPolyTime (fun x : List Crd × List ℚ × List ℕ =>
       val x.1 x.2.1 (none, x.2.2)) (encPair (encList encCrd) (encPair encPt encE)) encRat :=
     val' (fst _ _) ((snd _ _).fst') ((const none).prod ((snd _ _).snd'))

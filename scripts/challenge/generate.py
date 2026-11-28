@@ -6,16 +6,23 @@ A challenge restates every definition of the repository that a list of theorem s
 over Mathlib (and, for the solver, one CSLib module) alone, and then states the theorems with
 `sorry`. `lake comparator` checks that the library proves exactly these statements.
 
-    python3 scripts/challenge/generate.py root      # the theorems toolkit.tex cites
-    python3 scripts/challenge/generate.py solver    # the solver's two theorems
+    python3 scripts/challenge/generate.py root      # the theorems reference.tex cites
+    python3 scripts/challenge/generate.py solver    # the solver's theorems
     python3 scripts/challenge/generate.py all
     python3 scripts/challenge/generate.py root --check   # only check the existing files
 
 The declarations to restate are computed by `Closure.lean` from the built library. Each is copied
-from its source with the namespaces, sections, `open`s and `variable`s in scope there, so that it
+from its source with the namespaces, sections, `open`s, and `variable`s in scope there, so that it
 elaborates to the same constant; the statements are copied the same way, with `sorry` for the
 proof. Also written: `SoSSolution.lean` (`SolverSolution.lean`), `comparator.json`, and
 `generated.json`, a report (cited names that do not resolve, theorem targets, CSLib constants).
+
+The root challenge states the names cited in `docs/reference.tex` and, with `--paper`, also in the
+paper's main text (`docs/paper.tex` with its sections in `docs/paper/`; its appendix is
+`reference.tex`), except the solver's (`SoS.Solver.…`): the solver challenge states its own
+theorems, and the check of the root challenge fails if a cited solver name is neither a theorem of
+`solver/Challenge/comparator.json` nor a declaration of its challenge. Without `--paper`, the paper
+is not read, even if it is there.
 
 Run it after building the library, from any directory. It ends with the check of `--check`: every
 cited theorem is declared in the challenge and listed in `comparator.json`. Then run the quick
@@ -37,7 +44,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-WRITEUP = REPO / "docs/toolkit.tex"
+WRITEUP = REPO / "docs/reference.tex"
+PAPER = REPO / "docs/paper.tex"
+# Whether the paper's main text is read too (`--paper`).
+WITH_PAPER = False
 CLOSURE = REPO / "scripts/challenge/Closure.lean"
 PERMITTED_AXIOMS = ["propext", "Quot.sound", "Classical.choice"]
 
@@ -69,18 +79,23 @@ CONFIGS = {
         module="SumOfSquares",
         out_dir=REPO / "Challenge",
         allow=[],
-        title="The statements of the sum-of-squares toolkit",
+        title="The statements of the sum-of-squares library",
         intro=(
-            "Every theorem that `docs/toolkit.tex` cites, with the definitions it uses restated from\n"
-            "the library. `lake comparator` checks that the library (`SoSSolution.lean`, which imports\n"
-            "`SumOfSquares`) proves these statements, with these definitions, using only the\n"
-            "standard axioms."
+            "Every theorem of the core library that the reference, `docs/reference.tex`, cites, with the\n"
+            "definitions it uses restated from the library. `lake comparator` checks that the library\n"
+            "(`SoSSolution.lean`, which imports `SumOfSquares`) proves these statements, with these\n"
+            "definitions, using only the standard axioms."
         ),
-        src_dirs=[REPO, REPO / "Imported"],
+        src_dirs=[REPO],
         erased_instances={
             # It imports Bochner integration but not inner product spaces: the integral's
             # `NormedSpace ℝ ℝ` is `NormedField.toNormedSpace` there.
             "SumOfSquares.Toolkit.Distributions.Integral": ["InnerProductSpace.toNormedSpace"],
+            # They do not import star-ordered rings: `ExistsAddOfLE ℝ` is the additive group's.
+            "SumOfSquares.PseudoExpectation": ["StarOrderedRing.toExistsAddOfLE"],
+            "SumOfSquares.GaussianComparison.Basic": ["StarOrderedRing.toExistsAddOfLE"],
+            # It imports Bochner integration but not inner product spaces, as Integral above.
+            "SumOfSquares.Expectation": ["InnerProductSpace.toNormedSpace"],
         },
     ),
     "solver": Config(
@@ -91,14 +106,19 @@ CONFIGS = {
         allow=["Cslib.Computability.Machines.Turing.MultiTape.Deterministic"],
         title="The specification of the sum-of-squares algorithm",
         intro=(
-            "The theorems `SoS.Solver.exists_solver` and `SoS.Solver.exists_solver_quadratic`, with\n"
-            "the definitions they use restated from `SumOfSquaresSolver/Spec.lean`,\n"
-            "`SumOfSquaresSolver/Encoding.lean` and the core library. Machines, time and space are\n"
-            "CSLib's (`Turing.MultiTapeTM.ComputableInTimeAndSpace`). `lake comparator` checks that\n"
-            "the solver (`SolverSolution.lean`, which imports `SumOfSquaresSolver`) proves these\n"
-            "statements, with these definitions, using only the standard axioms."
+            "The theorems `SoS.Solver.exists_solver` and `SoS.Solver.exists_solver_quadratic`, the\n"
+            "application of sum-of-squares proofs to the output, `SoS.Solver.Correct.neg_le_of_derives` and\n"
+            "`SoS.Solver.Correct.abs_le_of_derivesEq`, the prover `SoS.Solver.exists_prover`, its proof data\n"
+            "as proofs, `SoS.Solver.ProofData.IsProof.derives` and\n"
+            "`SoS.Solver.ProofData.IsProof.derives_neg_one`, and two consequences for refutations, with the\n"
+            "definitions they use restated from `SumOfSquaresSolver/Spec.lean`,\n"
+            "`SumOfSquaresSolver/ProverSpec.lean`, `SumOfSquaresSolver/ProverDecode.lean`,\n"
+            "`SumOfSquaresSolver/Encoding.lean`, and the core library. Machines, time, and space are CSLib's\n"
+            "(`Turing.MultiTapeTM.ComputableInTimeAndSpace`). `lake comparator` checks that the solver\n"
+            "(`SolverSolution.lean`, which imports `SumOfSquaresSolver`) proves these statements, with these\n"
+            "definitions, using only the standard axioms."
         ),
-        src_dirs=[REPO / "solver", REPO, REPO / "Imported"],
+        src_dirs=[REPO / "solver", REPO],
         # Not `SoSChallenge` and `SoSSolution`, nor below them: the solver's workspace contains the
         # root package, whose challenge has those names, and Lean looks for a module in the first
         # directory of the search path that has its first component.
@@ -107,7 +127,17 @@ CONFIGS = {
     ),
 }
 
-SOLVER_THEOREMS = ["SoS.Solver.exists_solver", "SoS.Solver.exists_solver_quadratic"]
+# The solver's theorems: the algorithm (`Main.lean`), sum-of-squares proofs applied to its output
+# (`Soundness.lean`), the prover (`ProverMain.lean`), and its proof data as proofs
+# (`ProverDecode.lean`).
+SOLVER_THEOREMS = ["SoS.Solver.exists_solver", "SoS.Solver.exists_solver_quadratic",
+                   "SoS.Solver.Correct.neg_le_of_derives",
+                   "SoS.Solver.Correct.abs_le_of_derivesEq",
+                   "SoS.Solver.exists_prover",
+                   "SoS.Solver.ProofData.IsProof.derives",
+                   "SoS.Solver.ProofData.IsProof.derives_neg_one",
+                   "SoS.Solver.ProverCorrect.not_derives_neg_one",
+                   "SoS.Solver.Correct.eq_none_of_derives_neg_one"]
 
 # --------------------------------------------------------------------------------------------
 # The writeup
@@ -118,8 +148,9 @@ class Cited:
     name: str
     section: str  # "4 The hypercube"
     subsection: str | None
-    fact: str | None  # "Fact 4.7 (Hypercontractivity)"
+    fact: str | None  # "Fact 4.7 (Hypercontractivity)", or a Rule or Theorem
     label: str | None
+    paper: bool = False  # cited in the paper's main text (its sections are the paper's)
 
 
 # TeX accents and the combining characters they stand for.
@@ -136,22 +167,49 @@ def tex_to_text(s: str) -> str:
     return s.replace("{", "").replace("}", "").strip()
 
 
-def writeup_names() -> list[Cited]:
-    """The Lean names cited in the writeup, in order, with the section and Fact citing them."""
-    text = WRITEUP.read_text()
-    # Drop comments (an unescaped `%` to the end of the line).
-    text = "\n".join(re.sub(r"(?<!\\)%.*", "", line) for line in text.split("\n"))
+def drop_comments(text: str) -> str:
+    """The text without its comments (an unescaped `%` to the end of the line)."""
+    return "\n".join(re.sub(r"(?<!\\)%.*", "", line) for line in text.split("\n"))
+
+
+def paper_text() -> str:
+    """The paper's main text: `paper.tex` with its `\\input{paper/…}` sections in place, then any
+    file of `docs/paper/` that it does not input. Its appendix, `reference.tex`, is read apart."""
+    used: list[Path] = []
+
+    def section(m: re.Match) -> str:
+        path = (PAPER.parent / m.group(1)).with_suffix(".tex")
+        used.append(path)
+        return drop_comments(path.read_text())
+
+    text = re.sub(r"\\input\{(paper/[^{}]*?)(?:\.tex)?\}", section,
+                  drop_comments(PAPER.read_text()))
+    rest = [f for f in sorted((PAPER.parent / "paper").glob("*.tex")) if f not in used]
+    return "\n".join([text] + [drop_comments(f.read_text()) for f in rest])
+
+
+# The numbered environments of the writeup that cite Lean names, with their printed names; they
+# share the counter of the Facts, as definitions do.
+ENV_NAMES = {"fact": "Fact", "sosrule": "Rule", "theorem": "Theorem"}
+
+
+def tex_names(text: str, paper: bool) -> list[Cited]:
+    """The Lean names cited in a LaTeX text (`reference.tex`, or the paper's main text with `paper`),
+    in order, with the section and Fact citing them."""
+    text = drop_comments(text)
     token = re.compile(
         r"\\(?P<sec>section|subsection)(?P<star>\*)?\{(?P<title>(?:[^{}]|\{[^{}]*\})*)\}"
         r"|\\appendix"
-        r"|\\begin\{fact\}(?:\[(?P<fact>(?:[^\[\]]|\{[^{}]*\})*)\])?(?:\s*\\label\{(?P<label>[^}]*)\})?"
-        r"|\\end\{fact\}"
+        r"|\\begin\{abstract\}"
+        r"|\\begin\{(?P<env>fact|sosrule|theorem)\}(?:\[(?P<fact>(?:[^\[\]]|\{[^{}]*\})*)\])?"
+        r"(?:\s*\\label\{(?P<label>[^}]*)\})?"
+        r"|\\end\{(?:fact|sosrule|theorem)\}"
         r"|\\begin\{definition\}"
         r"|\\nm\{(?P<nm>[^{}]*)\}"
         r"|\\texttt\{(?P<tt>SoS\.[^{}]*)\}"
+        r"|\\lname\{(?P<ln>[^{}]*)\}"
     )
     out: list[Cited] = []
-    seen: set[str] = set()
     sec_no, fact_no, appendix = 0, 0, False
     section, subsection, fact, label = "", None, None, None
     for m in token.finditer(text):
@@ -168,26 +226,56 @@ def writeup_names() -> list[Cited]:
             subsection = tex_to_text(m.group("title"))
         elif g == "\\appendix":
             appendix, sec_no = True, 0
-        elif g.startswith("\\begin{fact}"):
+        elif g == "\\begin{abstract}":
+            section, subsection = "Abstract", None
+        elif m.group("env"):
             fact_no += 1
             num = chr(ord("A") + sec_no - 1) if appendix else str(sec_no)
             title = tex_to_text(m.group("fact") or "")
-            fact = f"Fact {num}.{fact_no}" + (f" ({title})" if title else "")
+            kind = ENV_NAMES[m.group("env")]
+            fact = f"{kind} {num}.{fact_no}" + (f" ({title})" if title else "")
             label = m.group("label")
-        elif g == "\\end{fact}":
+        elif g.startswith("\\end{"):
             fact, label = None, None
         elif g == "\\begin{definition}":
             # Definitions share the Fact counter (`\newtheorem{definition}[fact]`).
             fact_no += 1
         else:
             raw = m.group("nm")
-            name = ("SoS.Derives." + raw) if raw is not None else m.group("tt")
+            name = ("SoS.Derives." + raw) if raw is not None else (m.group("tt") or m.group("ln"))
             name = name.replace("\\_", "_")
-            if "#" in name or " " in name or name in seen:
+            if "#" in name or " " in name:
                 continue
-            seen.add(name)
-            out.append(Cited(name, section, subsection, fact, label))
+            out.append(Cited(name, section, subsection, fact, label, paper))
     return out
+
+
+def cited_everywhere() -> list[Cited]:
+    """The Lean names cited in `reference.tex`, then, with `--paper`, in the paper's main text, in
+    order."""
+    out = tex_names(WRITEUP.read_text(), False)
+    if WITH_PAPER:
+        out += tex_names(paper_text(), True)
+    return out
+
+
+def writeup_names() -> list[Cited]:
+    """The Lean names that the root challenge states: those of `cited_everywhere`, each where it
+    is first cited, except the solver's (`SoS.Solver.…`)."""
+    out: list[Cited] = []
+    seen: set[str] = set()
+    for c in cited_everywhere():
+        if c.name in seen or c.name.startswith("SoS.Solver."):
+            continue
+        seen.add(c.name)
+        out.append(c)
+    return out
+
+
+def solver_names() -> list[str]:
+    """The solver's names (`SoS.Solver.…`) of `cited_everywhere`, each once."""
+    return list(dict.fromkeys(c.name for c in cited_everywhere()
+                              if c.name.startswith("SoS.Solver.")))
 
 
 # --------------------------------------------------------------------------------------------
@@ -390,7 +478,7 @@ def scope_events(src: Source, stop: int, skip: set[int]):
 
 
 def scope_tree(src: Source, decls: list[Decl]) -> Scope:
-    """The namespaces, sections and scoped commands of a file, with the declarations to copy."""
+    """The namespaces, sections, and scoped commands of a file, with the declarations to copy."""
     by_line = {d.line - 1: d for d in decls}
     skip: set[int] = set()
     for d in decls:
@@ -509,7 +597,7 @@ DECL_TEXT: dict[str, str] = {}
 # Generation
 
 
-PROJECT_SOURCES = ["SumOfSquares", "Imported", "solver/SumOfSquaresSolver"]
+PROJECT_SOURCES = ["SumOfSquares", "solver/SumOfSquaresSolver"]
 
 
 def candidate_namespaces() -> set[str]:
@@ -642,10 +730,13 @@ def split_binder(group: str) -> tuple[list[str], str]:
     return [], inner
 
 
-def prune_variables(cmds: list[str], used_text: str) -> list[str]:
+def prune_variables(cmds: list[str], used_text: str,
+                    binders: set[str] = frozenset()) -> list[str]:
     """The scoped commands with only the `variable` binders a theorem with this statement
     includes: Lean includes the variables the statement mentions, those their types mention, and
-    the instance binders all of whose variables are included."""
+    the instance binders all of whose variables are included. `binders` are the names of the
+    binders of the elaborated statements, which include every variable Lean included, also those
+    only instance resolution uses (`{mΩ : MeasurableSpace Ω}`)."""
     groups = []  # (command index, group, is instance, names, mentioned)
     for k, c in enumerate(cmds):
         if c.startswith("variable"):
@@ -653,7 +744,7 @@ def prune_variables(cmds: list[str], used_text: str) -> list[str]:
                 names, typ = split_binder(g)
                 groups.append((k, g, g.startswith("["), names, set(IDENT_RE.findall(typ))))
     bound = {n for _, _, _, names, _ in groups for n in names}
-    needed = set(IDENT_RE.findall(used_text))
+    needed = set(IDENT_RE.findall(used_text)) | set(binders)
     for c in cmds:
         if c.startswith("include"):
             needed.update(IDENT_RE.findall(c[len("include"):]))
@@ -730,7 +821,13 @@ def theorem_block(cfg: Config, mod: str, items: list[tuple[str, dict]]) -> list[
     # The statement without its docstring, and any `include … in`, decide the variables.
     used = "\n".join(re.sub(r"(?s)^/--.*?-/", "", st) + "\n" + "\n".join(
         p for p in pre if p.startswith("include")) for pre, st in stmts)
-    cmds = prune_variables(cmds, used)
+    cmds = prune_variables(cmds, used, {b for _, c in items for b in c.get("binders", [])})
+    # As in the definitions' blocks: instances that the library file does not see are erased, in
+    # the scope of the statements.
+    erased = cfg.erased_instances.get(mod, [])
+    if erased:
+        cmds = ["-- Not imported by this library file:\n"
+                + "\n".join(f"attribute [-instance] {i}" for i in erased)] + cmds
     out: list[str] = []
     if ns:
         out.append(f"namespace {ns}")
@@ -779,11 +876,14 @@ def generate(cfg: Config) -> None:
     out.append(f"# {cfg.title}")
     out.append("")
     out.append(cfg.intro)
+    if any(c.paper for c in theorems):
+        out.append("It also states the theorems that the paper, `docs/paper.tex`, cites in its main")
+        out.append("text.")
     out.append("")
     out.append(f"Generated by `{gen_cmd}`; do not edit by hand.")
     out.append("")
     out.append("Each definition is copied from the library file named above it, in the namespaces,")
-    out.append("sections, `open`s and `variable`s in effect there, so that it elaborates to the same")
+    out.append("sections, `open`s, and `variable`s in effect there, so that it elaborates to the same")
     out.append("constant. Where a library file's definitions contain proofs, a `run_cmd` first clears")
     out.append("Lean's cache of auxiliary proofs, as at the start of a file: Lean names each such")
     out.append("proof after the first definition of the file that needs it (`foo._proof_1`), and the")
@@ -822,7 +922,7 @@ def generate(cfg: Config) -> None:
                                      + "\n".join(f"attribute [-instance] {i}" for i in erased)))
         body: list[str] = []
         emit_scope(tree, body)
-        # `open`s, `variable`s and erased instances outside any namespace end with the library
+        # `open`s, `variable`s, and erased instances outside any namespace end with the library
         # file: scope them.
         if any(isinstance(c, tuple) and c[0] == "cmd" for c in tree.children):
             body = ["", "section"] + body + ["", "end"]
@@ -841,19 +941,23 @@ def generate(cfg: Config) -> None:
     for c in theorems:
         ci = by_name[c.name]
         if groups and groups[-1][0].fact == c.fact and groups[-1][0].section == c.section \
+                and groups[-1][0].paper == c.paper \
                 and groups[-1][1][-1][1]["module"] == ci["module"] \
                 and (c.fact is not None or cfg.key != "root"):
             groups[-1][1].append((c.name, ci))
         else:
             groups.append((c, [(c.name, ci)]))
     for c, items in groups:
-        if c.section != last_section and cfg.key == "root":
+        if (c.paper, c.section) != last_section and cfg.key == "root":
             out.append("")
-            out.append(f"/-! ### {c.section} -/")
-            last_section, last_sub = c.section, None
+            out.append(f"/-! ### {'The paper: ' if c.paper else ''}{c.section} -/")
+            last_section, last_sub = (c.paper, c.section), None
         out.append("")
         if cfg.key == "root":
-            where = c.fact or f"cited in the text of §{c.section.split()[0]}"
+            if c.paper:
+                where = f"cited in the paper, {c.section or 'before its first section'}"
+            else:
+                where = c.fact or f"cited in the text of §{c.section.split()[0]}"
             label = f" `{c.label}`" if c.label else ""
             out.append(f"-- {where}{label}")
         # Consecutive names of one Fact share a context only if it is the same.
@@ -869,7 +973,13 @@ def generate(cfg: Config) -> None:
         for k, group in enumerate(mods):
             if k:
                 out.append("")
-            out.extend(theorem_block(cfg, group[0][1]["module"], group))
+            # A named theorem that a definition uses is stated above, before that definition.
+            for name, _ in group:
+                if name in target_names:
+                    out.append(f"-- `{name}` is stated above, before the definitions that use it.")
+            group = [it for it in group if it[0] not in target_names]
+            if group:
+                out.extend(theorem_block(cfg, group[0][1]["module"], group))
     out.append("")
     out.append("end")
     out.append("")
@@ -883,7 +993,7 @@ def generate(cfg: Config) -> None:
     comparator = {
         "challenge_module": cfg.challenge_module,
         "solution_module": cfg.solution_module,
-        "theorem_names": [c.name for c in theorems] + target_names,
+        "theorem_names": list(dict.fromkeys([c.name for c in theorems] + target_names)),
         "permitted_axioms": PERMITTED_AXIOMS,
     }
     (cfg.out_dir / "comparator.json").write_text(json.dumps(comparator, indent=2) + "\n")
@@ -907,8 +1017,29 @@ def generate(cfg: Config) -> None:
     check(cfg)
 
 
+def declared_names(challenge: str, kinds: str = "theorem") -> set[str]:
+    """The full names of the declarations of a challenge file whose keyword matches `kinds`."""
+    declared = set()
+    ns_stack: list[str] = []
+    decl = re.compile(rf"^(?:@\[[^\]]*\] *)?(?:(?:noncomputable|protected) )*(?:{kinds}) (\S+)")
+    for line in challenge.split("\n"):
+        m = re.match(r"^namespace (\S+)", line)
+        if m:
+            ns_stack.append(m.group(1))
+            continue
+        m = re.match(r"^end (\S+)", line)
+        if m and ns_stack and ns_stack[-1] == m.group(1):
+            ns_stack.pop()
+            continue
+        m = decl.match(line)
+        if m:
+            declared.add(".".join(ns_stack + [m.group(1)]))
+    return declared
+
+
 def check(cfg: Config) -> None:
-    """Fails if a cited theorem is missing from the challenge or `comparator.json`."""
+    """Fails if a cited theorem is missing from the challenge or `comparator.json`; for the root
+    challenge, also if a cited name of the solver is missing from the solver's challenge."""
     if cfg.key == "root":
         cited = [c.name for c in writeup_names()]
     else:
@@ -920,20 +1051,7 @@ def check(cfg: Config) -> None:
     skipped = set(report["not_theorems"])
     challenge = (cfg.out_dir / f"{cfg.challenge_module}.lean").read_text()
     names = set(json.loads((cfg.out_dir / "comparator.json").read_text())["theorem_names"])
-    declared = set()
-    ns_stack: list[str] = []
-    for line in challenge.split("\n"):
-        m = re.match(r"^namespace (\S+)", line)
-        if m:
-            ns_stack.append(m.group(1))
-            continue
-        m = re.match(r"^end (\S+)", line)
-        if m and ns_stack and ns_stack[-1] == m.group(1):
-            ns_stack.pop()
-            continue
-        m = re.match(r"^(?:protected )?theorem (\S+)", line)
-        if m:
-            declared.add(".".join(ns_stack + [m.group(1)]))
+    declared = declared_names(challenge)
     for n in cited:
         if n in skipped or n in report["missing"]:
             continue
@@ -941,10 +1059,24 @@ def check(cfg: Config) -> None:
             bad.append(f"{n} is not in comparator.json")
         if n not in declared:
             bad.append(f"{n} is not declared in {cfg.challenge_module}.lean")
+    solver = solver_names() if cfg.key == "root" else []
+    if solver:
+        # The solver challenge states a fixed list of theorems: a cited solver name must be one of
+        # its theorems or one of the definitions it restates.
+        sc = CONFIGS["solver"]
+        sc_names = set(json.loads((sc.out_dir / "comparator.json").read_text())["theorem_names"])
+        sc_text = (sc.out_dir / f"{sc.challenge_module}.lean").read_text()
+        sc_declared = declared_names(
+            sc_text, "theorem|def|abbrev|structure|inductive|class|instance|opaque")
+        for n in solver:
+            if n not in sc_names and n not in sc_declared:
+                bad.append(f"{n} is neither a theorem of solver/Challenge/comparator.json nor"
+                           f" declared in {sc.challenge_module}.lean")
     if bad:
         raise SystemExit(f"[{cfg.key}] check failed:\n  " + "\n  ".join(bad))
     print(f"[{cfg.key}] check passed: {len(cited) - len(skipped)} cited theorems in "
-          f"{cfg.challenge_module}.lean and comparator.json; skipped {sorted(skipped)}",
+          f"{cfg.challenge_module}.lean and comparator.json; skipped {sorted(skipped)}"
+          + (f"; {len(solver)} cited names of the solver in solver/Challenge" if solver else ""),
           file=sys.stderr)
 
 
@@ -952,7 +1084,11 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("target", choices=["root", "solver", "all"])
     ap.add_argument("--check", action="store_true", help="only check the existing files")
+    ap.add_argument("--paper", action="store_true",
+                    help="also state (or check) the names that the paper's main text cites")
     args = ap.parse_args()
+    global WITH_PAPER
+    WITH_PAPER = args.paper
     keys = ["root", "solver"] if args.target == "all" else [args.target]
     for k in keys:
         if args.check:

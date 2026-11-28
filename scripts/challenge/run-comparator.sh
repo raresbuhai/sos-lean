@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Judge a challenge with `lake comparator`: `root` (Challenge/) or `solver` (solver/Challenge/).
 #
-#   scripts/challenge/run-comparator.sh root|solver [--from-oleans]
+#   scripts/challenge/run-comparator.sh root|solver [--from-oleans] [--paranoid]
 #
 # With bubblewrap (`bwrap`) on Linux, the comparator builds and exports the challenge and the
 # solution in its sandbox. Elsewhere (macOS has no `bwrap`) it runs with
@@ -10,19 +10,29 @@
 #
 # --from-oleans: build nothing. Exports the challenge and the solution from their built `.olean`
 # files with the toolchain's exporter, the same export the comparator makes, and judges the
-# exports; the comparator then compares the statements, checks the axioms and replays the
+# exports; the comparator then compares the statements, checks the axioms, and replays the
 # solution through Lean's kernel. It stops if a module is not up to date. Use it while others are
 # editing the library, so that the comparator does not rebuild shared modules.
+#
+# --paranoid: also run every external checker bundled with Lean (`leanchecker-paranoid`,
+# `lean4lean`, `nanoda`, `con-leche`, `con-ron`) besides Lean's own kernel.
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/../.." && pwd)"
 case "${1:-}" in
   root) dir="$repo" ;;
   solver) dir="$repo/solver" ;;
-  *) echo "usage: $0 root|solver [--from-oleans]" >&2; exit 2 ;;
+  *) echo "usage: $0 root|solver [--from-oleans] [--paranoid]" >&2; exit 2 ;;
 esac
 from_oleans=false
-[ "${2:-}" = "--from-oleans" ] && from_oleans=true
+extra=()
+for arg in "${@:2}"; do
+  case "$arg" in
+    --from-oleans) from_oleans=true ;;
+    --paranoid) extra+=(--paranoid) ;;
+    *) echo "usage: $0 root|solver [--from-oleans] [--paranoid]" >&2; exit 2 ;;
+  esac
+done
 cd "$dir"
 config=Challenge/comparator.json
 
@@ -35,7 +45,7 @@ else
 fi
 
 if ! $from_oleans; then
-  exec lake comparator "${sandbox[@]}" --config "$config"
+  exec lake comparator "${sandbox[@]}" "${extra[@]}" --config "$config"
 fi
 
 read -r challenge solution < <(python3 -c '
@@ -48,7 +58,7 @@ if ! lake build --no-build "+$challenge" "+$solution" > /dev/null 2>&1; then
   exit 2
 fi
 # The constants the comparator exports (`Lake.Check.compareIt`): the kernel's primitive and builtin
-# constants, the theorems, the permitted axioms and the definition holes.
+# constants, the theorems, the permitted axioms, and the definition holes.
 targets=$(python3 -c '
 import json, sys
 c = json.load(open(sys.argv[1]))
@@ -65,5 +75,5 @@ echo "Exporting $challenge and $solution"
 LEAN_ABORT_ON_PANIC=1 lake env leanexport "$challenge" -- $targets > "$tmp/challenge.ndjson"
 # shellcheck disable=SC2086
 LEAN_ABORT_ON_PANIC=1 lake env leanexport "$solution" -- $targets > "$tmp/solution.ndjson"
-lake comparator "${sandbox[@]}" --config "$config" \
+lake comparator "${sandbox[@]}" "${extra[@]}" --config "$config" \
   --challenge-from-export "$tmp/challenge.ndjson" --solution-from-export "$tmp/solution.ndjson"

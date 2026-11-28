@@ -1,0 +1,86 @@
+% The packages and macros of the reference (reference.tex), shared with the paper (paper.tex), whose
+% appendix is the reference's body, read from reference.tex itself. Each document inputs this file
+% just after its \documentclass.
+\usepackage[margin=1.1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{turnstile}
+\usepackage{array,longtable,booktabs}
+\usepackage{xcolor}
+\usepackage{needspace}
+\usepackage{enumitem}
+\usepackage{etoolbox}
+% Each document sets its PDF title and author with \hypersetup after inputting this file.
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\urlstyle{same}
+\setlength{\emergencystretch}{3em}
+\displaywidowpenalty=10000
+% The bibliography is set ragged right, as its URLs and DOIs leave gaps in justified lines.
+\apptocmd{\thebibliography}{\raggedright}{}{}
+
+% Facts: the plain style with more space around them, as each ends with its Lean and Source lines.
+\newtheoremstyle{fact}{14pt plus 4pt minus 2pt}{14pt plus 4pt minus 2pt}{\itshape}{}{\bfseries}{.}
+  {5pt plus 1pt minus 1pt}{}
+% Rules (of the calculus of proofs, Part I) and theorems (of the algorithm, Part III) share the
+% style and the numbering of the Facts. The environment of rules is `sosrule`, as \rule is taken.
+\theoremstyle{fact}
+\newtheorem{fact}{Fact}[section]
+\newtheorem{sosrule}[fact]{Rule}
+\newtheorem{theorem}[fact]{Theorem}
+\theoremstyle{definition}
+\newtheorem{definition}[fact]{Definition}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+% \sos{k}{x}: a degree-k proof in the indeterminates x (degree below, indeterminates above).
+\newcommand{\sos}[2]{\sststile{#1}{#2}\nobreak}
+% \footline{Label}{text}: a line after a Fact, in gray, with the label in a bold column and the
+% text, including its wrapped lines, indented after it; it is not split across pages.
+\newcommand{\footline}[2]{{\small\normalfont\raggedright\noindent\color{black!70}
+  \interlinepenalty=10000 \clubpenalty=10000 \widowpenalty=10000
+  \hangindent=3.9em\hangafter=1\makebox[3.9em][l]{\textbf{#1}}#2\par}}
+% \footgap{skip}: the space before the Lean line, the same after a display as after text, with no
+% page break; a Fact starts on a new page unless 6 lines of it fit, and has no widows or orphans.
+\makeatletter
+\newcommand{\footgap}[1]{\par\ifdim\lastskip>\z@\vskip-\lastskip\else\nopagebreak\fi
+  \vskip#1\relax}
+\makeatother
+\newcommand{\factstart}{\needspace{6\baselineskip}\postdisplaypenalty=10000
+  \widowpenalty=10000 \clubpenalty=10000 }
+\AddToHook{env/fact/begin}{\factstart}
+\AddToHook{env/sosrule/begin}{\factstart}
+\AddToHook{env/theorem/begin}{\factstart}
+% The Lean line of an entry: its theorems and their file. \lean{names}{Folder/File} for the
+% toolkit (SumOfSquares/Toolkit/Folder/File.lean), \leancore{names}{File} for the rest of the core
+% (SumOfSquares/File.lean), \leansolver{names}{File} for the solver
+% (solver/SumOfSquaresSolver/File.lean); \leanmany{\leanin{names}{File}; \leaninc{names}{File}}
+% for several files of the toolkit (\leanin) or of the core (\leaninc).
+\newcommand{\lean}[2]{\footgap{\medskipamount}\footline{Lean}{#1 in \texttt{Toolkit/#2.lean}.}}
+\newcommand{\leancore}[2]{\footgap{\medskipamount}\footline{Lean}{#1 in \texttt{#2.lean}.}}
+\newcommand{\leansolver}[2]{\footgap{\medskipamount}\footline{Lean}{#1 in
+  \texttt{SumOfSquaresSolver/#2.lean}.}}
+\newcommand{\nm}[1]{\texttt{SoS.Derives.#1}}
+\newcommand{\leanin}[2]{#1 in \texttt{Toolkit/#2.lean}}
+\newcommand{\leaninc}[2]{#1 in \texttt{#2.lean}}
+\newcommand{\leanmany}[1]{\footgap{\medskipamount}\footline{Lean}{#1.}}
+% \lname{Name.space.theorem}: a Lean name outside the namespace SoS, written as is (underscores
+% unescaped), in typewriter type, broken after dots and underscores if need be; its URL-style
+% typesetting is in math mode, so a prime is a straight quote in a box.
+\DeclareUrlCommand\lname{\urlstyle{tt}%
+  \def\UrlSpecials{\do\'{\mbox{\ttfamily\textquotesingle}}}}
+% \filepath{dir/File.lean}: a file name or a name that the challenge does not state (CSLib's), in
+% typewriter type, broken after slashes and dots if need be.
+\DeclareUrlCommand\filepath{\urlstyle{tt}}
+% \source{...}: the provenance of a Fact, after its Lean line, written from the Lean docstrings
+% by scripts/writeup/sources.py. Edit the docstrings, not these lines.
+\newcommand{\source}[1]{\par\nopagebreak\vskip\smallskipamount\footline{Source}{#1}}
+
+% \ifpaper: true in the paper, which sets \papertrue after inputting this file. In reference.tex it
+% marks what the paper's appendix leaves out or changes: the title block and table of contents,
+% the Preface's heading and last paragraph, \appendix (the paper has its own), the column gaps of
+% the Tightness table (its Fact numbers are letters there) and the bibliography (the paper has
+% one, before its appendix).
+\newif\ifpaper

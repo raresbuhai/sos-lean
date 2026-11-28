@@ -37,7 +37,7 @@ lemma (`SoS.Derives.gaussian_bonami`, `s = 2`) bounds `E_g[(∂ᵢ f)⁴] ≤ 9^
 ## References
 
 * [R. O'Donnell and Y. Zhou, *Approximability and proof complexity*][OZ13]
-* [B. Barak, F. G. S. L. Brandão, A. W. Harrow, J. A. Kelner, D. Steurer and Y. Zhou,
+* [B. Barak, F. G. S. L. Brandão, A. W. Harrow, J. A. Kelner, D. Steurer, and Y. Zhou,
   *Hypercontractivity, sum-of-squares proofs, and their applications*][BBHKSZ12]
 -/
 
@@ -439,7 +439,7 @@ private theorem pderiv_sum_le (i : ι) :
   by_cases h1 : S.card ≤ d <;> by_cases h2 : i ∈ S <;> simp [h1, h2, pderiv_prod_X]
 
 /-- **Bonami's lemma for a derivative**: `E_g[(∂_i f)⁴] ≤ 9^{d-1} Inf_i[f]²` for `f` of degree at
-most `d`, `∂_i f = ∑_{S ∋ i} f̂_S ∏_{j ∈ S ∖ i} g_j` and `Inf_i[f] = ∑_{S ∋ i} f̂_S²`. -/
+most `d`, `∂_i f = ∑_{S ∋ i} f̂_S ∏_{j ∈ S ∖ i} g_j`, and `Inf_i[f] = ∑_{S ∋ i} f̂_S²`. -/
 private theorem bonami_pderiv (i : ι) :
     Derives (∅ : System (Finset ι)) 4 0
       (2 * 81 ^ (d - 1) * (4 ^ Fintype.card ι +
@@ -627,9 +627,8 @@ hypotheses, in degree `4` and size
 `(2n + 2) 48ⁿ + 4n 81^{d-1} (4ⁿ + ((2(d - 1))!)² (1 + 10n)^{4(d-1)})`.
 
 Extends, for the fourth moment, the lower bound of [OZ13, Theorem 7.1] (linear forms, signs against
-Gaussians, in degree `8`): degree `d`, the error `2 · 9^{d-1} ∑ᵢ Infᵢ²`, from no hypotheses, in
-degree `4`. [BBHKSZ12, Theorem 6.2] is a fourth-moment invariance for a different, dependent
-ensemble. -/
+Gaussians, under `∑ᵢ aᵢ² ≤ 1`, with error a constant times `∑ᵢ aᵢ⁴`, in degree `8`): degree `d`, the
+error `2 · 9^{d-1} ∑ᵢ Infᵢ²`, from no hypotheses, in degree `4`. -/
 theorem fourth_moment_invariance {ι : Type*} [Fintype ι] [DecidableEq ι] (d : ℕ) :
     Derives (∅ : System (Finset ι)) 4 0
       ((2 * Fintype.card ι + 2) * 48 ^ Fintype.card ι + 4 * Fintype.card ι * 81 ^ (d - 1) *

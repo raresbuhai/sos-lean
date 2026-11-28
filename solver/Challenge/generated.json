@@ -1,12 +1,13 @@
 {
-  "theorems": 2,
-  "declarations": 41,
+  "theorems": 9,
+  "declarations": 75,
   "missing": [],
   "not_theorems": [],
   "private": [],
   "theorem_targets_in_definitions": [
     "SoS.Solver.Encoding.frame_append_inj",
-    "SoS.Solver.Encoding.encInt._proof_3"
+    "SoS.Solver.Encoding.encInt._proof_3",
+    "SoS.Solver.GramTerm.gram._proof_2"
   ],
   "theorems_in_definitions": [
     "SoS.Solver.Encoding.frame_append_inj",
@@ -17,7 +18,8 @@
     "SoS.Solver.Encoding.encOption._proof_1",
     "SoS.Solver.Encoding.encPair._proof_1",
     "SoS.Solver.Encoding.encRat._proof_1",
-    "SoS.PseudoExpectation.instFunLikeMvPolynomialReal._proof_1"
+    "SoS.PseudoExpectation.instFunLikeMvPolynomialReal._proof_1",
+    "SoS.Solver.GramTerm.gram._proof_2"
   ],
   "aux_origins": [],
   "external": [],

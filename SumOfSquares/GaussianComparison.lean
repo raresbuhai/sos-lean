@@ -36,7 +36,7 @@ order `1 / √N` are removed by taking `N` large. This is an elementary form, wi
 the rearrangements of `ω₀` is Liu's lifting [Liu25, Lemma 3], and the chaining uses Fernique's
 local growth inequality (`ProbabilityTheory.local_growth`).
 
-**Proof of the affine comparison.** Let `c(W)` be the first maximizing index, `p_c` its law and
+**Proof of the affine comparison.** Let `c(W)` be the first maximizing index, `p_c` its law, and
 `w_c = E[W | c(W) = c]`; by Jensen the finite vector with values `w_c` has a smaller moment
 generating function, and `E max_c (a_c + ⟨b_c, W⟩) = ∑_c p_c (a_c + ⟨b_c, w_c⟩)`.
 

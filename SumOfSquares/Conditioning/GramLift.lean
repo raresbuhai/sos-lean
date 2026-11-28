@@ -21,14 +21,14 @@ as a polynomial (`SoS.Conditioning.gPoly = quadForm Γ - quartMean`, with
   `L g = E L (zᵀ B² z - (zᵀ B z)²)` (`integral_apply_eq_apply_gPoly`).
 * **The Gram lift** (`SoS.Conditioning.exists_isSumSq_two_mul_gPoly_sub`): if `uᵀ J u ≤ g(u)` for
   every unit `u`, then `2 g(z) - zᵀ J z = σ + (‖z‖² - 1)(2 W - (‖z‖² + 1) Q)` with `σ` a sum of
-  squares of degree `6`, `Q = zᵀ (2Γ - J) z` and `W = E (zᵀ B z)²`; so every sphere
+  squares of degree `6`, `Q = zᵀ (2Γ - J) z`, and `W = E (zᵀ B z)²`; so every sphere
   pseudo-expectation of degree `≥ 6` has `L (zᵀ J z) ≤ 2 L g`
   (`SoS.PseudoExpectation.apply_quadForm_le_two_mul_gPoly`).
 
 Helpers in `SoS.Conditioning.GramLift`: the unit sphere is compact (`isCompact_sphere`), linear
 functionals commute with the expectation at `zᵀ B² z` and `(zᵀ B z)²`
 (`integral_linear_quadForm_mul`, `integral_linear_quadForm_sq`), `xᵀ Γ x = E ‖B x‖²`
-(`dotProduct_sqMean_mulVec`) and `L ‖z‖² = 1` on the sphere (`apply_sum_X_sq`).
+(`dotProduct_sqMean_mulVec`), and `L ‖z‖² = 1` on the sphere (`apply_sum_X_sq`).
 
 **Proof sketch.** Replace `J` by its symmetric part. On `(ℝ^κ)^{⊗3}` let
 `O = I ⊗ I ⊗ (2Γ - J) - 2 E (I ⊗ B ⊗ B)` and `A = P O P`, with `P` the average of the six

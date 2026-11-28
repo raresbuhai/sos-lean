@@ -8,7 +8,7 @@ public import SumOfSquares.Toolkit.Product.Noise
 # The identity behind global hypercontractivity
 
 For a finite probability space `(Ω, μ)` and the truth table `f(w) = X w`, write
-`A_{S,z} = A_{S,z}(T_η f)` (`SoS.FinProb.gA`), `M_S = m^{|S|} Q` (`SoS.FinProb.gM`) and
+`A_{S,z} = A_{S,z}(T_η f)` (`SoS.FinProb.gA`), `M_S = m^{|S|} Q` (`SoS.FinProb.gM`), and
 `W_{S,z} = A ∑_{i < s-1} M^i A^{s-2-i}` (`SoS.FinProb.gW`), so that
 `W (M - A) = M^{s-1} A - A^s`.
 
@@ -88,7 +88,7 @@ private theorem coeffNorm1_gM_le {m : ℝ} (hm : 0 ≤ m) (S : Finset ι) :
   rw [gM, coeffNorm1_C_mul, abs_of_nonneg (pow_nonneg hm _)]
   exact mul_le_of_le_one_right (pow_nonneg hm _) P.coeffNorm1_normSq_le
 
-/-- `‖W_{S,z}‖₁ ≤ (s - 1) b^{s-1}`, for `0 ≤ η ≤ 1`, `m ≥ 0` and `m^{|S|}, (4 η²)^{|S|} ≤ b`. -/
+/-- `‖W_{S,z}‖₁ ≤ (s - 1) b^{s-1}`, for `0 ≤ η ≤ 1`, `m ≥ 0`, and `m^{|S|}, (4 η²)^{|S|} ≤ b`. -/
 theorem coeffNorm1_gW_le {η m b : ℝ} (h0 : 0 ≤ η) (h1 : η ≤ 1) (hm : 0 ≤ m) (s : ℕ)
     (S : Finset ι) (z : ι → Ω) (hMb : m ^ S.card ≤ b) (hAb : (4 * η ^ 2) ^ S.card ≤ b) :
     coeffNorm1 (P.gW η m s S z) ≤ (s - 1 : ℕ) * b ^ (s - 1) :=

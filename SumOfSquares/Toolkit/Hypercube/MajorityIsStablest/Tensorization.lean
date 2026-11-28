@@ -19,12 +19,12 @@ prefix sets `Dₖ` of the first `k` coordinates (`SoS.MIS.prefixSet`):
   `SoS.MIS.martDiff_rename`).
 
 **Tensorization** (`SoS.Derives.tensorize`): if the one-bit inequality holds for `P` in degree
-`k` with at most eight hypotheses in each term of the proof and size `Z₁`, and the values of all
+`k`, with at most eight hypotheses in each term of the proof, and size `Z₁`, and the values of all
 `F_D` and
 `G_D` are proved to lie in `[a, a + L]` (from some system `A`, in their own degree, with at most
-one hypothesis in each term of the proof and size their `‖·‖₁`), then for `q`-correlated `x, y`
+one hypothesis in each term of the proof, and size their `‖·‖₁`), then for `q`-correlated `x, y`
 `E P(F(x), G(y)) ≤ P(F̂(∅), Ĝ(∅)) + C ∑ᵢ E[δᵢ^F(x)⁴ + δᵢ^G(x)⁴]`, in degree `k`, with at most
-eight hypotheses in each term of the proof and size `n Z₁`.
+eight hypotheses in each term of the proof, and size `n Z₁`.
 
 **Proof.** Telescoping over the coordinates: resampling the pair `(x_{eᵢ}, y_{eᵢ})`
 (`SoS.Cube.sum_corrWeight_resample`), the `i`-th increment is the average over `x, y` of the

@@ -3,7 +3,7 @@ module
 public import SumOfSquares.Toolkit.Hypercube.Cube
 
 /-!
-# Noise, derivatives and influences
+# Noise, derivatives, and influences
 
 For the truth table `f(x) = X x` of a function on the hypercube `ι → Bool`, `n = |ι|`, with
 Fourier coefficients `f̂(S)` (`SoS.Cube.coeff`), as polynomials in the values:

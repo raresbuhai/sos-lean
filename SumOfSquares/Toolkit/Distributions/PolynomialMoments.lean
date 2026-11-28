@@ -6,7 +6,7 @@ public import SumOfSquares.Toolkit.Distributions.PolynomialMoments.LpPoincare
 # Moments of polynomials of Poincaré distributions
 
 Let `X = (Xᵢ)_{i ∈ ι}` be given by its moments `E[X^β] = M β` (`SoS.momentExpect`), with `M 0 = 1`,
-positive on squares and with the Poincaré inequality `E[f²] - E[f]² ≤ c ∑ᵢ E[(∂ᵢ f)²]` for
+positive on squares, and with the Poincaré inequality `E[f²] - E[f]² ≤ c ∑ᵢ E[(∂ᵢ f)²]` for
 polynomials of degree at most `d t`. For polynomials `P = (Pⱼ)_{j ∈ κ}` of degree at most `d` in
 `x`, with coefficients in `ℝ[a]`:
 
@@ -48,7 +48,7 @@ For the size, every moment of degree at most `2 d t` is at most `μ` in absolute
 
 * [R. Adamczak and P. Wolff, *Concentration inequalities for non-Lipschitz functions with bounded
   derivatives of higher order*][AW15]
-* [A. Bakshi, P. K. Kothari, G. Rajendran, M. Tulsiani and A. Vijayaraghavan, *Efficient
+* [A. Bakshi, P. K. Kothari, G. Rajendran, M. Tulsiani, and A. Vijayaraghavan, *Efficient
   certificates of anti-concentration beyond Gaussians*][BKRTV24]
 -/
 
@@ -198,7 +198,7 @@ private theorem isSumSq_polyMoment_succ [Fintype ι] {c K : ℝ} (hc : 0 ≤ c) 
 
 /-- **The bound by induction on the degree**: if `c (1 + s²) ≤ K` whenever `1 ≤ s ≤ t`, then for
 `n ≤ d`, polynomials `Qⱼ` of degree at most `n` (indexed by a type in a universe closed under
-products with `ι`) and `s ≤ t`, `(∑_{k=1}^n (2K)^k ‖E ∇^k Q‖_F²)^s - E[‖Q - E Q‖^{2s}]` is a sum
+products with `ι`), and `s ≤ t`, `(∑_{k=1}^n (2K)^k ‖E ∇^k Q‖_F²)^s - E[‖Q - E Q‖^{2s}]` is a sum
 of squares. -/
 private theorem isSumSq_polyMoment_range [Fintype ι] {c K : ℝ} (hc : 0 ≤ c) (hone : M 0 = 1)
     {d t : ℕ} (hK : ∀ s : ℕ, 1 ≤ s → s ≤ t → c * (1 + (s : ℝ) ^ 2) ≤ K)
@@ -317,7 +317,7 @@ private theorem coeffNorm1_sum_meanDerivSq_genericPoly_le {A : Finset (ι →₀
 namespace Derives
 
 /-- **Moments of a polynomial with indeterminate coefficients** under a Poincaré distribution:
-for `X` with moments `E[X^β] = M β`, `M 0 = 1`, positive on squares and with the Poincaré
+for `X` with moments `E[X^β] = M β`, `M 0 = 1`, positive on squares, and with the Poincaré
 inequality `E[f²] - E[f]² ≤ c ∑ᵢ E[(∂ᵢ f)²]` for polynomials `f` of degree at most `d t`, and
 `p = ∑_{α ∈ A} p_α x^α` (`SoS.genericPoly`) with every `|α| ≤ d` and indeterminates `p_α = X α`,
 `E[(p - E p)^{2t}] ≤ (∑_{k=1}^d (4 c t²)^k ∑_{I : [k] → ι} (E ∂_I p)²)^t` (`SoS.iterPderiv`),

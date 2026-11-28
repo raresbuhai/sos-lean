@@ -34,14 +34,14 @@ Let `μ` be a strongly log-concave law with potential `V` and curvature in `[κ,
 
 The smooth truncations `f_R(x) = χ(x/R) f(x)`, `R = n + 1`
 (`ProbabilityTheory.LogConcave.cutoff`, for a bump `χ`: `ProbabilityTheory.LogConcave.bump`)
-equal `f` near `x` once `R > ‖x‖`, have `|f_R| ≤ |f|`, `‖∇f_R‖ ≤ ‖∇f‖ + C |f|` and compact
+equal `f` near `x` once `R > ‖x‖`, have `|f_R| ≤ |f|`, `‖∇f_R‖ ≤ ‖∇f‖ + C |f|`, and compact
 support, and are `C^m` with `f`; a compactly supported `C³` function has bounded first three
 derivatives (`ProbabilityTheory.LogConcave.exists_hasBoundedDerivs_of_hasCompactSupport`).
 
 **Proof sketch.** Approximate inverse: the discounted sum `u` with `s = 0` for the mollified drift
 has equation error `e = -𝓛_V u - f` with `E e = -E f`, so `g = f - E f + 𝓛_V u = -(e - E e)`
 and `(E g²)² ≤ E g⁴ ≤ ε⁴`. Brascamp–Lieb for `f` with bounded derivatives: with `g = f - E f`,
-`r = g + 𝓛_V w`, `I = E g²` and `A = E ⟨(D²V)⁻¹ ∇f, ∇f⟩`, integration by parts gives
+`r = g + 𝓛_V w`, `I = E g²`, and `A = E ⟨(D²V)⁻¹ ∇f, ∇f⟩`, integration by parts gives
 `I = E g r + E ⟨∇f, ∇w⟩`; Cauchy–Schwarz gives `|E g r| ≤ √I ε` and `E (𝓛_V w)² ≤ (√I + ε)²`;
 weighted Cauchy–Schwarz and Bochner give `|E ⟨∇f, ∇w⟩| ≤ √A (E ⟨D²V ∇w, ∇w⟩)^{1/2} ≤
 √A (√I + ε)`. Thus `I ≤ √A (√I + ε) + √I ε` for every `ε > 0`, whence `√I ≤ √A`. For `f` of

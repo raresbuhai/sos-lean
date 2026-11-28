@@ -1,20 +1,22 @@
 module
 
 public import SumOfSquares.Toolkit.Distributions.Basic
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import SumOfSquares.Expectation
 
 /-!
 # Moments of a measure
 
-The moments of a measure `μ` on `ℝ^ι` are `E[X^β] = ∫ x^β dμ` (`SoS.measureMoment`), and the
+The moments of a measure `μ` on `ℝ^ι` are `E[X^β] = ∫ x^β dμ` (`SoS.measureMoment`), the moments
+of `SoS.PseudoExpectation.ofMeasure` (`SoS.measureMoment_eq_integral_eval_monomial`), and the
 expectation from these moments (`SoS.momentExpect`) is the integral against `μ`: for a real
 polynomial `F` whose monomials are integrable, `E[F] = ∫ F dμ` (`SoS.momentExpect_measureMoment`),
 and with polynomial coefficients evaluated at a point in `SoS.eval_momentExpect_measureMoment`.
 
 ## Main results
 
-* `SoS.integrable_monomial_of_integrable`: for a finite measure with `∫ ‖x‖^{2k} dμ < ∞`, the
-  monomials of degree at most `2k` are integrable, and so is `(1 + ‖x‖²)^k`
+* `SoS.integrable_monomial_of_integrable`: for a finite measure with `∫ ‖x‖^{2k} dμ < ∞`, every
+  coordinate has a finite moment of order `2k` (`SoS.memLp_apply_of_integrable_sum_sq_pow`), so
+  the monomials of degree at most `2k` are integrable, and so is `(1 + ‖x‖²)^k`
   (`SoS.integrable_one_add_sum_sq_pow`); for a random vector `Y` on a finite measure space,
   `E ‖Y‖^{2k} < ∞` for `k ≤ N` when `E ‖Y‖^{2N} < ∞` (`SoS.integrable_sum_sq_pow_of_le`).
 * `SoS.momentExpect_measureMoment`: `E[F] = ∫ F dμ`.
@@ -25,8 +27,11 @@ and with polynomial coefficients evaluated at a point in `SoS.eval_momentExpect_
 
 ## Proof sketch
 
-Pointwise `|x^β| ≤ 1 + ‖x‖^{2k}` for `|β| ≤ 2k`, by `xᵢ² ≤ max(1, ‖x‖²)`; linearity of the
-integral gives `E[F] = ∫ F dμ`, and `E[p²] = ∫ p² dμ ≥ 0`.
+`|xᵢ|^{2k} ≤ ‖x‖^{2k}`, so the coordinates have finite moments of order `2k`, and the monomials of
+degree at most `2k` are integrable (`MvPolynomial.integrable_eval_of_memLp`). On real polynomials
+the expectation from moments is the Riesz functional of the moments (`SoS.momentExpect_eq_riesz`),
+so `E[F] = ∫ F dμ` (`SoS.riesz_integral_apply`), and `E[p²] ≥ 0` is the positivity of the Riesz
+functional of the moments of `μ` (`SoS.isPosSemidef_riesz_integral`).
 -/
 
 @[expose] public section
@@ -41,34 +46,36 @@ variable {ι : Type*} [Fintype ι]
 noncomputable def measureMoment (μ : Measure (ι → ℝ)) (β : ι →₀ ℕ) : ℝ :=
   ∫ x, ∏ i, x i ^ β i ∂μ
 
-/-- `|x^β| ≤ 1 + ‖x‖^{2k}` for `|β| ≤ 2k`. -/
-private theorem abs_prod_pow_le_one_add (x : ι → ℝ) {k : ℕ} {β : ι →₀ ℕ}
-    (hβ : β.degree ≤ 2 * k) : |∏ i, x i ^ β i| ≤ 1 + (∑ i, x i ^ 2) ^ k := by
-  set S := ∑ i, x i ^ 2
-  have hS : 0 ≤ S := sum_nonneg fun i _ ↦ sq_nonneg (x i)
-  have hx : ∀ i, |x i| ≤ √(max 1 S) := fun i ↦ Real.abs_le_sqrt
-    ((single_le_sum (fun j _ ↦ sq_nonneg (x j)) (mem_univ i)).trans (le_max_right _ _))
-  rw [← prod_subset (subset_univ β.support) fun i _ hi ↦ by
-    rw [Finsupp.notMem_support_iff.1 hi, pow_zero]]
-  refine (abs_prod_pow_le hx β).trans
-    ((pow_le_pow_right₀ (Real.one_le_sqrt.2 (le_max_left _ _)) hβ).trans ?_)
-  rw [pow_mul, Real.sq_sqrt (hS.trans (le_max_right _ _))]
-  rcases le_total S 1 with h | h
-  · rw [max_eq_left h, one_pow]
-    exact le_add_of_nonneg_right (pow_nonneg hS k)
-  · rw [max_eq_right h]
-    exact le_add_of_nonneg_left zero_le_one
+/-- The monomial `x^β` evaluates as `∏ᵢ xᵢ^{βᵢ}`. -/
+private theorem eval_monomial_one (x : ι → ℝ) (β : ι →₀ ℕ) :
+    eval x (monomial β (1 : ℝ)) = ∏ i, x i ^ β i := by
+  rw [eval_monomial, one_mul, Finsupp.prod_fintype _ _ fun i ↦ pow_zero _]
+
+/-- The moments of `μ` are the integrals of the monomials, the moments of
+`SoS.PseudoExpectation.ofMeasure`. -/
+theorem measureMoment_eq_integral_eval_monomial (μ : Measure (ι → ℝ)) :
+    measureMoment μ = fun β ↦ ∫ x, eval x (monomial β 1) ∂μ := by
+  simp_rw [eval_monomial_one]
+  rfl
 
 variable {μ : Measure (ι → ℝ)}
+
+/-- For `∫ ‖x‖^{2k} dμ < ∞`, every coordinate has a finite moment of order `2k`. -/
+theorem memLp_apply_of_integrable_sum_sq_pow {k : ℕ}
+    (hint : Integrable (fun x ↦ (∑ i, x i ^ 2) ^ k) μ) (i : ι) :
+    MemLp (fun x ↦ x i) (2 * k : ℕ) μ := by
+  refine memLp_of_integrable_norm_pow (measurable_pi_apply i).aestronglyMeasurable
+    (hint.mono' ((continuous_apply i).norm.pow _).aestronglyMeasurable (ae_of_all _ fun x ↦ ?_))
+  rw [norm_pow, norm_norm, pow_mul, Real.norm_eq_abs, sq_abs]
+  exact pow_le_pow_left₀ (sq_nonneg _) (single_le_sum (fun j _ ↦ sq_nonneg (x j)) (mem_univ i)) k
 
 /-- For a finite measure with `∫ ‖x‖^{2k} dμ < ∞`, the monomials `x^β` of degree at most `2k` are
 integrable. -/
 theorem integrable_monomial_of_integrable [IsFiniteMeasure μ] {k : ℕ}
     (hint : Integrable (fun x ↦ (∑ i, x i ^ 2) ^ k) μ) {β : ι →₀ ℕ} (hβ : β.degree ≤ 2 * k) :
-    Integrable (fun x ↦ ∏ i, x i ^ β i) μ :=
-  ((integrable_const 1).add hint).mono'
-    (continuous_finsetProd _ fun i _ ↦ (continuous_apply i).pow _).aestronglyMeasurable
-    (ae_of_all _ fun x ↦ (Real.norm_eq_abs _).trans_le (abs_prod_pow_le_one_add x hβ))
+    Integrable (fun x ↦ ∏ i, x i ^ β i) μ := by
+  simpa only [eval_monomial_one] using integrable_eval_of_memLp
+    (memLp_apply_of_integrable_sum_sq_pow hint) ((totalDegree_monomial_le β (1 : ℝ)).trans hβ)
 
 /-- For a finite measure with `∫ ‖x‖^{2k} dμ < ∞`, also `∫ (1 + ‖x‖²)^k dμ < ∞`. -/
 theorem integrable_one_add_sum_sq_pow [IsFiniteMeasure μ] {k : ℕ}
@@ -111,10 +118,8 @@ polynomial `F` whose monomials are integrable. -/
 theorem momentExpect_measureMoment (F : MvPolynomial ι ℝ)
     (hF : ∀ β ∈ F.support, Integrable (fun x ↦ ∏ i, x i ^ β i) μ) :
     momentExpect (measureMoment μ) F = ∫ x, eval x F ∂μ := by
-  simp_rw [eval_eq']
-  rw [integral_finsetSum _ fun β hβ ↦ (hF β hβ).const_mul _, momentExpect]
-  refine sum_congr rfl fun β _ ↦ ?_
-  rw [integral_const_mul, measureMoment, smul_eq_mul, mul_comm]
+  rw [momentExpect_eq_riesz, measureMoment_eq_integral_eval_monomial]
+  exact riesz_integral_apply fun β hβ ↦ by simpa only [eval_monomial_one] using hF β hβ
 
 /-- For coefficients that are polynomials in indeterminates `a`, evaluating them at a point
 commutes with the expectation: `E[F(a, X)] = ∫ F(a, x) dμ(x)`, when the monomials of `F` are
@@ -131,10 +136,8 @@ polynomials `p` of degree at most `k`. -/
 theorem momentExpect_measureMoment_sq_nonneg [IsFiniteMeasure μ] {k : ℕ}
     (hint : Integrable (fun x ↦ (∑ i, x i ^ 2) ^ k) μ) {p : MvPolynomial ι ℝ}
     (hp : p.totalDegree ≤ k) : 0 ≤ momentExpect (measureMoment μ) (p ^ 2) := by
-  have hdeg : (p ^ 2).totalDegree ≤ 2 * k := totalDegree_pow_le_of_le 2 hp
-  rw [momentExpect_measureMoment _ fun β hβ ↦
-    integrable_monomial_of_integrable hint ((le_totalDegree hβ).trans hdeg)]
-  exact integral_nonneg fun x ↦ by rw [map_pow]; exact sq_nonneg _
+  rw [momentExpect_eq_riesz, measureMoment_eq_integral_eval_monomial, sq]
+  exact isPosSemidef_riesz_integral μ (memLp_apply_of_integrable_sum_sq_pow hint) p (by omega)
 
 /-- `E_μ ⟨v, x⟩^{2t}` at a real point `v` is `∫ ⟨v, x⟩^{2t} dμ`, for `∫ ‖x‖^{2k} dμ < ∞` and
 `t ≤ k`. -/

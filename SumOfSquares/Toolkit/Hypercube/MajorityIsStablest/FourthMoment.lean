@@ -7,12 +7,12 @@ public import SumOfSquares.Toolkit.Hypercube.Hypercontractivity
 # The fourth moments of the martingale differences
 
 For the smoothed truth table `F = T_r (a + L f)` of a function with values in `[0, 1]`
-(`SoS.MIS.smoothCoeff`), `0 < r ≤ 1`, `L > 0`, `H = max(1, 3r²)` and every `d ≥ 1`
+(`SoS.MIS.smoothCoeff`), `0 < r ≤ 1`, `L > 0`, `H = max(1, 3r²)`, and every `d ≥ 1`
 (`SoS.Derives.sum_martDiff_pow_four_le`):
 
   `∑ᵢ E[δᵢ⁴] ≤ (16/3) L⁴ r⁴ H^{2(d-1)} ∑ᵢ (Inf_i^{≤d}[f])² + L⁴ r^{2(d+2)}/6`,
 
-from the box, in degree `4`, with at most two hypotheses in each term of the proof and size
+from the box, in degree `4`, with at most two hypotheses in each term of the proof, and size
 `64 (n + 1) 16ⁿ (1 + L)⁴ H^{2d}` (`SoS.MIS.fourthMomentSize`).
 
 **Proof.** Split `δᵢ = ℓᵢ + hᵢ`, where `ℓᵢ` keeps the sets `S ∪ {eᵢ}` of size at most `d`. With

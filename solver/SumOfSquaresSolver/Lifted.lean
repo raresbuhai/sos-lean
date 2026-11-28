@@ -357,7 +357,7 @@ theorem sum_sq_mix_le {D : ℕ} (hD : D ≤ ℓ) {a b : (σ →₀ ℕ) → ℝ}
 
 /-- **A ball around every competitor.** Every point within `ρ` of a point of
 `InSet A H ℓ η 0 R₀`, coordinate by coordinate, is in `InSet A H ℓ (η + γ) τ R`, for `ρ` small
-enough compared to `τ`, `γ` and `R - R₀`. -/
+enough compared to `τ`, `γ`, and `R - R₀`. -/
 theorem mem_of_near {H : ListSystem σ} {x x' : Coord A ℓ → ℝ} {η γ τ ρ R₀ R W : ℝ}
     (hx' : InSet A H ℓ η 0 R₀ x')
     (hη : 0 ≤ η) (hγ : 0 ≤ γ) (hρ : 0 ≤ ρ) (hnear : ∀ i, |x i - x' i| ≤ ρ)

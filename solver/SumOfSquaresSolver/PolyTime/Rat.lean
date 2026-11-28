@@ -1,12 +1,12 @@
 module
 
 public import SumOfSquaresSolver.Encoding
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Int.Binary
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Gcd
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.BinaryDiv
-public import Complexity.Computability.PolyTime.Int.ExactDiv
-public import Complexity.Tactic.PolyTime
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Int.Binary
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Gcd
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.BinaryDiv
+public import CslibFrontier.Computability.PolyTime.Int.ExactDiv
+public import CslibFrontier.Tactic.PolyTime
 public import Mathlib.Data.Rat.Floor
 
 /-!
@@ -15,10 +15,10 @@ public import Mathlib.Data.Rat.Floor
 Rational numbers are encoded by their numerator and denominator in lowest terms
 (`SoS.Solver.Encoding.encRat`). Each arithmetic operation computes a numerator and a denominator
 with integer arithmetic and reduces them by their gcd, as `Rat.normalize` does, so it runs in
-polynomial time on multitape Turing machines with complexitylib's binary integers.
+polynomial time on multitape Turing machines with cslib-frontier's binary integers.
 
 The certificates are plain `Turing.MultiTapeTM.ComputableInPolyTime` statements in the style of
-complexitylib, for `+ - * ⁻¹ /`, `≤ <`, casts, `⌊·⌋`, squares, `min`, `max`, `|·|`, `2^k`, and
+cslib-frontier, for `+ - * ⁻¹ /`, `≤ <`, casts, `⌊·⌋`, squares, `min`, `max`, `|·|`, `2^k`, and
 sums and products of lists (over the common denominator `∏ dᵢ`, so that only integer arithmetic is
 iterated). An unprimed name takes its operands as the input, e.g. `rat_add` for
 `p ↦ p.1 + p.2` on pairs; a primed name composes, e.g. `rat_add'` for `a ↦ f a + g a` with `f` and
@@ -162,8 +162,7 @@ theorem rat_le : ComputableInPolyTime (fun p : ℚ × ℚ => decide (p.1 ≤ p.2
     (encPair encRat encRat) encBool := by
   have h : ComputableInPolyTime (fun p : ℚ × ℚ => decide (p.1.num * p.2.den ≤ p.2.num * p.1.den))
       (encPair encRat encRat) encBool :=
-    .of_tidy (ComputableTidilyInPolyTime.intBin_le'
-      (ComputableInPolyTime.tidy (by fun_prop)) (ComputableInPolyTime.tidy (by fun_prop)))
+    ComputableInPolyTime.intBin_le' (by fun_prop) (by fun_prop)
   exact h.of_enc_eq fun p => congrArg encBool (decide_eq_decide.2 (Rat.le_iff p.1 p.2))
 
 @[fun_prop]
@@ -176,8 +175,7 @@ theorem rat_lt : ComputableInPolyTime (fun p : ℚ × ℚ => decide (p.1 < p.2))
     (encPair encRat encRat) encBool := by
   have h : ComputableInPolyTime (fun p : ℚ × ℚ => decide (p.1.num * p.2.den < p.2.num * p.1.den))
       (encPair encRat encRat) encBool :=
-    .of_tidy (ComputableTidilyInPolyTime.intBin_lt'
-      (ComputableInPolyTime.tidy (by fun_prop)) (ComputableInPolyTime.tidy (by fun_prop)))
+    ComputableInPolyTime.intBin_lt' (by fun_prop) (by fun_prop)
   exact h.of_enc_eq fun p => congrArg encBool (decide_eq_decide.2 (Rat.lt_iff p.1 p.2))
 
 @[fun_prop]
@@ -282,7 +280,7 @@ theorem rat_sum : ComputableInPolyTime List.sum (encList encRat) encRat := by
     unfold denProd
     have h : ComputableInPolyTime (fun l : List ℚ => l.map fun q => (q.den : ℤ))
         (encList encRat) (encList encIntBin) := by fun_prop
-    exact .of_tidy (ComputableTidilyInPolyTime.intBin_prod.comp h.tidy)
+    exact ComputableInPolyTime.intBin_prod.comp h
   have hnum : ComputableInPolyTime
       (fun l : List ℚ => (l.map fun q => q.num * (denProd l / q.den)).sum)
       (encList encRat) encIntBin := by
@@ -320,12 +318,12 @@ theorem rat_prod : ComputableInPolyTime List.prod (encList encRat) encRat := by
       (encList encRat) encIntBin := by
     have h : ComputableInPolyTime (fun l : List ℚ => l.map fun q => q.num)
         (encList encRat) (encList encIntBin) := by fun_prop
-    exact .of_tidy (ComputableTidilyInPolyTime.intBin_prod.comp h.tidy)
+    exact ComputableInPolyTime.intBin_prod.comp h
   have hd : ComputableInPolyTime (fun l : List ℚ => (l.map fun q => (q.den : ℤ)).prod)
       (encList encRat) encIntBin := by
     have h : ComputableInPolyTime (fun l : List ℚ => l.map fun q => (q.den : ℤ))
         (encList encRat) (encList encIntBin) := by fun_prop
-    exact .of_tidy (ComputableTidilyInPolyTime.intBin_prod.comp h.tidy)
+    exact ComputableInPolyTime.intBin_prod.comp h
   have h : ComputableInPolyTime
       (fun l : List ℚ => (((l.map fun q => q.num).prod : ℤ) : ℚ) /
         (((l.map fun q => (q.den : ℤ)).prod : ℤ) : ℚ)) (encList encRat) encRat := by fun_prop

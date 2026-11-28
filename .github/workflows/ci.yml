@@ -44,7 +44,7 @@ jobs:
           key: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'solver/lake-manifest.json') }}-${{ github.sha }}
           restore-keys: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'solver/lake-manifest.json') }}-
 
-      - name: Get the Mathlib and complexitylib caches
+      - name: Get the Mathlib and cslib-frontier caches
         run: scripts/get-cache.sh
 
       - name: Build the core library

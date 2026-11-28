@@ -1,5 +1,9 @@
-# The full `lake comparator` of Challenge/README.md for both challenges: statements, axioms and the
-# kernel replay of the solutions. Weekly and on demand; it reads the build cache of ci.yml.
+# The full `lake comparator` of Challenge/README.md for both challenges: statements, axioms, and the
+# kernel replay of the solutions. Weekly and on demand; it reads the build cache of ci.yml. Two jobs:
+# `comparator` judges exports of the files that an ordinary build produced, outside the sandbox;
+# `comparator-sandboxed` lets `lake comparator` build and export both modules itself inside its
+# `bwrap` sandbox (home directory hidden, only `.lake` writable, no network), the check of
+# Challenge/README.md for code one does not trust.
 name: Comparator
 
 on:
@@ -38,7 +42,7 @@ jobs:
           key: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'solver/lake-manifest.json') }}-${{ github.sha }}
           restore-keys: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'solver/lake-manifest.json') }}-
 
-      - name: Get the Mathlib and complexitylib caches
+      - name: Get the Mathlib and cslib-frontier caches
         run: scripts/get-cache.sh
 
       - name: Build the core challenge and solution
@@ -54,3 +58,46 @@ jobs:
 
       - name: Run the comparator on the solver challenge
         run: scripts/challenge/run-comparator.sh solver --from-oleans
+
+  comparator-sandboxed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: leanprover/lean-action@v1.7.1
+        with:
+          auto-config: false
+          build: false
+          use-mathlib-cache: false
+          use-github-cache: false
+
+      - name: Restore the build cache
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: |
+            .lake
+            solver/.lake
+          key: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'solver/lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'solver/lake-manifest.json') }}-
+
+      - name: Get the Mathlib and cslib-frontier caches
+        run: scripts/get-cache.sh
+
+      # bubblewrap needs unprivileged user namespaces, which Ubuntu 24.04 restricts through
+      # AppArmor; the sysctl lifts the restriction on this runner (it does not exist on older
+      # releases). The last line checks that a sandbox can start.
+      - name: Install bubblewrap
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          bwrap --ro-bind / / --dev /dev --proc /proc true
+
+      # Without `--from-oleans`, `lake comparator` builds and exports the challenge and the solution
+      # in its sandbox; the script runs it sandboxed when `bwrap` is present.
+      - name: Run the sandboxed comparator on the core challenge
+        run: scripts/challenge/run-comparator.sh root
+
+      - name: Run the sandboxed comparator on the solver challenge
+        run: scripts/challenge/run-comparator.sh solver

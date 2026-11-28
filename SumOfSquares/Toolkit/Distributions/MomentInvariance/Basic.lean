@@ -31,7 +31,7 @@ namespace MomentInvariance
 variable {ι σ : Type*} [Fintype ι]
 
 /-- **Two squares**: if the moments `μ i` are positive up to degree `t`, `U` and `V` have degree at
-most `t` in each variable, `Γ ≥ |δ|` and `η > 0`, then
+most `t` in each variable, `Γ ≥ |δ|`, and `η > 0`, then
 `(Γ/2)(η E[U²] + η⁻¹ E[V²]) - δ E[UV]` is a sum of squares in `a`. -/
 theorem isSumSq_two_sq {μ : ι → ℕ → ℝ} {t : ℕ} (hpos : ∀ i, IsPosMoment (μ i) t)
     {U V : MvPolynomial ι (MvPolynomial σ ℝ)} (hU : ∀ β ∈ U.support, ∀ i, β i ≤ t)

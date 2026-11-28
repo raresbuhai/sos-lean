@@ -12,7 +12,7 @@ and `n = |s|`:
 
 for even `p` from no hypotheses, in degree `p²` and size `2 (p - 1) n^p` (`SoS.Derives.holder`),
 and for every `p` from the hypotheses `x_{k,i} ≥ 0`, in degree `p²`, with at most `p` hypotheses
-in each term of the proof and size `4 (p - 1) n^p` (`SoS.Derives.holder_of_nonneg`). For odd `p`
+in each term of the proof, and size `4 (p - 1) n^p` (`SoS.Derives.holder_of_nonneg`). For odd `p`
 this
 count is optimal (not formalized here): the polynomial has odd degree `p` in each row `x_k`, so
 some product needs an odd number of hypotheses from each of the `p` rows.
@@ -33,7 +33,8 @@ of `p` hypotheses `x_{k,i} ≥ 0`, one from each row (`SoS.Derives.apply`).
 
 ## References
 
-* [B. Barak, F. G. S. L. Brandão, A. W. Harrow, J. A. Kelner, D. Steurer and Y. Zhou,
+* [A. Bakshi and P. K. Kothari, *Outlier-robust clustering of non-spherical mixtures*][BK20]
+* [B. Barak, F. G. S. L. Brandão, A. W. Harrow, J. A. Kelner, D. Steurer, and Y. Zhou,
   *Hypercontractivity, sum-of-squares proofs, and their applications*][BBHKSZ12]
 -/
 
@@ -102,7 +103,8 @@ private theorem holder_of_shifts {p : ℕ} [NeZero p] {A : System (Fin p × ι)}
 vectors `x_k`, `k : Fin p`, of indeterminates `x_{k,i} = X (k, i)`, `i ∈ s`: from no hypotheses,
 in degree `p²` and size `2 (p - 1) n^p`, `n = |s|`.
 
-No SoS source found; [BBHKSZ12, Corollary A.5] proves a pseudo-expectation form for two sequences
+Extends [BK20, Fact 3.17] (all sequences but the first equal, in the same degree, stated without
+proof): any sequences. [BBHKSZ12, Corollary A.5] proves a pseudo-expectation form for two sequences
 and the exponent `4`, which does not follow from the statement here. -/
 theorem holder (s : Finset ι) {p : ℕ} (hp : Even p) :
     Derives (∅ : System (Fin p × ι)) (p ^ 2) 0 (2 * (p - 1 : ℕ) * (s.card : ℝ) ^ p)
@@ -123,10 +125,12 @@ theorem holder (s : Finset ι) {p : ℕ} (hp : Even p) :
 `p` vectors `x_k`, `k : Fin p`, of indeterminates `x_{k,i} = X (k, i)`, `i ∈ s`, and every `p`:
 from the hypotheses `x_{k,i} ≥ 0`, in degree `p²`, with at most `p` hypotheses in each term of the
 proof
-(optimal for odd `p`) and size `4 (p - 1) n^p`, `n = |s|`.
+(optimal for odd `p`), and size `4 (p - 1) n^p`, `n = |s|`.
 
-No SoS source found; [BBHKSZ12, Corollary A.5] proves a pseudo-expectation form for two sequences
-and the exponent `4`, which does not follow from the statement here. -/
+No SoS source found; [BK20, Fact 3.17] (all sequences but the first equal, in the same degree,
+stated without proof) is for even exponents and no hypotheses, and [BBHKSZ12, Corollary A.5]
+proves a pseudo-expectation form for two sequences and the exponent `4`, which does not follow from
+the statement here. -/
 theorem holder_of_nonneg (s : Finset ι) (p : ℕ) :
     Derives (System.ineqs (X '' ((univ ×ˢ s) : Set _)) : System (Fin p × ι)) (p ^ 2) p
       (4 * (p - 1 : ℕ) * (s.card : ℝ) ^ p)

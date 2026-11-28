@@ -20,19 +20,19 @@ bodies are included) and Poincaré constant `P` (`ProbabilityTheory.HasPoincareC
 
 * **Anti-concentration of log-concave laws** (`SoS.Derives.log_concave_anti_concentration`): for
   `m ≥ 4 · 2^{⌊16 (√P + 1)/δ⌋}` and `k ≥ 2^148 P⁴ δ^{-36}`,
-  `{‖v‖² = 1} ⊢ E q(⟨X, v⟩) ≤ 3457 δ`, in degree `2m + 10k + 2`, with size
-  `(m + 5k + 2) (n + 1)^{m+5k+1} (3457 δ + ‖q‖₁ E(1 + ‖X‖²)^m)`, `n = |ι|`. As `q ≥ 0` and
+  `{‖v‖² = 1} ⊢ E q(⟨X, v⟩) ≤ 3457 δ`, in degree `2m + 6k + 2`, with size
+  `(m + 3k + 2) (n + 1)^{m+3k+1} (3457 δ + ‖q‖₁ E(1 + ‖X‖²)^m)`, `n = |ι|`. As `q ≥ 0` and
   `q ≥ 1` on `[-δ, δ]`, this certifies `P(|⟨X, v⟩| ≤ δ) ≤ 3457 δ` on the sphere.
 * **Products of log-concave laws** (`SoS.Derives.anti_concentration_of_isLogConcave_pi`): if `X`
-  has independent coordinates with log-concave densities, mean zero and variance one, its law is
+  has independent coordinates with log-concave densities, mean zero, and variance one, its law is
   an isotropic log-concave law (`ProbabilityTheory.isLogConcaveLaw_pi`,
   `ProbabilityTheory.isIsotropic_pi`) with Poincaré constant `1024/9`
   (`ProbabilityTheory.hasPoincareConst_pi_of_isLogConcave`), so for the Laplace box majorant `q`
-  with `a = 3/560`, `m ≥ 4 · 2^{⌊560/(3δ)⌋}` and `k ≥ 2^188/(6561 δ^36)`,
-  `{‖v‖² = 1} ⊢ E q(⟨X, v⟩) ≤ 3457 δ`, in degree `2m + 10k + 2`, with size
-  `(m + 5k + 2) (n + 1)^{m+5k+1} (3457 δ + ‖q‖₁ E(1 + ‖X‖²)^m)`.
+  with `a = 3/560`, `m ≥ 4 · 2^{⌊560/(3δ)⌋}`, and `k ≥ 2^188/(6561 δ^36)`,
+  `{‖v‖² = 1} ⊢ E q(⟨X, v⟩) ≤ 3457 δ`, in degree `2m + 6k + 2`, with size
+  `(m + 3k + 2) (n + 1)^{m+3k+1} (3457 δ + ‖q‖₁ E(1 + ‖X‖²)^m)`.
 * **The pseudo-expectation bound** (`SoS.AntiConcentration.apply_expect_le_of_isLogConcaveLaw`):
-  under the same hypotheses, every sphere pseudo-expectation of degree at least `2m + 10k + 2`
+  under the same hypotheses, every sphere pseudo-expectation of degree at least `2m + 6k + 2`
   has `L E q(⟨X, v⟩) ≤ 3457 δ`.
 
 On the way, for a standard Gaussian `G` independent of `X`:
@@ -66,11 +66,11 @@ bounds `B₁ = 2^11/δ` and `B₂ = 2^8/δ²`, as `a² P ≤ 2^{-8}`
 `∫ q(t) e^{-a|t|} dt ≤ 1152 δ` give the endpoint bound
 (`SoS.AntiConcentration.endpointBound_laplaceMajorant_of_le_three_smul`);
 `η (B₁ + B₂) = δ²/8 + δ/64 ≤ δ/4`, and `SoS.AntiConcentration.apply_expect_le` concludes. The
-four thresholds of `steinIndex` are `1`, `6 · 2^48 P² δ^{-12}`, `81 · 2^96 P⁴ δ^{-24}` and
+four thresholds of `steinIndex` are `1`, `6 · 2^48 P² δ^{-12}`, `81 · 2^96 P⁴ δ^{-24}`, and
 `2^148 P⁴ δ^{-36}`. *General laws*: for `ε > 0` the smoothed law is smooth log-concave,
-isotropic and has Poincaré constant `P`
+isotropic, and has Poincaré constant `P`
 (`ProbabilityTheory.LogConcave.isSmoothLogConcave_smoothedLaw`), so the smooth bound holds for it
-with the same `q`, `m` and `k`; each moment of `X_ε` tends to that of `X`, and `L E q(⟨X, v⟩)` is
+with the same `q`, `m`, and `k`; each moment of `X_ε` tends to that of `X`, and `L E q(⟨X, v⟩)` is
 a finite combination of moments (`SoS.AntiConcentration.tendsto_apply_momentExpect_smoothedLaw`).
 *Certificate*: duality on the sphere from the pseudo-expectation bound
 (`SoS.Derives.anti_concentration_of_apply_expect_le`).
@@ -79,8 +79,8 @@ a finite combination of moments (`SoS.AntiConcentration.tendsto_apply_momentExpe
 
 * [S. Tiegel, *Dimension-independent anti-concentration certificates for log-concave
   distributions*][Tie26]
-* [S. Karmalkar, A. R. Klivans and P. K. Kothari, *List-decodable linear regression*][KKK19]
-* [A. Bakshi, P. K. Kothari, G. Rajendran, M. Tulsiani and A. Vijayaraghavan, *Efficient
+* [S. Karmalkar, A. R. Klivans, and P. K. Kothari, *List-decodable linear regression*][KKK19]
+* [A. Bakshi, P. K. Kothari, G. Rajendran, M. Tulsiani, and A. Vijayaraghavan, *Efficient
   certificates of anti-concentration beyond Gaussians*][BKRTV24]
 -/
 
@@ -137,7 +137,7 @@ end Gaussian
 namespace AntiConcentration
 
 /-- `steinIndex K K (8K) (1/2) (2^8/δ²) δ ≤ k` for `K = P/η`, `η = δ³/2^14`,
-`k ≥ 2^148 P⁴ δ^{-36}`, `P ≥ 1` and `0 < δ ≤ 1`. -/
+`k ≥ 2^148 P⁴ δ^{-36}`, `P ≥ 1`, and `0 < δ ≤ 1`. -/
 theorem steinIndex_le_of_logConcave {P δ : ℝ} (hP1 : 1 ≤ P) (hδ : 0 < δ) (hδ1 : δ ≤ 1) {k : ℕ}
     (hk : 2 ^ 148 * P ^ 4 / δ ^ 36 ≤ k) :
     steinIndex (P / (δ ^ 3 / 2 ^ 14)) (P / (δ ^ 3 / 2 ^ 14)) (8 * (P / (δ ^ 3 / 2 ^ 14)))
@@ -216,19 +216,16 @@ section Joint
 
 variable {ι : Type*} [Fintype ι] {μ : Measure (EuclideanSpace ℝ ι)} {P : ℝ}
 
-/-- The moment `∫ ∏ᵢ xᵢ^{β(some i)} dμ` of the `ι`-part of a multi-index on `Option ι`. -/
-private noncomputable def someMoment (μ : Measure (EuclideanSpace ℝ ι)) (β : Option ι →₀ ℕ) :
-    ℝ :=
-  ∫ x, ∏ i, x i ^ β (some i) ∂μ
-
-/-- Integrating out `X ∼ μ`: `x^β ↦ (∫ ∏ᵢ xᵢ^{β(some i)} dμ) g^{β none}`, a polynomial in the
-Gaussian coordinate `g`. -/
+/-- Integrating out `X ∼ μ`: `x^β ↦ E[X^{β.some}] g^{β none}`, a polynomial in the Gaussian
+coordinate `g`, where `β.some` is the `ι`-part of `β`. -/
 private noncomputable def xAvg (μ : Measure (EuclideanSpace ℝ ι)) :
     MvPolynomial (Option ι) ℝ →ₗ[ℝ] Polynomial ℝ :=
-  (basisMonomials (Option ι) ℝ).constr ℝ fun β ↦ Polynomial.monomial (β none) (someMoment μ β)
+  (basisMonomials (Option ι) ℝ).constr ℝ fun β ↦
+    Polynomial.monomial (β none) (measureMoment (μ.map WithLp.ofLp) β.some)
 
 private theorem xAvg_monomial (β : Option ι →₀ ℕ) (r : ℝ) :
-    xAvg μ (monomial β r) = Polynomial.monomial (β none) (r * someMoment μ β) := by
+    xAvg μ (monomial β r) =
+      Polynomial.monomial (β none) (r * measureMoment (μ.map WithLp.ofLp) β.some) := by
   have e : monomial β r = r • (basisMonomials (Option ι) ℝ) β := by
     rw [coe_basisMonomials, smul_monomial, smul_eq_mul, mul_one]
   rw [e, map_smul, xAvg, Module.Basis.constr_basis, Polynomial.smul_monomial, smul_eq_mul]
@@ -240,17 +237,18 @@ private theorem derivative_xAvg (f : MvPolynomial (Option ι) ℝ) :
     (basisMonomials (Option ι) ℝ).ext fun β ↦ by
       simp only [coe_basisMonomials, LinearMap.comp_apply, Derivation.coeFn_coe, xAvg_monomial,
         pderiv_monomial, Polynomial.derivative_monomial]
-      have hm : someMoment μ (β - Finsupp.single none 1) = someMoment μ β := by
-        unfold someMoment
-        refine integral_congr_ae (ae_of_all _ fun x ↦ prod_congr rfl fun i _ ↦ ?_)
-        rw [Finsupp.tsub_apply, Finsupp.single_eq_of_ne (Option.some_ne_none i), tsub_zero]
+      have hm : (β - Finsupp.single none 1).some = β.some := by
+        ext i
+        rw [Finsupp.some_apply, Finsupp.some_apply, Finsupp.tsub_apply,
+          Finsupp.single_eq_of_ne (Option.some_ne_none i), tsub_zero]
       rw [hm, Finsupp.tsub_apply, Finsupp.single_eq_same]
       congr 1
       ring
   exact LinearMap.congr_fun h f
 
 private theorem eval_xAvg (f : MvPolynomial (Option ι) ℝ) (g : ℝ) :
-    (xAvg μ f).eval g = ∑ β ∈ f.support, f.coeff β * someMoment μ β * g ^ β none := by
+    (xAvg μ f).eval g =
+      ∑ β ∈ f.support, f.coeff β * measureMoment (μ.map WithLp.ofLp) β.some * g ^ β none := by
   conv_lhs => rw [f.as_sum, map_sum]
   simp only [xAvg_monomial, Polynomial.eval_finsetSum, Polynomial.eval_monomial]
 
@@ -289,13 +287,13 @@ private theorem pderiv_sliceAt (g : ℝ) (i : ι) (f : MvPolynomial (Option ι) 
 /-- The moments of `(X, G)` are products of moments of `X` and of `G`. -/
 private theorem measureMoment_jointLaw [SFinite μ] (β : Option ι →₀ ℕ) :
     measureMoment (jointLaw μ WithLp.ofLp) β =
-      someMoment μ β * ∫ g, g ^ β none ∂gaussianReal 0 1 := by
+      measureMoment (μ.map WithLp.ofLp) β.some * ∫ g, g ^ β none ∂gaussianReal 0 1 := by
   rw [measureMoment, jointLaw_eq_map, integral_map
     (aemeasurable_jointVec (P := μ) (Y := WithLp.ofLp) (by fun_prop))
     (by fun_prop : Continuous fun y : Option ι → ℝ ↦ ∏ o, y o ^ β o).aestronglyMeasurable,
-    someMoment, ← integral_prod_mul]
+    measureMoment_map_ofLp, ← integral_prod_mul]
   refine integral_congr_ae (ae_of_all _ fun z ↦ ?_)
-  simp only [jointVec, Fintype.prod_option, Option.elim]
+  simp only [jointVec, Fintype.prod_option, Option.elim, Finsupp.some_apply]
   ring
 
 /-- The expectation under `(X, G)` is the Gaussian expectation of the `X`-average. -/
@@ -309,30 +307,34 @@ private theorem momentExpect_jointLaw [SFinite μ] (f : MvPolynomial (Option ι)
   rw [measureMoment_jointLaw, integral_const_mul, smul_eq_mul]
   ring
 
-private theorem integrable_prod_pow (hmom : ∀ n : ℕ, Integrable (fun x ↦ ‖x‖ ^ n) μ)
-    (n : ι → ℕ) : Integrable (fun x : EuclideanSpace ℝ ι ↦ ∏ i, x i ^ n i) μ := by
-  refine (hmom (∑ i, n i)).mono' (by fun_prop) (ae_of_all _ fun x ↦ ?_)
-  rw [Real.norm_eq_abs, abs_prod, ← prod_pow_eq_pow_sum]
-  refine prod_le_prod₀ (fun i _ ↦ abs_nonneg _) fun i _ ↦ ?_
-  rw [abs_pow]
-  exact pow_le_pow_left₀ (abs_nonneg _)
-    ((Real.norm_eq_abs _).symm.trans_le (PiLp.norm_apply_le x i)) _
-
-private theorem integrable_eval (hmom : ∀ n : ℕ, Integrable (fun x ↦ ‖x‖ ^ n) μ)
-    (p : MvPolynomial ι ℝ) :
+/-- When `‖x‖` has finite moments of every order under a finite measure, every polynomial in
+the coordinates is integrable. -/
+private theorem integrable_eval [IsFiniteMeasure μ]
+    (hmom : ∀ n : ℕ, Integrable (fun x ↦ ‖x‖ ^ n) μ) (p : MvPolynomial ι ℝ) :
     Integrable (fun x : EuclideanSpace ℝ ι ↦ eval (WithLp.ofLp x) p) μ := by
-  simp_rw [eval_eq']
-  exact integrable_finsetSum _ fun d _ ↦ (integrable_prod_pow hmom d).const_mul _
+  have hm : Measurable (WithLp.ofLp : EuclideanSpace ℝ ι → ι → ℝ) := by fun_prop
+  refine (integrable_eval_of_memLp (fun i ↦ (memLp_map_measure_iff
+    (measurable_pi_apply i).aestronglyMeasurable hm.aemeasurable).2 ?_) le_rfl).comp_measurable hm
+  exact (memLp_of_integrable_norm_pow aestronglyMeasurable_id (hmom _)).of_le (by fun_prop)
+    (ae_of_all _ fun x ↦ PiLp.norm_apply_le x i)
+
+/-- When `‖x‖` has finite moments of every order under a finite measure, every monomial
+`∏ᵢ xᵢ^{nᵢ}` is integrable. -/
+private theorem integrable_prod_pow [IsFiniteMeasure μ]
+    (hmom : ∀ n : ℕ, Integrable (fun x ↦ ‖x‖ ^ n) μ) (n : ι → ℕ) :
+    Integrable (fun x : EuclideanSpace ℝ ι ↦ ∏ i, x i ^ n i) μ := by
+  simpa using integrable_eval hmom (∏ i, X i ^ n i)
 
 /-- The `X`-average at `g` is the integral of the slice at `g`. -/
-private theorem eval_xAvg_eq_integral (hmom : ∀ n : ℕ, Integrable (fun x ↦ ‖x‖ ^ n) μ)
-    (f : MvPolynomial (Option ι) ℝ) (g : ℝ) :
+private theorem eval_xAvg_eq_integral [IsFiniteMeasure μ]
+    (hmom : ∀ n : ℕ, Integrable (fun x ↦ ‖x‖ ^ n) μ) (f : MvPolynomial (Option ι) ℝ) (g : ℝ) :
     (xAvg μ f).eval g = ∫ x, eval (WithLp.ofLp x) (sliceAt g f) ∂μ := by
   simp_rw [eval_sliceAt, eval_eq', Fintype.prod_option, Option.elim_none, Option.elim_some]
   rw [integral_finsetSum _ fun β _ ↦
     ((integrable_prod_pow hmom _).const_mul (g ^ β none)).const_mul _, eval_xAvg]
   refine sum_congr rfl fun β _ ↦ ?_
-  rw [integral_const_mul, integral_const_mul, someMoment]
+  rw [integral_const_mul, integral_const_mul, measureMoment_map_ofLp]
+  simp only [Finsupp.some_apply]
   ring
 
 /-- **Jensen's inequality** `(E p)² ≤ E p²` for a polynomial `p`. -/
@@ -407,7 +409,7 @@ theorem isSumSq_moment_jointLaw [IsProbabilityMeasure μ] (hiso : IsIsotropic μ
   refine (Derives.moment_le_of_poincare j ?_ ?_ (fun p _ ↦ ?_)
     fun f _ ↦ momentExpect_sq_sub_sq_le_jointLaw hP hP1 h2 f).isSumSq_of_empty
   · rw [measureMoment_jointLaw]
-    simp [someMoment]
+    simp [measureMoment_map_ofLp]
   · intro o
     rw [measureMoment_jointLaw]
     cases o with
@@ -415,7 +417,7 @@ theorem isSumSq_moment_jointLaw [IsProbabilityMeasure μ] (hiso : IsIsotropic μ
     | some i =>
       have h := hiso.integral_inner_eq_zero (EuclideanSpace.single i (1 : ℝ))
       simp only [EuclideanSpace.inner_single_left, map_one, one_mul] at h
-      simp [someMoment, Finsupp.single_apply, h]
+      simp [measureMoment_map_ofLp, Finsupp.single_apply, h]
   · rw [momentExpect_jointLaw]
     exact integral_nonneg fun g ↦ (sq_nonneg _).trans (sq_eval_xAvg_le hmom p g)
 
@@ -447,7 +449,7 @@ theorem endpointLaw_le_three_smul_withDensity_exp (hμ : IsSmoothLogConcave μ V
     ((sq_le_one_iff₀ (norm_nonneg _)).1 (hn.trans_le hθ))
 
 /-- **The Laplace endpoint** `E q(Z_θ) ≤ 3456 δ` for isotropic smooth log-concave `μ`, the
-Laplace box majorant `q` with `a = 1/(16 (√P + 1))`, `P ≥ 1` and `δ > 0`. -/
+Laplace box majorant `q` with `a = 1/(16 (√P + 1))`, `P ≥ 1`, and `δ > 0`. -/
 theorem endpointBound_laplaceMajorant_of_isSmoothLogConcave (hμ : IsSmoothLogConcave μ V κ Λ)
     (hiso : IsIsotropic μ) (hP1 : 1 ≤ P) {δ : ℝ} (hδ : 0 < δ) :
     EndpointBound μ WithLp.ofLp (laplaceMajorant (1 / (16 * (√P + 1))) δ) (3456 * δ) := by
@@ -467,13 +469,13 @@ private theorem eta_mul_le_of_logConcave {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ �
   nlinarith
 
 /-- **The pseudo-expectation bound for smooth laws**: for isotropic smooth log-concave `μ` with
-Poincaré constant `P ≥ 1`, `0 < δ ≤ 1`, `m ≥ 4 · 2^{⌊16 (√P + 1)/δ⌋}` and `k ≥ 2^148 P⁴ δ^{-36}`,
-every sphere pseudo-expectation of degree at least `2m + 10k + 2` has
+Poincaré constant `P ≥ 1`, `0 < δ ≤ 1`, `m ≥ 4 · 2^{⌊16 (√P + 1)/δ⌋}`, and `k ≥ 2^148 P⁴ δ^{-36}`,
+every sphere pseudo-expectation of degree at least `2m + 6k + 2` has
 `L E q(⟨X, v⟩) ≤ 3457 δ` for the Laplace box majorant `q` with `a = 1/(16 (√P + 1))`. -/
 theorem apply_expect_le_of_isSmoothLogConcave (hμ : IsSmoothLogConcave μ V κ Λ)
     (hiso : IsIsotropic μ) (hP : HasPoincareConst μ P) (hP1 : 1 ≤ P) {δ : ℝ} (hδ : 0 < δ)
     (hδ1 : δ ≤ 1) {m k : ℕ} (hm : 4 * 2 ^ ⌊16 * (√P + 1) / δ⌋₊ ≤ m)
-    (hk : 2 ^ 148 * P ^ 4 / δ ^ 36 ≤ k) {ℓ : ℕ} (hℓ : 2 * m + 10 * k + 2 ≤ ℓ)
+    (hk : 2 ^ 148 * P ^ 4 / δ ^ 36 ≤ k) {ℓ : ℕ} (hℓ : 2 * m + 6 * k + 2 ≤ ℓ)
     (L : PseudoExpectation ι ℓ) (hL : L.Satisfies (sphereSystem ι)) :
     L (momentExpect (measureMoment (μ.map WithLp.ofLp))
         (aeval (fun _ : Fin 1 ↦ (pairing : MvPolynomial ι (MvPolynomial ι ℝ)))
@@ -524,13 +526,13 @@ section Smoothing
 variable {ι : Type*} [Fintype ι] {μ : Measure (EuclideanSpace ℝ ι)} {P : ℝ}
 
 /-- **The pseudo-expectation bound**: for an isotropic log-concave law `μ` on `ℝ^ι` with
-Poincaré constant `P`, `0 < δ ≤ 1`, `m ≥ 4 · 2^{⌊16 (√P + 1)/δ⌋}` and
-`k ≥ 2^148 P⁴ δ^{-36}`, every sphere pseudo-expectation of degree at least `2m + 10k + 2` has
+Poincaré constant `P`, `0 < δ ≤ 1`, `m ≥ 4 · 2^{⌊16 (√P + 1)/δ⌋}`, and
+`k ≥ 2^148 P⁴ δ^{-36}`, every sphere pseudo-expectation of degree at least `2m + 6k + 2` has
 `L E q(⟨X, v⟩) ≤ 3457 δ` for the Laplace box majorant `q` with `a = 1/(16 (√P + 1))`. -/
 theorem apply_expect_le_of_isLogConcaveLaw {p : EuclideanSpace ℝ ι → ℝ}
     (hμ : IsLogConcaveLaw μ p) (hiso : IsIsotropic μ) (hP : HasPoincareConst μ P) {δ : ℝ}
     (hδ : 0 < δ) (hδ1 : δ ≤ 1) {m k : ℕ} (hm : 4 * 2 ^ ⌊16 * (√P + 1) / δ⌋₊ ≤ m)
-    (hk : 2 ^ 148 * P ^ 4 / δ ^ 36 ≤ k) {ℓ : ℕ} (hℓ : 2 * m + 10 * k + 2 ≤ ℓ)
+    (hk : 2 ^ 148 * P ^ 4 / δ ^ 36 ≤ k) {ℓ : ℕ} (hℓ : 2 * m + 6 * k + 2 ≤ ℓ)
     (L : PseudoExpectation ι ℓ) (hL : L.Satisfies (sphereSystem ι)) :
     L (momentExpect (measureMoment (μ.map WithLp.ofLp))
         (aeval (fun _ : Fin 1 ↦ (pairing : MvPolynomial ι (MvPolynomial ι ℝ)))
@@ -558,10 +560,10 @@ open AntiConcentration
 variable {ι : Type*} [Fintype ι]
 
 /-- **Anti-concentration of log-concave laws**: for an isotropic log-concave law on `ℝ^ι` with
-Poincaré constant `P`, `0 < δ ≤ 1`, `m ≥ 4 · 2^{⌊16 (√P + 1)/δ⌋}` and
+Poincaré constant `P`, `0 < δ ≤ 1`, `m ≥ 4 · 2^{⌊16 (√P + 1)/δ⌋}`, and
 `k ≥ 2^148 P⁴ δ^{-36}`: `{‖v‖² = 1} ⊢ E q(⟨X, v⟩) ≤ 3457 δ` for the Laplace box majorant `q`
-with `a = 1/(16 (√P + 1))`, in degree `2m + 10k + 2`, with size
-`(m + 5k + 2) (n + 1)^{m+5k+1} (3457 δ + ‖q‖₁ E(1 + ‖X‖²)^m)`, `n = |ι|`.
+with `a = 1/(16 (√P + 1))`, in degree `2m + 6k + 2`, with size
+`(m + 3k + 2) (n + 1)^{m+3k+1} (3457 δ + ‖q‖₁ E(1 + ‖X‖²)^m)`, `n = |ι|`.
 
 Known; SoS proof in [Tie26, Theorem 1.2], in degree `exp(O(1/δ))` with unspecified constants and
 through the KLS theorem; here with explicit constants and the Poincaré constant `P` as a
@@ -570,8 +572,8 @@ theorem log_concave_anti_concentration {μ : Measure (EuclideanSpace ℝ ι)}
     {p : EuclideanSpace ℝ ι → ℝ} (hμ : IsLogConcaveLaw μ p) (hiso : IsIsotropic μ) {P : ℝ}
     (hP : HasPoincareConst μ P) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) {m k : ℕ}
     (hm : 4 * 2 ^ ⌊16 * (√P + 1) / δ⌋₊ ≤ m) (hk : 2 ^ 148 * P ^ 4 / δ ^ 36 ≤ k) :
-    Derives (System.eqs {∑ i, X i ^ 2 - 1} : System ι) (2 * m + 10 * k + 2) 0
-      (((m : ℝ) + 5 * k + 2) * ((Fintype.card ι : ℝ) + 1) ^ (m + 5 * k + 1) *
+    Derives (System.eqs {∑ i, X i ^ 2 - 1} : System ι) (2 * m + 6 * k + 2) 0
+      (((m : ℝ) + 3 * k + 2) * ((Fintype.card ι : ℝ) + 1) ^ (m + 3 * k + 1) *
         (3457 * δ + coeffNorm1 (laplaceMajorant (1 / (16 * (√P + 1))) δ) *
           ∫ x, (1 + ∑ i, x i ^ 2) ^ m ∂(μ.map WithLp.ofLp)))
       (C (3457 * δ) - momentExpect (measureMoment (μ.map WithLp.ofLp))
@@ -581,7 +583,7 @@ theorem log_concave_anti_concentration {μ : Measure (EuclideanSpace ℝ ι)}
     (totalDegree_laplaceMajorant_le _ δ).trans
       (by rwa [laplaceIndex, one_div_mul_eq_div, one_div_div])
   have := hμ.isProbabilityMeasure
-  rw [show 2 * m + 10 * k + 2 = 2 * (m + 5 * k + 1) by ring]
+  rw [show 2 * m + 6 * k + 2 = 2 * (m + 3 * k + 1) by ring]
   refine (anti_concentration_of_apply_expect_le _ (coeff_laplaceMajorant_of_odd _ _) hq (by omega)
     (integrable_one_add_sum_sq_pow_map_ofLp hμ.integrable_norm_pow m) fun L hL ↦
       apply_expect_le_of_isLogConcaveLaw hμ hiso hP hδ hδ1 hm hk (by omega) L hL).mono_size
@@ -602,10 +604,10 @@ private theorem variance_id_eq_one {ν : Measure ℝ} [IsProbabilityMeasure ν]
   norm_num
 
 /-- **Anti-concentration for products of log-concave laws**: let `X ∼ ∏ᵢ νᵢ` for probability
-measures `νᵢ = pᵢ(x) dx` on `ℝ` with log-concave densities, mean zero and variance one. For
-`0 < δ ≤ 1`, `q` the Laplace box majorant with `a = 3/560`, `m ≥ 4 · 2^{⌊560/(3δ)⌋}` and
-`k ≥ 2^188/(6561 δ^36)`: `{‖v‖² = 1} ⊢ E q(⟨X, v⟩) ≤ 3457 δ`, in degree `2m + 10k + 2`, with size
-`(m + 5k + 2) (n + 1)^{m+5k+1} (3457 δ + ‖q‖₁ E(1 + ‖X‖²)^m)`, `n = |ι|`.
+measures `νᵢ = pᵢ(x) dx` on `ℝ` with log-concave densities, mean zero, and variance one. For
+`0 < δ ≤ 1`, `q` the Laplace box majorant with `a = 3/560`, `m ≥ 4 · 2^{⌊560/(3δ)⌋}`, and
+`k ≥ 2^188/(6561 δ^36)`: `{‖v‖² = 1} ⊢ E q(⟨X, v⟩) ≤ 3457 δ`, in degree `2m + 6k + 2`, with size
+`(m + 3k + 2) (n + 1)^{m+3k+1} (3457 δ + ‖q‖₁ E(1 + ‖X‖²)^m)`, `n = |ι|`.
 
 Known; for products, a case of [Tie26, Theorem 1.2], which uses the KLS theorem; here without it,
 with the Poincaré constant `1024/9`. -/
@@ -615,8 +617,8 @@ theorem anti_concentration_of_isLogConcave_pi {p : ι → ℝ → ℝ} {ν : ι 
     (hmean : ∀ i, ∫ x, x ∂ν i = 0) (hvar : ∀ i, ∫ x, x ^ 2 ∂ν i = 1) {δ : ℝ} (hδ : 0 < δ)
     (hδ1 : δ ≤ 1) {m k : ℕ} (hm : 4 * 2 ^ ⌊560 / (3 * δ)⌋₊ ≤ m)
     (hk : 2 ^ 188 / (6561 * δ ^ 36) ≤ k) :
-    Derives (System.eqs {∑ i, X i ^ 2 - 1} : System ι) (2 * m + 10 * k + 2) 0
-      (((m : ℝ) + 5 * k + 2) * ((Fintype.card ι : ℝ) + 1) ^ (m + 5 * k + 1) *
+    Derives (System.eqs {∑ i, X i ^ 2 - 1} : System ι) (2 * m + 6 * k + 2) 0
+      (((m : ℝ) + 3 * k + 2) * ((Fintype.card ι : ℝ) + 1) ^ (m + 3 * k + 1) *
         (3457 * δ + coeffNorm1 (laplaceMajorant (3 / 560) δ) *
           ∫ x, (1 + ∑ i, x i ^ 2) ^ m ∂(Measure.pi ν)))
       (C (3457 * δ) - momentExpect (measureMoment (Measure.pi ν))

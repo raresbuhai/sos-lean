@@ -15,7 +15,7 @@ derivative bounds `B₁` for `q'` and `B₂` for `q''`
 (`SoS.AntiConcentration.EndpointBound`, `SoS.AntiConcentration.DerivBound`). Assume
 `η (B₁ + B₂) ≤ δ/4` and let `k` be at least
 `⌈max {1, (4√6 B₂ K_s/δ)², (4 B₂ (2K_s + K_h)/δ)⁴, (4 B₂ √J/δ)^{4/α}}⌉`
-(`SoS.AntiConcentration.steinIndex`), and `D = 2m + 10k + 2`.
+(`SoS.AntiConcentration.steinIndex`), and `D = 2m + 6k + 2`.
 
 * **The pseudo-expectation bound** (`SoS.AntiConcentration.apply_expect_le`): every sphere
   pseudo-expectation of degree at least `D` has `L E q(⟨Y, v⟩) ≤ (A + 1) δ`.
@@ -27,7 +27,7 @@ derivative bounds `B₁` for `q'` and `B₂` for `q''`
   `ℝ^ι` with `V = E(1 + ‖X‖²)^m < ∞`, an even `q` of degree at most `m ≤ t`, if
   every sphere pseudo-expectation of degree `2t` has `L E q(⟨X, v⟩) ≤ c`, then
   `{‖v‖² = 1} ⊢ E q(⟨X, v⟩) ≤ c` in degree `2t`, with size `(t + 1) (n + 1)^t (|c| + ‖q‖₁ V)`.
-  The Stein pair case is `X = Y`, `c = (A + 1) δ`, `t = m + 5k + 1`.
+  The Stein pair case is `X = Y`, `c = (A + 1) δ`, `t = m + 3k + 1`.
 * **Empty `ι`**: the sphere system is `{-1 = 0}`, with no pseudo-expectation of degree at least
   `2` (`SoS.AntiConcentration.not_satisfies_sphereSystem_of_isEmpty`), and it derives every `g`
   with size `‖g‖₁` (`SoS.AntiConcentration.derives_of_isEmpty`), in particular
@@ -38,14 +38,16 @@ derivative bounds `B₁` for `q'` and `B₂` for `q''`
   (`SoS.AntiConcentration.coeffNorm1_momentExpect_measureMoment_pairing_pow_le`):
   `‖E⟨X, v⟩^{2j}‖₁ ≤ n^j V` for `j ≤ m`.
 
-**Proof sketch.** The argument is Tiegel's [Tie26, Theorem 4.2] (there for log-concave laws): a
-sphere pseudo-expectation is conditioned into a mixture of children with small covariance, and on
+**Proof sketch.** The argument is Tiegel's [Tie26, Theorem 4.2] (there for laws with a bounded
+approximate Stein kernel; for log-concave laws, its Theorems 4.9 and 4.10): a sphere
+pseudo-expectation is conditioned into a mixture of children with small covariance, and on
 each child the Gaussian interpolation between `⟨Y, v⟩` and the Gaussian endpoint is controlled by
 the Stein pair. Combined conditioning (`SoS.PseudoExpectation.exists_mixture_conditioned`,
-with `K = K_s`) writes `L` as a mixture `∑ pᵢ Lᵢ` of sphere pseudo-expectations of degree
-`D - 8k ≥ 2m` with covariances `Σᵢ ⪯ ζᵢ I`, `∑ pᵢ ζᵢ ≤ k^{-1/2}`, and `∑ pᵢ Vᵢ ≤ 6 K_s²/k` for
-`Vᵢ = E Var_{Lᵢ}(vᵀ H v)`. The one-child bound (`SoS.AntiConcentration.apply_expect_le_of_cov_le`)
-gives `Lᵢ E q(⟨Y, v⟩) ≤ A δ + B₂ [√Vᵢ + (2K_s + K_h) √ζᵢ + √J ζᵢ^{α/2} + η] + η B₁`. By Jensen's
+with `K = K_s`) writes `L` as a mixture `∑ pᵢ Lᵢ` of sphere pseudo-expectations of degree at
+least `D - 4k ≥ 2m` with covariances `Σᵢ ⪯ ζᵢ I`, `∑ pᵢ ζᵢ ≤ k^{-1/2}`, and
+`∑ pᵢ Vᵢ ≤ 6 K_s²/k` for `Vᵢ = E Var_{Lᵢ}(vᵀ H v)`. The one-child bound
+(`SoS.AntiConcentration.apply_expect_le_of_cov_le`) gives
+`Lᵢ E q(⟨Y, v⟩) ≤ A δ + B₂ [√Vᵢ + (2K_s + K_h) √ζᵢ + √J ζᵢ^{α/2} + η] + η B₁`. By Jensen's
 inequality for the concave `√·` and `x ↦ x^{α/2}`, the average is at most
 `A δ + B₂ [√6 K_s k^{-1/2} + (2K_s + K_h) k^{-1/4} + √J k^{-α/4}] + η (B₁ + B₂)`, and the choice
 of `k` makes each of the four errors at most `δ/4`. For the certificate, an even `q` of degree at
@@ -245,7 +247,7 @@ theorem coeffNorm1_momentExpect_measureMoment_pairing_pow_le [IsFiniteMeasure μ
 
 /-- **The size of the certificate**:
 `sphereNorm t (c - E q(⟨a, X⟩)) ≤ (n + 1)^t (|c| + ‖q‖₁ E(1 + ‖X‖²)^m)` for an even `q` of degree
-at most `m ≤ t`, `X ∼ μ` and `n = |ι|`. -/
+at most `m ≤ t`, `X ∼ μ`, and `n = |ι|`. -/
 private theorem sphereNorm_C_sub_momentExpect_le [IsFiniteMeasure μ]
     {q : MvPolynomial (Fin 1) ℝ} (hqe : ∀ n, Odd n → q.coeff (Finsupp.single 0 n) = 0) {m t : ℕ}
     (hq : q.totalDegree ≤ m) (hmt : m ≤ t) (c : ℝ)
@@ -333,13 +335,13 @@ variable [DecidableEq ι] {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {Y 
   {H : Ω → Matrix ι ι ℝ} {r : Ω → ι → ℝ} {m : ℕ} {q : MvPolynomial (Fin 1) ℝ}
 
 /-- **The pseudo-expectation bound**: for `η (B₁ + B₂) ≤ δ/4` and `k ≥ steinIndex`, every sphere
-pseudo-expectation of degree at least `2m + 10k + 2` has `L E q(⟨Y, v⟩) ≤ (A + 1) δ`. -/
+pseudo-expectation of degree at least `2m + 6k + 2` has `L E q(⟨Y, v⟩) ≤ (A + 1) δ`. -/
 theorem apply_expect_le [IsProbabilityMeasure P] (hY : SteinPair P Y H r m)
     {Ks Kh η J α : ℝ} (hb : SteinBounds P H r Ks Kh η J α) (hq : q.totalDegree ≤ m)
     {A δ B₁ B₂ : ℝ} (hδ : 0 < δ) (hend : EndpointBound P Y q (A * δ))
     (hB₁ : DerivBound P Y (pderiv 0 q) m B₁) (hB₂ : DerivBound P Y (pderiv 0 (pderiv 0 q)) m B₂)
     (hB₁₀ : 0 ≤ B₁) (hB₂₀ : 0 ≤ B₂) (hη : η * (B₁ + B₂) ≤ δ / 4) {k : ℕ}
-    (hk : steinIndex Ks Kh J α B₂ δ ≤ k) {ℓ : ℕ} (hℓ : 2 * m + 10 * k + 2 ≤ ℓ)
+    (hk : steinIndex Ks Kh J α B₂ δ ≤ k) {ℓ : ℕ} (hℓ : 2 * m + 6 * k + 2 ≤ ℓ)
     (L : PseudoExpectation ι ℓ) (hL : L.Satisfies (sphereSystem ι)) :
     L (momentExpect (measureMoment (P.map Y))
         (aeval (fun _ : Fin 1 ↦ (pairing : MvPolynomial ι (MvPolynomial ι ℝ))) q)) ≤
@@ -347,7 +349,7 @@ theorem apply_expect_le [IsProbabilityMeasure P] (hY : SteinPair P Y H r m)
   have hk1 : 1 ≤ k := (one_le_steinIndex Ks Kh J α B₂ δ).trans hk
   have hk0 : (0 : ℝ) < k := by exact_mod_cast hk1
   obtain ⟨Q, ζ, hζ0, hζ, hζs, hVs⟩ :=
-    L.exists_mixture_conditioned hL hY.memLp_H hb.sqMeanLE_symmPart hk1 (by omega)
+    L.exists_mixture_conditioned hL hY.memLp_H hb.sqMeanLE_symmPart hk1 (by omega) (by omega)
   set V : Fin Q.n → ℝ := fun i ↦ ∫ ω, (Q.child i).var (quadForm (H ω)) ∂P
   set K := 2 * Ks + Kh
   have hK : 0 ≤ K := by linarith [hb.Ks_nonneg, hb.Kh_nonneg]
@@ -494,9 +496,9 @@ variable [DecidableEq ι] {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {Y 
   {H : Ω → Matrix ι ι ℝ} {r : Ω → ι → ℝ} {m : ℕ} {q : MvPolynomial (Fin 1) ℝ}
 
 /-- **Anti-concentration from a Stein pair**: for an even `q` of degree at most `m` with
-`E q(Z_μ) ≤ A δ` and derivative bounds `B₁`, `B₂`, `η (B₁ + B₂) ≤ δ/4` and `k ≥ steinIndex`:
-`{‖v‖² = 1} ⊢ E q(⟨Y, v⟩) ≤ (A + 1) δ`, in degree `2m + 10k + 2`, with size
-`(m + 5k + 2) (n + 1)^{m+5k+1} (|(A + 1) δ| + ‖q‖₁ E(1 + ‖Y‖²)^m)`, `n = |ι|`. -/
+`E q(Z_μ) ≤ A δ` and derivative bounds `B₁`, `B₂`, `η (B₁ + B₂) ≤ δ/4`, and `k ≥ steinIndex`:
+`{‖v‖² = 1} ⊢ E q(⟨Y, v⟩) ≤ (A + 1) δ`, in degree `2m + 6k + 2`, with size
+`(m + 3k + 2) (n + 1)^{m+3k+1} (|(A + 1) δ| + ‖q‖₁ E(1 + ‖Y‖²)^m)`, `n = |ι|`. -/
 theorem anti_concentration_of_stein [IsProbabilityMeasure P]
     (hY : SteinPair P Y H r m) {Ks Kh η J α : ℝ} (hb : SteinBounds P H r Ks Kh η J α)
     (hqe : ∀ n, Odd n → q.coeff (Finsupp.single 0 n) = 0) (hq : q.totalDegree ≤ m)
@@ -504,8 +506,8 @@ theorem anti_concentration_of_stein [IsProbabilityMeasure P]
     (hB₁ : DerivBound P Y (pderiv 0 q) m B₁) (hB₂ : DerivBound P Y (pderiv 0 (pderiv 0 q)) m B₂)
     (hB₁₀ : 0 ≤ B₁) (hB₂₀ : 0 ≤ B₂) (hη : η * (B₁ + B₂) ≤ δ / 4) {k : ℕ}
     (hk : steinIndex Ks Kh J α B₂ δ ≤ k) :
-    Derives (System.eqs {∑ i, X i ^ 2 - 1} : System ι) (2 * m + 10 * k + 2) 0
-      (((m : ℝ) + 5 * k + 2) * ((Fintype.card ι : ℝ) + 1) ^ (m + 5 * k + 1) *
+    Derives (System.eqs {∑ i, X i ^ 2 - 1} : System ι) (2 * m + 6 * k + 2) 0
+      (((m : ℝ) + 3 * k + 2) * ((Fintype.card ι : ℝ) + 1) ^ (m + 3 * k + 1) *
         (|(A + 1) * δ| + coeffNorm1 q * ∫ x, (1 + ∑ i, x i ^ 2) ^ m ∂(P.map Y)))
       (C ((A + 1) * δ) - momentExpect (measureMoment (P.map Y))
         (aeval (fun _ : Fin 1 ↦ (pairing : MvPolynomial ι (MvPolynomial ι ℝ))) q)) := by
@@ -513,7 +515,7 @@ theorem anti_concentration_of_stein [IsProbabilityMeasure P]
   have hint : Integrable (fun x ↦ (1 + ∑ i, x i ^ 2) ^ m) (P.map Y) :=
     integrable_one_add_sum_sq_pow ((integrable_map_measure
       (Continuous.aestronglyMeasurable (by fun_prop)) hY.aemeasurable).2 hY.integrable_pow)
-  rw [show 2 * m + 10 * k + 2 = 2 * (m + 5 * k + 1) by ring]
+  rw [show 2 * m + 6 * k + 2 = 2 * (m + 3 * k + 1) by ring]
   refine (anti_concentration_of_apply_expect_le _ hqe hq (by omega) hint
     fun L hL ↦ apply_expect_le hY hb hq hδ hend hB₁ hB₂ hB₁₀ hB₂₀ hη hk (by omega) L
       hL).mono_size (le_of_eq ?_)

@@ -17,7 +17,7 @@ values `f(v) = X v` and the equalities `f(v)³ = f(v)`.
   `{f(v)³ = f(v)}_v ∪ {E_p (Mf)⁴ ≤ K (E_p f²)²} ⊢
     ⟨f, Gf⟩_p ≤ λ E_p f² + E_p f² (3ε/4 + K E_p f²/(4ε³))`,
   in degree `4`, with at most one hypothesis in each term of the proof, and size
-  `P (|λ| + g + (5 (ε + m)⁴ + |K| P)/ε³)`, with `P = ∑_v p_v`, `g = ∑_{v,w} |G_{vw}|` and
+  `P (|λ| + g + (5 (ε + m)⁴ + |K| P)/ε³)`, with `P = ∑_v p_v`, `g = ∑_{v,w} |G_{vw}|`, and
   `m = ∑_{v,w} |M_{vw}|`.
 
 The spectral hypothesis holds, for instance, for weights `p_v > 0`, a matrix `G` with
@@ -26,7 +26,7 @@ The spectral hypothesis holds, for instance, for weights `p_v > 0`, a matrix `G`
 span of its eigenvectors with eigenvalue greater than `λ`. The hypothesis
 `E_p (Mf)⁴ ≤ K (E_p f²)²` is then `(2, 4)`-hypercontractivity of that projection. The
 noisy-hypercube Fact `SoS.Derives.small_set_expansion` is the case `G = M = T_ρ` with uniform
-weights, `λ = 0` and `K = 1`, where the hypothesis is `(2, 4)`-hypercontractivity, proved from no
+weights, `λ = 0`, and `K = 1`, where the hypothesis is `(2, 4)`-hypercontractivity, proved from no
 hypotheses for `3ρ² ≤ 1` (`SoS.Derives.hypercontractive`).
 
 For an actual function with `K E_p f² > 0`, `ε = (K E_p f²)^{1/4}` gives
@@ -45,9 +45,9 @@ at most `λ + (K μ)^{1/4}`.
 
 ## References
 
-* [M. Bafna, B. Barak, P. K. Kothari, T. Schramm and D. Steurer, *Playing unique games on certified
+* [M. Bafna, B. Barak, P. K. Kothari, T. Schramm, and D. Steurer, *Playing unique games on certified
   small-set expanders*][BBKSS21]
-* [B. Barak, F. G. S. L. Brandão, A. W. Harrow, J. A. Kelner, D. Steurer and Y. Zhou,
+* [B. Barak, F. G. S. L. Brandão, A. W. Harrow, J. A. Kelner, D. Steurer, and Y. Zhou,
   *Hypercontractivity, sum-of-squares proofs, and their applications*][BBHKSZ12]
 -/
 
@@ -292,9 +292,9 @@ in degree `4`, with at most one hypothesis in each term of the proof, and size
 
 Extends the first part of [BBKSS21, Lemma 4.3] (for a Laplacian `L`, the projection onto its
 eigenvectors with eigenvalue at most `λ`, and Boolean `f`: `⟨f, Lf⟩ ≥ (λ/2) 𝔼 f` when `𝔼 f ≤
-λ⁴/(16K)`), which follows from the case `ε = λ/2`: any two matrices with the spectral bound, `f³ =
-f`, and every `ε > 0`. [BBHKSZ12, Lemma 6.7] is a pseudo-expectation form for noise graphs, under
-`f² ≤ f`. -/
+λ⁴/(16K)`; its proof, in [BBKSS21, Appendix B], gives the bound here for every `ε > 0` before
+taking `ε = λ/2`): any two matrices with the spectral bound, and `f³ = f`. [BBHKSZ12, Lemma 6.7]
+is a pseudo-expectation form for noise graphs, under `f² ≤ f`. -/
 theorem small_set_expansion_of_hypercontractive {p : V → ℝ} (hp : ∀ v, 0 ≤ p v)
     {G M : Matrix V V ℝ} {lam : ℝ}
     (hGM : ∀ y : V → ℝ, ∑ v, p v * y v * ∑ w, G v w * y w ≤

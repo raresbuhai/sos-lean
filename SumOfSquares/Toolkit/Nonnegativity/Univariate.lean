@@ -638,7 +638,7 @@ theorem univariate {g : MvPolynomial (Fin 1) ℝ}
 
 /-- **Nonnegative on a half-line**: if `g(x) ≥ 0` for every `x ≥ 0`, for `g` in one indeterminate
 `x = X 0`, then `{x ≥ 0} ⊢ g ≥ 0`, in degree `d = deg g`, with at most one hypothesis in each
-term of the proof and size `2 · 8^d ‖g‖₁`.
+term of the proof, and size `2 · 8^d ‖g‖₁`.
 
 Known; classical [PS25, Problem VI.45], see [Lau09, Theorem 3.21]. -/
 theorem univariate_Ici {g : MvPolynomial (Fin 1) ℝ}
@@ -680,7 +680,7 @@ theorem univariate_Ici {g : MvPolynomial (Fin 1) ℝ}
 in one indeterminate `x = X 0`, then `{x (1 - x) ≥ 0} ⊢ g ≥ 0`, in every even degree `D ≥ deg g`,
 with at most one hypothesis in each term of the proof and size `(2D + 1) 8^D ‖g‖₁`.
 
-Known; classical (Fekete, Markov and Lukács, announced in [Luk18, p. 296]), see [Lau09, Theorem
+Known; classical (Fekete, Markov, and Lukács, announced in [Luk18, p. 296]), see [Lau09, Theorem
 3.23], and in SoS form in [OZ13, Fact 3.2]. -/
 theorem univariate_Icc_even {g : MvPolynomial (Fin 1) ℝ} {D : ℕ} (hD : g.totalDegree ≤ D)
     (hDe : Even D) (hg : ∀ x : Fin 1 → ℝ, 0 ≤ x 0 → x 0 ≤ 1 → 0 ≤ MvPolynomial.eval x g) :
@@ -739,7 +739,7 @@ theorem univariate_Icc_even {g : MvPolynomial (Fin 1) ℝ} {D : ℕ} (hD : g.tot
 one indeterminate `x = X 0`, then `{x ≥ 0, 1 - x ≥ 0} ⊢ g ≥ 0`, in every odd degree `D ≥ deg g`,
 with at most one hypothesis in each term of the proof and size `(2D + 1) 8^D ‖g‖₁`.
 
-Known; classical (Fekete, Markov and Lukács, announced in [Luk18, p. 296]), see [Lau09, Theorem
+Known; classical (Fekete, Markov, and Lukács, announced in [Luk18, p. 296]), see [Lau09, Theorem
 3.23], and in SoS form in [OZ13, Fact 3.2]; here also, from `x ≥ 0` and `1 - x ≥ 0`, for even
 `deg g` in degree `deg g + 1`. -/
 theorem univariate_Icc_odd {g : MvPolynomial (Fin 1) ℝ} {D : ℕ} (hD : g.totalDegree ≤ D)

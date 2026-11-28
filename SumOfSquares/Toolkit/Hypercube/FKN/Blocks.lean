@@ -13,7 +13,7 @@ Gram forms in the `X_{S,i}` with diagonal `2` and off-diagonal entries `1`. As
 `X_{S,i} X_{S,j} = X_{S',i} X_{S',j}` for `S' = S ∆ {i, j}`, weight can move from the pairs
 inside `S` to the pairs outside `S'`, `|S'| = |S| - 2`: a block of size `k` loses `c_k` on its
 inside off-diagonal entries and gains `c_{k+2}` on its outside ones, for `c_4 = 1`, `c_6 = 3/7`,
-`c_k = 3/(k-1)` for even `k ≥ 8` and `c_k = 0` otherwise. With `U_S = ∑_{i ∈ S} X_{S,i}` and
+`c_k = 3/(k-1)` for even `k ≥ 8`, and `c_k = 0` otherwise. With `U_S = ∑_{i ∈ S} X_{S,i}` and
 `V_S = ∑_{i ∉ S} X_{S,i}`, also `2K = ∑_{|S|=2} 2 p_S²`,
 `12 ∑_{|T|=3} p_T b_T = ∑_{|S|=2} 4 p_S V_S`, and `∑_{|S|=2} p_S H_S = (1/2) ∑_{|S|=4} U_S V_S`
 lowers the mixed entries of the blocks of size `4` to `3/4`; by the cancellation,

@@ -26,7 +26,7 @@ independent of `Y`, and assume that the law of `(Y, G)` (`SoS.AntiConcentration.
 * **Certified moments** (`SoS.AntiConcentration.isSumSq_jointLaw_of_mgf_le`): for `c ≥ 0`,
   `(2j - 1)‼ (384² c)^j ‖a‖^{2j} - E ⟨a, (Y, G)⟩^{2j}` is a sum of squares in `a`.
 * **Derivative bounds** (`SoS.AntiConcentration.derivBound_scaledBoxMajorant_of_mgf_le`): for
-  `0 < δ ≤ 1`, `E ‖Y‖^{2m} < ∞` and the box majorant `q` rescaled to
+  `0 < δ ≤ 1`, `E ‖Y‖^{2m} < ∞`, and the box majorant `q` rescaled to
   `u = √(2^27 c log (112/δ))` with `deg q ≤ m`, the derivatives `q^{(r)}`, `r ≤ 2`, have the
   derivative bound `16 δ^{-r}`.
 * **Anti-concentration from a Stein pair and a subgaussian moment generating function**
@@ -34,7 +34,7 @@ independent of `Y`, and assume that the law of `(Y, G)` (`SoS.AntiConcentration.
   of order `m ≥ 2^26 c log (112/δ)/δ²` with bounds `K_s, K_h, η, J, α` and
   `η (16/δ + 16/δ²) ≤ δ/4`, `k ≥ steinIndex K_s K_h J α (16/δ²) δ`, and every `Z_θ`, `‖θ‖ ≤ 1`,
   has density at most `B`, then `{‖v‖² = 1} ⊢ E q(⟨Y, v⟩) ≤ (18 B + 2) δ`, in degree
-  `2m + 10k + 2`, with size `(m + 5k + 2) (n + 1)^{m+5k+1} ((18 B + 2) δ + ‖q‖₁ E(1 + ‖Y‖²)^m)`,
+  `2m + 6k + 2`, with size `(m + 3k + 2) (n + 1)^{m+3k+1} ((18 B + 2) δ + ‖q‖₁ E(1 + ‖Y‖²)^m)`,
   `n = |ι|`.
 
 **Proof sketch.** `Z_θ` pairs `(Y, G)` with a unit vector, so `E e^{t Z_θ} ≤ e^{c t²/2}`. The
@@ -93,7 +93,7 @@ private theorem pow_mul_eq (a c D f : ℝ) (j : ℕ) :
   rw [mul_pow, mul_pow]
   ring
 
-/-- `(144 b)^j D_j 2^j / j! ≤ (1/4)^j` for `b = 1/(2^28 c ℓ)`, `D_j = (2j - 1)‼ (384² c)^j`
+/-- `(144 b)^j D_j 2^j / j! ≤ (1/4)^j` for `b = 1/(2^28 c ℓ)`, `D_j = (2j - 1)‼ (384² c)^j`,
 and `ℓ ≥ 2`. -/
 private theorem moment_term_le {K ℓ : ℝ} (hK : 0 < K) (hℓ : 2 ≤ ℓ) (j : ℕ) :
     (144 * (1 / (2 * (2 ^ 27 * K * ℓ)))) ^ j *
@@ -116,7 +116,7 @@ private theorem moment_term_le {K ℓ : ℝ} (hK : 0 < K) (hℓ : 2 ≤ ℓ) (j 
     _ ≤ (1 / 4) ^ j := by gcongr; linarith
 
 /-- `∑_{j ≤ m} (144 b)^j D_j 2^j / j! ≤ 4/3` for `b = 1/(2^28 c ℓ)`,
-`D_j = (2j - 1)‼ (384² c)^j` and `ℓ ≥ 2`. -/
+`D_j = (2j - 1)‼ (384² c)^j`, and `ℓ ≥ 2`. -/
 private theorem moment_sum_le {K ℓ : ℝ} (hK : 0 < K) (hℓ : 2 ≤ ℓ) (m : ℕ) :
     ∑ j ∈ range (m + 1), (144 * (1 / (2 * (2 ^ 27 * K * ℓ)))) ^ j *
         (((2 * j - 1)‼ : ℝ) * (384 ^ 2 * K) ^ j * 2 ^ j) / j ! ≤ 4 / 3 := by
@@ -272,9 +272,9 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {Ω : Type*} [MeasurableSpac
 of `(Y, G)` have `E e^{⟨h, (Y, G)⟩} ≤ e^{c ‖h‖²/2}` for every `h`, and let every
 `Z_θ = ⟨θ, Y⟩ + √(1 - ‖θ‖²) G`, `‖θ‖ ≤ 1`, have density at most `B`. For `0 < δ ≤ 1`, `q` the
 box majorant rescaled to `u = √(2^27 c log (112/δ))`, `m ≥ 2^26 c log (112/δ)/δ²`,
-`k ≥ steinIndex K_s K_h J α (16/δ²) δ` and `η (16/δ + 16/δ²) ≤ δ/4`:
-`{‖v‖² = 1} ⊢ E q(⟨Y, v⟩) ≤ (18 B + 2) δ`, in degree `2m + 10k + 2`, with size
-`(m + 5k + 2) (n + 1)^{m+5k+1} ((18 B + 2) δ + ‖q‖₁ E(1 + ‖Y‖²)^m)`, `n = |ι|`. -/
+`k ≥ steinIndex K_s K_h J α (16/δ²) δ`, and `η (16/δ + 16/δ²) ≤ δ/4`:
+`{‖v‖² = 1} ⊢ E q(⟨Y, v⟩) ≤ (18 B + 2) δ`, in degree `2m + 6k + 2`, with size
+`(m + 3k + 2) (n + 1)^{m+3k+1} ((18 B + 2) δ + ‖q‖₁ E(1 + ‖Y‖²)^m)`, `n = |ι|`. -/
 theorem anti_concentration_of_mgf_le (hY : SteinPair P Y H r m) {Ks Kh η J α : ℝ}
     (hb : SteinBounds P H r Ks Kh η J α)
     (hint : ∀ h : Option ι → ℝ,
@@ -284,8 +284,8 @@ theorem anti_concentration_of_mgf_le (hY : SteinPair P Y H r m) {Ks Kh η J α :
     (hν : ∀ θ : ι → ℝ, ∑ i, θ i ^ 2 ≤ 1 → endpointLaw P Y θ ≤ ENNReal.ofReal B • volume)
     (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hm : 2 ^ 26 * c * Real.log (112 / δ) / δ ^ 2 ≤ m)
     (hk : steinIndex Ks Kh J α (16 / δ ^ 2) δ ≤ k) (hη : η * (16 / δ + 16 / δ ^ 2) ≤ δ / 4) :
-    Derives (System.eqs {∑ i, X i ^ 2 - 1} : System ι) (2 * m + 10 * k + 2) 0
-      (((m : ℝ) + 5 * k + 2) * ((Fintype.card ι : ℝ) + 1) ^ (m + 5 * k + 1) *
+    Derives (System.eqs {∑ i, X i ^ 2 - 1} : System ι) (2 * m + 6 * k + 2) 0
+      (((m : ℝ) + 3 * k + 2) * ((Fintype.card ι : ℝ) + 1) ^ (m + 3 * k + 1) *
         ((18 * B + 2) * δ + coeffNorm1 (scaledBoxMajorant (√(2 ^ 27 * c * Real.log (112 / δ))) δ) *
           ∫ x, (1 + ∑ i, x i ^ 2) ^ m ∂(P.map Y)))
       (C ((18 * B + 2) * δ) - momentExpect (measureMoment (P.map Y))

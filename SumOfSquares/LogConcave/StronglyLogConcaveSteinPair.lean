@@ -12,7 +12,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Bounds
 For `u : ℝ^ι → ℝ^ι` let `H = Du` (the matrix `ProbabilityTheory.LogConcave.jacobian u`,
 `Hᵢⱼ = ∂ⱼ uᵢ`) and `r = x + 𝓛_V u` (`ProbabilityTheory.LogConcave.residual`). An **approximate
 Stein solution** (`ProbabilityTheory.LogConcave.IsSteinSolution μ V κ η u`) has polynomial growth
-through order three, `‖Du‖ ≤ κ⁻¹` and `E ‖r‖⁴ ≤ η⁴`.
+through order three, `‖Du‖ ≤ κ⁻¹`, and `E ‖r‖⁴ ≤ η⁴`.
 
 * **Existence** (`ProbabilityTheory.IsSmoothStronglyLogConcave.exists_isSteinSolution`): for a
   strongly log-concave law with `E X = 0` and `η > 0`, the discounted sum
@@ -29,7 +29,7 @@ through order three, `‖Du‖ ≤ κ⁻¹` and `E ‖r‖⁴ ≤ η⁴`.
   with `B x = ∑ₖ ⟨cₖ, x⟩ cₖ` (`ProbabilityTheory.LogConcave.gramVec`), `‖B‖_F² ≤ √ζ` and
   `‖B‖_F Tr B ≤ √ζ` for `B ⪯ ζ I`, `Tr B ≤ 1` (`ProbabilityTheory.LogConcave.sum_sq_le_sqrt`),
   `Tr (B Du) = ∑ₖ ⟨cₖ, ∇⟨cₖ, u⟩⟩` (`ProbabilityTheory.LogConcave.trace_mul_jacobian_eq`),
-  `E ‖B X‖² = ‖B‖_F²` for isotropic `μ` and `E ‖B X‖⁴ ≤ K ‖B‖_F⁴` whenever
+  `E ‖B X‖² = ‖B‖_F²` for isotropic `μ`, and `E ‖B X‖⁴ ≤ K ‖B‖_F⁴` whenever
   `E ⟨a, X⟩⁴ ≤ K ‖a‖⁴` for all `a`
   (`ProbabilityTheory.LogConcave.integral_norm_gramVec_pow_four_le`), hence
   `E ⟨B X, w⟩² ≤ √K ‖B‖_F² ε²` when `E ‖w‖⁴ ≤ ε⁴`
@@ -55,7 +55,7 @@ integrate by parts against `⟨c, u⟩`, as `-𝓛_V ⟨c, u⟩ = ⟨c, x - r⟩
 `B = ∑ₖ cₖ cₖᵀ`, so `f = Tr (B H) = ∑ₖ ⟨cₖ, ∇⟨cₖ, u⟩⟩` and `‖∇f‖ ≤ ∑ₖ ‖cₖ‖ ‖D²⟨cₖ, u⟩‖_F`.
 The Stein identities for the tests `⟨cₖ, x⟩ (f - E f)` sum to
 `Var f = Cov (XᵀBX, f) - E ⟨BX, H ∇f⟩ - E ⟨BX, r⟩ (f - E f)`. Cauchy–Schwarz with
-`Var (XᵀBX) ≤ 4κ⁻¹ ‖B‖_F²`, the Hessian energy, `E ‖BX‖² = ‖B‖_F²` and
+`Var (XᵀBX) ≤ 4κ⁻¹ ‖B‖_F²`, the Hessian energy, `E ‖BX‖² = ‖B‖_F²`, and
 `E ‖BX‖⁴ ≤ (1 + 4/κ) ‖B‖_F⁴` (expand `‖BX‖⁴` in the rows `bᵢ` of `B` and use Cauchy–Schwarz with
 `E ⟨bᵢ, X⟩⁴ ≤ (1 + 4/κ) ‖bᵢ‖⁴`) gives, for `η ≤ 1` and
 `κ ≤ 1` (isotropy), `Var f ≤ 16 κ⁻¹ ‖B‖_F² + 4 κ⁻¹ ‖B‖_F Tr B`. Finally `‖B‖_F² ≤ ζ Tr B` and
@@ -517,7 +517,7 @@ theorem integral_inner_gramVec_sq_le (hμ : IsSmoothLogConcave μ V κ Λ)
             _ = ε ^ 2 := Real.sqrt_sq (sq_nonneg _)
 
 /-- `-E ⟪B X, Du ∇f⟫ ≤ C (1 + η) ‖B‖_F Tr B` for `f = ∑ₖ ⟪cₖ, ∇⟪cₖ, u⟫⟫ = Tr (B Du)`, isotropic
-`μ`, `‖Du‖ ≤ C` and `E ‖D²⟨a, u⟩‖_F² ≤ (1 + η)² ‖a‖²` for every `a`. -/
+`μ`, `‖Du‖ ≤ C`, and `E ‖D²⟨a, u⟩‖_F² ≤ (1 + η)² ‖a‖²` for every `a`. -/
 theorem neg_integral_inner_gramVec_le [DecidableEq ι] (hμ : IsSmoothLogConcave μ V κ Λ)
     (hiso : IsIsotropic μ) (hc : ∀ i j, B i j = ∑ k, c k i * c k j)
     {u : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι} (hu : HasPolyGrowth 3 u) {C : ℝ}

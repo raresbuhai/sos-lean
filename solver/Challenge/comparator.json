@@ -4,8 +4,16 @@
   "theorem_names": [
     "SoS.Solver.exists_solver",
     "SoS.Solver.exists_solver_quadratic",
+    "SoS.Solver.Correct.neg_le_of_derives",
+    "SoS.Solver.Correct.abs_le_of_derivesEq",
+    "SoS.Solver.exists_prover",
+    "SoS.Solver.ProofData.IsProof.derives",
+    "SoS.Solver.ProofData.IsProof.derives_neg_one",
+    "SoS.Solver.ProverCorrect.not_derives_neg_one",
+    "SoS.Solver.Correct.eq_none_of_derives_neg_one",
     "SoS.Solver.Encoding.frame_append_inj",
-    "SoS.Solver.Encoding.encInt._proof_3"
+    "SoS.Solver.Encoding.encInt._proof_3",
+    "SoS.Solver.GramTerm.gram._proof_2"
   ],
   "permitted_axioms": [
     "propext",

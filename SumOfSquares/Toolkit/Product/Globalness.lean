@@ -12,7 +12,7 @@ with `Q = E f²` (`SoS.FinProb.normSq`) and `R_{S,z} = E_y f(z_S, y_{S^c})²`
 
 * **Restrictions control derivatives** (`SoS.Derives.derivSq_le_normSq`): for `r ≥ 0`, the
   hypotheses prove `A_{S,z} ≤ (4 r²)^{|S|} Q`, with `A_{S,z} = E_y (L_S f)(z_S, y_{S^c})²`
-  (`SoS.FinProb.derivSq`), in degree `2`, with at most one hypothesis in each term of the proof and
+  (`SoS.FinProb.derivSq`), in degree `2`, with at most one hypothesis in each term of the proof, and
   size
   `4^{|S|} (r^{2|S|} + 3)`.
 
@@ -291,8 +291,8 @@ namespace Derives
 variable {Ω ι : Type*} [Fintype Ω] [DecidableEq Ω] [Fintype ι] [DecidableEq ι]
 
 /-- **Restrictions control derivatives**: the globalness hypotheses prove
-`A_{S,z} ≤ (4 r²)^{|S|} Q`, in degree `2`, with at most one hypothesis in each term of the proof and
-size
+`A_{S,z} ≤ (4 r²)^{|S|} Q`, in degree `2`, with at most one hypothesis in each term of the proof,
+and size
 `4^{|S|} (r^{2|S|} + 3)`, where `A_{S,z} = ‖(L_S f)_{S→z}‖₂²`. -/
 theorem derivSq_le_normSq (P : FinProb Ω) {r : ℝ} (hr : 0 ≤ r) (S : Finset ι) (z : ι → Ω) :
     Derives (P.globalSystem (ι := ι) r) 2 1 ((4 : ℝ) ^ S.card * (r ^ (2 * S.card) + 3))

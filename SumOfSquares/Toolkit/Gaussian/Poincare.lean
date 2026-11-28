@@ -10,7 +10,7 @@ Functions on Gaussian space `ℝ^ι` are written in the normalized Hermite basis
 `E_g` is the Gaussian expectation (`SoS.Gaussian.expect`).
 
 * **The Gaussian Poincaré inequality, at every level** (`SoS.Derives.gaussian_poincare`): for
-  multi-indices of degree at most `D`, indeterminate coefficients `a_α = X α` and every `k`,
+  multi-indices of degree at most `D`, indeterminate coefficients `a_α = X α`, and every `k`,
   `k ∑_{|α| ≥ k} a_α² ≤ E_g[‖∇f(g)‖²]`: from no hypotheses (`q = 0`), in degree `2` and size
   `|A| D`. At `k = 1` it is `Var_g[f] ≤ E_g[‖∇f(g)‖²]`, as `Var_g[f] = ∑_{α ≠ 0} a_α²`
   (`SoS.Gaussian.expect_sum_C_mul_hermiteMv_sq_sub_sq`).

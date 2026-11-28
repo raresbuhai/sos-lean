@@ -33,6 +33,8 @@ General facts about multivariate polynomials that the library uses and Mathlib l
 * Degrees in one variable: `p` does not involve `xᵢ` iff `degreeOf i p = 0`
   (`MvPolynomial.degreeOf_eq_zero_iff`), and bounds for `Bʲ Aᵏ` and substitutions
   (`MvPolynomial.degreeOf_pow_mul_pow_le`, `MvPolynomial.degreeOf_aeval_le`).
+* Exponents: a nonzero exponent is `eᵢ + m'` with `|m'| + 1 = |m|`
+  (`Finsupp.exists_eq_single_add_of_ne_zero`).
 * Multilinear polynomials `∑_{S ∈ L} f_S ∏_{i ∈ S} xᵢ`, with the indicator exponents
   `∑_{j ∈ S} eⱼ` of the sets `S` (`Finsupp.sum_single_one_apply`,
   `Finsupp.sum_single_one_injective`, `Finsupp.degree_sum_single_one`): they are combinations of
@@ -47,7 +49,8 @@ General facts about multivariate polynomials that the library uses and Mathlib l
 * Coefficients in an `R`-algebra `A`: a polynomial over `A` is the combination of the monomials
   over `R` with its coefficients (`MvPolynomial.eq_sum_C_coeff_mul_map_monomial`).
 * Homogeneous components: a polynomial of degree at most `D` is the sum of its components of
-  degrees `0, …, D`; the top component of `q²` is the square of that of `q`; a nonzero polynomial
+  degrees `0, …, D`; the top component of `q²` is the square of that of `q`, also for integer
+  weights (`MvPolynomial.weightedHomogeneousComponent_mul_self`); a nonzero polynomial
   has a nonzero component in its total degree; a form of degree `d` scales by `t^d`
   (`MvPolynomial.IsHomogeneous.eval_smul`).
 * Counting monomials: in `n` variables there are at most `(n + 1)^d` monomials of degree at most
@@ -61,13 +64,13 @@ General facts about multivariate polynomials that the library uses and Mathlib l
   most `deg p - 1` (`MvPolynomial.totalDegree_pderiv_add_one_le`,
   `MvPolynomial.totalDegree_pderiv_le_sub_one`), and `∂ᵢ^r p` at most `deg p - r`
   (`MvPolynomial.totalDegree_iterate_pderiv_le`).
-* Polynomials with polynomial coefficients: degree bounds on the coefficients of products, powers
+* Polynomials with polynomial coefficients: degree bounds on the coefficients of products, powers,
   and partial derivatives (`MvPolynomial.totalDegree_coeff_mul_le`,
   `MvPolynomial.totalDegree_coeff_prod_le`, `MvPolynomial.totalDegree_coeff_pow_le`,
   `MvPolynomial.totalDegree_coeff_pderiv_le`).
-* Nonnegative coefficients, over an ordered semiring, are kept by sums, products, powers and
+* Nonnegative coefficients, over an ordered semiring, are kept by sums, products, powers, and
   renamings (`MvPolynomial.coeff_mul_nonneg`, `MvPolynomial.coeff_rename_nonneg`, …).
-* Polynomials over an infinite formally real domain, such as `ℝ`, form a formally real ring.
+* Polynomials over a formally real domain, such as `ℝ`, form a formally real ring.
 -/
 
 @[expose] public section
@@ -164,6 +167,17 @@ theorem degree_sum_single_one (S : Finset σ) :
 theorem card_support_le_degree (m : σ →₀ ℕ) : m.support.card ≤ m.degree := by
   rw [degree_apply, Finset.card_eq_sum_ones]
   exact Finset.sum_le_sum fun i hi ↦ Nat.one_le_iff_ne_zero.2 (mem_support_iff.1 hi)
+
+/-- A nonzero exponent is `eᵢ + m'` with `|m'| + 1 = |m|`. -/
+theorem exists_eq_single_add_of_ne_zero {ι : Type*} {m : ι →₀ ℕ} (hm : m ≠ 0) :
+    ∃ i m', m = Finsupp.single i 1 + m' ∧ m'.degree + 1 = m.degree := by
+  obtain ⟨i, hi⟩ := Finsupp.support_nonempty_iff.2 hm
+  have hle : Finsupp.single i 1 ≤ m :=
+    Finsupp.single_le_iff.2 (Nat.one_le_iff_ne_zero.2 (Finsupp.mem_support_iff.1 hi))
+  have hm' : m = Finsupp.single i 1 + (m - Finsupp.single i 1) := (add_tsub_cancel_of_le hle).symm
+  refine ⟨i, m - Finsupp.single i 1, hm', ?_⟩
+  conv_rhs => rw [hm']
+  rw [map_add, Finsupp.degree_single, add_comm]
 
 end Finsupp
 
@@ -442,6 +456,33 @@ theorem homogeneousComponent_mul_self {R : Type*} [CommSemiring R] {q : MvPolyno
     omega
   · simp
 
+/-- If every monomial of `q` has weight at most `M`, the part of weight `2M` of `q²` is the square
+of the part of weight `M` of `q`. -/
+theorem weightedHomogeneousComponent_mul_self {R : Type*} [CommSemiring R] {w : σ → ℤ} {M : ℤ}
+    {q : MvPolynomial σ R} (hq : ∀ β ∈ q.support, Finsupp.weight w β ≤ M) :
+    weightedHomogeneousComponent w (2 * M) (q * q) =
+      weightedHomogeneousComponent w M q * weightedHomogeneousComponent w M q := by
+  classical
+  ext d
+  rw [coeff_weightedHomogeneousComponent, coeff_mul, coeff_mul]
+  split_ifs with hd
+  · refine Finset.sum_congr rfl fun x hx ↦ ?_
+    rw [coeff_weightedHomogeneousComponent, coeff_weightedHomogeneousComponent]
+    by_cases h₁ : x.1 ∈ q.support
+    · by_cases h₂ : x.2 ∈ q.support
+      · have hsum : Finsupp.weight w x.1 + Finsupp.weight w x.2 = 2 * M := by
+          rw [← map_add, Finset.mem_antidiagonal.1 hx, hd]
+        have := hq _ h₁
+        have := hq _ h₂
+        rw [ite_eq_left (by omega), ite_eq_left (by omega)]
+      · simp [notMem_support_iff.1 h₂]
+    · simp [notMem_support_iff.1 h₁]
+  · refine (Finset.sum_eq_zero fun x hx ↦ ?_).symm
+    rw [coeff_weightedHomogeneousComponent, coeff_weightedHomogeneousComponent]
+    split_ifs with h₁ h₂
+    · exact absurd (by rw [← Finset.mem_antidiagonal.1 hx, map_add, h₁, h₂, two_mul]) hd
+    all_goals simp
+
 /-- A nonzero polynomial has a nonzero homogeneous component in its total degree. -/
 theorem homogeneousComponent_totalDegree_ne_zero {R : Type*} [CommSemiring R]
     {q : MvPolynomial σ R} (hq : q ≠ 0) : homogeneousComponent q.totalDegree q ≠ 0 := by
@@ -455,25 +496,18 @@ theorem homogeneousComponent_totalDegree_ne_zero {R : Type*} [CommSemiring R]
   simp only [coeff_homogeneousComponent, hdeg', ite_true] at hcoeff
   exact mem_support_iff.1 hd (by simpa using hcoeff)
 
-/-- Polynomials over an infinite formally real domain form a formally real ring: a vanishing sum
+/-- Polynomials over a formally real domain form a formally real ring: a vanishing sum
 of squares vanishes at every point. -/
-instance {R : Type*} [CommRing R] [IsDomain R] [Infinite R] [IsFormallyReal R] :
+instance {R : Type*} [CommRing R] [IsDomain R] [IsFormallyReal R] :
     IsFormallyReal (MvPolynomial σ R) :=
   IsFormallyReal.of_eq_zero_of_eq_zero_of_mul_self_add fun {s a} hs h ↦ by
+    have : CharZero R := IsFormallyReal.charZero R
+    have : Infinite R := Infinite.of_injective _ Nat.cast_injective
     refine MvPolynomial.funext fun x ↦ ?_
     have h' : eval x a * eval x a + eval x s = 0 := by simpa using congrArg (eval x) h
     rw [map_zero]
     exact mul_self_eq_zero.1 (IsFormallyReal.eq_zero_of_add_right (IsSumSq.mul_self _)
       (hs.map (eval x)) h')
-
-/-- A form of degree `d` scales by `t^d`: `p(t x) = t^d p(x)`. -/
-theorem IsHomogeneous.eval_smul {R : Type*} [CommSemiring R] {p : MvPolynomial σ R} {d : ℕ}
-    (hp : p.IsHomogeneous d) (t : R) (x : σ → R) : eval (t • x) p = t ^ d * eval x p := by
-  rw [eval_eq, eval_eq, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun α hα ↦ ?_
-  simp only [Pi.smul_apply, smul_eq_mul, mul_pow, Finset.prod_mul_distrib,
-    Finset.prod_pow_eq_pow_sum, ← hp.degree_eq_sum_deg_support hα]
-  ring
 
 section PDeriv
 

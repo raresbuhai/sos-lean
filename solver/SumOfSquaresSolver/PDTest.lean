@@ -12,7 +12,7 @@ moment matrix `M`: passing shows `M ⪰ -τ`, and a witness refutes `M ⪰ -τ/2
 (`SumOfSquaresSolver/Separation.lean`).
 
 The test peels off the last row and column. Write `A = [[B, b], [bᵀ, c]]`, and let `d = det B`,
-`u = adj(B) b` (so `B u = d b`) and `s = c d - bᵀ u`.
+`u = adj(B) b` (so `B u = d b`), and `s = c d - bᵀ u`.
 * If the test fails on `B`, its witness, extended by `0`, is one for `A`.
 * Otherwise `B` is positive definite and `d > 0`. If `s ≤ 0`, then `v = (-u, d)` has
   `vᵀ A v = d s ≤ 0`.

@@ -3,10 +3,10 @@ module
 public import SumOfSquaresSolver.Moments
 public import Mathlib.Data.List.Nodup
 public import Mathlib.Data.List.GetD
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Iteration
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
-public import Complexity.Tactic.PolyTime
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Iteration
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
+public import CslibFrontier.Tactic.PolyTime
 
 /-!
 # Listing monomials
@@ -234,8 +234,8 @@ theorem extendB_polytime : ComputableInPolyTime (fun p : ℕ × List (ℕ × Lis
     flatMapWithInput (by fun_prop) (mapWithInput (by fun_prop) (by fun_prop))
   fun_prop
 
-/-- **The budgeted enumeration runs in polynomial time**, in the budget, the number of variables and
-the degree, all in unary. -/
+/-- **The budgeted enumeration runs in polynomial time**, in the budget, the number of variables,
+and the degree, all in unary. -/
 theorem pairsB_polytime : ComputableInPolyTime (fun x : ℕ × ℕ × ℕ => pairsB x.1 x.2.1 x.2.2)
     (encPair encUnary (encPair encUnary encUnary)) encPairs := by
   unfold pairsB

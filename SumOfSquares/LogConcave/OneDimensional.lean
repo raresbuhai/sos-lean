@@ -28,7 +28,7 @@ e.g. `p(y) p(m) ≤ p(t) p(m - t + y)` for `m ≤ t ≤ y`; integrating over `y`
 `p(m) ν([t, ∞)) ≤ p(t) ν([m, ∞)) = p(t)/2` for `t ≥ m`, likewise `p(m) ν((-∞, t)) ≤ p(t)/2` for
 `t ≤ m`, and `p(x)/2 ≤ p(m)` for all `x`. Chebyshev, `ν([-2, 2]) ≥ 3/4`, and `p ≤ 2 p(m)` give
 `p(m) ≥ 3/32` (`ProbabilityTheory.three_div_sixteen_le_of_forall_le`). *Poincaré*: put
-`u = g - g(m)`, `c = 1/(2 p(m))` and `W(t) = ν({x : t ∈ Ι m x})`, which is `ν([t, ∞))` for
+`u = g - g(m)`, `c = 1/(2 p(m))`, and `W(t) = ν({x : t ∈ Ι m x})`, which is `ν([t, ∞))` for
 `t > m` and `ν((-∞, t))` for `t ≤ m`, so `W ≤ c p`. By the fundamental theorem of calculus
 `u(x)² ≤ ∫_{Ι m x} 2 |u u'|`, and by Tonelli, on `T = [m - R, m + R]`,
 `∫_T u² p ≤ ∫_T 2 |u u'| W ≤ ∫_T 2 c |u u'| p ≤ (1/2) ∫_T u² p + 2 c² ∫ u'² p`. The left side is

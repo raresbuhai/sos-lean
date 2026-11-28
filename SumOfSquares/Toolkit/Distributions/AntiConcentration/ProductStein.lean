@@ -17,7 +17,7 @@ Let `νᵢ` (`i ∈ ι`, finite) be centered, variance-one probability measures 
   (`SoS.AntiConcentration.SteinPair`).
 * **Its bounds** (`SoS.AntiConcentration.steinBounds_pi`): if `τᵢ` is square integrable against
   probability measures `νᵢ` with `∫ τᵢ dνᵢ = 1` and `∫ τᵢ² dνᵢ ≤ K`, then `K_s = K_h = √K`,
-  `η = 0`, `J = K - 1` and `α = 1` (`SoS.AntiConcentration.SteinBounds`), for nonempty `ι`.
+  `η = 0`, `J = K - 1`, and `α = 1` (`SoS.AntiConcentration.SteinBounds`), for nonempty `ι`.
 
 Instance: the polynomial Galerkin kernels of Poincaré products
 (`SoS.AntiConcentration.exists_steinPair_pi`).
@@ -27,19 +27,20 @@ and polynomials of degree at most `t` square integrable against `νᵢ` and `∏
 `∫ x^{2t} dνᵢ < ∞` (`SoS.AntiConcentration.ProductStein.integrable_eval_of_natDegree_le`,
 `SoS.AntiConcentration.ProductStein.memLp_eval_of_natDegree_le`,
 `SoS.AntiConcentration.ProductStein.integrable_eval_pi`,
-`SoS.AntiConcentration.ProductStein.memLp_eval_pi`), and the slice `x ↦ f(y₋ⱼ, x)` of a
-polynomial along a coordinate is a polynomial in one variable whose derivative is the slice of
-`∂ⱼ f` (`SoS.AntiConcentration.ProductStein.slice`).
+`SoS.AntiConcentration.ProductStein.memLp_eval_pi`; on `∏ᵢ νᵢ` by
+`MvPolynomial.integrable_eval_of_memLp`), and the slice `x ↦ f(y₋ⱼ, x)` of a polynomial along a
+coordinate is a polynomial in one variable whose derivative is the slice of `∂ⱼ f`
+(`SoS.AntiConcentration.ProductStein.slice`).
 
 **Proof sketch.** *Stein identity*: integrate the coordinate `i` first
 (`MeasureTheory.integral_pi_eq_integral_update`). For fixed other coordinates, the slice of a test
 polynomial `f` is a polynomial `g` in one variable of degree at most `m - 1` whose derivative is
 the slice of `∂ᵢ f`, and `∫ (x g - τᵢ g') dνᵢ = 0`. Here `x g` is
 a polynomial of degree at most `m`, and `τᵢ g'` a product of two square integrable functions.
-*Isotropy*: centering, unit variance and independence of the coordinates. *Bounds*: `H` is
+*Isotropy*: centering, unit variance, and independence of the coordinates. *Bounds*: `H` is
 diagonal, so `E ‖H c‖² = ∑ᵢ cᵢ² E τᵢ² ≤ K ‖c‖²`, and by independence
 `Var Tr (B H) = ∑ᵢ Bᵢᵢ² Var τᵢ ≤ (K - 1) ∑ᵢ Bᵢᵢ² ≤ (K - 1) ζ Tr B ≤ (K - 1) ζ` for `B ⪰ 0`,
-`Tr B ≤ 1` and `B ⪯ ζ I`, as `Var τᵢ = E τᵢ² - 1`.
+`Tr B ≤ 1`, and `B ⪯ ζ I`, as `Var τᵢ = E τᵢ² - 1`.
 -/
 
 @[expose] public section
@@ -59,17 +60,10 @@ variable {μ : Measure ℝ} {t : ℕ}
 /-- A finite measure with `∫ x^{2t} dμ < ∞` integrates `x^k` for `k ≤ 2t`. -/
 theorem integrable_pow_of_le [IsFiniteMeasure μ] (hmom : Integrable (fun x ↦ x ^ (2 * t)) μ)
     {k : ℕ} (hk : k ≤ 2 * t) : Integrable (fun x : ℝ ↦ x ^ k) μ := by
-  refine ((integrable_const 1).add hmom).mono' (continuous_pow k).aestronglyMeasurable
-    (ae_of_all _ fun x ↦ ?_)
-  have h2 : |x| ^ (2 * t) = x ^ (2 * t) := (even_two_mul t).pow_abs x
-  change ‖x ^ k‖ ≤ 1 + x ^ (2 * t)
-  rw [Real.norm_eq_abs, abs_pow]
-  rcases le_total |x| 1 with hx | hx
-  · have := pow_le_one₀ (abs_nonneg x) hx (n := k)
-    have : 0 ≤ x ^ (2 * t) := h2 ▸ pow_nonneg (abs_nonneg x) _
-    linarith
-  · have := pow_le_pow_right₀ hx hk
-    linarith
+  refine (integrable_norm_iff (continuous_pow k).aestronglyMeasurable).1 ?_
+  simp_rw [norm_pow]
+  exact integrable_norm_pow_of_le aestronglyMeasurable_id hk
+    (by simpa only [id_eq, Real.norm_eq_abs, (even_two_mul t).pow_abs] using hmom)
 
 /-- A finite measure with `∫ x^{2t} dμ < ∞` integrates the polynomials of degree at most `2t`. -/
 theorem integrable_eval_of_natDegree_le [IsFiniteMeasure μ]
@@ -95,21 +89,15 @@ section Product
 
 variable {ι : Type*} [Fintype ι] {ν : ι → Measure ℝ} [∀ i, IsProbabilityMeasure (ν i)] {t : ℕ}
 
-/-- The monomials of degree at most `2t` are integrable against `∏ᵢ νᵢ` when
-`∫ x^{2t} dνᵢ < ∞`. -/
-theorem integrable_monomial_pi (hmom : ∀ i, Integrable (fun x ↦ x ^ (2 * t)) (ν i))
-    {β : ι →₀ ℕ} (hβ : β.degree ≤ 2 * t) :
-    Integrable (fun ω : ι → ℝ ↦ ∏ i, ω i ^ β i) (Measure.pi ν) :=
-  Integrable.fintype_prod fun i ↦ integrable_pow_of_le (hmom i) ((β.le_degree i).trans hβ)
-
 /-- The polynomials of degree at most `2t` are integrable against `∏ᵢ νᵢ` when
 `∫ x^{2t} dνᵢ < ∞`. -/
 theorem integrable_eval_pi (hmom : ∀ i, Integrable (fun x ↦ x ^ (2 * t)) (ν i))
     {h : MvPolynomial ι ℝ} (hh : h.totalDegree ≤ 2 * t) :
     Integrable (fun ω ↦ eval ω h) (Measure.pi ν) := by
-  simp_rw [eval_eq']
-  exact integrable_finsetSum _ fun β hβ ↦
-    (integrable_monomial_pi hmom ((le_totalDegree hβ).trans hh)).const_mul _
+  refine integrable_eval_of_memLp (fun i ↦ ?_) hh
+  refine (memLp_of_integrable_norm_pow aestronglyMeasurable_id ?_).comp_measurePreserving
+    (measurePreserving_eval ν i)
+  simpa only [id_eq, Real.norm_eq_abs, (even_two_mul t).pow_abs] using hmom i
 
 /-- The polynomials of degree at most `t` are square integrable against `∏ᵢ νᵢ` when
 `∫ x^{2t} dνᵢ < ∞`. -/
@@ -289,7 +277,7 @@ private theorem sqMeanLE_diagonal [DecidableEq ι] {K : ℝ} (hK : 0 ≤ K)
   rw [integral_mul_const]
   nlinarith [hτK a, sq_nonneg (c a)]
 
-/-- `Var Tr (B H) = ∑ᵢ Bᵢᵢ² Var τᵢ ≤ (K - 1) ∑ᵢ Bᵢᵢ² ≤ (K - 1) ζ` for `B ⪰ 0`, `Tr B ≤ 1` and
+/-- `Var Tr (B H) = ∑ᵢ Bᵢᵢ² Var τᵢ ≤ (K - 1) ∑ᵢ Bᵢᵢ² ≤ (K - 1) ζ` for `B ⪰ 0`, `Tr B ≤ 1`, and
 `B ⪯ ζ I`, by independence of the coordinates. -/
 private theorem variance_trace_diagonal_le [DecidableEq ι] {K : ℝ} (hK : 1 ≤ K)
     (hτ : ∀ i, MemLp (τ i) 2 (ν i)) (hτ1 : ∀ i, ∫ x, τ i x ∂ν i = 1)
@@ -320,7 +308,7 @@ private theorem variance_trace_diagonal_le [DecidableEq ι] {K : ℝ} (hK : 1 �
 
 /-- **The bounds of the product Stein pair**: for probability measures `νᵢ` on `ℝ` and
 square-integrable `τᵢ` with `∫ τᵢ dνᵢ = 1` and `∫ τᵢ² dνᵢ ≤ K`, the diagonal kernel
-`H(ω) = diag(τᵢ(ωᵢ))` with `r = 0` has the bounds `K_s = K_h = √K`, `η = 0`, `J = K - 1` and
+`H(ω) = diag(τᵢ(ωᵢ))` with `r = 0` has the bounds `K_s = K_h = √K`, `η = 0`, `J = K - 1`, and
 `α = 1` under `∏ᵢ νᵢ`. -/
 theorem steinBounds_pi [DecidableEq ι] [Nonempty ι] {K : ℝ} (hτ : ∀ i, MemLp (τ i) 2 (ν i))
     (hτ1 : ∀ i, ∫ x, τ i x ∂ν i = 1) (hτK : ∀ i, ∫ x, τ i x ^ 2 ∂ν i ≤ K) :

@@ -6,20 +6,24 @@ public import Mathlib.Algebra.MvPolynomial.CommRing
 /-!
 # Bounds for pseudo-expectations under a ball constraint
 
-If `ℓ` is even and a degree-`ℓ` pseudo-expectation `Ẽ` satisfies an explicit ball
-`B - ∑ i, xᵢ² ≥ 0` up to `η`, its moments and values are bounded, using only its positivity on
+If a degree-`ℓ` pseudo-expectation `Ẽ` satisfies an explicit ball `B - ∑ i, xᵢ² ≥ 0` up to `η`,
+its moments and values of degree at most `2 ⌊ℓ/2⌋` are bounded, using only its positivity on
 squares and the ball constraint with multipliers that are squares of monomials. This bounds the
 region the sum-of-squares algorithm searches, and suffices for analyses in which the
 pseudo-expectation found by the solver is used directly.
 
-* `SoS.PseudoExpectation.abs_apply_monomial_le`: every moment of degree at most `ℓ` is at most
-  `c^(ℓ / 2)` in absolute value, `c = 1 + |B| + η ‖B - ∑ i, xᵢ²‖₂`.
-* `SoS.PseudoExpectation.abs_apply_le`: `|Ẽ f| ≤ ‖f‖₁ c^(ℓ / 2)` for `deg f ≤ ℓ`.
+* `SoS.PseudoExpectation.abs_apply_monomial_le`: every moment of degree at most `2 ⌊ℓ/2⌋` is at
+  most `c^(ℓ / 2)` in absolute value, `c = 1 + |B| + η ‖B - ∑ i, xᵢ²‖₂`.
+* `SoS.PseudoExpectation.abs_apply_le`: `|Ẽ f| ≤ ‖f‖₁ c^(ℓ / 2)` for `deg f ≤ 2 ⌊ℓ/2⌋`.
 
 **Proof.** For the even moments, by induction on `α`: `x^(2α) ≤ x^(2α') ∑ j, xⱼ²` for
 `α = α' + eᵢ`, and `Ẽ[x^(2α') ∑ j, xⱼ²] = B Ẽ[x^(2α')] - Ẽ[x^(2α') f] ≤ |B| c^|α'| + η ‖f‖₂` for
 `f = B - ∑ i, xᵢ²`. Every other moment is `Ẽ[xᵅ xᵝ]` with `|α|, |β| ≤ ℓ / 2`, at most
 `(Ẽ[x^(2α)] + Ẽ[x^(2β)]) / 2` in absolute value.
+
+## References
+
+* [M. Laurent, *Sums of squares, moment matrices and optimization over polynomials*][Lau09]
 -/
 
 @[expose] public section
@@ -36,12 +40,17 @@ namespace PseudoExpectation
 
 variable {ℓ : ℕ}
 
-/-- **Bounded moments.** If `ℓ` is even and `Ẽ` satisfies an explicit bound
-`f = B - ∑ i, xᵢ² ≥ 0` up to `η`, then every moment of degree at most `ℓ` is at most
-`c^(ℓ / 2)` in absolute value, where `c = 1 + |B| + η ‖f‖₂`. -/
-theorem abs_apply_monomial_le [Fintype σ] (hℓ : Even ℓ) (E : PseudoExpectation σ ℓ)
+/-- **Bounded moments.** If `Ẽ` satisfies up to `η` a system containing the explicit bound
+`f = B - ∑ i, xᵢ² ≥ 0`, then every moment of degree at most `2 ⌊ℓ/2⌋` is at most `c^(ℓ / 2)` in
+absolute value, where `c = 1 + |B| + η ‖f‖₂`.
+
+No SoS source found; the proof of [Lau09, Proposition 6.2(ii)] bounds, for the moment relaxation
+with the constraint `R² - ∑ xᵢ² ≥ 0` satisfied exactly, every moment of order at most `2t` by `|y_γ|
+≤ R^{|γ|}`, which is sharper for exact satisfaction; here the constraint is satisfied up to `η`, and
+values are bounded too. -/
+theorem abs_apply_monomial_le [Fintype σ] (E : PseudoExpectation σ ℓ)
     {A : System σ} {η : ℝ} (hη : 0 ≤ η) (hE : E.ApproxSatisfies A η) {B : ℝ}
-    (hB : (C B - ∑ i, X i ^ 2) ∈ A.ineq) {m : σ →₀ ℕ} (hm : m.degree ≤ ℓ) :
+    (hB : (C B - ∑ i, X i ^ 2) ∈ A.ineq) {m : σ →₀ ℕ} (hm : m.degree ≤ 2 * (ℓ / 2)) :
     |E (monomial m 1)| ≤ (1 + |B| +
       η * coeffNorm ((C B - ∑ i, X i ^ 2 : MvPolynomial σ ℝ))) ^ (ℓ / 2) := by
   classical
@@ -116,7 +125,6 @@ theorem abs_apply_monomial_le [Fintype σ] (hℓ : Even ℓ) (E : PseudoExpectat
       rw [pow_succ, hcc]
       linarith [mul_le_mul_of_nonneg_right hck hη']
   -- Every moment of degree at most `ℓ` is `Ẽ[xᵅ xᵝ]` with `|α|, |β| ≤ ℓ / 2`.
-  obtain ⟨r, hr⟩ := hℓ
   obtain ⟨α, hαm, hα⟩ := Finsupp.exists_le_degree_eq m _ (min_le_left m.degree (ℓ / 2))
   obtain ⟨β, rfl⟩ : ∃ β, m = α + β := ⟨m - α, (add_tsub_cancel_of_le hαm).symm⟩
   rw [_root_.map_add] at hm hα
@@ -152,19 +160,25 @@ theorem abs_apply_monomial_le [Fintype σ] (hℓ : Even ℓ) (E : PseudoExpectat
 
 /-! ### Bounded values -/
 
-/-- **Bounded values.** If `ℓ` is even and `Ẽ` satisfies an explicit bound `B - ∑ i, xᵢ² ≥ 0` up
-to `η`, then `|Ẽ f| ≤ ‖f‖₁ c^(ℓ / 2)` for every `f` of degree at most `ℓ`, where
-`c = 1 + |B| + η ‖B - ∑ i, xᵢ²‖₂`. -/
-theorem abs_apply_le [Fintype σ] (hℓ : Even ℓ) (E : PseudoExpectation σ ℓ)
+/-- **Bounded values.** If `Ẽ` satisfies up to `η` a system containing the explicit bound
+`B - ∑ i, xᵢ² ≥ 0`, then `|Ẽ f| ≤ ‖f‖₁ c^(ℓ / 2)` for every `f` of degree at most `2 ⌊ℓ/2⌋`, where
+`c = 1 + |B| + η ‖B - ∑ i, xᵢ²‖₂`.
+
+No SoS source found; the proof of [Lau09, Proposition 6.2(ii)] bounds, for the moment relaxation
+with the constraint `R² - ∑ xᵢ² ≥ 0` satisfied exactly, every moment of order at most `2t` by `|y_γ|
+≤ R^{|γ|}`, which is sharper for exact satisfaction; here the constraint is satisfied up to `η`, and
+values are bounded too. -/
+theorem abs_apply_le [Fintype σ] (E : PseudoExpectation σ ℓ)
     {A : System σ} {η : ℝ} (hη : 0 ≤ η) (hE : E.ApproxSatisfies A η) {B : ℝ}
-    (hB : (C B - ∑ i, X i ^ 2) ∈ A.ineq) {f : MvPolynomial σ ℝ} (hf : f.totalDegree ≤ ℓ) :
+    (hB : (C B - ∑ i, X i ^ 2) ∈ A.ineq) {f : MvPolynomial σ ℝ}
+    (hf : f.totalDegree ≤ 2 * (ℓ / 2)) :
     |E f| ≤ coeffNorm1 f * (1 + |B| +
       η * coeffNorm ((C B - ∑ i, X i ^ 2 : MvPolynomial σ ℝ))) ^ (ℓ / 2) := by
   rw [← coe_toLinearMap, apply_eq_sum_coeff_mul, coeffNorm1, Finset.sum_mul]
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun m hm ↦ ?_)
   rw [abs_mul]
   exact mul_le_mul_of_nonneg_left
-    (E.abs_apply_monomial_le hℓ hη hE hB ((le_totalDegree hm).trans hf)) (abs_nonneg _)
+    (E.abs_apply_monomial_le hη hE hB ((le_totalDegree hm).trans hf)) (abs_nonneg _)
 
 end PseudoExpectation
 

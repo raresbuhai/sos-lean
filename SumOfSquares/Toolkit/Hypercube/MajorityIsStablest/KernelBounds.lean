@@ -5,12 +5,12 @@ public import SumOfSquares.Toolkit.Hypercube.MajorityIsStablest.Kernel
 /-!
 # Borell's function: bounds on the box `[a, 1 - a]²`
 
-For `0 < a < 1/2` and `x, y ∈ [a, 1 - a]`, with `z = Φ⁻¹(x)`, `w = Φ⁻¹(y)` and `K = √(π/2)`:
+For `0 < a < 1/2` and `x, y ∈ [a, 1 - a]`, with `z = Φ⁻¹(x)`, `w = Φ⁻¹(y)`, and `K = √(π/2)`:
 
 * Mills' ratio: `1 - Φ(Z) ≤ φ(Z)/Z` for `Z > 0` and `1 - Φ(Z) ≤ K φ(Z)` for `Z ≥ 0`
   (`SoS.MIS.one_sub_cdf_le_density_div`, `SoS.MIS.one_sub_cdf_le_sqrt_mul_density`). With
   `Z = -Φ⁻¹(a)`, `|z|, |w| ≤ Z`, so `1/φ(z) ≤ K/a` and `|w|/φ(z) ≤ 1/a`.
-* The fourth derivatives of `J_t` are bounded by `SoS.MIS.bound40`, `SoS.MIS.bound31` and
+* The fourth derivatives of `J_t` are bounded by `SoS.MIS.bound40`, `SoS.MIS.bound31`, and
   `SoS.MIS.bound22`, using `|φ(v)|, |v φ(v)|, |(v² - 1) φ(v)| ≤ φ(0)`.
 * `-J_xx` and `J_xy` change by at most a factor `exp(|x' - x|/(a (1 - t)))` along the box
   (`SoS.MIS.kernelXX_le_mul_exp`, `SoS.MIS.kernelXY_le_mul_exp_x`, `SoS.MIS.kernelXY_le_mul_exp_y`):
@@ -24,7 +24,7 @@ namespace SoS
 
 namespace MIS
 
-open Set OAI.OptimalMaxCut.GaussianBellman
+open Set SoS.Gaussian.Borell
 
 /-- The bound `(1/a³) (π t³/(4σ³) + 3K t²/(2σ²) + (1 + π/4) t/σ)` on `|∂⁴J_t/∂x⁴|`, with
 `K = √(π/2)`, `σ = √(1 - t²)`. -/
@@ -88,7 +88,7 @@ private theorem density_bounds (v : ℝ) : |density v| ≤ density 0 ∧ |v * de
     nlinarith [sq_nonneg (v ^ 2 - 2), Real.quadratic_le_exp_of_nonneg
       (by positivity : 0 ≤ v ^ 2 / 2)]
 
-/-- The box `[a, 1 - a]` in terms of `Z = -Φ⁻¹(a)`: `Z > 0`, `1 - Φ(Z) = a` and `|Φ⁻¹(x)| ≤ Z`. -/
+/-- The box `[a, 1 - a]` in terms of `Z = -Φ⁻¹(a)`: `Z > 0`, `1 - Φ(Z) = a`, and `|Φ⁻¹(x)| ≤ Z`. -/
 private theorem box {a : ℝ} (ha : a ∈ Ioo (0 : ℝ) (1 / 2)) :
     0 < -quantile a ∧ 1 - cdf (-quantile a) = a ∧
       ∀ x ∈ Icc a (1 - a), x ∈ Ioo (0 : ℝ) 1 ∧ |quantile x| ≤ -quantile a := by
@@ -194,7 +194,7 @@ theorem abs_quantile_div_density_le (ha : a ∈ Ioo (0 : ℝ) (1 / 2)) (hx : x �
       rw [div_le_div_iff₀ (density_pos _) ha.1]
       linarith
 
-/-- The algebra behind `SoS.MIS.abs_kernelXXXX_le`, with `c = φ(0)`, `K = √(π/2)`, `D = φ(z)`
+/-- The algebra behind `SoS.MIS.abs_kernelXXXX_le`, with `c = φ(0)`, `K = √(π/2)`, `D = φ(z)`,
 and `P = φ(v)`. -/
 private theorem abs_XXXX_le {t σ c K π' P D z v a : ℝ} (ht : 0 ≤ t) (hσ : 0 < σ) (hD : 0 < D)
     (ha : 0 < a) (hcK : c * K = 1 / 2) (hK : K ^ 2 = π' / 2) (hI : D⁻¹ ≤ K / a)
@@ -415,7 +415,7 @@ theorem kernelXX_le_mul_exp (ht : t ∈ Ioo (0 : ℝ) 1) (ha : a ∈ Ioo (0 : �
     (f := fun x ↦ (quantile x ^ 2 - conditionalArg t (quantile x) (quantile y) ^ 2) / 2)
     (fun u hu ↦ hasDerivAt_logXX ht' ((box ha).2.2 u hu).1 (quantile y))
     (fun u hu ↦ by
-      rw [sigma_sq ht']
+      rw [sigma_sq (Ioo_subset_Icc_self ht')]
       refine abs_comb_div_le ht ha.1 ?_ ?_ ?_
       · rw [abs_div, abs_of_pos (density_pos _)]; exact abs_quantile_div_density_le ha hu hu
       · rw [abs_div, abs_of_pos (density_pos _)]; exact abs_quantile_div_density_le ha hu hy
@@ -438,7 +438,7 @@ theorem kernelXY_le_mul_exp_x (ht : t ∈ Ioo (0 : ℝ) 1) (ha : a ∈ Ioo (0 : 
     (f := fun x ↦ (quantile y ^ 2 - conditionalArg t (quantile x) (quantile y) ^ 2) / 2)
     (fun u hu ↦ hasDerivAt_logXY_x ht' ((box ha).2.2 u hu).1 (quantile y))
     (fun u hu ↦ by
-      rw [sigma_sq ht']
+      rw [sigma_sq (Ioo_subset_Icc_self ht')]
       refine abs_comb_div_le ht ha.1 ?_ ?_ ?_
       · rw [abs_div, abs_of_pos (density_pos _)]; exact abs_quantile_div_density_le ha hu hu
       · rw [abs_div, abs_of_pos (density_pos _)]; exact abs_quantile_div_density_le ha hu hy
@@ -459,7 +459,7 @@ theorem kernelXY_le_mul_exp_y (ht : t ∈ Ioo (0 : ℝ) 1) (ha : a ∈ Ioo (0 : 
     (f := fun y ↦ (quantile y ^ 2 - conditionalArg t (quantile x) (quantile y) ^ 2) / 2)
     (fun u hu ↦ hasDerivAt_logXY_y ht' ((box ha).2.2 u hu).1 (quantile x))
     (fun u hu ↦ by
-      rw [sigma_sq ht']
+      rw [sigma_sq (Ioo_subset_Icc_self ht')]
       refine abs_comb_div_le ht ha.1 ?_ ?_ ?_
       · rw [abs_div, abs_of_pos (density_pos _)]; exact abs_quantile_div_density_le ha hu hu
       · rw [abs_div, abs_of_pos (density_pos _)]; exact abs_quantile_div_density_le ha hu hx

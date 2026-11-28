@@ -12,12 +12,12 @@ satisfies the polynomial Poincaré inequality `∫ g² dν - (∫ g dν)² ≤ P
 
 * **The marginal Galerkin kernel** (`SoS.AntiConcentration.exists_galerkin_kernel`): a polynomial
   `τ` of degree less than `N` with `∫ x g dν = ∫ τ g' dν` for polynomials `g` of degree at most
-  `N`, `∫ τ dν = 1` and `∫ τ² dν ≤ P`.
+  `N`, `∫ τ dν = 1`, and `∫ τ² dν ≤ P`.
 * **The product Stein pair** (`SoS.AntiConcentration.exists_steinPair_pi`): for `m ≥ 2` and
   centered, variance-one `νᵢ` with `∫ x^{2m} dνᵢ < ∞` and the Poincaré inequality through degree
   `m - 1`, the Galerkin kernels `τᵢ` (`N = m - 1`) make `H(ω) = diag(τᵢ(ωᵢ))` and `r = 0` a
   Stein pair of order `m` for `Y = id` under `∏ᵢ νᵢ` (`SoS.AntiConcentration.SteinPair`), with
-  the bounds `K_s = K_h = √P`, `η = 0`, `J = P - 1` and `α = 1`
+  the bounds `K_s = K_h = √P`, `η = 0`, `J = P - 1`, and `α = 1`
   (`SoS.AntiConcentration.SteinBounds`), for nonempty `ι`.
 
 **Proof sketch.** *Galerkin*: on the polynomials of degree at most `N`, the Dirichlet form
@@ -221,7 +221,7 @@ variable {ι : Type*} {ν : ι → Measure ℝ} [Fintype ι] [∀ i, IsProbabili
 measures `νᵢ` on `ℝ` with `∫ x^{2m} dνᵢ < ∞`, `m ≥ 2`, that satisfy the polynomial Poincaré
 inequality with constant `P` through degree `m - 1`, the Galerkin kernels `τᵢ`
 (`SoS.AntiConcentration.exists_galerkin_kernel`, `N = m - 1`) give a Stein pair of order `m` for
-`Y = id` under `∏ᵢ νᵢ`, with `H(ω) = diag(τᵢ(ωᵢ))`, `r = 0` and the bounds `K_s = K_h = √P`,
+`Y = id` under `∏ᵢ νᵢ`, with `H(ω) = diag(τᵢ(ωᵢ))`, `r = 0`, and the bounds `K_s = K_h = √P`,
 `η = 0`, `J = P - 1`, `α = 1`. -/
 theorem exists_steinPair_pi [DecidableEq ι] [Nonempty ι] {P : ℝ} {m : ℕ} (hm : 2 ≤ m)
     (hmom : ∀ i, Integrable (fun x ↦ x ^ (2 * m)) (ν i))

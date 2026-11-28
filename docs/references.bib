@@ -1,13 +1,19 @@
-# References of the sum-of-squares toolkit, cited by key in the `## References` sections of the
-# module docstrings and in the provenance lines of the headline docstrings.
+# References of the sum-of-squares library, cited by key in the `## References` sections of the
+# module docstrings, in the provenance lines of the headline docstrings and in the reference
+# (docs/reference.tex).
 #
 # Keys use only letters and digits: the authors' initials (the first three letters of the last
-# name for a single author) and the two-digit year of the first version, as in Mathlib's
+# name for a single author) and the two-digit year of the version cited, as in Mathlib's
 # docs/references.bib, which allows only alphanumeric characters, '-', '_' and ':'. The exceptions
-# are named resources: DLMF (the NIST Digital Library of Mathematical Functions) and KLS500. Every entry was checked against a page
-# that was fetched: the arXiv text or a publisher, Crossref or DataCite record (for Tie26, the PDF
-# of the STOC 2027 submission). Theorem numbers in the provenance lines refer to the arXiv version
+# are named resources: DLMF and DLMF5 (chapters 26 and 5 of the NIST Digital Library of
+# Mathematical Functions), KLS500, and software without personal authors, under their own names
+# (CslibFrontier, TauCeti, OpenAIMath). Every entry was checked against a page that was fetched:
+# the arXiv text or a publisher, Crossref or DataCite record (for Tie26, the PDF of the STOC 2027
+# submission). Theorem numbers in the provenance lines refer to the arXiv version
 # given in `eprint` when there is one.
+#
+# An entry preceded by `# metadata only` is a work whose metadata come from a fetched record but
+# whose text could not be fetched; it is cited only for what the other works cited say of it.
 
 @Book{            ODo14,
   author        = {O'Donnell, Ryan},
@@ -169,8 +175,11 @@
   author        = {Tiegel, Stefan},
   title         = {Dimension-independent anti-concentration certificates for log-concave
                   distributions},
-  howpublished  = {Manuscript, {STOC} 2027 submission},
-  year          = {2026}
+  howpublished  = {Manuscript, {STOC} 2027 submission 1470},
+  year          = {2026},
+  url           = {https://github.com/sigact-stoc/stoc2027/releases/download/papers-2/1470.pdf},
+  note          = {Posted with all {STOC} 2027 submissions at
+                  https://sigact-stoc.github.io/stoc2027/}
 }
 
 @Article{         Ros70,
@@ -285,7 +294,8 @@
   year          = {2024},
   doi           = {10.4230/LIPIcs.CCC.2024.3},
   eprint        = {2304.07284},
-  archiveprefix = {arXiv}
+  archiveprefix = {arXiv},
+  note          = {Theorem numbers of the arXiv version; the CCC version is an extended abstract}
 }
 
 @Misc{            BMW26,
@@ -493,6 +503,28 @@
   archiveprefix = {arXiv}
 }
 
+@Article{         Rez78,
+  author        = {Reznick, Bruce},
+  title         = {Extremal {PSD} forms with few terms},
+  journal       = {Duke Mathematical Journal},
+  volume        = {45},
+  number        = {2},
+  pages         = {363--374},
+  year          = {1978},
+  doi           = {10.1215/S0012-7094-78-04519-2}
+}
+
+@Article{         CL77,
+  author        = {Choi, Man-Duen and Lam, Tsit-Yuen},
+  title         = {Extremal positive semidefinite forms},
+  journal       = {Mathematische Annalen},
+  volume        = {231},
+  number        = {1},
+  pages         = {1--18},
+  year          = {1977},
+  doi           = {10.1007/BF01360024}
+}
+
 @Article{         FF21,
   author        = {Fang, Kun and Fawzi, Hamza},
   title         = {The sum-of-squares hierarchy on the sphere and applications in quantum
@@ -553,7 +585,9 @@
   year          = {2017},
   doi           = {10.4230/LIPIcs.ICALP.2017.80},
   eprint        = {1702.05139},
-  archiveprefix = {arXiv}
+  archiveprefix = {arXiv},
+  note          = {Theorem numbers of the arXiv version; its Theorems 1.1, 1.2 and 4.1 are
+                  Theorems 1, 2 and 10 of the ICALP version}
 }
 
 @InProceedings{   ODo17,
@@ -649,9 +683,9 @@
   year          = {2020},
   eprint        = {2005.02970},
   archiveprefix = {arXiv},
-  note          = {Merged into Bakshi, Diakonikolas, Hopkins, Kane, Karmalkar and Kothari,
-                  Outlier-robust clustering of {G}aussians and other non-spherical mixtures,
-                  {FOCS} 2020, pages 149--159, doi:10.1109/FOCS46700.2020.00023}
+  note          = {Merged with [DHKK20] into Bakshi, Diakonikolas, Hopkins, Kane, Karmalkar and
+                  Kothari, Outlier-robust clustering of {G}aussians and other non-spherical
+                  mixtures, {FOCS} 2020, pages 149--159, doi:10.1109/FOCS46700.2020.00023}
 }
 
 @InProceedings{   BK21,
@@ -918,7 +952,8 @@
   title         = {Simple and sharp generalization bounds via lifting},
   year          = {2025},
   eprint        = {2508.18682},
-  archiveprefix = {arXiv}
+  archiveprefix = {arXiv},
+  note          = {Lemma numbers of arXiv version 5}
 }
 
 @Article{         GW95,
@@ -1019,7 +1054,8 @@
   number        = {3},
   pages         = {470--496},
   year          = {2003},
-  doi           = {10.1287/moor.28.3.470.16391}
+  doi           = {10.1287/moor.28.3.470.16391},
+  note          = {Numbering of the copy at https://ir.cwi.nl/pub/11670/11670B.pdf}
 }
 
 @InProceedings{   AT11,
@@ -1069,4 +1105,532 @@
   pages         = {831--844},
   year          = {2018},
   doi           = {10.1007/s10878-017-0169-2}
+}
+
+@InProceedings{   GPS23,
+  author        = {Gribling, Sander and Polak, Sven and Slot, Lucas},
+  title         = {A note on the computational complexity of the moment-{SOS} hierarchy for
+                  polynomial optimization},
+  booktitle     = {Proceedings of the 2023 International Symposium on Symbolic and Algebraic
+                  Computation ({ISSAC})},
+  pages         = {280--288},
+  year          = {2023},
+  doi           = {10.1145/3597066.3597075},
+  eprint        = {2305.14944},
+  archiveprefix = {arXiv}
+}
+
+@Misc{            DHKK20,
+  author        = {Diakonikolas, Ilias and Hopkins, Samuel B. and Kane, Daniel and Karmalkar,
+                  Sushrut},
+  title         = {Robustly learning any clusterable mixture of {G}aussians},
+  year          = {2020},
+  eprint        = {2005.06417},
+  archiveprefix = {arXiv},
+  note          = {Merged with [BK20] into Bakshi, Diakonikolas, Hopkins, Kane, Karmalkar and
+                  Kothari, {FOCS} 2020, doi:10.1109/FOCS46700.2020.00023}
+}
+
+@InProceedings{   IK22,
+  author        = {Ivkov, Misha and Kothari, Pravesh K.},
+  title         = {List-decodable covariance estimation},
+  booktitle     = {Proceedings of the 54th Annual {ACM} Symposium on Theory of Computing
+                  ({STOC})},
+  pages         = {1276--1283},
+  year          = {2022},
+  doi           = {10.1145/3519935.3520006},
+  eprint        = {2206.10942},
+  archiveprefix = {arXiv}
+}
+
+# metadata only
+@Article{         Sho87,
+  author        = {Shor, N. Z.},
+  title         = {Class of global minimum bounds of polynomial functions},
+  journal       = {Cybernetics},
+  volume        = {23},
+  number        = {6},
+  pages         = {731--734},
+  year          = {1987},
+  doi           = {10.1007/BF01070233}
+}
+
+@InCollection{    Nes00,
+  author        = {Nesterov, Yurii},
+  title         = {Squared functional systems and optimization problems},
+  booktitle     = {High Performance Optimization},
+  editor        = {Frenk, Hans and Roos, Kees and Terlaky, Tam{\'a}s and Zhang, Shuzhong},
+  series        = {Applied Optimization},
+  publisher     = {Springer},
+  pages         = {405--440},
+  year          = {2000},
+  doi           = {10.1007/978-1-4757-3216-0_17}
+}
+
+@PhdThesis{       Par00,
+  author        = {Parrilo, Pablo A.},
+  title         = {Structured semidefinite programs and semialgebraic geometry methods in
+                  robustness and optimization},
+  school        = {California Institute of Technology},
+  year          = {2000},
+  doi           = {10.7907/2K6Y-CH43}
+}
+
+@Article{         Las01,
+  author        = {Lasserre, Jean B.},
+  title         = {Global optimization with polynomials and the problem of moments},
+  journal       = {SIAM Journal on Optimization},
+  volume        = {11},
+  number        = {3},
+  pages         = {796--817},
+  year          = {2001},
+  doi           = {10.1137/S1052623400366802}
+}
+
+@Misc{            BCM26,
+  author        = {Barrett, Clark and Chaudhuri, Swarat and Montesi, Fabrizio and Grundy, Jim and
+                  Kohli, Pushmeet and de Moura, Leonardo and Rademaker, Alexandre and
+                  Yingchareonthawornchai, Sorrachai},
+  title         = {{CSLib}: the {L}ean computer science library},
+  year          = {2026},
+  eprint        = {2602.04846},
+  archiveprefix = {arXiv},
+  note          = {Repository https://github.com/leanprover/cslib; the solver uses commit
+                  254e30e6d4299c51323aaeaf5f51a4763b375d4a}
+}
+
+@Misc{            CslibFrontier,
+  author        = {{CSLib Community}},
+  title         = {cslib-frontier: the frontier formalization library for {CSLib}},
+  year          = {2026},
+  howpublished  = {\url{https://github.com/cslib-community/cslib-frontier}},
+  note          = {Commit eaa6d6a9af92ed5fce711f9d43356f9157351cc7 (November 17, 2026), the one the
+                  solver uses; accessed 2026-11-27; formerly complexitylib, renamed on November 9,
+                  2026}
+}
+
+@InProceedings{   BKS14,
+  author        = {Barak, Boaz and Kelner, Jonathan A. and Steurer, David},
+  title         = {Rounding sum-of-squares relaxations},
+  booktitle     = {Proceedings of the 46th Annual {ACM} Symposium on Theory of Computing
+                  ({STOC})},
+  pages         = {31--40},
+  year          = {2014},
+  doi           = {10.1145/2591796.2591886},
+  eprint        = {1312.6652},
+  archiveprefix = {arXiv}
+}
+
+@InProceedings{   BS14,
+  author        = {Barak, Boaz and Steurer, David},
+  title         = {Sum-of-squares proofs and the quest toward optimal algorithms},
+  booktitle     = {Proceedings of the International Congress of Mathematicians, Seoul 2014,
+                  Volume {IV}},
+  pages         = {509--533},
+  year          = {2014},
+  eprint        = {1404.5236},
+  archiveprefix = {arXiv}
+}
+
+@InProceedings{   BKS15,
+  author        = {Barak, Boaz and Kelner, Jonathan A. and Steurer, David},
+  title         = {Dictionary learning and tensor decomposition via the sum-of-squares method},
+  booktitle     = {Proceedings of the 47th Annual {ACM} Symposium on Theory of Computing
+                  ({STOC})},
+  pages         = {143--151},
+  year          = {2015},
+  doi           = {10.1145/2746539.2746605},
+  eprint        = {1407.1543},
+  archiveprefix = {arXiv}
+}
+
+@InProceedings{   MSS16,
+  author        = {Ma, Tengyu and Shi, Jonathan and Steurer, David},
+  title         = {Polynomial-time tensor decompositions with sum-of-squares},
+  booktitle     = {2016 {IEEE} 57th Annual Symposium on Foundations of Computer Science
+                  ({FOCS})},
+  pages         = {438--446},
+  year          = {2016},
+  doi           = {10.1109/FOCS.2016.54},
+  eprint        = {1610.01980},
+  archiveprefix = {arXiv}
+}
+
+@InProceedings{   BKS17,
+  author        = {Barak, Boaz and Kothari, Pravesh K. and Steurer, David},
+  title         = {Quantum entanglement, sum of squares, and the log rank conjecture},
+  booktitle     = {Proceedings of the 49th Annual {ACM} Symposium on Theory of Computing
+                  ({STOC})},
+  pages         = {975--988},
+  year          = {2017},
+  doi           = {10.1145/3055399.3055488},
+  eprint        = {1701.06321},
+  archiveprefix = {arXiv}
+}
+
+@InProceedings{   BKS23,
+  author        = {Buhai, Rares-Darius and Kothari, Pravesh K. and Steurer, David},
+  title         = {Algorithms approaching the threshold for semi-random planted clique},
+  booktitle     = {Proceedings of the 55th Annual {ACM} Symposium on Theory of Computing
+                  ({STOC} 2023)},
+  pages         = {1918--1926},
+  year          = {2023},
+  doi           = {10.1145/3564246.3585184},
+  eprint        = {2212.05619},
+  archiveprefix = {arXiv},
+  note          = {Numbering of the arXiv version (v2)}
+}
+
+@Misc{            TauCeti,
+  author        = {{The Tau Ceti contributors}},
+  title         = {Tau {C}eti: a {L}ean library downstream of {M}athlib},
+  year          = {2026},
+  howpublished  = {\url{https://github.com/TauCetiProject/TauCeti}},
+  note          = {Commit b2350004c40546f72a9ed4f47921b94b9517174e (November 19, 2026), the one
+                  the library depends on; accessed 2026-11-27}
+}
+
+@Misc{            OpenAIMath,
+  author        = {{OpenAI}},
+  title         = {{openai/math}: mathematical manuscripts and {L}ean formalizations},
+  year          = {2026},
+  howpublished  = {\url{https://github.com/openai/math}},
+  note          = {Commit 4eaee87548250b2682affda7d05d947c05554bae; accessed 2026-11-25}
+}
+
+@Article{         Cau15,
+  author        = {Cauchy, Augustin-Louis},
+  title         = {M{\'e}moire sur les fonctions qui ne peuvent obtenir que deux valeurs
+                  {\'e}gales et de signes contraires par suite des transpositions op{\'e}r{\'e}es
+                  entre les variables qu'elles renferment},
+  journal       = {Journal de l'{\'E}cole polytechnique},
+  volume        = {10},
+  number        = {17},
+  pages         = {29--112},
+  year          = {1815},
+  url           = {https://archive.org/details/journal-de-lecole-polytechnique-vol-10}
+}
+
+@Book{            Gan59,
+  author        = {Gantmacher, F. R.},
+  title         = {The theory of matrices. {V}ol. 1},
+  publisher     = {Chelsea Publishing Company},
+  address       = {New York},
+  year          = {1959},
+  note          = {Translated from the Russian by K. A. Hirsch},
+  url           = {https://archive.org/details/gantmacher-the-theory-of-matrices-vol-1-1959}
+}
+
+@Article{         She99,
+  author        = {Sheppard, W. F.},
+  title         = {On the application of the theory of error to cases of normal distribution
+                  and normal correlation},
+  journal       = {Philosophical Transactions of the Royal Society of London. Series {A}},
+  volume        = {192},
+  pages         = {101--167},
+  year          = {1899},
+  doi           = {10.1098/rsta.1899.0003}
+}
+
+@Misc{            DLMF5,
+  author        = {Askey, R. A. and Roy, R.},
+  title         = {Gamma function},
+  howpublished  = {Chapter 5 of the {NIST} Digital Library of Mathematical Functions},
+  url           = {https://dlmf.nist.gov/5.12}
+}
+
+@Misc{            vHa16,
+  author        = {van Handel, Ramon},
+  title         = {Probability in high dimension},
+  year          = {2016},
+  howpublished  = {{APC} 550 lecture notes, Princeton University},
+  url           = {https://web.math.princeton.edu/~rvan/APC550.pdf},
+  note          = {Version of December 21, 2016}
+}
+
+@Article{         Sud71,
+  author        = {Sudakov, V. N.},
+  title         = {Gaussian random processes and measures of solid angles in {H}ilbert space},
+  journal       = {Doklady Akademii Nauk SSSR},
+  volume        = {197},
+  number        = {1},
+  pages         = {43--45},
+  year          = {1971},
+  url           = {https://www.mathnet.ru/eng/dan36028},
+  note          = {In Russian; English translation in Soviet Math. Dokl. 12 (1971), 412--415}
+}
+
+@Misc{            Riv12,
+  author        = {Rivasplata, Omar},
+  title         = {Subgaussian random variables: an expository note},
+  year          = {2012},
+  note          = {Unpublished note, November 12, 2012},
+  url           = {http://web.archive.org/web/20241202165745/https://www.homepages.ucl.ac.uk/~ucabriv/pubs/note/subgaussians.pdf}
+}
+
+@Book{            Wai19,
+  author        = {Wainwright, Martin J.},
+  title         = {High-dimensional statistics: a non-asymptotic viewpoint},
+  series        = {Cambridge Series in Statistical and Probabilistic Mathematics},
+  volume        = {48},
+  publisher     = {Cambridge University Press},
+  year          = {2019},
+  doi           = {10.1017/9781108627771}
+}
+
+@Article{         AMN20,
+  author        = {Arbel, Julyan and Marchal, Olivier and Nguyen, Hien D.},
+  title         = {On strict sub-{G}aussianity, optimal proxy variance and symmetry for bounded
+                  random variables},
+  journal       = {ESAIM: Probability and Statistics},
+  volume        = {24},
+  pages         = {39--55},
+  year          = {2020},
+  doi           = {10.1051/ps/2019018},
+  eprint        = {1901.09188},
+  archiveprefix = {arXiv}
+}
+
+@Article{         RV15,
+  author        = {Rudelson, Mark and Vershynin, Roman},
+  title         = {Small ball probabilities for linear images of high-dimensional distributions},
+  journal       = {International Mathematics Research Notices},
+  volume        = {2015},
+  number        = {19},
+  pages         = {9594--9617},
+  year          = {2015},
+  doi           = {10.1093/imrn/rnu243},
+  eprint        = {1402.4492},
+  archiveprefix = {arXiv}
+}
+
+@Article{         BC15,
+  author        = {Bobkov, Sergey G. and Chistyakov, Gennadiy P.},
+  title         = {On concentration functions of random variables},
+  journal       = {Journal of Theoretical Probability},
+  volume        = {28},
+  number        = {3},
+  pages         = {976--988},
+  year          = {2015},
+  doi           = {10.1007/s10959-013-0504-1}
+}
+
+@Article{         Pre71,
+  author        = {Pr{\'e}kopa, Andr{\'a}s},
+  title         = {Logarithmic concave measures with application to stochastic programming},
+  journal       = {Acta Scientiarum Mathematicarum (Szeged)},
+  volume        = {32},
+  number        = {3--4},
+  pages         = {301--316},
+  year          = {1971},
+  url           = {https://acta.bibl.u-szeged.hu/14319/}
+}
+
+@Article{         Lei72,
+  author        = {Leindler, L{\'a}szl{\'o}},
+  title         = {On a certain converse of {H}{\"o}lder's inequality. {II}},
+  journal       = {Acta Scientiarum Mathematicarum (Szeged)},
+  volume        = {33},
+  number        = {3--4},
+  pages         = {217--223},
+  year          = {1972},
+  url           = {https://acta.bibl.u-szeged.hu/14358/}
+}
+
+@Article{         Pre73,
+  author        = {Pr{\'e}kopa, Andr{\'a}s},
+  title         = {On logarithmic concave measures and functions},
+  journal       = {Acta Scientiarum Mathematicarum (Szeged)},
+  volume        = {34},
+  pages         = {335--343},
+  year          = {1973},
+  url           = {https://acta.bibl.u-szeged.hu/14411/}
+}
+
+@Article{         KS16,
+  author        = {Kim, Arlene K. H. and Samworth, Richard J.},
+  title         = {Global rates of convergence in log-concave density estimation},
+  journal       = {The Annals of Statistics},
+  volume        = {44},
+  number        = {6},
+  pages         = {2756--2779},
+  year          = {2016},
+  doi           = {10.1214/16-AOS1480},
+  eprint        = {1404.2298},
+  archiveprefix = {arXiv}
+}
+
+@Article{         Bob99,
+  author        = {Bobkov, S. G.},
+  title         = {Isoperimetric and analytic inequalities for log-concave probability measures},
+  journal       = {The Annals of Probability},
+  volume        = {27},
+  number        = {4},
+  pages         = {1903--1921},
+  year          = {1999},
+  doi           = {10.1214/aop/1022874820}
+}
+
+@Article{         SW14,
+  author        = {Saumard, Adrien and Wellner, Jon A.},
+  title         = {Log-concavity and strong log-concavity: a review},
+  journal       = {Statistics Surveys},
+  volume        = {8},
+  pages         = {45--114},
+  year          = {2014},
+  doi           = {10.1214/14-SS107},
+  eprint        = {1404.5886},
+  archiveprefix = {arXiv}
+}
+
+@Article{         FKP19,
+  author        = {Fleming, Noah and Kothari, Pravesh and Pitassi, Toniann},
+  title         = {Semialgebraic proofs and efficient algorithm design},
+  journal       = {Foundations and Trends in Theoretical Computer Science},
+  volume        = {14},
+  number        = {1--2},
+  pages         = {1--221},
+  year          = {2019},
+  doi           = {10.1561/0400000086},
+  note          = {Also ECCC TR19-106; section numbers of its revision 5 (2021)}
+}
+
+@Article{         CMN11,
+  author        = {Cimpri{\v{c}}, Jaka and Marshall, Murray and Netzer, Tim},
+  title         = {Closures of quadratic modules},
+  journal       = {Israel Journal of Mathematics},
+  volume        = {183},
+  number        = {1},
+  pages         = {445--474},
+  year          = {2011},
+  doi           = {10.1007/s11856-011-0056-y},
+  eprint        = {0904.1468},
+  archiveprefix = {arXiv}
+}
+
+# metadata only
+@Article{         Art27,
+  author        = {Artin, Emil},
+  title         = {{\"U}ber die {Z}erlegung definiter {F}unktionen in {Q}uadrate},
+  journal       = {Abhandlungen aus dem Mathematischen Seminar der Universit{\"a}t Hamburg},
+  volume        = {5},
+  number        = {1},
+  pages         = {100--115},
+  year          = {1927},
+  doi           = {10.1007/BF02952513}
+}
+
+# metadata only
+@Article{         Sch91,
+  author        = {Schm{\"u}dgen, Konrad},
+  title         = {The {$K$}-moment problem for compact semi-algebraic sets},
+  journal       = {Mathematische Annalen},
+  volume        = {289},
+  number        = {1},
+  pages         = {203--206},
+  year          = {1991},
+  doi           = {10.1007/BF01446568}
+}
+
+@Misc{            Sch22,
+  author        = {Schweighofer, Markus},
+  title         = {Real algebraic geometry, positivity and convexity},
+  year          = {2022},
+  howpublished  = {Lecture notes},
+  eprint        = {2205.04211},
+  archiveprefix = {arXiv},
+  note          = {Version 1 (April 2022)}
+}
+
+# metadata only
+@Article{         Jac01,
+  author        = {Jacobi, Thomas},
+  title         = {A representation theorem for certain partially ordered commutative rings},
+  journal       = {Mathematische Zeitschrift},
+  volume        = {237},
+  number        = {2},
+  pages         = {259--273},
+  year          = {2001},
+  doi           = {10.1007/PL00004868}
+}
+
+# metadata only
+@Article{         Put93,
+  author        = {Putinar, Mihai},
+  title         = {Positive polynomials on compact semi-algebraic sets},
+  journal       = {Indiana University Mathematics Journal},
+  volume        = {42},
+  number        = {3},
+  pages         = {969--984},
+  year          = {1993},
+  doi           = {10.1512/iumj.1993.42.42045}
+}
+
+@Misc{            Kuh09,
+  author        = {Kuhlmann, Salma},
+  title         = {Real algebraic geometry},
+  year          = {2009},
+  howpublished  = {Lecture notes, University of Konstanz, winter semester 2009/10},
+  url           = {https://www.math.uni-konstanz.de/algebra/WS0910/},
+  note          = {Numbered by lecture: Lecture 3 (Notes03.pdf, 27/10/09) and Lecture 9
+                  (Notes09.pdf, 17/11/09); accessed 2026-11-27}
+}
+
+# metadata only
+@Article{         Ste74,
+  author        = {Stengle, Gilbert},
+  title         = {A {N}ullstellensatz and a {P}ositivstellensatz in semialgebraic geometry},
+  journal       = {Mathematische Annalen},
+  volume        = {207},
+  number        = {2},
+  pages         = {87--97},
+  year          = {1974},
+  doi           = {10.1007/BF01362149}
+}
+
+# metadata only
+@Article{         Kri64,
+  author        = {Krivine, Jean-Louis},
+  title         = {Anneaux pr{\'e}ordonn{\'e}s},
+  journal       = {Journal d'Analyse Math{\'e}matique},
+  volume        = {12},
+  number        = {1},
+  pages         = {307--326},
+  year          = {1964},
+  doi           = {10.1007/BF02807438}
+}
+
+@InProceedings{   BRS11,
+  author        = {Barak, Boaz and Raghavendra, Prasad and Steurer, David},
+  title         = {Rounding semidefinite programming hierarchies via global correlation},
+  booktitle     = {2011 {IEEE} 52nd Annual Symposium on Foundations of Computer Science
+                  ({FOCS})},
+  pages         = {472--481},
+  year          = {2011},
+  doi           = {10.1109/FOCS.2011.95},
+  eprint        = {1104.4680},
+  archiveprefix = {arXiv}
+}
+
+@InProceedings{   RT12,
+  author        = {Raghavendra, Prasad and Tan, Ning},
+  title         = {Approximating {CSP}s with global cardinality constraints using {SDP}
+                  hierarchies},
+  booktitle     = {Proceedings of the Twenty-Third Annual {ACM}-{SIAM} Symposium on Discrete
+                  Algorithms ({SODA})},
+  pages         = {373--387},
+  year          = {2012},
+  doi           = {10.1137/1.9781611973099.33},
+  eprint        = {1110.1064},
+  archiveprefix = {arXiv}
+}
+
+@Misc{            XY17,
+  author        = {Xu, Jia and Yao, Yong},
+  title         = {A proof of {H}ilbert's theorem on ternary quartic forms with the ladder
+                  technique},
+  year          = {2017},
+  eprint        = {1701.08294},
+  archiveprefix = {arXiv},
+  note          = {Version 2 (March 2017)}
 }

@@ -70,6 +70,17 @@ theorem IsSumSq.smul {R A : Type*} [CommSemiring R] [CommSemiring A] [Algebra R 
   rw [Algebra.smul_def]
   exact (hc.map (algebraMap R A)).mul hs
 
+/-- A nontrivial formally real ring has characteristic zero: `n + 1` is `1` plus a sum of squares,
+so it is not `0`. -/
+theorem IsFormallyReal.charZero (R : Type*) [CommRing R] [Nontrivial R] [IsFormallyReal R] :
+    CharZero R := by
+  refine charZero_of_inj_zero fun n hn ↦ ?_
+  rcases n with _ | k
+  · rfl
+  have h1 : (1 : R) + k = 0 := by rw [add_comm, ← Nat.cast_succ]; exact hn
+  exact absurd (IsFormallyReal.eq_zero_of_add_right (by simp)
+    (IsSumSq.natCast k) h1) one_ne_zero
+
 /-- In a formally real ring, if the sum of the squares of the elements of a list vanishes, every
 element vanishes. -/
 theorem IsFormallyReal.eq_zero_of_list_sum_mul_self_eq_zero {R : Type*} [Ring R]

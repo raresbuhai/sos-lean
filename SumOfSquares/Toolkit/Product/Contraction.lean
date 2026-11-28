@@ -15,7 +15,7 @@ the noise `T_η f(w)` (`SoS.FinProb.noise`).
   Efron–Stein norms (`SoS.FinProb.esSq`).
 
 **Proof.** Substitution composes the kernels (`SoS.Product.aeval_op`), and in one coordinate
-`T_η = Eᵢ + η Lᵢ` satisfies `Lᵢ T_η = η Lᵢ`, `Eᵢ T_η = Eᵢ` and `I T_η = T_η`. So
+`T_η = Eᵢ + η Lᵢ` satisfies `Lᵢ T_η = η Lᵢ`, `Eᵢ T_η = Eᵢ`, and `I T_η = T_η`. So
 `T_η f^{=E} = η^{|E|} f^{=E}` and `Q_E(T_η f) = η^{2|E|} Q_E`, and the average follows from
 `E_z A_{S,z} = ∑_{E ⊇ S} Q_E` (`SoS.FinProb.expect_derivSq`). For the contraction, fix `z`. As a
 function of `y`, `(L_S f)(z_S, y_{S^c})` has the kernels `Lᵢ` at `zᵢ` on `S`, constant in `yᵢ`,
@@ -26,7 +26,7 @@ moment of `Lᵢ` at `zᵢ`, times `1` and `η²`; off `S`, since the mixed momen
 vanishes, it is `M_E + M_L` and `M_E + η² M_L`, with `M_E` and `M_L` the moments of `Eᵢ` and `Lᵢ`.
 Expanding the products over the sets `E ⊇ S` gives `A_{S,z}(f) = ∑_{E ⊇ S} B_E` and
 `A_{S,z}(T_η f) = ∑_{E ⊇ S} η^{2|E|} B_E`, where `B_E = E_y g_E(y)²` and `g_E` has the kernels
-`Lᵢ` at `zᵢ` on `S`, `Lᵢ` on `E \ S` and `Eᵢ` off `E`. So
+`Lᵢ` at `zᵢ` on `S`, `Lᵢ` on `E \ S`, and `Eᵢ` off `E`. So
 `η^{2|S|} A_{S,z}(f) - A_{S,z}(T_η f) = ∑_{E ⊇ S} (η^{2|S|} - η^{2|E|}) B_E`, a sum of squares
 since `η^{2|E|} ≤ η^{2|S|}`.
 -/

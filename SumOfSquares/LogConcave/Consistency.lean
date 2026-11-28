@@ -11,12 +11,12 @@ public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 # Taylor consistency and the equation error of the discounted sum
 
 * **Taylor consistency** (`ProbabilityTheory.LogConcave.norm_generator_sub_stepOp_le`): for any
-  vector field `b`, `h > 0` and `w` with `‖D²w‖ ≤ C₂`, `‖D³w‖ ≤ C₃`, the error
+  vector field `b`, `h > 0`, and `w` with `‖D²w‖ ≤ C₂`, `‖D³w‖ ≤ C₃`, the error
   `e_h = 𝓛_b w - (P_h w - w)/h` has
   `‖e_h(x)‖ ≤ (h/2) C₂ ‖b(x)‖² + (2C₃/3) (h² ‖b(x)‖³ + 2^{3/2} √h E‖G‖³)`.
 * **Mollified drift** (`ProbabilityTheory.LogConcave.mollifiedDrift`): for a convex potential `V`
   with curvature in `[κ, Λ]` and `a > 0`, `b_a(x) = E ∇V(x + aG)` is a smooth drift with
-  curvature in `[κ, Λ]`, `‖D²b_a‖ ≤ Λ/a` and `‖D³b_a‖ ≤ 2Λ/a²`
+  curvature in `[κ, Λ]`, `‖D²b_a‖ ≤ Λ/a`, and `‖D³b_a‖ ≤ 2Λ/a²`
   (`ProbabilityTheory.LogConcave.IsConvexPotential.isSmoothDrift_mollifiedDrift`), and
   `‖b_a - ∇V‖ ≤ Λ a √|ι|`
   (`ProbabilityTheory.LogConcave.IsConvexPotential.norm_mollifiedDrift_sub_le`).
@@ -27,10 +27,10 @@ public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
   (`ProbabilityTheory.IsSmoothLogConcave.integral_equationError`), and **it can be made small**
   (`ProbabilityTheory.IsSmoothLogConcave.exists_integral_norm_equationError_le`): for a smooth
   log-concave law `μ` with curvature in `[κ, Λ]`, `f` with bounded first three derivatives,
-  `s ≥ 0` with `s + κ > 0` and `ξ > 0`, there are `a, h > 0` (`2Λh ≤ 1`) and `n` such that the
+  `s ≥ 0` with `s + κ > 0`, and `ξ > 0`, there are `a, h > 0` (`2Λh ≤ 1`) and `n` such that the
   discounted sum `u` of `f` for the drift `b_a` has `E ‖e - E e‖⁴ ≤ ξ⁴`. Thus `ũ = u - E u`
   solves `(s - 𝓛_V) ũ = f - E f + ẽ` with a centered `ẽ = e - E e`, small in `L⁴`; for `s = 0`,
-  `f = id` and `E X = 0` this is `x + 𝓛_V u = -e`.
+  `f = id`, and `E X = 0` this is `x + 𝓛_V u = -e`.
 
 **Proof sketch.** *Taylor.* Along `t ↦ w(x + tΔ)`, `Δ = -h b(x) + √(2h) G`, three comparison
 steps give the sharp remainder `‖w(x + Δ) - w x - Dw Δ - D²w[Δ, Δ]/2‖ ≤ C₃ ‖Δ‖³/6`. Since
@@ -814,7 +814,7 @@ namespace IsConvexPotential
 variable {V : EuclideanSpace ℝ ι → ℝ} {κ Λ : ℝ}
 
 open MollifyAux TaylorAux in
-/-- The mollified drift is a smooth drift with curvature in `[κ, Λ]`, `‖D²b_a‖ ≤ Λ/a` and
+/-- The mollified drift is a smooth drift with curvature in `[κ, Λ]`, `‖D²b_a‖ ≤ Λ/a`, and
 `‖D³b_a‖ ≤ 2Λ/a²`. -/
 theorem isSmoothDrift_mollifiedDrift (hV : IsConvexPotential V κ Λ) {a : ℝ} (ha : 0 < a) :
     IsSmoothDrift (mollifiedDrift V a) κ Λ (Λ / a) (2 * Λ / a ^ 2) := by
@@ -902,7 +902,7 @@ local notation "𝔼" => EuclideanSpace ℝ ι
 
 omit [CompleteSpace F'] in
 /-- The equation error splits as `e = -ρⁿ Fₙ - e_h - Du (b - ∇V)`. -/
-private lemma equationError_eq [CompleteSpace F'] {V : 𝔼 → ℝ} {b : 𝔼 → 𝔼} {κ Λ M₃ M₄ : ℝ}
+private lemma equationError_eq {V : 𝔼 → ℝ} {b : 𝔼 → 𝔼} {κ Λ M₃ M₄ : ℝ}
     (hb : IsSmoothDrift b κ Λ M₃ M₄) {s h : ℝ} (hs : 0 ≤ s) (hh : 0 < h) (hΛh : 2 * Λ * h ≤ 1)
     {f : 𝔼 → F'} {L : ℝ} (hf : ∀ x y, ‖f x - f y‖ ≤ L * ‖x - y‖) (n : ℕ) (x : 𝔼) :
     equationError V s (discountedSum b s h n f) f x =
@@ -1090,6 +1090,7 @@ namespace IsSmoothLogConcave
 variable {ι : Type*} [Fintype ι] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   [CompleteSpace F] {μ : Measure (EuclideanSpace ℝ ι)} {V : EuclideanSpace ℝ ι → ℝ} {κ Λ : ℝ}
 
+omit [CompleteSpace F] in
 /-- `∫ (s u - 𝓛_V u - f) dμ = s ∫ u dμ - ∫ f dμ` for `u` of polynomial growth through order two
 and integrable `f`. -/
 theorem integral_equationError (hμ : IsSmoothLogConcave μ V κ Λ) (s : ℝ)
@@ -1106,7 +1107,7 @@ theorem integral_equationError (hμ : IsSmoothLogConcave μ V κ Λ) (s : ℝ)
     hμ.integral_generator_eq_zero hu, sub_zero]
 
 /-- **The equation error can be made small**: for `f` with bounded first three derivatives,
-`s ≥ 0`, `s + κ > 0` and `ξ > 0`, there are `a, h > 0` with `2Λh ≤ 1` and `n` such that the
+`s ≥ 0`, `s + κ > 0`, and `ξ > 0`, there are `a, h > 0` with `2Λh ≤ 1` and `n` such that the
 discounted sum `u` of `f` for the mollified drift `b_a` has `E ‖e - E e‖⁴ ≤ ξ⁴` for the equation
 error `e = s u - 𝓛_V u - f`. -/
 theorem exists_integral_norm_equationError_le (hμ : IsSmoothLogConcave μ V κ Λ)

@@ -28,12 +28,29 @@ public import SumOfSquaresSolver.Algorithm.Sizes
 public import SumOfSquaresSolver.Algorithm.Correct
 public import SumOfSquaresSolver.Main
 public import SumOfSquaresSolver.Spec
+public import SumOfSquaresSolver.Soundness
+public import SumOfSquaresSolver.ProverSpec
+public import SumOfSquaresSolver.ProverDecode
+public import SumOfSquaresSolver.Prover.Defs
+public import SumOfSquaresSolver.Prover.Semantics
+public import SumOfSquaresSolver.Prover.Valid
+public import SumOfSquaresSolver.Prover.Ball
+public import SumOfSquaresSolver.Prover.Gram
+public import SumOfSquaresSolver.Prover.Lift
+public import SumOfSquaresSolver.Prover.Spread
+public import SumOfSquaresSolver.Prover.Extract
+public import SumOfSquaresSolver.Prover.Correct
+public import SumOfSquaresSolver.Prover.PolyTime
+public import SumOfSquaresSolver.ProverMain
 
 /-!
 # The sum-of-squares algorithm
 
 The sum-of-squares algorithm on multitape Turing machines, specified in
 `SumOfSquaresSolver/Spec.lean` and proved as `SoS.Solver.exists_solver`
-(`SumOfSquaresSolver/Main.lean`). See `README.md` in this package for the design
-and a map of the files.
+(`SumOfSquaresSolver/Main.lean`); sum-of-squares proofs apply to its output
+(`SumOfSquaresSolver/Soundness.lean`). The algorithm that finds sum-of-squares proofs, by the
+solver in degree `2` on their Gram matrices, is specified in `SumOfSquaresSolver/ProverSpec.lean`
+and proved as `SoS.Solver.exists_prover` (`SumOfSquaresSolver/ProverMain.lean`). See `README.md`
+in this package for the design and a map of the files.
 -/

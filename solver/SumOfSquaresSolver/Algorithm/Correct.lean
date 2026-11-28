@@ -140,7 +140,8 @@ theorem moment_bound (hP : P.Valid) (hbud : BudgetOK P L) (hη : 0 ≤ (η : ℝ
     (m : Fin P.numVars →₀ ℕ) (hm : m.degree ≤ P.degree) :
     |E' (monomial m 1)| ≤ 2 ^ (Zof P η γ L ^ 2) := by
   obtain ⟨hev, -, -, ⟨B, hB⟩, -, -⟩ := id hP
-  have h := PseudoExpectation.abs_apply_monomial_le hev E' hη hE' (A := P.system) hB hm
+  have h := PseudoExpectation.abs_apply_monomial_le E' hη hE' (A := P.system) hB
+    (hm.trans (by obtain ⟨r, hr⟩ := hev; omega))
   obtain ⟨f, hf, hfB⟩ := List.mem_map.1 hB
   set g : MvPolynomial (Fin P.numVars) ℝ := C B - ∑ i, X i ^ 2
   have hg1 : coeffNorm1 (g) ≤ 2 ^ (encProblem P).length := by

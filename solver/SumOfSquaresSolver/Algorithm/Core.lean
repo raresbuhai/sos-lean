@@ -11,7 +11,7 @@ public import SumOfSquaresSolver.GridMoments
 1. Read the problem, with the number of variables and the degree capped at `L`, and the degrees
    of the inequalities capped at `ℓ + 1` (`SoS.Solver.Poly.degCap`).
 2. List the sets of inequalities, the coordinates, and the data of each set: its monomials, the
-   product of its inequalities (`SoS.Solver.Poly.prodRaw`) and the product of their squared norms,
+   product of its inequalities (`SoS.Solver.Poly.prodRaw`), and the product of their squared norms,
    all within the budget (`SoS.Solver.Core.setsB`, `SoS.Solver.Core.coordsB`,
    `SoS.Solver.Core.setDataB`), and the same data for each equality (`SoS.Solver.Core.eqDataB`).
    With a large enough budget these are the lists of `SumOfSquaresSolver/Algorithm/Coords.lean` and

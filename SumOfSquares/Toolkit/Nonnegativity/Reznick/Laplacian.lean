@@ -57,8 +57,8 @@ theorem pderiv_lap (i : ι) (f : MvPolynomial ι R) : pderiv i (lap f) = lap (pd
 theorem pderiv_lap_pow (i : ι) (l : ℕ) (f : MvPolynomial ι R) :
     pderiv i ((lap ^ l) f) = (lap ^ l) (pderiv i f) := by
   induction l generalizing f with
-  | zero => rw [pow_zero, Module.End.one_apply, Module.End.one_apply]
-  | succ l ih => rw [pow_succ', Module.End.mul_apply, Module.End.mul_apply, pderiv_lap, ih]
+  | zero => rw [pow_zero, one_apply_eq_self, one_apply_eq_self]
+  | succ l ih => rw [pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, pderiv_lap, ih]
 
 /-- Coefficient maps commute with the Laplacian. -/
 theorem map_lap {S : Type*} [CommRing S] (φ : R →+* S) (f : MvPolynomial ι R) :
@@ -69,8 +69,8 @@ theorem map_lap {S : Type*} [CommRing S] (φ : R →+* S) (f : MvPolynomial ι R
 theorem map_lap_pow {S : Type*} [CommRing S] (φ : R →+* S) (l : ℕ) (f : MvPolynomial ι R) :
     ((lap ^ l) f).map φ = (lap ^ l) (f.map φ) := by
   induction l generalizing f with
-  | zero => simp only [pow_zero, Module.End.one_apply]
-  | succ l ih => simp only [pow_succ', Module.End.mul_apply, map_lap, ih]
+  | zero => simp only [pow_zero, one_apply_eq_self]
+  | succ l ih => simp only [pow_succ', mul_apply_eq_comp, map_lap, ih]
 
 /-- The Laplacian of a form of degree `e` is a form of degree `e - 2`. -/
 theorem isHomogeneous_lap {f : MvPolynomial ι R} {e : ℕ} (hf : f.IsHomogeneous e) :
@@ -83,9 +83,9 @@ theorem isHomogeneous_lap {f : MvPolynomial ι R} {e : ℕ} (hf : f.IsHomogeneou
 theorem isHomogeneous_lap_pow {f : MvPolynomial ι R} {e : ℕ} (hf : f.IsHomogeneous e) (l : ℕ) :
     ((lap ^ l) f).IsHomogeneous (e - 2 * l) := by
   induction l with
-  | zero => rwa [pow_zero, Module.End.one_apply, mul_zero, Nat.sub_zero]
+  | zero => rwa [pow_zero, one_apply_eq_self, mul_zero, Nat.sub_zero]
   | succ l ih =>
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     convert isHomogeneous_lap ih using 1
 
 /-- `Δ (c x^α) = ∑ᵢ c αᵢ (αᵢ - 1) x^{α - 2eᵢ}`. -/
@@ -132,7 +132,7 @@ theorem coeffNorm1_lap_le {f : MvPolynomial ι ℝ} {e : ℕ} (hf : f.IsHomogene
 theorem coeffNorm1_lap_pow_le {f : MvPolynomial ι ℝ} {e : ℕ} (hf : f.IsHomogeneous e) (l : ℕ) :
     coeffNorm1 ((lap ^ l) f) ≤ (e.descFactorial (2 * l) : ℝ) * coeffNorm1 f := by
   induction l with
-  | zero => rw [pow_zero, Module.End.one_apply, mul_zero, Nat.descFactorial_zero, Nat.cast_one,
+  | zero => rw [pow_zero, one_apply_eq_self, mul_zero, Nat.descFactorial_zero, Nat.cast_one,
       one_mul]
   | succ l ih =>
     have hd : e.descFactorial (2 * (l + 1)) =
@@ -140,7 +140,7 @@ theorem coeffNorm1_lap_pow_le {f : MvPolynomial ι ℝ} {e : ℕ} (hf : f.IsHomo
       rw [show 2 * (l + 1) = 2 * l + 1 + 1 by ring, Nat.descFactorial_succ,
         Nat.descFactorial_succ, Nat.sub_sub]
       ring
-    rw [pow_succ', Module.End.mul_apply, hd, Nat.cast_mul, mul_assoc]
+    rw [pow_succ', mul_apply_eq_comp, hd, Nat.cast_mul, mul_assoc]
     exact (coeffNorm1_lap_le (isHomogeneous_lap_pow hf l)).trans
       (mul_le_mul_of_nonneg_left ih (Nat.cast_nonneg _))
 

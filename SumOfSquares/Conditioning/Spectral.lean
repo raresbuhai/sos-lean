@@ -18,15 +18,20 @@ mean `μ` and covariance `Σ` (`SoS.PseudoExpectation.cov`).
 **Proof sketch.** One split: let `b` be a unit maximizer of `xᵀ Σ x` on the unit sphere (it exists
 by compactness) and `ζ = bᵀ Σ b`, so `Σ ⪯ ζ I`. The weights `r± = ‖v ± b‖²/4` are sums of squares
 of degree `2` with `r₊ + r₋ = 1 + (‖v‖² - 1)/2`, so they partition `L`
-(`SoS.PseudoExpectation.exists_mixture_of_partition`). With `x = ⟨b, μ⟩` the weights are
+(`SoS.PseudoExpectation.exists_mixture_of_partition_of_sphere`). With `x = ⟨b, μ⟩` the weights are
 `p± = (1 ± x)/2`, and `L (r± v) - p± μ = ± Σ b / 2`, so a child of positive weight has
 `p± ‖μ± - μ‖² = ‖Σ b‖²/(4 p±)`. If both weights are positive, `p₊ + p₋ = 1` gives
 `∑ p± ‖μ± - μ‖² ≥ ‖Σ b‖² ≥ (bᵀ Σ b)² = ζ²`; if one vanishes, zero factors give `Σ b = 0`, so
 `ζ = 0`. The total covariance identity `Σ = ∑ pᵢ (Σᵢ + (μᵢ - μ)(μᵢ - μ)ᵀ)` turns this into the
 trace drop. Spectral conditioning: split every child, level after level. At level `t` let
-`Zₜ = ∑ pᵢ ζᵢ²`; the average trace starts at `Tr Σ ≤ 1`, drops by `Zₜ` at each level and stays
+`Zₜ = ∑ pᵢ ζᵢ²`; the average trace starts at `Tr Σ ≤ 1`, drops by `Zₜ` at each level, and stays
 `≥ 0`, so one of the levels `0, …, k - 1` has `Zₜ ≤ 1/k`. Cauchy–Schwarz,
 `(∑ pᵢ ζᵢ)² ≤ ∑ pᵢ ζᵢ²`, gives the bound at that level, of degree `2 ⌊ℓ/2⌋ - 2t ≥ ℓ - 2k`.
+
+## References
+
+* [S. Tiegel, *Dimension-independent anti-concentration certificates for log-concave
+  distributions*][Tie26]
 -/
 
 @[expose] public section
@@ -218,7 +223,7 @@ private theorem le_div_add_div {N p q : ℝ} (hN : 0 ≤ N) (hp : 0 < p) (hq : 0
 /-- The trace drop of the split: `(bᵀ Σ b)² ≤ ∑ pₓ ‖μₓ - μ‖²` over the children of the partition
 by the weights `‖v ± b‖²/4`. -/
 private theorem sq_le_sum_mul_dotProduct (hL : L.Satisfies (sphereSystem ι)) (hℓ : 4 ≤ ℓ)
-    {b : ι → ℝ} (hb : ∑ i, b i ^ 2 = 1) {ℓ' : ℕ} (Q : L.Mixture ℓ')
+    {b : ι → ℝ} (hb : ∑ i, b i ^ 2 = 1) {ℓ' : ℕ} (Q : L.Mixture (sphereSystem ι) ℓ')
     (e : Fin Q.n ≃ {j // 0 < L (splitWeight b (sgn j))})
     (hQ : ∀ x, Q.p x = L (splitWeight b (sgn (e x))) ∧ ∀ f, Q.child x f =
       L (splitWeight b (sgn (e x)) * f) / L (splitWeight b (sgn (e x)))) :
@@ -265,12 +270,12 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {ℓ : ℕ} (L : PseudoExpec
 `2 ⌊ℓ/2⌋ - 2` whose children have average covariance trace at most `Tr Σ - ζ²`. -/
 theorem exists_mixture_trace_cov_le (hL : L.Satisfies (sphereSystem ι)) (hℓ : 4 ≤ ℓ) :
     ∃ ζ : ℝ, 0 ≤ ζ ∧ (ζ • (1 : Matrix ι ι ℝ) - L.cov).PosSemidef ∧
-      ∃ Q : L.Mixture (2 * (ℓ / 2) - 2),
+      ∃ Q : L.Mixture (sphereSystem ι) (2 * (ℓ / 2) - 2),
         ∑ i, Q.p i * (Q.child i).cov.trace ≤ L.cov.trace - ζ ^ 2 := by
   have := Spectral.nonempty_of_satisfies hL
   have hcov := L.posSemidef_cov (by omega)
   obtain ⟨b, hb, hmax⟩ := Spectral.exists_max_sphere L.cov
-  obtain ⟨Q, e, hQ⟩ := L.exists_mixture_of_partition hL
+  obtain ⟨Q, e, hQ⟩ := L.exists_mixture_of_partition_of_sphere hL
     (r := fun j ↦ Spectral.splitWeight b (Spectral.sgn j))
     (fun j ↦ Spectral.isSumSq_splitWeight hb (Spectral.sgn_sq j))
     (fun j ↦ Spectral.totalDegree_splitWeight_le b _) (Spectral.sum_splitWeight b)
@@ -289,12 +294,12 @@ variable {L}
 
 /-- The conclusion of spectral conditioning, at degree `m`. -/
 private def Good (L : PseudoExpectation ι ℓ) (m k : ℕ) : Prop :=
-  ∃ (Q : L.Mixture m) (ζ : Fin Q.n → ℝ), (∀ i, 0 ≤ ζ i) ∧
+  ∃ (Q : L.Mixture (sphereSystem ι) m) (ζ : Fin Q.n → ℝ), (∀ i, 0 ≤ ζ i) ∧
     (∀ i, (ζ i • (1 : Matrix ι ι ℝ) - (Q.child i).cov).PosSemidef) ∧ ∑ i, Q.p i * ζ i ≤ 1 / √k
 
 /-- A level with `∑ pᵢ ζᵢ² ≤ 1/k` gives `∑ pᵢ ζᵢ ≤ k^{-1/2}`. -/
-private theorem good_of_sum_sq_le {m D k : ℕ} (Q : L.Mixture D) (hD : m ≤ D)
-    {ζ : Fin Q.n → ℝ} (h0 : ∀ i, 0 ≤ ζ i)
+private theorem good_of_sum_sq_le {m D k : ℕ} (Q : L.Mixture (sphereSystem ι) D)
+    (hD : m ≤ D) {ζ : Fin Q.n → ℝ} (h0 : ∀ i, 0 ≤ ζ i)
     (hpsd : ∀ i, (ζ i • (1 : Matrix ι ι ℝ) - (Q.child i).cov).PosSemidef)
     (hZ : ∑ i, Q.p i * ζ i ^ 2 ≤ 1 / k) : Good L m k := by
   refine ⟨Q.mono hD, ζ, h0, hpsd, ?_⟩
@@ -304,10 +309,10 @@ private theorem good_of_sum_sq_le {m D k : ℕ} (Q : L.Mixture D) (hD : m ≤ D)
     _ = 1 / √k := by rw [one_div, Real.sqrt_inv, one_div]
 
 /-- One spectral split of every child of a mixture. -/
-private theorem exists_step {D : ℕ} (Q : L.Mixture D) (hD : 4 ≤ D) :
+private theorem exists_step {D : ℕ} (Q : L.Mixture (sphereSystem ι) D) (hD : 4 ≤ D) :
     ∃ ζ : Fin Q.n → ℝ, (∀ i, 0 ≤ ζ i) ∧
       (∀ i, (ζ i • (1 : Matrix ι ι ℝ) - (Q.child i).cov).PosSemidef) ∧
-      ∃ Q' : L.Mixture (2 * (D / 2) - 2), ∑ x, Q'.p x * (Q'.child x).cov.trace ≤
+      ∃ Q' : L.Mixture (sphereSystem ι) (2 * (D / 2) - 2), ∑ x, Q'.p x * (Q'.child x).cov.trace ≤
         ∑ i, Q.p i * (Q.child i).cov.trace - ∑ i, Q.p i * ζ i ^ 2 := by
   choose ζ h0 hpsd R hR using fun i ↦ (Q.child i).exists_mixture_trace_cov_le (Q.satisfies i) hD
   obtain ⟨T, e, hT⟩ := Q.exists_comp R (by omega)
@@ -327,7 +332,8 @@ private theorem exists_step {D : ℕ} (Q : L.Mixture D) (hD : 4 ≤ D) :
 covariance trace is at most `1 - t/k`. -/
 private theorem iterate (hL : L.Satisfies (sphereSystem ι)) {k : ℕ} (hk : 1 ≤ k)
     (hℓ : 2 * k + 2 ≤ ℓ) (t : ℕ) (ht : t + 1 ≤ k) : Good L (ℓ - 2 * k) k ∨
-      ∃ Q : L.Mixture (2 * (ℓ / 2) - 2 * t), ∑ i, Q.p i * (Q.child i).cov.trace + t / k ≤ 1 := by
+      ∃ Q : L.Mixture (sphereSystem ι) (2 * (ℓ / 2) - 2 * t),
+        ∑ i, Q.p i * (Q.child i).cov.trace + t / k ≤ 1 := by
   induction t with
   | zero =>
     refine Or.inr ⟨Mixture.single hL (by omega), ?_⟩
@@ -347,10 +353,13 @@ private theorem iterate (hL : L.Satisfies (sphereSystem ι)) {k : ℕ} (hk : 1 �
 end Spectral
 
 /-- **Spectral conditioning**: for `k ≥ 1` and `ℓ ≥ 2k + 2`, a sphere pseudo-expectation is a
-mixture of degree `ℓ - 2k` whose children have `Σᵢ ⪯ ζᵢ I` with `∑ pᵢ ζᵢ ≤ k^{-1/2}`. -/
+mixture of degree `ℓ - 2k` whose children have `Σᵢ ⪯ ζᵢ I` with `∑ pᵢ ζᵢ ≤ k^{-1/2}`.
+
+Known; in [Tie26, Lemma 4.5], by a partition by sums of squares of degree `2k`, which gives a
+mixture. -/
 theorem exists_mixture_cov_le (hL : L.Satisfies (sphereSystem ι)) {k : ℕ} (hk : 1 ≤ k)
     (hℓ : 2 * k + 2 ≤ ℓ) :
-    ∃ (Q : L.Mixture (ℓ - 2 * k)) (ζ : Fin Q.n → ℝ), (∀ i, 0 ≤ ζ i) ∧
+    ∃ (Q : L.Mixture (sphereSystem ι) (ℓ - 2 * k)) (ζ : Fin Q.n → ℝ), (∀ i, 0 ≤ ζ i) ∧
       (∀ i, (ζ i • (1 : Matrix ι ι ℝ) - (Q.child i).cov).PosSemidef) ∧
       ∑ i, Q.p i * ζ i ≤ 1 / √k := by
   rcases Spectral.iterate hL hk hℓ (k - 1) (by omega) with hg | ⟨Q, hQ⟩

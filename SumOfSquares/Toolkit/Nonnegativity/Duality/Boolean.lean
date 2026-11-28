@@ -12,7 +12,7 @@ For Boolean variables `xᵢ = X i`, `i : τ`, `n = |τ|`:
 * **Duality on the cube** (`SoS.Derives.boolean_of_forall_nonneg_pseudoExpectation`): if
   `Ẽ g ≥ 0` for every degree-`d` pseudo-expectation `Ẽ` satisfying `xᵢ² = xᵢ`
   (`SoS.booleanSystem univ id`) and `deg g ≤ d`, then `g ≥ 0` from these equalities in degree
-  `d`, with no hypotheses in any term of the proof and size
+  `d`, with no hypotheses in any term of the proof, and size
   `(2d + (1 + 2d) 9^{⌊d/2⌋} N) ‖g‖₁`, `N = ∑_{j ≤ ⌊d/2⌋} binom(n, j)`.
 
 **Proof.** Duality (`SoS.Derives.of_forall_nonneg_pseudoExpectation`) with `B_k` the characters

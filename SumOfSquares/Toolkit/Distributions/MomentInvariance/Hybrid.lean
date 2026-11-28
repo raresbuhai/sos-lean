@@ -11,19 +11,19 @@ up to degree `t ≥ 2` (`SoS.IsPosMoment`), with equal moments of orders `1` and
 `|mY i r - mX i r| ≤ Γᵣ` for `3 ≤ r ≤ 2t`. Suppose that every hybrid, taking each coordinate from
 `X` or from `Y`, satisfies the product Bonami bound with constant `c ≥ 1` for `t` functions
 (`SoS.BonamiBound`). Let `R = √c`, `α = ½ C(2t, 3) Γ₃ R^{2td-3}`,
-`β = ∑_{4 ≤ r ≤ 2t} C(2t, r) Γᵣ R^{2td-r}` and `θ > 0`. These general forms apply to any laws
+`β = ∑_{4 ≤ r ≤ 2t} C(2t, r) Γᵣ R^{2td-r}`, and `θ > 0`. These general forms apply to any laws
 with a Bonami constant; the canonical statements, with the constant of
 `SoS.bonamiBound_of_moment_le`, are `SoS.Derives.moment_invariance` and
 `SoS.Derives.moment_invariance_of_third_moment_eq`.
 
 * **Sums of squares** (`SoS.MomentInvariance.isSumSq_of_bonamiBound`): for multilinear `F` of
-  degree at most `d ≥ 1` with coefficients in `ℝ[a]`, `N = W_1(F) = ∑_β F_β²` and
+  degree at most `d ≥ 1` with coefficients in `ℝ[a]`, `N = W_1(F) = ∑_β F_β²`, and
   `hᵢ = W_1(∂ᵢ F)` (`SoS.weightedSqNorm`),
   `α θ (∑ᵢ hᵢ) N^{t-1} + (β + α θ⁻¹) (∑ᵢ hᵢ²) N^{t-2} - (E[F(Y)^{2t}] - E[F(X)^{2t}])` is a sum of
   squares in `a`.
 * **In Fourier coefficients** (`SoS.MomentInvariance.derives_of_bonamiBound`): for
   `f(x) = ∑_{|S| ≤ d} f̂_S ∏_{i ∈ S} xᵢ` with indeterminates `f̂_S = X S`, `N = ∑_{|S| ≤ d} f̂_S²`,
-  `I = ∑_{|S| ≤ d} |S| f̂_S²` and the influences `Infᵢ = ∑_{S ∋ i, |S| ≤ d} f̂_S²`,
+  `I = ∑_{|S| ≤ d} |S| f̂_S²`, and the influences `Infᵢ = ∑_{S ∋ i, |S| ≤ d} f̂_S²`,
   `E[f(Y)^{2t}] ≤ E[f(X)^{2t}] + α θ I N^{t-1} + (β + α θ⁻¹) (∑ᵢ Infᵢ²) N^{t-2}`: from no
   hypotheses (`q = 0`), in degree `2t` and size `n K^t (α (θ + θ⁻¹) + β) + K^{2t} (P_X + P_Y)`,
   for `K = ∑_{k ≤ d} C(n, k)` sets `|S| ≤ d` and `P_X = ∏ᵢ ∑_{k ≤ t} mX i (2k)`, `P_Y` alike.
@@ -34,7 +34,7 @@ with a Bonami constant; the canonical statements, with the constant of
 
 **Proof sketch.** The coordinates are replaced one at a time, by induction on the set `D` of
 coordinates taken from `Y`. Adding `e ∉ D`, `F = A + xₑ B` with `B = ∂ₑ F` and `A = F - xₑ B`
-multilinear and not involving `xₑ`, `u = W_1(A)`, `h = W_1(B)` and `N = u + h`. With `E` the
+multilinear and not involving `xₑ`, `u = W_1(A)`, `h = W_1(B)`, and `N = u + h`. With `E` the
 expectation over the hybrid, by independence and the matching moments of orders `0`, `1`, `2`,
 the expectations of `F^{2t}` differ by `∑_{3 ≤ m ≤ 2t} C(2t, m) δₘ E[B^m A^{2t-m}]`, where
 `|δₘ| ≤ Γₘ`.
@@ -104,7 +104,7 @@ private theorem isSumSq_piecewise [DecidableEq ι] {mX mY : ι → ℕ → ℝ} 
 and let every hybrid law, taking each coordinate from `X` or from `Y`, satisfy the product Bonami
 bound with constant `c ≥ 1` for `t` functions. Then for multilinear `F` of degree at most `d ≥ 1`
 with coefficients in `ℝ[a]`, `N = W_1(F)`, `hᵢ = W_1(∂ᵢ F)`, `R = √c`,
-`α = ½ C(2t, 3) Γ₃ R^{2td-3}`, `β = ∑_{4 ≤ r ≤ 2t} C(2t, r) Γᵣ R^{2td-r}` and `θ > 0`,
+`α = ½ C(2t, 3) Γ₃ R^{2td-3}`, `β = ∑_{4 ≤ r ≤ 2t} C(2t, r) Γᵣ R^{2td-r}`, and `θ > 0`,
 `α θ (∑ᵢ hᵢ) N^{t-1} + (β + α θ⁻¹) (∑ᵢ hᵢ²) N^{t-2} - (E[F(Y)^{2t}] - E[F(X)^{2t}])` is a sum of
 squares in `a`. -/
 theorem isSumSq_of_bonamiBound {mX mY : ι → ℕ → ℝ} {Γ : ℕ → ℝ} {t d : ℕ} {c θ : ℝ}
@@ -155,11 +155,11 @@ private theorem coeffNorm1_influence_le [DecidableEq ι] (d : ℕ) (i : ι) :
 moments `mX i`, `mY i` and constants `Γᵣ`, `c`, `θ` as in
 `SoS.MomentInvariance.isSumSq_of_bonamiBound`, and for the multilinear
 `f(x) = ∑_{|S| ≤ d} f̂_S ∏_{i ∈ S} xᵢ` with indeterminates `f̂_S = X S`,
-`N = ∑_{|S| ≤ d} f̂_S²`, `I = ∑_{|S| ≤ d} |S| f̂_S²` and `Infᵢ = ∑_{S ∋ i, |S| ≤ d} f̂_S²`:
+`N = ∑_{|S| ≤ d} f̂_S²`, `I = ∑_{|S| ≤ d} |S| f̂_S²`, and `Infᵢ = ∑_{S ∋ i, |S| ≤ d} f̂_S²`:
 `E[f(Y)^{2t}] ≤ E[f(X)^{2t}] + α θ I N^{t-1} + (β + α θ⁻¹) (∑ᵢ Infᵢ²) N^{t-2}` for
-`α = ½ C(2t, 3) Γ₃ R^{2td-3}`, `β = ∑_{4 ≤ r ≤ 2t} C(2t, r) Γᵣ R^{2td-r}` and `R = √c`, from no
+`α = ½ C(2t, 3) Γ₃ R^{2td-3}`, `β = ∑_{4 ≤ r ≤ 2t} C(2t, r) Γᵣ R^{2td-r}`, and `R = √c`, from no
 hypotheses, in degree `2t` and size `n K^t (α (θ + θ⁻¹) + β) + K^{2t} (P_X + P_Y)`, with
-`n = |ι|`, `K = ∑_{k ≤ d} C(n, k)` and `P_X = ∏ᵢ ∑_{k ≤ t} mX i (2k)`, `P_Y` alike. -/
+`n = |ι|`, `K = ∑_{k ≤ d} C(n, k)`, and `P_X = ∏ᵢ ∑_{k ≤ t} mX i (2k)`, `P_Y` alike. -/
 theorem derives_of_bonamiBound [DecidableEq ι] {mX mY : ι → ℕ → ℝ} {Γ : ℕ → ℝ} {t d : ℕ}
     {c θ : ℝ} (hX0 : ∀ i, mX i 0 = 1) (hY0 : ∀ i, mY i 0 = 1) (h1 : ∀ i, mX i 1 = mY i 1)
     (h2 : ∀ i, mX i 2 = mY i 2) (hposX : ∀ i, IsPosMoment (mX i) t)
@@ -259,7 +259,7 @@ theorem derives_of_bonamiBound [DecidableEq ι] {mX mY : ι → ℕ → ℝ} {Γ
     linear_combination (α * θ * n) * hK1 + ((β + α * θ⁻¹) * n) * hK2
 
 /-- **The invariance principle for moments from a Bonami bound, with matching third moments**: if
-moreover `mX i 3 = mY i 3`, then with `f`, `N`, `Infᵢ`, `β`, `n`, `K`, `P_X` and `P_Y` as in
+moreover `mX i 3 = mY i 3`, then with `f`, `N`, `Infᵢ`, `β`, `n`, `K`, `P_X`, and `P_Y` as in
 `SoS.MomentInvariance.derives_of_bonamiBound`,
 `E[f(Y)^{2t}] ≤ E[f(X)^{2t}] + β (∑ᵢ Infᵢ²) N^{t-2}`, from no hypotheses, in degree `2t` and size
 `n K^t β + K^{2t} (P_X + P_Y)`. -/

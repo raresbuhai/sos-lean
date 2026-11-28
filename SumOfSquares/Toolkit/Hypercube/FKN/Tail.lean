@@ -14,7 +14,7 @@ The residual quartic `R` (`SoS.Cube.FKN.R`) is a sum of squares (`SoS.Cube.FKN.i
   triples on the right (meeting in one point, or disjoint) are distinct, so these sums are
   together at most `h₃²`.
 
-As `(1/8)·10 + (5/34)·30 < 6`, `(7/4)·(3/2) < 3` and `(105/184)·5 < 3`, what remains is
+As `(1/8)·10 + (5/34)·30 < 6`, `(7/4)·(3/2) < 3`, and `(105/184)·5 < 3`, what remains is
 `3 h² - 6 h₃ h₅ - 3 h₃² = 3 (h - h₃)² + 6 h₃ (h - h₃ - h₅)` plus nonnegative slack.
 -/
 

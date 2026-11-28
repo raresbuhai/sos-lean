@@ -232,7 +232,7 @@ theorem isIsotropic_pi (hmean : ∀ i, ∫ x, x ∂ν i = 0) (hvar : ∀ i, vari
     exact Finset.sum_congr rfl fun i _ ↦ by ring
 
 /-- **The Poincaré constant of products of log-concave laws**: for probability measures
-`νᵢ = pᵢ(x) dx` on `ℝ` with log-concave densities, mean zero and variance one, the product
+`νᵢ = pᵢ(x) dx` on `ℝ` with log-concave densities, mean zero, and variance one, the product
 `∏ᵢ νᵢ` on `ℝ^ι` has Poincaré constant `1024/9`. -/
 theorem hasPoincareConst_pi_of_isLogConcave (hp : ∀ i, IsLogConcave (p i))
     (hν : ∀ i, ν i = volume.withDensity fun x ↦ ENNReal.ofReal (p i x))

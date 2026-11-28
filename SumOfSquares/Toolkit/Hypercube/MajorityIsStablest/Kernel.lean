@@ -1,16 +1,16 @@
 module
 
 public import SumOfSquares.Toolkit.Basic
-public import OAI.Computability.MaxCut.Estimates.Density
+public import SumOfSquares.Toolkit.Gaussian.Borell
 
 /-!
 # Borell's function: derivatives up to order four
 
-Borell's function `J_t(x, y) = x y + ∫₀ᵗ φ_r(Φ⁻¹(x), Φ⁻¹(y)) dr` is OpenAI's
-`OAI.OptimalMaxCut.GaussianBellman.kernel t x y` (`Imported/OAI`), with its first and second
+Borell's function `J_t(x, y) = x y + ∫₀ᵗ φ_r(Φ⁻¹(x), Φ⁻¹(y)) dr` is
+`SoS.Gaussian.Borell.kernel t x y` (`Toolkit/Gaussian/Borell.lean`), with its first and second
 derivatives `kernelX`, `kernelXX`, `kernelXY`. Write `z = Φ⁻¹(x)`, `w = Φ⁻¹(y)`,
-`σ = √(1 - t²)` and `v = (w - t z)/σ`, so that `J_x = Φ(v)`,
-`J_xx = -(t/σ) φ(v)/φ(z)` and `J_xy = φ(v)/(σ φ(w))`. This file adds the derivatives of order
+`σ = √(1 - t²)`, and `v = (w - t z)/σ`, so that `J_x = Φ(v)`,
+`J_xx = -(t/σ) φ(v)/φ(z)`, and `J_xy = φ(v)/(σ φ(w))`. This file adds the derivatives of order
 three and four used to bound finite differences of `J_t`:
 
 * `J_xxx = -(t/σ) φ(v)/φ(z)² (z + t v/σ)` (`SoS.MIS.kernelXXX`),
@@ -30,7 +30,7 @@ namespace SoS
 
 namespace MIS
 
-open Set OAI.OptimalMaxCut.GaussianBellman
+open Set SoS.Gaussian.Borell
 
 /-- `∂³J_t/∂x³ = -(t/σ) φ(v)/φ(z)² (z + t v/σ)`. -/
 noncomputable def kernelXXX (t x y : ℝ) : ℝ :=
@@ -179,10 +179,10 @@ theorem kernelXY_pos (ht : t ∈ Ioo (-1 : ℝ) 1) (x y : ℝ) : 0 < kernelXY t 
 
 /-- The Hessian identity `J_xx(x, y) J_xx(y, x) = t² J_xy(x, y)²`: the determinant of the matrix
 `[[J_xx, t J_xy], [t J_xy, J_yy]]` vanishes. -/
-theorem kernelXX_mul_kernelXX_swap (ht : t ∈ Ioo (-1 : ℝ) 1) (x y : ℝ) :
+theorem kernelXX_mul_kernelXX_swap (t x y : ℝ) :
     kernelXX t x y * kernelXX t y x = t ^ 2 * kernelXY t x y ^ 2 := by
   unfold kernelXX kernelXY
-  rw [plackett_symm ht (quantile y) (quantile x)]
+  rw [plackett_symm t (quantile y) (quantile x)]
   field_simp [(density_pos (quantile x)).ne', (density_pos (quantile y)).ne']
 
 end MIS

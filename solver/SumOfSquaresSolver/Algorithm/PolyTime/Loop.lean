@@ -144,7 +144,7 @@ theorem stepL' {f g : α → ℕ} {h : α → ℚ} {k l : α → List ℚ} {m : 
   stepL_polytime.comp (g := fun a => (f a, g a, h a, k a, l a, m a))
     (hf.prod (hg.prod (hh.prod (hk.prod (hl.prod hm)))))
 
-/-- The parameters of the loop: the context, `N`, `p` and `B`. -/
+/-- The parameters of the loop: the context, `N`, `p`, and `B`. -/
 abbrev encLoopPar : Ctx × ℕ × ℕ × ℚ ↪ List Bool :=
   encPair encCtx (encPair encUnary (encPair encUnary encRat))
 

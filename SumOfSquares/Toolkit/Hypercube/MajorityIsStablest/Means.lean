@@ -1,13 +1,14 @@
 module
 
 public import SumOfSquares.Toolkit.Hypercube.MajorityIsStablest.Bernstein
-public import OAI.Computability.MaxCut.Estimates.Density
+public import SumOfSquares.Toolkit.Gaussian.Borell.Derivatives
 public import Mathlib.Analysis.Convex.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 
 /-!
-# Borell's function: concavity, correlation and means
+# Borell's function: concavity, correlation, and means
 
-Facts about Borell's function `J_t(x, y)` (OpenAI's `kernel t x y`) at real arguments:
+Facts about Borell's function `J_t(x, y)` (`SoS.Gaussian.Borell.kernel t x y`) at real arguments:
 
 * `J_t` is concave in each variable (`SoS.MIS.concaveOn_kernel_x`), since `J_xx < 0`; so the
   tensor Bernstein polynomial of its grid values lies below it on the box
@@ -27,7 +28,7 @@ namespace SoS
 
 namespace MIS
 
-open Set OAI.OptimalMaxCut.GaussianBellman
+open Set SoS.Gaussian.Borell
 
 variable {t x y : ℝ}
 
@@ -35,14 +36,15 @@ variable {t x y : ℝ}
 
 theorem concaveOn_kernel_x (ht : t ∈ Ico (0 : ℝ) 1) (hy : y ∈ Ioo (0 : ℝ) 1) :
     ConcaveOn ℝ (Ioo (0 : ℝ) 1) fun x ↦ kernel t x y := by
+  have ht' : t ∈ Ioo (-1 : ℝ) 1 := Ico_subset_Ioo_left neg_one_lt_zero ht
   refine concaveOn_of_hasDerivWithinAt2_nonpos (f' := fun x ↦ kernelX t x y)
     (f'' := fun x ↦ kernelXX t x y) (convex_Ioo 0 1)
-    (fun x hx ↦ (kernel_deriv_x ht hx hy).continuousAt.continuousWithinAt)
+    (fun x hx ↦ (kernel_deriv_x ht' hx hy).continuousAt.continuousWithinAt)
     (fun x hx ↦ ?_) (fun x hx ↦ ?_) (fun x hx ↦ ?_) <;> rw [interior_Ioo] at hx
-  · exact (kernel_deriv_x ht hx hy).hasDerivWithinAt
-  · exact (kernelX_deriv_x ht hx).hasDerivWithinAt
+  · exact (kernel_deriv_x ht' hx hy).hasDerivWithinAt
+  · exact (kernelX_deriv_x hx).hasDerivWithinAt
   · exact div_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 ht.1)
-      (plackett_pos ⟨by linarith [ht.1], ht.2⟩ _ _).le) (sq_nonneg _)
+      (plackett_pos ht' _ _).le) (sq_nonneg _)
 
 /-! ### Correlation -/
 
@@ -176,11 +178,12 @@ private theorem mean_shift_deriv_le (ht : t ∈ Ico (0 : ℝ) 1) {μ ν s : ℝ}
 private theorem kernel_mean_shift_of_le (ht : t ∈ Ico (0 : ℝ) 1) {a μ ν : ℝ} (ha0 : 0 ≤ a)
     (ha : a < 1 / 2) (hμ : μ ∈ Ioo (0 : ℝ) 1) (hν : ν ∈ Ioo (0 : ℝ) 1) (hμν : μ ≤ ν) :
     kernel t (μ + a * (1 - 2 * μ)) (ν + a * (1 - 2 * ν)) - kernel t μ ν ≤ a * (1 - 2 * μ) := by
+  have ht' : t ∈ Ioo (-1 : ℝ) 1 := Ico_subset_Ioo_left neg_one_lt_zero ht
   have hd : ∀ s ∈ Icc 0 a, HasDerivAt
       (fun s ↦ s * (1 - 2 * μ) - kernel t (μ + s * (1 - 2 * μ)) (ν + s * (1 - 2 * ν)))
       ((1 - 2 * μ) - (kernelX t (μ + s * (1 - 2 * μ)) (ν + s * (1 - 2 * ν)) * (1 - 2 * μ) +
         kernelX t (ν + s * (1 - 2 * ν)) (μ + s * (1 - 2 * μ)) * (1 - 2 * ν))) s :=
-    fun s hs ↦ (hasDerivAt_mul_const _).sub (kernel_line_deriv ht
+    fun s hs ↦ (hasDerivAt_mul_const _).sub (kernel_line_deriv ht'
       (path_mem hμ hs.1 (hs.2.trans_lt ha)) (path_mem hν hs.1 (hs.2.trans_lt ha)))
   have hmono := monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 a)
     (fun s hs ↦ (hd s hs).continuousAt.continuousWithinAt)
@@ -200,33 +203,35 @@ theorem kernel_mean_shift (ht : t ∈ Ico (0 : ℝ) 1) {a μ ν : ℝ} (ha0 : 0 
   rcases le_total μ ν with h | h
   · rw [min_eq_left h]
     exact kernel_mean_shift_of_le ht ha0 ha hμ hν h
-  · rw [min_eq_right h, kernel_symm ht, kernel_symm ht μ]
+  · rw [min_eq_right h, kernel_symm t, kernel_symm t μ]
     exact kernel_mean_shift_of_le ht ha0 ha hν hμ h
 
 /-! ### Distance from the minimum -/
 
 private theorem kernel_monotoneOn_y (ht : t ∈ Ico (0 : ℝ) 1) (hx : x ∈ Ioo (0 : ℝ) 1) :
     MonotoneOn (kernel t x) (Ioo (0 : ℝ) 1) := by
+  have ht' : t ∈ Ioo (-1 : ℝ) 1 := Ico_subset_Ioo_left neg_one_lt_zero ht
   refine monotoneOn_of_hasDerivWithinAt_nonneg (f' := fun y ↦ kernelX t y x) (convex_Ioo 0 1)
-    (fun y hy ↦ (kernel_deriv_y ht hx hy).continuousAt.continuousWithinAt)
+    (fun y hy ↦ (kernel_deriv_y ht' hx hy).continuousAt.continuousWithinAt)
     (fun y hy ↦ ?_) fun y hy ↦ (cdf_mem_Ioo _).1.le
   rw [interior_Ioo] at hy ⊢
-  exact (kernel_deriv_y ht hx hy).hasDerivWithinAt
+  exact (kernel_deriv_y ht' hx hy).hasDerivWithinAt
 
 /-- `x - J_t(x, x)` is largest at `x = 1/2`. -/
 private theorem sub_kernel_diag_le (ht : t ∈ Ico (0 : ℝ) 1) (hx : x ∈ Ioo (0 : ℝ) 1) :
     x - kernel t x x ≤ Real.arccos t / (2 * Real.pi) := by
+  have ht' : t ∈ Ioo (-1 : ℝ) 1 := Ico_subset_Ioo_left neg_one_lt_zero ht
   have hd : ∀ s ∈ Ioo (0 : ℝ) 1, HasDerivAt (fun s ↦ s - kernel t s s)
       (1 - (kernelX t s s + kernelX t s s)) s := by
     intro s hs
-    have h := kernel_line_deriv (x := 0) (y := 0) (a := 1) (b := 1) (u := s) ht
+    have h := kernel_line_deriv (x := 0) (y := 0) (a := 1) (b := 1) (u := s) ht'
       (by simpa using hs) (by simpa using hs)
     simp only [zero_add, mul_one] at h
     exact (hasDerivAt_id' s).sub h
   have hc : ContinuousOn (fun s ↦ s - kernel t s s) (Ioo (0 : ℝ) 1) :=
     fun s hs ↦ (hd s hs).continuousAt.continuousWithinAt
   have hhalf : (1 / 2 : ℝ) - kernel t (1 / 2) (1 / 2) = Real.arccos t / (2 * Real.pi) := by
-    rw [kernel_half ht, Real.arccos_eq_pi_div_two_sub_arcsin]
+    rw [kernel_half ht', Real.arccos_eq_pi_div_two_sub_arcsin]
     field_simp
     ring
   have hm : (1 / 2 : ℝ) ∈ Ioo (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
@@ -252,7 +257,7 @@ theorem min_sub_kernel_le (ht : t ∈ Ico (0 : ℝ) 1) (hx : x ∈ Ioo (0 : ℝ)
   rcases le_total x y with h | h
   · rw [min_eq_left h]
     linarith [kernel_monotoneOn_y ht hx hx hy h, sub_kernel_diag_le ht hx]
-  · rw [min_eq_right h, kernel_symm ht x y]
+  · rw [min_eq_right h, kernel_symm t x y]
     linarith [kernel_monotoneOn_y ht hy hy hx h, sub_kernel_diag_le ht hy]
 
 /-! ### Bernstein polynomials -/
@@ -269,7 +274,7 @@ theorem tensor_le_kernel (ht : t ∈ Ico (0 : ℝ) 1) {a : ℝ} (ha : a ∈ Ioo 
   refine tensor_le_of_concaveOn (by linarith [ha.2]) hN
     (fun y hy ↦ (concaveOn_kernel_x ht (hsub hy)).subset hsub (convex_Icc _ _))
     (fun x hx ↦ ?_) (by rwa [hbox]) (by rwa [hbox])
-  rw [show kernel t x = fun y ↦ kernel t y x from funext (kernel_symm ht x)]
+  rw [show kernel t x = fun y ↦ kernel t y x from funext (kernel_symm t x)]
   exact (concaveOn_kernel_x ht (hsub hx)).subset hsub (convex_Icc _ _)
 
 end MIS

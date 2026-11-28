@@ -6,7 +6,7 @@ public import SumOfSquares.Toolkit.Distributions.AntiConcentration.Interpolation
 # The symbolic interpolation path
 
 * **Derivative along a linear path** (`SoS.AntiConcentration.Interp.hasDerivAt_apply_mul_aeval`):
-  in an `ℝ`-algebra `A`, for `W(t) = ∑ᵢ αᵢ(t) eᵢ`, a linear `Λ : A → ℝ` and a polynomial `p` in
+  in an `ℝ`-algebra `A`, for `W(t) = ∑ᵢ αᵢ(t) eᵢ`, a linear `Λ : A → ℝ`, and a polynomial `p` in
   one variable, `(Λ (M p(W(t))))' = Λ (M p'(W) W')`; it is continuous when the `αᵢ` are
   (`SoS.AntiConcentration.Interp.continuous_apply_mul_aeval`), and an additive map with the
   Leibniz rule, zero on constants, has `d(p(W)) = p'(W) dW`
@@ -127,12 +127,12 @@ variable {ι : Type*} [Fintype ι]
 /-- The linear form `⟨μ, x⟩` in the variables `x`. -/
 noncomputable def xLin (μ : ι → ℝ) : MvPolynomial ι (MvPolynomial ι ℝ) := ∑ i, C (C (μ i)) * X i
 
-/-- The three directions of the symbolic interpolation: `⟨x, v⟩`, `⟨μ, x⟩` and `g`. -/
+/-- The three directions of the symbolic interpolation: `⟨x, v⟩`, `⟨μ, x⟩`, and `g`. -/
 noncomputable def pathVec (μ : ι → ℝ) :
     Fin 3 → MvPolynomial (Fin 1) (MvPolynomial ι (MvPolynomial ι ℝ)) :=
   ![C pairing, C (xLin μ), X 0]
 
-/-- The coefficients `ρ`, `1 - ρ` and `√(1 - ρ²) √(1 - ‖μ‖²)` of the interpolation. -/
+/-- The coefficients `ρ`, `1 - ρ`, and `√(1 - ρ²) √(1 - ‖μ‖²)` of the interpolation. -/
 noncomputable def pathCoef (μ : ι → ℝ) : Fin 3 → ℝ → ℝ :=
   ![fun ρ ↦ ρ, fun ρ ↦ 1 - ρ, fun ρ ↦ √(1 - ρ ^ 2) * √(1 - ∑ i, μ i ^ 2)]
 

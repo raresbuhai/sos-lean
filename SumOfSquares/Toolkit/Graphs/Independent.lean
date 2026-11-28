@@ -14,12 +14,12 @@ indicator vectors `1_T` of the independent sets `T` of `G`.
 
 * **Completeness on independent sets** (`SoS.Derives.independent_set_complete`): a polynomial `g`
   with `g(1_T) ≥ 0` for every independent set `T` is a sum of squares modulo the system, in degree
-  `D = max (2α) (deg g)`, with no hypotheses in any term of the proof and size
+  `D = max (2α) (deg g)`, with no hypotheses in any term of the proof, and size
   `(2D + 2)(1 + 8^n) ‖g‖₁`. The
   squares are of polynomials of degree at most `α`.
 * **The independence number bound** (`SoS.Derives.sum_le_indepNum`): `∑ᵢ wᵢ ≤ α`, in degree
   `D = 2⌊α/2⌋ + 2` (`α + 1` for odd `α`, `α + 2` for even `α`), with no hypotheses in any term of
-  the proof
+  the proof,
   and size `2^{D+1} (α + n + 1)^D`.
 * Vanishing on independent sets: a polynomial `e` of degree at most `k` that vanishes at every
   `1_T` is a derived equality of the system, in degree `k` and size `(2k + 1) ‖e‖₁`
@@ -55,12 +55,14 @@ sets of its line graph) [Pot19, Example 19 and Theorem 2], [AT11, Theorem 7].
 
 ## References
 
-* [J. Gouveia, P. A. Parrilo and R. R. Thomas, *Theta bodies for polynomial ideals*][GPT10]
+* [J. Gouveia, P. A. Parrilo, and R. R. Thomas, *Theta bodies for polynomial ideals*][GPT10]
 * [M. Laurent, *A comparison of the Sherali–Adams, Lovász–Schrijver, and Lasserre relaxations for
   0–1 programming*][Lau03]
 * [A. Potechin, *Sum of squares lower bounds from symmetry and a good story*][Pot19]
 * [Y. H. Au and L. Tunçel, *Complexity analyses of Bienstock–Zuckerberg and Lasserre relaxations on
   the matching and stable set polytopes*][AT11]
+* [A. Kurpisz, S. Leppänen, and M. Mastrolilli, *Sum-of-squares rank upper bounds for matching
+  problems*][KLM18]
 -/
 
 @[expose] public section
@@ -354,7 +356,7 @@ namespace Derives
 
 /-- **Completeness on independent sets**: a polynomial `g` with `g(1_T) ≥ 0` at the indicator
 vector `1_T` of every independent set `T` of `G` is a sum of squares modulo the independent-set
-system, in degree `D = max (2α) (deg g)`, `α = α(G)`, with no hypotheses in any term of the proof
+system, in degree `D = max (2α) (deg g)`, `α = α(G)`, with no hypotheses in any term of the proof,
 and size
 `(2D + 2)(1 + 8^n) ‖g‖₁`, `n = |V|`.
 
@@ -427,12 +429,11 @@ theorem independent_set_complete (G : SimpleGraph V) {g : MvPolynomial V ℝ}
 
 omit [DecidableEq V] in
 /-- **The independence number bound**: `∑ᵢ wᵢ ≤ α` on the independent-set system of `G`,
-`α = α(G)`, in degree `D = 2⌊α/2⌋ + 2`, with no hypotheses in any term of the proof and size
+`α = α(G)`, in degree `D = 2⌊α/2⌋ + 2`, with no hypotheses in any term of the proof, and size
 `2^{D+1} (α + n + 1)^D`, `n = |V|`.
 
 Extends, for `∑ᵢ wᵢ ≤ α`, the degree `2α` of [GPT10, §3.1] and [Lau03, Proposition 21]: degree
-`2⌊α/2⌋ + 2`, through a univariate sum of squares in `α - ∑ᵢ wᵢ`, which takes only integer values in
-`[0, α]` on the independent sets. -/
+`2⌊α/2⌋ + 2`, through a univariate sum of squares in `α - ∑ᵢ wᵢ`. -/
 theorem sum_le_indepNum (G : SimpleGraph V) :
     Derives (indepSetSystem G) (2 * (G.indepNum / 2) + 2) 0
       (2 ^ (2 * (G.indepNum / 2) + 3) *

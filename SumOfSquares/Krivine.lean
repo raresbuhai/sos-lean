@@ -40,7 +40,7 @@ noncomputable def krivine (c : ℝ) (M : Matrix (ι ⊕ κ) (ι ⊕ κ) ℝ) : M
   of fun a b ↦ if a.isLeft = b.isLeft then Real.sinh (c * M a b) else Real.sin (c * M a b)
 
 /-- **Krivine's matrix is positive semidefinite** when `M` is and `c ≥ 0`. -/
-theorem PosSemidef.krivine [Finite ι] [Finite κ] {M : Matrix (ι ⊕ κ) (ι ⊕ κ) ℝ}
+theorem PosSemidef.krivine {M : Matrix (ι ⊕ κ) (ι ⊕ κ) ℝ}
     (hM : M.PosSemidef) {c : ℝ} (hc : 0 ≤ c) : (Matrix.krivine c M).PosSemidef := by
   obtain ⟨ε, hε⟩ : ∃ ε : ι ⊕ κ → ℝ, ∀ a b, ε a * ε b = if a.isLeft = b.isLeft then 1 else -1 :=
     ⟨fun a ↦ if a.isLeft then 1 else -1, by rintro (a | a) (b | b) <;> simp⟩

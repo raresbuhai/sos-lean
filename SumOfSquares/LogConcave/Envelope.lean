@@ -10,7 +10,7 @@ public import SumOfSquares.LogConcave.Marginal
   `3` times the measure `e^{-|t|/32} dt` (`IsLogConcave.withDensity_le_three_smul_withDensity_exp`).
 * **Projections**
   (`ProbabilityTheory.IsSmoothLogConcave.map_le_three_smul_withDensity_exp`): for an isotropic
-  smooth log-concave law `μ` on `ℝ^ι`, a standard Gaussian `G` independent of `X ∼ μ` and
+  smooth log-concave law `μ` on `ℝ^ι`, a standard Gaussian `G` independent of `X ∼ μ`, and
   `‖θ‖ ≤ 1`, the law of `⟨θ, X⟩ + √(1 - ‖θ‖²) G` is at most `3` times `e^{-|t|/32} dt`.
 
 On the way, by Chebyshev: a density `p` of a law of mean zero and variance one with `p ≤ c` on
@@ -118,7 +118,7 @@ private lemma le_half_pow (hp : IsLogConcave p) (hpeak : ∀ x, p x ≤ √2) {b
         _ = _ := by ring
     exact le_of_mul_le_mul_left h3 hb
 
-/-- The right-tail envelope `p(t) ≤ 3 e^{-t/32}`, given `∫ p ≤ 1`, `p ≤ √2` and `p(b) ≥ 1/6` for
+/-- The right-tail envelope `p(t) ≤ 3 e^{-t/32}`, given `∫ p ≤ 1`, `p ≤ √2`, and `p(b) ≥ 1/6` for
 some `b ≤ 2`. -/
 private lemma le_three_mul_exp_right (hp : IsLogConcave p)
     (hmass : ∫⁻ x, ENNReal.ofReal (p x) ≤ 1) (hpeak : ∀ x, p x ≤ √2) {b : ℝ} (hb : b ≤ 2)

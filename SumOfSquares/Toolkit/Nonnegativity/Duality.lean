@@ -10,11 +10,11 @@ public import SumOfSquares.Soundness
 # Duality
 
 Let `A` be a system with finitely many inequality constraints in the variables `σ`, `d ∈ ℕ`, and
-for a finite set `S` of inequality constraints write `q_S = ∏_{p ∈ S} p`, `d_S = ∑_{p ∈ S} deg p`
+for a finite set `S` of inequality constraints write `q_S = ∏_{p ∈ S} p`, `d_S = ∑_{p ∈ S} deg p`,
 and `k_S = ⌊(d - d_S)/2⌋`.
 
 * **Duality** (`SoS.Derives.of_forall_nonneg_pseudoExpectation`): suppose that
-  - for every `k` with `2k ≤ d`, the polynomials `B_k` have degree at most `k`, `‖b‖₁ ≤ β` and
+  - for every `k` with `2k ≤ d`, the polynomials `B_k` have degree at most `k`, `‖b‖₁ ≤ β`, and
     `|B_k| ≤ N`, and every polynomial of degree at most `k` is a combination of `B_k` plus a
     derived equality of degree `k`;
   - every derived equality `e` of degree `d` has one of size at most `κ ‖e‖₁`, `κ ≥ 0`;
@@ -22,7 +22,7 @@ and `k_S = ⌊(d - d_S)/2⌋`.
     `L₀((∑_{b ∈ B_{k_S}} c_b b)² q_S) ≥ τ ∑_b c_b²`, `τ > 0`, for every `S` with `d_S ≤ d`;
   - every such `S` has `|S| ≤ q` and `∏_{p ∈ S} ‖p‖₁ ≤ P`.
   If `Ẽ g ≥ 0` for every degree-`d` pseudo-expectation `Ẽ` satisfying `A`, and `deg g ≤ d`, then
-  `A ⊢ g ≥ 0` in degree `d`, with at most `q` hypotheses in each term of the proof and size
+  `A ⊢ g ≥ 0` in degree `d`, with at most `q` hypotheses in each term of the proof, and size
   `κ ‖g‖₁ + (1 + κ) β² N P L₀(g) / τ`.
 * **Duality with no constraints** (`SoS.isSumSq_of_forall_nonneg_pseudoExpectation`): if
   `Ẽ g ≥ 0` for every degree-`d` pseudo-expectation and `deg g ≤ d`, then `g` is a sum of
@@ -49,6 +49,8 @@ the derived equality `e = g - ∑_S σ_S q_S` has size at most `κ ‖e‖₁`.
 * [V. Powers and C. Scheiderer, *The moment problem for non-compact semialgebraic sets*][PS01]
 * [M. Marshall, *Optimization of polynomial functions*][Mar03]
 * [P. Raghavendra and B. Weitz, *On the bit complexity of sum-of-squares proofs*][RW17]
+* [S. Gribling, S. Polak, and L. Slot, *A note on the computational complexity of the moment-SOS
+  hierarchy for polynomial optimization*][GPS23]
 -/
 
 @[expose] public section
@@ -406,7 +408,7 @@ namespace Derives
 
 open Duality.General in
 /-- **Duality**: let `A` be a system with finitely many inequality constraints, and suppose that
-the polynomials `B_k`, `2k ≤ d`, have degree at most `k`, `‖b‖₁ ≤ β` and `|B_k| ≤ N`, and span
+the polynomials `B_k`, `2k ≤ d`, have degree at most `k`, `‖b‖₁ ≤ β`, and `|B_k| ≤ N`, and span
 the polynomials of degree at most `k` up to derived equalities of degree `k`; that every derived
 equality `e` of degree `d` has one of size `κ ‖e‖₁`, `κ ≥ 0`; that a degree-`d`
 pseudo-expectation `L₀` satisfying `A` has the margin
@@ -414,13 +416,16 @@ pseudo-expectation `L₀` satisfying `A` has the margin
 constraints with `d_S = ∑_{p ∈ S} deg p ≤ d` and `k = ⌊(d - d_S)/2⌋`; and that every such `S` has
 `|S| ≤ q` and `∏_{p ∈ S} ‖p‖₁ ≤ P`. If `deg g ≤ d` and `Ẽ g ≥ 0` for every degree-`d`
 pseudo-expectation satisfying `A`, then `g ≥ 0` from `A`, in degree `d`, with at most `q`
-hypotheses in each term of the proof and size `κ ‖g‖₁ + (1 + κ) β² N P L₀(g) / τ`.
+hypotheses in each term of the proof, and size `κ ‖g‖₁ + (1 + κ) β² N P L₀(g) / τ`.
 
 Extends [Lau09, Theorem 6.1] (no duality gap, and attainment, when the set defined by the
 constraints has nonempty interior, without equalities or products of constraints) and [PS01,
-Proposition 2.6(b)] (closedness of the cone of proofs), both with no size bound: a
-pseudo-expectation with a margin in place of an interior, and an explicit size, by the trace bound
-of [RW17, Theorem 4.1] (there bounding the size of a proof assumed to exist). -/
+Proposition 2.6(b)] (closedness of the cone of proofs, with products of constraints, when the set is
+Zariski dense), both with no size bound, and [GPS23, Proposition 6 and Theorem 9] (with a ball
+constraint and without products of constraints, proofs of `g + ε ≥ 0` of polynomial bit complexity
+under a spectral margin): a proof of `g ≥ 0` itself, with products of constraints and without a ball
+constraint, of an explicit size, by the trace bound of [RW17, Theorem 4.1] (there bounding the size
+of a proof assumed to exist). -/
 theorem of_forall_nonneg_pseudoExpectation {A : System σ} (hA : A.ineq.Finite) {d q : ℕ}
     {B : ℕ → Finset (MvPolynomial σ ℝ)} {β κ N P τ : ℝ}
     (hB : ∀ k, 2 * k ≤ d → ∀ b ∈ B k, b.totalDegree ≤ k ∧ coeffNorm1 b ≤ β)
@@ -479,15 +484,8 @@ case with no constraints of [Mar03, Theorem 3.1]. -/
 theorem isSumSq_of_forall_nonneg_pseudoExpectation {d : ℕ} {g : MvPolynomial σ ℝ}
     (hg : g.totalDegree ≤ d) (h : ∀ E : PseudoExpectation σ d, 0 ≤ E g) : IsSumSq g := by
   classical
-  choose q hqdeg horth hspan using fun k : ℕ ↦ Duality.exists_orthonormal_le (ι := σ) k
-  have hinj : ∀ k, Function.Injective (q k) := fun k a c hac ↦ by
-    by_contra hne
-    have h₁ := horth k a c
-    rw [ite_eq_right hne, hac, horth k c c, ite_eq_left rfl] at h₁
-    exact one_ne_zero h₁
-  have hinj' : ∀ k, Set.InjOn (q k) ↑(univ : Finset (monomialsLE σ k)) :=
-    fun k _ _ _ _ h ↦ hinj k h
-  set B : ℕ → Finset (MvPolynomial σ ℝ) := fun k ↦ univ.image (q k)
+  choose B hBdeg hBorth hBspan using fun k : ℕ ↦ Duality.exists_orthonormal_finset
+    (Duality.gaussianExpect σ) (k := k) fun _ _ hp ↦ Duality.gaussianExpect_mul_self_pos hp
   let L₀ : PseudoExpectation σ d := ⟨Duality.gaussianExpect σ, Gaussian.expect_one,
     fun f _ ↦ Duality.gaussianExpect_mul_self_nonneg f⟩
   have hempty : ∀ S : Finset (MvPolynomial σ ℝ),
@@ -497,20 +495,15 @@ theorem isSumSq_of_forall_nonneg_pseudoExpectation {d : ℕ} {g : MvPolynomial �
     (N := ∑ k ∈ range (d + 1), ((B k).card : ℝ)) (P := 1) (τ := 1) ?_ ?_ ?_ le_rfl ?_ L₀ ?_
     one_pos ?_ ?_ ?_ hg fun E _ ↦ h E).isSumSq_of_empty
   · intro k hk b hb
-    obtain ⟨a, -, rfl⟩ := mem_image.1 hb
-    refine ⟨hqdeg k a, (single_le_sum (f := coeffNorm1) (fun _ _ ↦ coeffNorm1_nonneg _) hb).trans
+    refine ⟨hBdeg k b hb, (single_le_sum (f := coeffNorm1) (fun _ _ ↦ coeffNorm1_nonneg _) hb).trans
       (single_le_sum (f := fun k ↦ ∑ b ∈ B k, coeffNorm1 b)
         (fun _ _ ↦ sum_nonneg fun _ _ ↦ coeffNorm1_nonneg _) (mem_range.2 (by omega)))⟩
   · intro k hk
     exact single_le_sum (f := fun k ↦ ((B k).card : ℝ)) (fun _ _ ↦ Nat.cast_nonneg _)
       (mem_range.2 (by omega))
   · intro k _ p hp
-    obtain ⟨y, hy⟩ := hspan k p hp
-    have : Nonempty (monomialsLE σ k) := ⟨⟨0, by simp⟩⟩
-    have hinv : ∀ a, Function.invFun (q k) (q k a) = a := Function.leftInverse_invFun (hinj k)
-    refine ⟨fun b ↦ y (Function.invFun (q k) b), 0, ?_⟩
-    rw [sum_image (hinj' k)]
-    simp only [hinv]
+    obtain ⟨y, hy⟩ := hBspan k p hp
+    refine ⟨y, 0, ?_⟩
     rw [← hy, sub_self]
     exact DerivesEq.zero ∅ k le_rfl
   · rintro e ⟨Z, c, rfl, -, -⟩
@@ -525,10 +518,7 @@ theorem isSumSq_of_forall_nonneg_pseudoExpectation {d : ℕ} {g : MvPolynomial �
   · intro S hS _ x
     obtain rfl := hempty S hS
     simp only [sum_empty, Nat.sub_zero, prod_empty, mul_one, one_mul]
-    rw [sum_image (hinj' _), sum_image (hinj' _), sq]
-    change _ ≤ Duality.gaussianExpect σ _
-    rw [Duality.apply_sum_mul_sum]
-    simp [horth, sq]
+    exact (hBorth _ x).ge
   · intro S hS _
     simp [hempty S hS]
   · intro S hS _

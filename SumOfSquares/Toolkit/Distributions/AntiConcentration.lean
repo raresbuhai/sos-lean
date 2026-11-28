@@ -24,17 +24,17 @@ and `‖q_δ‖₁ ≤ (9/4) e^{1/δ}` (`SoS.AntiConcentration.coeffNorm1_boxMaj
   (`SoS.AntiConcentration.le_boxKernel_sq`) and `deg P_n ≤ 2n`
   (`SoS.AntiConcentration.totalDegree_boxPoly_le`);
 * `{d - x² ≥ 0} ⊢ d^{m+1} - x^{2(m+1)} ≥ 0` and `d^{m+1} + (-1)^{m+1} x^{2(m+1)} ≥ 0` for
-  `0 ≤ d ≤ 1`, in degree `2(m + 1)` with at most one hypothesis in each term of the proof and size
+  `0 ≤ d ≤ 1`, in degree `2(m + 1)`, with at most one hypothesis in each term of the proof, and size
   `2(m + 1)` (`SoS.AntiConcentration.derives_C_pow_sub_X_pow`,
   `SoS.AntiConcentration.derives_C_pow_add_C_neg_one_pow_mul_X_pow`);
 * the interval certificate of a square (`SoS.AntiConcentration.derives_nine_fourths_mul_sq_sub_one`,
   shared with the Laplace box majorant): for `p(x) = ∑_{j ≤ n} (-1)^j b_j x^{2j}` with `b_0 = 1`,
-  `b_j ≥ 0` and `∑_{j ≥ 1} b_j δ^{2j} ≤ 1/3`, `{δ² - x² ≥ 0} ⊢ (9/4) p² ≥ 1` for `0 < δ ≤ 1`, in
-  degree `4n` with at most one hypothesis in each term of the proof and size
+  `b_j ≥ 0`, and `∑_{j ≥ 1} b_j δ^{2j} ≤ 1/3`, `{δ² - x² ≥ 0} ⊢ (9/4) p² ≥ 1` for `0 < δ ≤ 1`, in
+  degree `4n`, with at most one hypothesis in each term of the proof, and size
   `((3/2) S + 1)² + 1 + 6n S`,
   `S = ∑_{j ≤ n} b_j`;
 * **The interval bound** (`SoS.Derives.one_le_boxMajorant`): `{δ² - x² ≥ 0} ⊢ q_δ ≥ 1`, in degree
-  `4n` with at most one hypothesis in each term of the proof and size `16 e^{1/δ}/δ²`, for
+  `4n`, with at most one hypothesis in each term of the proof, and size `16 e^{1/δ}/δ²`, for
   `0 < δ ≤ 1`;
 * `E q_δ(g) ≤ 7δ` for a standard Gaussian `g` (`SoS.AntiConcentration.expect_boxMajorant_le`);
 * **Gaussian anti-concentration** (`SoS.Derives.gaussian_anti_concentration`):
@@ -55,7 +55,10 @@ certificate. On the sphere, `E_g ⟨g, v⟩^{2j} = (2j - 1)!! ‖v‖^{2j}`, so
 ## References
 
 * [P. Raghavendra and M. Yau, *List decodable learning via sum of squares*][RY20]
-* [S. Karmalkar, A. R. Klivans and P. K. Kothari, *List-decodable linear regression*][KKK19]
+* [S. Karmalkar, A. R. Klivans, and P. K. Kothari, *List-decodable linear regression*][KKK19]
+* [A. Bakshi and P. K. Kothari, *List-decodable subspace recovery: dimension independent error in
+  polynomial time*][BK21]
+* [M. Ivkov and P. K. Kothari, *List-decodable covariance estimation*][IK22]
 -/
 
 @[expose] public section
@@ -432,8 +435,8 @@ theorem coeffNorm1_boxMajorant_le {δ : ℝ} (hδ : 0 < δ) :
 
 /-! ### The interval certificate -/
 
-/-- `{d - x² ≥ 0} ⊢ d^{m+1} - x^{2(m+1)} ≥ 0` for `0 ≤ d ≤ 1`, in degree `2(m + 1)` with at most
-one hypothesis in each term of the proof and size `2(m + 1)`. -/
+/-- `{d - x² ≥ 0} ⊢ d^{m+1} - x^{2(m+1)} ≥ 0` for `0 ≤ d ≤ 1`, in degree `2(m + 1)`, with at most
+one hypothesis in each term of the proof, and size `2(m + 1)`. -/
 theorem derives_C_pow_sub_X_pow {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1) (m : ℕ) :
     Derives (System.ineqs {C d - X 0 ^ 2} : System (Fin 1)) (2 * (m + 1)) 1 (2 * (m + 1))
       (C (d ^ (m + 1)) - X 0 ^ (2 * (m + 1))) := by
@@ -463,8 +466,8 @@ theorem derives_C_pow_sub_X_pow {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1) (m : �
   have := mul_le_mul hGsize hhyp (coeffNorm1_nonneg _) (by positivity)
   linarith
 
-/-- `{d - x² ≥ 0} ⊢ d^{m+1} + (-1)^{m+1} x^{2(m+1)} ≥ 0` for `0 ≤ d ≤ 1`, in degree `2(m + 1)`
-with at most one hypothesis in each term of the proof and size `2(m + 1)`. -/
+/-- `{d - x² ≥ 0} ⊢ d^{m+1} + (-1)^{m+1} x^{2(m+1)} ≥ 0` for `0 ≤ d ≤ 1`, in degree `2(m + 1)`,
+with at most one hypothesis in each term of the proof, and size `2(m + 1)`. -/
 theorem derives_C_pow_add_C_neg_one_pow_mul_X_pow {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1) (m : ℕ) :
     Derives (System.ineqs {C d - X 0 ^ 2} : System (Fin 1)) (2 * (m + 1)) 1 (2 * (m + 1))
       (C (d ^ (m + 1)) + C ((-1) ^ (m + 1)) * X 0 ^ (2 * (m + 1))) := by
@@ -481,8 +484,8 @@ theorem derives_C_pow_add_C_neg_one_pow_mul_X_pow {d : ℝ} (hd0 : 0 ≤ d) (hd1
     exact derives_C_pow_sub_X_pow hd0 hd1 m
 
 /-- **The interval certificate** for a square `(9/4) p²`: if `p(x) = ∑_{j ≤ n} (-1)^j b_j x^{2j}`
-with `b_0 = 1`, `b_j ≥ 0` and `∑_{j ≥ 1} b_j δ^{2j} ≤ 1/3`, then `{δ² - x² ≥ 0} ⊢ (9/4) p² ≥ 1`
-for `0 < δ ≤ 1`, in degree `4n` with at most one hypothesis in each term of the proof and size
+with `b_0 = 1`, `b_j ≥ 0`, and `∑_{j ≥ 1} b_j δ^{2j} ≤ 1/3`, then `{δ² - x² ≥ 0} ⊢ (9/4) p² ≥ 1`
+for `0 < δ ≤ 1`, in degree `4n`, with at most one hypothesis in each term of the proof, and size
 `((3/2) S + 1)² + 1 + 6n S`, `S = ∑_{j ≤ n} b_j`: the identity `(9/4) p² - 1 =
 ((3/2) p - 1)² + 3 (1/3 - ∑_{j ≥ 1} b_j δ^{2j}) + ∑_{j ≥ 1} 3 b_j (δ^{2j} + (-1)^j x^{2j})`. -/
 theorem derives_nine_fourths_mul_sq_sub_one {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) {n : ℕ}
@@ -737,8 +740,8 @@ namespace Derives
 open AntiConcentration
 
 /-- **The box majorant is at least `1` on `[-δ, δ]`**: `{δ² - x² ≥ 0} ⊢ q_δ ≥ 1`, in degree `4n`,
-`n = ⌊1/(8δ²)⌋`, with at most one hypothesis in each term of the proof and size `16 e^{1/δ}/δ²`, for
-`0 < δ ≤ 1`. -/
+`n = ⌊1/(8δ²)⌋`, with at most one hypothesis in each term of the proof, and size `16 e^{1/δ}/δ²`,
+for `0 < δ ≤ 1`. -/
 theorem one_le_boxMajorant {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
     Derives (System.ineqs {C (δ ^ 2) - X 0 ^ 2} : System (Fin 1)) (4 * boxIndex δ) 1
       (16 * Real.exp (1 / δ) / δ ^ 2) (boxMajorant δ - 1) := by
@@ -756,7 +759,8 @@ theorem one_le_boxMajorant {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
 `7δ + (9/4) e^{1/δ} 2n (4n - 1)!! (|ι| + 1)^{2n}`, for every `δ > 0`.
 
 Known; SoS proofs in [RY20, Lemma 8.4] and [KKK19, Lemma 5.3], in degrees `O(δ⁻⁴)` and `O(δ⁻²
-log²(1/δ))`; here degree `1/(2δ²)`, with the constant `7`. -/
+log²(1/δ))`; here degree `1/(2δ²)`, with the constant `7`. [BK21, §1] and [IK22, Fact 3.20] state
+degree `O(δ⁻²)`, referring to [BK21, Theorem 6.2], which states degree `O(δ⁻² log⁵(1/δ))`. -/
 theorem gaussian_anti_concentration {ι : Type*} [Fintype ι] {δ : ℝ} (hδ : 0 < δ) :
     Derives (System.eqs {∑ i, X i ^ 2 - 1} : System ι) (4 * boxIndex δ) 0
       (7 * δ + 9 / 4 * Real.exp (1 / δ) * (2 * boxIndex δ * ((4 * boxIndex δ - 1)‼ : ℝ) *

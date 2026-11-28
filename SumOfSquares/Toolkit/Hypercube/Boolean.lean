@@ -26,7 +26,7 @@ For several variables, `SoS.booleanSystem s v` is the system of the equalities `
 `xᵢ = X (v i)`, `i ∈ s`.
 
 * **The power mean with Boolean weights** (`SoS.Derives.pow_mean_boolean`):
-  `(∑ⱼ wⱼ xⱼ)^{2t} ≤ (∑ⱼ wⱼ)^{2t-1} ∑ⱼ wⱼ xⱼ^{2t}` for Boolean `wⱼ`, any `xⱼ` and every `t ≥ 1`,
+  `(∑ⱼ wⱼ xⱼ)^{2t} ≤ (∑ⱼ wⱼ)^{2t-1} ∑ⱼ wⱼ xⱼ^{2t}` for Boolean `wⱼ`, any `xⱼ`, and every `t ≥ 1`,
   in degree `4t + 2` and size `10 t² r^{2t}`, `r = |s|`. The inequality has degree `4t`; the
   extra `2` lifts the products of weights `wᵢ wⱼ` (below).
 * **Products of weights** (`SoS.Derives.mul_mul_of_mem`): `wᵢ wⱼ p ≥ 0` for Boolean `wᵢ, wⱼ`
@@ -66,7 +66,7 @@ The degree is optimal (not formalized): once `|s| ≥ 2t`, there is no proof of 
 
 ## References
 
-* [B. Barak, F. G. S. L. Brandão, A. W. Harrow, J. A. Kelner, D. Steurer and Y. Zhou,
+* [B. Barak, F. G. S. L. Brandão, A. W. Harrow, J. A. Kelner, D. Steurer, and Y. Zhou,
   *Hypercontractivity, sum-of-squares proofs, and their applications*][BBHKSZ12]
 * [R. O'Donnell, *Analysis of Boolean Functions*][ODo14]
 * [S. B. Hopkins and J. Li, *Mixture models, robustness, and sum of squares proofs*][HL18]
@@ -112,7 +112,7 @@ theorem X_sq_sub_X_mem_booleanSystem {s : Finset ι} {v : ι → τ} {i : ι} (h
 namespace Derives
 
 /-- **A Boolean variable is nonnegative**: `{x² = x} ⊢ x ≥ 0`, with `x = X 0`, in degree `2`, with
-no hypotheses in any term of the proof and size `3`.
+no hypotheses in any term of the proof, and size `3`.
 
 Known; SoS proof in [BBHKSZ12, Lemma A.1]. -/
 theorem boolean_nonneg :
@@ -126,7 +126,7 @@ theorem boolean_nonneg :
   linarith [coeffNorm1_X_sq_sub_X_le (0 : Fin 1)]
 
 /-- **A Boolean variable is at most `1`**: `{x² = x} ⊢ 1 - x ≥ 0`, with `x = X 0`, in degree `2`,
-with no hypotheses in any term of the proof and size `6`.
+with no hypotheses in any term of the proof, and size `6`.
 
 Known; SoS proof in [BBHKSZ12, Lemma A.1]. -/
 theorem boolean_le_one :
@@ -191,7 +191,7 @@ namespace Derives
 /-- **Two Boolean variables times a sum of squares**: `xₐ x_b p ≥ 0` for Boolean variables
 `xₐ = X a`, `x_b = X b` of `A` and a sum of squares `p`, in degree `deg p + 4`, with no hypotheses
 in
-any term of the proof and size `5 ‖p‖₁`. -/
+any term of the proof, and size `5 ‖p‖₁`. -/
 theorem mul_mul_of_mem {A : System τ} {a b : τ} (ha : (X a ^ 2 - X a) ∈ A.eq)
     (hb : (X b ^ 2 - X b) ∈ A.eq) {p : MvPolynomial τ ℝ} (hp : IsSumSq p) :
     Derives A (p.totalDegree + 4) 0 (5 * coeffNorm1 p) (X a * X b * p) := by
@@ -226,7 +226,7 @@ theorem mul_mul_of_mem {A : System τ} {a b : τ} (ha : (X a ^ 2 - X a) ∈ A.eq
 /-- **Chebyshev's sum inequality with Boolean weights**: for Boolean variables `xⱼ = X (v j)` of
 `A`, `j ∈ s`, if every `σⱼₖ = (aⱼ - aₖ)(bⱼ - bₖ)` is a sum of squares of degree at most `e` and
 `‖σⱼₖ‖₁ ≤ γ`, then `(∑ⱼ xⱼ)(∑ⱼ xⱼ aⱼ bⱼ) - (∑ⱼ xⱼ aⱼ)(∑ⱼ xⱼ bⱼ) ≥ 0`, in degree `e + 4`, with no
-hypotheses in any term of the proof and size `(5/2) γ r²`, `r = |s|`. -/
+hypotheses in any term of the proof, and size `(5/2) γ r²`, `r = |s|`. -/
 theorem chebyshev_of_mem {A : System τ} (s : Finset ι) {v : ι → τ}
     (hv : ∀ j ∈ s, (X (v j) ^ 2 - X (v j)) ∈ A.eq) (a b : ι → MvPolynomial τ ℝ) {e : ℕ} {γ : ℝ}
     (hab : ∀ j ∈ s, ∀ k ∈ s, IsSumSq ((a j - a k) * (b j - b k)))
@@ -253,7 +253,7 @@ theorem chebyshev_of_mem {A : System τ} (s : Finset ι) {v : ι → τ}
 /-- **Lagrange's identity with Boolean weights**: for Boolean variables `wⱼ = X (v j)` of `A`,
 `j ∈ s`, and polynomials `aⱼ` of degree at most `d` with `‖aⱼ‖₁ ≤ c`,
 `(∑ⱼ wⱼ)(∑ⱼ wⱼ aⱼ²) - (∑ⱼ wⱼ aⱼ)² ≥ 0`, in degree `2d + 4`, with no hypotheses in any term of the
-proof and
+proof, and
 size `10 c² r²`, `r = |s|`. The case `a = b` of `SoS.Derives.chebyshev_of_mem`. -/
 private theorem lagrange_of_mem {A : System τ} (s : Finset ι) {v : ι → τ}
     (hv : ∀ j ∈ s, (X (v j) ^ 2 - X (v j)) ∈ A.eq) (a : ι → MvPolynomial τ ℝ) {d : ℕ} {c : ℝ}
@@ -272,7 +272,7 @@ private theorem lagrange_of_mem {A : System τ} (s : Finset ι) {v : ι → τ}
 /-- **Boolean weights times squares**: for Boolean variables `wⱼ = X (v j)` of `A`, `j ∈ s`, and
 polynomials `aⱼ` of degree at most `d` with `‖aⱼ‖₁ ≤ c`,
 `(∑ⱼ wⱼ)(∑ⱼ wⱼ aⱼ²) = ∑ⱼ ∑ₖ wⱼ wₖ aₖ² ≥ 0`, in degree `2d + 4`, with no hypotheses in any term of
-the proof
+the proof,
 and size `5 c² r²`, `r = |s|`. -/
 private theorem sum_mul_sum_sq_of_mem {A : System τ} (s : Finset ι) {v : ι → τ}
     (hv : ∀ j ∈ s, (X (v j) ^ 2 - X (v j)) ∈ A.eq) (a : ι → MvPolynomial τ ℝ) {d : ℕ} {c : ℝ}
@@ -463,7 +463,7 @@ end PowMeanBoolean
 
 /-- **The power mean with Boolean weights** `(∑ⱼ wⱼ xⱼ)^{2t} ≤ (∑ⱼ wⱼ)^{2t-1} ∑ⱼ wⱼ xⱼ^{2t}`, for
 Boolean variables `wⱼ = X (inl j)`, any `xⱼ = X (inr j)`, `j ∈ s`, and every `t ≥ 1`: from the
-equalities `wⱼ² = wⱼ`, in degree `4t + 2`, with no hypotheses in any term of the proof and size
+equalities `wⱼ² = wⱼ`, in degree `4t + 2`, with no hypotheses in any term of the proof, and size
 `10 t² r^{2t}`, `r = |s|`.
 
 Extends the second inequality of [HL18, Fact A.6] (exponents a power of `2`, in a degree linear in

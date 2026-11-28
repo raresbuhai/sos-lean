@@ -41,7 +41,7 @@ variable {σ τ : Type*}
 instance : EmptyCollection (System σ) := ⟨⟨∅, ∅⟩⟩
 
 /-- The constraints of both systems. -/
-instance : Union (System σ) := ⟨fun A B ↦ ⟨A.ineq ∪ B.ineq, A.eq ∪ B.eq⟩⟩
+instance : Max (System σ) := ⟨fun A B ↦ ⟨A.ineq ∪ B.ineq, A.eq ∪ B.eq⟩⟩
 
 /-- `A ⊆ B`: every constraint of `A` is a constraint of `B`. -/
 instance : PartialOrder (System σ) where
@@ -120,6 +120,11 @@ end System
 /-- The unit sphere `‖v‖² = 1`. -/
 noncomputable def sphereSystem (ι : Type*) [Fintype ι] : System ι :=
   System.eqs {∑ i, X i ^ 2 - 1}
+
+/-- `‖v‖² - 1` is the equality of `SoS.sphereSystem ι`. -/
+theorem sum_X_sq_sub_one_mem_sphereSystem {ι : Type*} [Fintype ι] :
+    (∑ i, X i ^ 2 - 1 : MvPolynomial ι ℝ) ∈ (sphereSystem ι).eq :=
+  rfl
 
 /-- The hypercube `xᵢ² = 1`, for the variables `xᵢ = X i`. -/
 noncomputable def cubeSystem (ι : Type*) : System ι :=

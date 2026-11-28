@@ -11,34 +11,30 @@ relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
 
-# Mathlib, at the commit that complexitylib pins in the solver package (`solver/lakefile.toml`),
-# so that one checkout serves both packages. To upgrade, move them together: choose a complexitylib
-# commit, set `rev` here to the Mathlib commit in its `lake-manifest.json` and `rev` in
-# `solver/lakefile.toml` to the complexitylib commit, copy its `lean-toolchain` here and to `solver/`,
+# Mathlib, at the commit that cslib-frontier pins in the solver package (`solver/lakefile.toml`),
+# so that one checkout serves both packages. To upgrade, move them together: choose a
+# cslib-frontier commit, set `rev` here to the Mathlib commit in its `lake-manifest.json` and `rev`
+# in `solver/lakefile.toml` to the cslib-frontier commit, copy its `lean-toolchain` here and to
+# `solver/`, choose a TauCeti commit on the same Lean version whose Mathlib is as close as possible,
 # and run `lake update` here and in `solver/`.
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
-rev = "69552756cd8a2d2d48763cf7279fd814d6a1224d"
+rev = "bbff2954fe5ee3b7a4b33cc26ef873a1c3277d91"
+
+# TauCeti (github.com/TauCetiProject/TauCeti, Apache-2.0): Gaussian moments and integration by
+# parts, and the real algebra of `SumOfSquares/RealAlgebra` (orderings, real closures). It tracks
+# Mathlib's master, so no commit pins our Mathlib exactly: this one is on our Lean version, with a
+# Mathlib a day older (048fffa1db), and the files we import build against ours.
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "b2350004c40546f72a9ed4f47921b94b9517174e"
 
 # Mathlib's header check demands Mathlib-style copyright lines, which this repository doesn't use.
 [[lean_lib]]
 name = "SumOfSquares"
 leanOptions = { weak.linter.style.header = false }
-
-# Files copied from TauCeti (github.com/TauCetiProject/TauCeti, Apache-2.0), unchanged; see
-# Imported/TauCeti/README.md. `Imported/` is only a folder: `srcDir` keeps the module names
-# (`TauCeti.*`), so the files can be replaced by the real library once it shares our Mathlib.
-[[lean_lib]]
-name = "TauCeti"
-srcDir = "Imported"
-
-# A file copied from OpenAI's library (github.com/openai/math, Apache-2.0), adapted to our Mathlib:
-# the Gaussian function of Borell's isoperimetric inequality. See Imported/OAI/README.md.
-[[lean_lib]]
-name = "OAI"
-srcDir = "Imported"
-leanOptions = { weak.linter.mathlibStandardSet = false, weak.linter.style.header = false, weak.linter.unusedTactic = false }
 
 # The comparator challenge (see Challenge/README.md): the statements the toolkit's writeup cites,
 # with the definitions they use restated over Mathlib alone, and the library as the solution. Not a

@@ -25,18 +25,18 @@ Let `X ∼ ∏ᵢ νᵢ` on `ℝ^ι` have independent coordinates with laws `ν�
   density at most `L` (`νᵢ ≤ L · volume`), the polynomial Poincaré inequality
   `∫ g² dνᵢ - (∫ g dνᵢ)² ≤ P ∫ (g')² dνᵢ` for polynomials `g` of degree at most `m - 1`, and
   `e^{hx}` integrable with `∫ e^{hx} dνᵢ ≤ e^{σ² h²/2}` for every real `h`. For `0 < δ ≤ 1`, `q`
-  the box majorant rescaled to `u = √(2^27 σ² log (112/δ))`, `m ≥ 2^26 σ² log (112/δ)/δ²` and
+  the box majorant rescaled to `u = √(2^27 σ² log (112/δ))`, `m ≥ 2^26 σ² log (112/δ)/δ²`, and
   `k ≥ 2^31 P² δ^{-12}`: `{‖v‖² = 1} ⊢ E q(⟨X, v⟩) ≤ (288 max(L, 1/√(2π)) + 2) δ`, in degree
-  `2m + 10k + 2`, with size
-  `(m + 5k + 2) (n + 1)^{m+5k+1} ((288 max(L, 1/√(2π)) + 2) δ + ‖q‖₁ E(1 + ‖X‖²)^m)`,
+  `2m + 6k + 2`, with size
+  `(m + 3k + 2) (n + 1)^{m+3k+1} ((288 max(L, 1/√(2π)) + 2) δ + ‖q‖₁ E(1 + ‖X‖²)^m)`,
   `n = |ι|`. The degree is `O(σ² δ^{-2} log (1/δ) + P² δ^{-12})`, independently of `|ι|`.
 * **The solid cube** (`SoS.Derives.anti_concentration_uniform`): the uniform distribution on
-  `[-√3, √3]^ι`, with `P = 3/2`, `σ = 1` and `L = 1/(2√3)`
+  `[-√3, √3]^ι`, with `P = 3/2`, `σ = 1`, and `L = 1/(2√3)`
   (`ProbabilityTheory.integral_eval_sq_sub_sq_uniform_le`,
   `ProbabilityTheory.integral_exp_mul_uniform_le`): for `0 < δ ≤ 1`, `q` the box majorant rescaled
-  to `u = √(2^27 log (112/δ))`, `m ≥ 2^26 log (112/δ)/δ²` and `k ≥ 9 · 2^29 δ^{-12}`,
-  `{‖v‖² = 1} ⊢ E q(⟨X, v⟩) ≤ (288/√(2π) + 2) δ`, in degree `2m + 10k + 2`, with size
-  `(m + 5k + 2) (n + 1)^{m+5k+1} ((288/√(2π) + 2) δ + ‖q‖₁ E(1 + ‖X‖²)^m)`.
+  to `u = √(2^27 log (112/δ))`, `m ≥ 2^26 log (112/δ)/δ²`, and `k ≥ 9 · 2^29 δ^{-12}`,
+  `{‖v‖² = 1} ⊢ E q(⟨X, v⟩) ≤ (288/√(2π) + 2) δ`, in degree `2m + 6k + 2`, with size
+  `(m + 3k + 2) (n + 1)^{m+3k+1} ((288/√(2π) + 2) δ + ‖q‖₁ E(1 + ‖X‖²)^m)`.
 
 **Proof sketch.** *Joint law*: the preimage of a box `∏ₒ sₒ` of `ℝ^{Option ι}` in
 `ℝ^ι × ℝ` is `(∏ᵢ s_{some i}) × s_none`. *Moment generating function*: by Fubini,
@@ -47,19 +47,19 @@ at most `max(L, 1/√(2π)) • volume` (`ProbabilityTheory.gaussianReal_le_smul
 and such interval bounds are a measure inequality
 (`ProbabilityTheory.le_smul_volume_of_measure_Icc_le`). *Assembly*: the linear test gives
 `P ≥ 1` (`SoS.AntiConcentration.Galerkin.one_le_of_poincare`); each `νᵢ` has all moments, is
-centered (`ProbabilityTheory.HasSubgaussianMGF.integral_eq_zero`) and has
+centered (`ProbabilityTheory.HasSubgaussianMGF.integral_eq_zero`), and has
 `1 = ∫ x² dνᵢ ≤ σ²` (`ProbabilityTheory.HasSubgaussianMGF.integral_sq_le`), so `m ≥ 2`. The
 Galerkin kernels give a diagonal Stein pair of order `m` with `K_s = K_h = √P`, `η = 0`,
-`J = P - 1` and `α = 1` (`SoS.AntiConcentration.exists_steinPair_pi`), and
+`J = P - 1`, and `α = 1` (`SoS.AntiConcentration.exists_steinPair_pi`), and
 `SoS.Derives.anti_concentration_of_mgf_le` applies with `c = σ²` and
 `B = 16 max(L, 1/√(2π))`; the three thresholds of `steinIndex √P √P (P - 1) 1 (16/δ²) δ` are
-`24576 P δ^{-6}`, `192⁴ P² δ^{-12}` and `64⁴ (P - 1)² δ^{-12}`, all at most `2^31 P² δ^{-12}`
+`24576 P δ^{-6}`, `192⁴ P² δ^{-12}`, and `64⁴ (P - 1)² δ^{-12}`, all at most `2^31 P² δ^{-12}`
 (`SoS.AntiConcentration.Products.steinIndex_le`).
 
 ## References
 
-* [S. Karmalkar, A. R. Klivans and P. K. Kothari, *List-decodable linear regression*][KKK19]
-* [A. Bakshi, P. K. Kothari, G. Rajendran, M. Tulsiani and A. Vijayaraghavan, *Efficient
+* [S. Karmalkar, A. R. Klivans, and P. K. Kothari, *List-decodable linear regression*][KKK19]
+* [A. Bakshi, P. K. Kothari, G. Rajendran, M. Tulsiani, and A. Vijayaraghavan, *Efficient
   certificates of anti-concentration beyond Gaussians*][BKRTV24]
 -/
 
@@ -222,17 +222,17 @@ variable {ι : Type*} [Fintype ι] {ν : ι → Measure ℝ}
 probability measures `νᵢ` on `ℝ` of variance one with density at most `L`, the polynomial Poincaré
 inequality `∫ g² dνᵢ - (∫ g dνᵢ)² ≤ P ∫ (g')² dνᵢ` for polynomials `g` of degree at most `m - 1`,
 and `e^{hx}` integrable with `∫ e^{hx} dνᵢ ≤ e^{σ² h²/2}` for every real `h`. For `0 < δ ≤ 1`, `q`
-the box majorant rescaled to `u = √(2^27 σ² log (112/δ))`, `m ≥ 2^26 σ² log (112/δ)/δ²` and
+the box majorant rescaled to `u = √(2^27 σ² log (112/δ))`, `m ≥ 2^26 σ² log (112/δ)/δ²`, and
 `k ≥ 2^31 P²/δ^12`: `{‖v‖² = 1} ⊢ E q(⟨X, v⟩) ≤ (288 max(L, 1/√(2π)) + 2) δ`, in degree
-`2m + 10k + 2`, with size
-`(m + 5k + 2) (n + 1)^{m+5k+1} ((288 max(L, 1/√(2π)) + 2) δ + ‖q‖₁ E(1 + ‖X‖²)^m)`, `n = |ι|`.
+`2m + 6k + 2`, with size
+`(m + 3k + 2) (n + 1)^{m+3k+1} ((288 max(L, 1/√(2π)) + 2) δ + ‖q‖₁ E(1 + ‖X‖²)^m)`, `n = |ι|`.
 
 No SoS source found; [KKK19, Lemma 5.7] (Boolean directions, identically distributed coordinates
-with light tails, degree `O(δ⁻² log²(1/δ))`) and [BKRTV24, Theorem 3.1] (another formulation, for a
-larger class including non-product laws, degree growing with the dimension) are SoS proofs that need
-no density or Poincaré bound, and [Tie26, Theorem 1.2] covers the products of log-concave laws, in
-degree `exp(O(1/δ))` through the KLS theorem; here all unit directions, in degree polynomial in
-`1/δ` and independent of the dimension, also for coordinates that are not log-concave. -/
+with light tails, degree `O(δ⁻² log²(1/δ))`), [BKRTV24, Theorem 3.1] (another formulation, for a
+larger class, degree growing with the dimension), and [Tie26, Theorem 1.2] (log-concave laws in
+degree `exp(O(1/δ))`, strongly log-concave laws in degree polynomial in `1/δ`) are incomparable SoS
+proofs; here all unit directions, in degree polynomial in `1/δ` and independent of the dimension,
+also for coordinates that are not log-concave. -/
 theorem anti_concentration_of_poincare_pi_of_mgf_le {σ : ℝ}
     (hL : ∀ i, ν i ≤ ENNReal.ofReal L • volume) (hvar : ∀ i, ∫ x, x ^ 2 ∂ν i = 1)
     (hpoinc : ∀ i, ∀ g : Polynomial ℝ, g.natDegree + 1 ≤ m →
@@ -242,8 +242,8 @@ theorem anti_concentration_of_poincare_pi_of_mgf_le {σ : ℝ}
     (hmgf : ∀ i (h : ℝ), ∫ x, Real.exp (h * x) ∂ν i ≤ Real.exp (σ ^ 2 * h ^ 2 / 2))
     (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hm : 2 ^ 26 * σ ^ 2 * Real.log (112 / δ) / δ ^ 2 ≤ m)
     (hk : 2 ^ 31 * P ^ 2 / δ ^ 12 ≤ k) :
-    Derives (System.eqs {∑ i, X i ^ 2 - 1} : System ι) (2 * m + 10 * k + 2) 0
-      (((m : ℝ) + 5 * k + 2) * ((Fintype.card ι : ℝ) + 1) ^ (m + 5 * k + 1) *
+    Derives (System.eqs {∑ i, X i ^ 2 - 1} : System ι) (2 * m + 6 * k + 2) 0
+      (((m : ℝ) + 3 * k + 2) * ((Fintype.card ι : ℝ) + 1) ^ (m + 3 * k + 1) *
         ((288 * max L (√(2 * Real.pi))⁻¹ + 2) * δ +
           coeffNorm1 (scaledBoxMajorant (√(2 ^ 27 * σ ^ 2 * Real.log (112 / δ))) δ) *
             ∫ x, (1 + ∑ i, x i ^ 2) ^ m ∂(Measure.pi ν)))
@@ -253,7 +253,7 @@ theorem anti_concentration_of_poincare_pi_of_mgf_le {σ : ℝ}
             (scaledBoxMajorant (√(2 ^ 27 * σ ^ 2 * Real.log (112 / δ))) δ))) := by
   classical
   rcases isEmpty_or_nonempty ι with _ | _
-  · refine (derives_sphere_of_isEmpty _ _ _ _ (m + 5 * k + 1) m).mono_size (le_of_eq ?_)
+  · refine (derives_sphere_of_isEmpty _ _ _ _ (m + 3 * k + 1) m).mono_size (le_of_eq ?_)
     rw [abs_of_nonneg (mul_nonneg (add_nonneg (mul_nonneg (by norm_num)
       ((inv_nonneg.2 (Real.sqrt_nonneg _)).trans (le_max_right _ _))) (by norm_num)) hδ.le)]
     push_cast
@@ -287,17 +287,17 @@ private theorem max_inv_eq :
 
 /-- **Anti-concentration for the solid cube**: for the uniform distribution on
 `[-√3, √3]^ι` (centered, variance one), `0 < δ ≤ 1`, `q` the box majorant rescaled to
-`u = √(2^27 log (112/δ))`, `m ≥ 2^26 log (112/δ)/δ²` and `k ≥ 9 · 2^29/δ^12`:
-`{‖v‖² = 1} ⊢ E q(⟨ω, v⟩) ≤ (288/√(2π) + 2) δ`, in degree `2m + 10k + 2`, with size
-`(m + 5k + 2) (n + 1)^{m+5k+1} ((288/√(2π) + 2) δ + ‖q‖₁ E(1 + ‖ω‖²)^m)`, `n = |ι|`.
+`u = √(2^27 log (112/δ))`, `m ≥ 2^26 log (112/δ)/δ²`, and `k ≥ 9 · 2^29/δ^12`:
+`{‖v‖² = 1} ⊢ E q(⟨ω, v⟩) ≤ (288/√(2π) + 2) δ`, in degree `2m + 6k + 2`, with size
+`(m + 3k + 2) (n + 1)^{m+3k+1} ((288/√(2π) + 2) δ + ‖q‖₁ E(1 + ‖ω‖²)^m)`, `n = |ι|`.
 
-Known; for the uniform distribution on a cube, a case of [Tie26, Theorem 1.2] (isotropic log-concave
-laws, in degree `exp(O(1/δ))` with unspecified constants), which uses the KLS theorem; here without
-it, in degree polynomial in `1/δ` and with explicit constants. -/
+Known; for the uniform distribution on a cube, a case of [Tie26, Theorem 1.2], in degree
+`exp(O(1/δ))` through the KLS theorem; here in degree polynomial in `1/δ`, with explicit
+constants. -/
 theorem anti_concentration_uniform (hδ : 0 < δ) (hδ1 : δ ≤ 1)
     (hm : 2 ^ 26 * Real.log (112 / δ) / δ ^ 2 ≤ m) (hk : 2 ^ 31 * (3 / 2) ^ 2 / δ ^ 12 ≤ k) :
-    Derives (System.eqs {∑ i, X i ^ 2 - 1} : System ι) (2 * m + 10 * k + 2) 0
-      (((m : ℝ) + 5 * k + 2) * ((Fintype.card ι : ℝ) + 1) ^ (m + 5 * k + 1) *
+    Derives (System.eqs {∑ i, X i ^ 2 - 1} : System ι) (2 * m + 6 * k + 2) 0
+      (((m : ℝ) + 3 * k + 2) * ((Fintype.card ι : ℝ) + 1) ^ (m + 3 * k + 1) *
         ((288 * (√(2 * Real.pi))⁻¹ + 2) * δ +
           coeffNorm1 (scaledBoxMajorant (√(2 ^ 27 * Real.log (112 / δ))) δ) *
             ∫ x, (1 + ∑ i, x i ^ 2) ^ m ∂(Measure.pi fun _ : ι ↦ volume[|Set.Icc (-√3) √3])))

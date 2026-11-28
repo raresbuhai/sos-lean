@@ -28,9 +28,9 @@ commutative `ℝ`-algebra. For grid values `c k l` at the points `xₖ = a + k L
 * Sum-of-squares proofs: from proofs of `x - a ≥ 0` and `a + L - x ≥ 0` of degree `d` with at
   most `q₀` hypotheses in each term of the proof and sizes `s₁`, `s₂`, the basis polynomial
   `B_{N,k}(x) ≥ 0`
-  in degree `N d` with at most `2 q₀` constraints and size `C(N, k) (s₁/L)^k (s₂/L)^{N-k}`
+  in degree `N d`, with at most `2 q₀` constraints, and size `C(N, k) (s₁/L)^k (s₂/L)^{N-k}`
   (`SoS.Derives.bern`), and, with such proofs for `y` of sizes `s₃`, `s₄`, a tensor polynomial with
-  grid values in `[0, B]` in degree `(N + M) d` with at most `4 q₀` constraints and size
+  grid values in `[0, B]` in degree `(N + M) d`, with at most `4 q₀` constraints, and size
   `B ((s₁ + s₂)/L)^N ((s₃ + s₄)/L)^M` (`SoS.Derives.tensor_of_nonneg`).
 -/
 
@@ -621,7 +621,7 @@ private theorem bern_eq_C_mul {a L : ℝ} (hL : L ≠ 0) {N k : ℕ} (hk : k ≤
   ring
 
 /-- A Bernstein basis polynomial at a point of the box: from proofs of `x - a ≥ 0` and
-`a + L - x ≥ 0` of degree `d`, with at most `q₀` hypotheses in each term of the proof and sizes
+`a + L - x ≥ 0` of degree `d`, with at most `q₀` hypotheses in each term of the proof, and sizes
 `s₁`,
 `s₂`. -/
 theorem bern {x : MvPolynomial σ ℝ} {a L s₁ s₂ : ℝ} (hL : 0 < L) {d q₀ : ℕ}

@@ -42,10 +42,10 @@ subsets `U = {i : xᵢ = true}` of `D`.
 
 ## References
 
-* [B. Barak, F. G. S. L. Brandão, A. W. Harrow, J. A. Kelner, D. Steurer and Y. Zhou,
+* [B. Barak, F. G. S. L. Brandão, A. W. Harrow, J. A. Kelner, D. Steurer, and Y. Zhou,
   *Hypercontractivity, sum-of-squares proofs, and their applications*][BBHKSZ12]
 * [R. O'Donnell and Y. Zhou, *Approximability and proof complexity*][OZ13]
-* [M. Kauers, R. O'Donnell, L.-Y. Tan and Y. Zhou, *Hypercontractive inequalities via SOS, and the
+* [M. Kauers, R. O'Donnell, L.-Y. Tan, and Y. Zhou, *Hypercontractive inequalities via SOS, and the
   Frankl–Rödl graph*][KOTZ16]
 -/
 
@@ -477,7 +477,7 @@ namespace Derives
 /-- **Hypercontractivity on the hypercube** `E_x[∏ᵢ (T_ρ fᵢ)(x)²] ≤ ∏ᵢ E_x[fᵢ²]`, for every real
 `ρ` with `(2s - 1) ρ² ≤ 1`: for `s` functions `fᵢ(x) = ∑_S f̂ᵢ(S) χ_S(x)` on the cube
 `ι → Bool` with indeterminate coefficients `f̂ᵢ(S) = X (i, S)`,
-`T_ρ fᵢ(x) = ∑_S ρ^{|S|} f̂ᵢ(S) χ_S(x)`, `E_x[fᵢ²] = ∑_S f̂ᵢ(S)²` and `E_x` the average over the
+`T_ρ fᵢ(x) = ∑_S ρ^{|S|} f̂ᵢ(S) χ_S(x)`, `E_x[fᵢ²] = ∑_S f̂ᵢ(S)²`, and `E_x` the average over the
 `2^n` points, `n = |ι|`: from no hypotheses, in degree `2s` and size `2 · 4^{sn}`.
 
 Known; SoS proofs in [OZ13, Theorem 4.4] (two functions) and, for any number of functions, [KOTZ16,

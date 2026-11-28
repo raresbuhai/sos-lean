@@ -18,7 +18,7 @@ truth table (the equalities `f(x)² = f(x)`, `SoS.booleanSystem univ id`), with 
   `0 < ρ ≤ 1`, in degree `4` and size `9 · 2^n / ρ`.
 
 **Proof of the level-`k` inequality**, with `g = f^{≤k}` (`SoS.Cube.low`), `E[f g] = W = W^{≤k}[f]`
-(`SoS.Cube.sum_X_mul_low`), `B = E[f g^s]` and `M = (2s - 1)^{sk}`:
+(`SoS.Cube.sum_X_mul_low`), `B = E[f g^s]`, and `M = (2s - 1)^{sk}`:
 * Young: `J = μ^s B - μ W^s = E[f R(μ g, W)] ≥ 0`, for the sum of squares
   `R(u, v) = u^s - s v^{s-1} u + (s - 1) v^s` (`SoS.isSumSq_pow_tangent`, `s` even), with
   `f = f² - (f² - f)`;
@@ -223,7 +223,7 @@ private theorem level_ideal (k m : ℕ) {M : ℝ} (hM0 : 0 ≤ M) :
   · rw [nsmul_eq_mul, hcard]
     field_simp
 
-/-- The completed square `(B - M μ^s)² / M` for `B = E[f g^s]`, `g = f^{≤k}`, `s = 2m + 2` and
+/-- The completed square `(B - M μ^s)² / M` for `B = E[f g^s]`, `g = f^{≤k}`, `s = 2m + 2`, and
 `M ≥ 1`. -/
 private theorem level_square (A : System (ι → Bool)) (k m : ℕ) {M : ℝ} (hM1 : 1 ≤ M) :
     Derives A (4 * m + 6) 0 (4 * M * (2 ^ Fintype.card ι) ^ (4 * m + 4))
@@ -312,8 +312,8 @@ private theorem level_size_le (m : ℕ) {N M E : ℝ} (hN1 : 1 ≤ N) (hM1 : 1 �
 
 /-- **The level-`k` inequality** `μ W^{≤k}[f]^s ≤ (2s - 1)^{sk} μ^{2s}`, for a function `f` with
 values in `{0, 1}` on the hypercube `ι → Bool`, given by its truth table `f(x) = X x`, with
-`μ = E[f] = f̂(∅)` and `W^{≤k}[f] = ∑_{|S| ≤ k} f̂(S)²`, every `k` and every even `s ≥ 2`: from the
-equalities `f(x)² = f(x)`, in degree `2s + 2`, with no hypotheses in any term of the proof and size
+`μ = E[f] = f̂(∅)` and `W^{≤k}[f] = ∑_{|S| ≤ k} f̂(S)²`, every `k`, and every even `s ≥ 2`: from the
+equalities `f(x)² = f(x)`, in degree `2s + 2`, with no hypotheses in any term of the proof, and size
 `20 s (2s - 1)^{s²k} 4^{sn}`, `n = |ι|`.
 
 No SoS source found; classical, see [ODo14, §9.5]. -/
@@ -558,7 +558,7 @@ private theorem stab_neg_le {ρ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ ≤ 1) :
 /-- **Chang's lemma** `W^{≤1}[f] ≤ μ²/ρ + ρ μ/(1 + ρ)`, for a function `f` with values in `{0, 1}`
 on the hypercube `ι → Bool`, given by its truth table `f(x) = X x`, with `μ = E[f] = f̂(∅)` and
 `W^{≤1}[f] = ∑_{|S| ≤ 1} f̂(S)²`, and every real `0 < ρ ≤ 1`: from the equalities `f(x)² = f(x)`,
-in degree `4`, with no hypotheses in any term of the proof and size `9 · 2^n / ρ`, `n = |ι|`. For a
+in degree `4`, with no hypotheses in any term of the proof, and size `9 · 2^n / ρ`, `n = |ι|`. For a
 function
 with values in `{0, 1}` and mean `α > 0`, `ρ = α^{1/2}` gives `W^{≤1}[f] ≤ 2 α^{3/2}`.
 

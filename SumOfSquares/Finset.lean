@@ -90,7 +90,7 @@ theorem symmDiff_singleton_of_mem (h : i ∈ S) : symmDiff S {i} = S.erase i := 
   rw [symmDiff_of_ge (singleton_subset_iff.2 h), sdiff_singleton_eq_erase]
 
 theorem symmDiff_singleton_of_notMem (h : i ∉ S) : symmDiff S {i} = insert i S := by
-  rw [(disjoint_singleton_right.2 h).symmDiff_eq_sup, sup_eq_union, union_singleton]
+  rw [(disjoint_singleton_right.2 h).symmDiff_eq_sup, union_singleton]
 
 end Singleton
 
@@ -155,7 +155,7 @@ theorem card_filter_card_le {ι : Type*} [Fintype ι] (d : ℕ) :
   congr 1
   exact filter_congr fun S _ ↦ ⟨fun h ↦ h.2, fun h ↦ ⟨h ▸ Nat.lt_succ_iff.1 (mem_range.1 hk), h⟩⟩
 
-/-- A product over the three parts `I`, `S ⊆ Iᶜ` and `Iᶜ \ S`. -/
+/-- A product over the three parts `I`, `S ⊆ Iᶜ`, and `Iᶜ \ S`. -/
 theorem prod_ite_ite {ι M : Type*} [Fintype ι] [DecidableEq ι] [CommMonoid M]
     {I S : Finset ι} (hS : S ⊆ Iᶜ) (x y w : ι → M) :
     ∏ j, (if j ∈ I then x j else if j ∈ S then y j else w j) =

@@ -14,7 +14,7 @@ expectation over a `ρ`-correlated pair `(x, y)` of standard Gaussian vectors
 (`SoS.Gaussian.corrExpect`): `y = ρ x + √(1 - ρ²) z` with `z` independent of `x`.
 
 * **Borell's reverse hypercontractivity** (`SoS.Derives.gaussian_reverse_hypercontractive`): for
-  `k, l ≥ 1`, `4 k l ρ² ≤ (2k - 1)(2l - 1)` (either sign of `ρ`) and multi-indices of degree at
+  `k, l ≥ 1`, `4 k l ρ² ≤ (2k - 1)(2l - 1)` (either sign of `ρ`), and multi-indices of degree at
   most `D`, `E_ρ[f(x)^{2k} h(y)^{2l}] ≥ E[f]^{2k} E[h]^{2l}`: from no hypotheses (`q = 0`), in
   degree `2k + 2l` and size `1 + |A|^{2k+2l} (2^D D!)^{k+l} ((2(k + l)D - 1)!!)^{2n}`. For
   `F = f^{2k}`, `G = h^{2l}` it is Borell's `E_ρ[F(x) G(y)] ≥ ‖F‖_p ‖G‖_q` for `F, G ≥ 0` at the
@@ -47,7 +47,7 @@ moments, `‖H_α‖₁ ≤ √(α!)` (`SoS.Gaussian.coeffNorm1_hermiteMv_le`) a
 
 ## References
 
-* [M. Kauers, R. O'Donnell, L.-Y. Tan and Y. Zhou, *Hypercontractive inequalities via SOS, and the
+* [M. Kauers, R. O'Donnell, L.-Y. Tan, and Y. Zhou, *Hypercontractive inequalities via SOS, and the
   Frankl–Rödl graph*][KOTZ16]
 * [C. Borell, *Positivity improving operators and hypercontractivity*][Bor82]
 -/
@@ -415,7 +415,7 @@ section Derivative
 variable {F H U V : MvPolynomial (ι ⊕ ι) (Polynomial R)} {i : ι}
 
 /-- The `x`-part of `∂_t E_ρ[F^{m+1} H^{n+1}]`, by correlated integration by parts in `x`, for
-`∂_{x_i} F = t U`, `∂_{y_i} F = ∂_{x_i} H = ∂_{y_i} U = 0` and `∂_{y_i} H = t V`. -/
+`∂_{x_i} F = t U`, `∂_{y_i} F = ∂_{x_i} H = ∂_{y_i} U = 0`, and `∂_{y_i} H = t V`. -/
 private theorem corrExpect_x_step (hFx : pderiv (Sum.inl i) F = C Polynomial.X * U)
     (hFy : pderiv (Sum.inr i) F = 0) (hHx : pderiv (Sum.inl i) H = 0)
     (hHy : pderiv (Sum.inr i) H = C Polynomial.X * V) (hUy : pderiv (Sum.inr i) U = 0)
@@ -456,7 +456,7 @@ private theorem corrExpect_y_step (hρ : ρ ^ 2 ≤ 1) (hFx : pderiv (Sum.inl i)
   ring
 
 /-- The bracket of `derivative_corrExpect_pow` as a combination of two squares, for
-`K = (k + 1)(2k + 1)`, `L = (l + 1)(2l + 1)` and `K c = 2 (k + 1)(l + 1) ρ`:
+`K = (k + 1)(2k + 1)`, `L = (l + 1)(2l + 1)`, and `K c = 2 (k + 1)(l + 1) ρ`:
 `2K (F^k H^l (H U + c F V))² + 2(L - K c²) (F^{k+1} H^l V)²`. -/
 private theorem bracket_eq (k l : ℕ) {c : ℝ}
     (hc : ((k : ℝ) + 1) * (2 * k + 1) * c = 2 * (k + 1) * (l + 1) * ρ)
@@ -478,7 +478,7 @@ variable [Fintype ι] {U V : ι → MvPolynomial (ι ⊕ ι) (Polynomial R)}
 /-- `∂_t E_ρ[F^{2k+2} H^{2l+2}] = t ∑_i E_ρ[(2k+2)(2k+1) F^{2k} H^{2l+2} U_i² +
 2 (2k+2)(2l+2) ρ F^{2k+1} H^{2l+1} U_i V_i + (2l+2)(2l+1) F^{2k+2} H^{2l} V_i²]`, for
 `∂_t F = ∑_i (x_i U_i - ∂_{x_i} U_i)`, `∂_t H = ∑_i (y_i V_i - ∂_{y_i} V_i)`, `∂_{x_i} F = t U_i`,
-`∂_{y_i} H = t V_i` and `∂_{y_i} F = ∂_{x_i} H = ∂_{y_i} U_i = ∂_{x_i} V_i = 0`. -/
+`∂_{y_i} H = t V_i`, and `∂_{y_i} F = ∂_{x_i} H = ∂_{y_i} U_i = ∂_{x_i} V_i = 0`. -/
 private theorem derivative_corrExpect_pow (hρ : ρ ^ 2 ≤ 1)
     (hdF : dt F = ∑ i, (X (Sum.inl i) * U i - pderiv (Sum.inl i) (U i)))
     (hdH : dt H = ∑ i, (X (Sum.inr i) * V i - pderiv (Sum.inr i) (V i)))
@@ -529,7 +529,7 @@ private theorem sq_le_one_of_le {k l : ℕ} (hk : 1 ≤ k) (hl : 1 ≤ l) {ρ : 
   nlinarith [mul_le_mul hk' hl' zero_le_one (by linarith : (0 : ℝ) ≤ k)]
 
 /-- **Borell's reverse hypercontractivity is a sum of squares**: for `k, l ≥ 1`,
-`4 k l ρ² ≤ (2k - 1)(2l - 1)`, `f = ∑_{α ∈ A} a_α H_α` and `h = ∑_{α ∈ A} b_α H_α` on `ℝ^ι` with
+`4 k l ρ² ≤ (2k - 1)(2l - 1)`, `f = ∑_{α ∈ A} a_α H_α`, and `h = ∑_{α ∈ A} b_α H_α` on `ℝ^ι` with
 Hermite coefficients in an `ℝ`-algebra, `E_ρ[f(x)^{2k} h(y)^{2l}] - E[f]^{2k} E[h]^{2l}` is a sum
 of squares. -/
 theorem isSumSq_reverse_hypercontractive [Finite ι] {k l : ℕ} (hk : 1 ≤ k) (hl : 1 ≤ l) {ρ : ℝ}
@@ -545,7 +545,7 @@ theorem isSumSq_reverse_hypercontractive [Finite ι] {k l : ℕ} (hk : 1 ≤ k) 
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hk
   obtain ⟨l, rfl⟩ := Nat.exists_eq_add_of_le' hl
   push_cast at hρ
-  -- The constants: `K = (k + 1)(2k + 1)`, `K c = 2 (k + 1)(l + 1) ρ` and `L - K c² ≥ 0`.
+  -- The constants: `K = (k + 1)(2k + 1)`, `K c = 2 (k + 1)(l + 1) ρ`, and `L - K c² ≥ 0`.
   have hK : (0 : ℝ) < (k + 1) * (2 * k + 1) := by positivity
   set c : ℝ := 2 * (k + 1) * (l + 1) * ρ / ((k + 1) * (2 * k + 1))
   have hc : ((k : ℝ) + 1) * (2 * k + 1) * c = 2 * (k + 1) * (l + 1) * ρ := by
@@ -561,7 +561,7 @@ theorem isSumSq_reverse_hypercontractive [Finite ι] {k l : ℕ} (hk : 1 ≤ k) 
       rw [e]
       exact mul_nonneg (by positivity) (by linarith)
     exact (mul_nonneg_iff_of_pos_left hK).1 h0
-  -- The deformations `F = f_t(x)`, `H = h_t(y)` and their derivatives.
+  -- The deformations `F = f_t(x)`, `H = h_t(y)`, and their derivatives.
   set F := rename Sum.inl (deform A a)
   set H := rename Sum.inr (deform A b)
   have hD := derivative_corrExpect_pow (U := fun i ↦ rename Sum.inl (deformDeriv A a i))
@@ -715,7 +715,7 @@ variable {ι : Type*} [Fintype ι]
 `ρ`-correlated pair `(x, y)` (`SoS.Gaussian.corrExpect`): from no hypotheses, in degree `2k + 2l`
 and size `1 + |A|^{2k+2l} (2^D D!)^{k+l} ((2(k + l)D - 1)!!)^{2n}`, `n = |ι|`.
 
-Extends [KOTZ16, Theorem 4.1] (on the cube, equal exponents and `ρ ≥ 0`): on Gaussian space, in
+Extends [KOTZ16, Theorem 4.1] (on the cube, equal exponents, and `ρ ≥ 0`): on Gaussian space, in
 Hermite coefficients, also for unequal exponents and negative `ρ`. The classical inequality is
 [Bor82, Corollary 4.1]. -/
 theorem gaussian_reverse_hypercontractive {k l : ℕ} (hk : 1 ≤ k) (hl : 1 ≤ l) {ρ : ℝ}

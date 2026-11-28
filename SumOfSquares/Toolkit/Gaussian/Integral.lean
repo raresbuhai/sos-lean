@@ -3,6 +3,7 @@ module
 public import SumOfSquares.Toolkit.Gaussian.Hermite
 public import SumOfSquares.Toolkit.Distributions.Integral
 public import TauCeti.Probability.Distributions.Gaussian.Moments
+import SumOfSquares.GaussianComparison.Basic
 
 /-!
 # The Gaussian expectation as an integral
@@ -27,7 +28,9 @@ positivity: Reznick's theorem uses it for `E_g[F(g) H(g)²] ≥ 0` when `F ≥ 0
 ## Proof sketch
 
 The one-dimensional moments come from `TauCeti.Probability.Distributions.Gaussian.Moments`; Fubini
-over the coordinates integrates each monomial, and linearity gives every polynomial.
+over the coordinates integrates each monomial, and linearity gives every polynomial. Polynomials
+are integrable as the coordinates have finite moments of every order
+(`ProbabilityTheory.memLp_eval_gaussianPi`, `MvPolynomial.integrable_eval_of_memLp`).
 -/
 
 @[expose] public section
@@ -80,16 +83,11 @@ private theorem eval_monomial_eq_prod (x : ι → ℝ) (β : ι →₀ ℕ) (r :
     eval x (monomial β r) = r * ∏ c, x c ^ β c := by
   rw [eval_monomial, Finsupp.prod_fintype _ _ fun _ ↦ pow_zero _]
 
-/-- Real polynomials are integrable against the standard Gaussian measure `N(0, 1)^ι`. -/
+/-- Real polynomials are integrable against the standard Gaussian measure `N(0, 1)^ι`, whose
+coordinates have finite moments of every order. -/
 theorem integrable_eval_pi_gaussianReal (F : MvPolynomial ι ℝ) :
-    Integrable (fun x ↦ eval x F) (Measure.pi fun _ : ι ↦ gaussianReal 0 1) := by
-  induction F using MvPolynomial.induction_on' with
-  | monomial β r =>
-    simp_rw [eval_monomial_eq_prod]
-    exact (Integrable.fintype_prod fun c ↦ integrable_pow_gaussianReal (β c)).const_mul r
-  | add F G hF hG =>
-    simp only [map_add]
-    exact hF.add hG
+    Integrable (fun x ↦ eval x F) (Measure.pi fun _ : ι ↦ gaussianReal 0 1) :=
+  integrable_eval_of_memLp (fun i ↦ memLp_eval_gaussianPi i _ (ENNReal.natCast_ne_top _)) le_rfl
 
 /-- **The algebraic Gaussian expectation is the Gaussian integral**: for a real polynomial `F`,
 `E_g[F(g)] = ∫ F dγ` for the standard Gaussian measure `γ = N(0, 1)^ι` on `ℝ^ι`. -/

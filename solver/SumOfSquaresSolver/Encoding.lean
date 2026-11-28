@@ -13,16 +13,16 @@ machines (CSLib's `Turing.MultiTapeTM.ComputableInTimeAndSpace` takes encodings 
 
 * `SoS.Solver.Encoding.frame`: a self-delimiting copy of a bit string.
 * `SoS.Solver.Encoding.encPair`, `SoS.Solver.Encoding.encList`, `SoS.Solver.Encoding.encOption`:
-  pairs, lists and options.
+  pairs, lists, and options.
 * `SoS.Solver.Encoding.encNat`, `SoS.Solver.Encoding.encInt`, `SoS.Solver.Encoding.encRat`: natural
   numbers in binary, integers as a sign and a natural number, rationals in lowest terms.
 
 These are exactly the encodings that `SumOfSquaresSolver/Spec.lean` uses. They agree by
-definition with those of complexitylib's machine library (`Turing.MultiTapeTM.encPair`,
+definition with those of cslib-frontier's machine library (`Turing.MultiTapeTM.encPair`,
 `encList`, `encOption`, `encNat`, and `encIntBin` for integers; a rational is the pair of its
 numerator and denominator), so its results apply to them. They are written out here so that the
 statement depends only on this file. The definitions of frames,
-pairs, lists and natural numbers are adapted from complexitylib's independent comparator
+pairs, lists, and natural numbers are adapted from cslib-frontier's independent comparator
 statements, `ComplexityComparator.SAT.Statements` (Apache-2.0; authors Christian Reitwiessner,
 Samuel Schlesinger).
 -/

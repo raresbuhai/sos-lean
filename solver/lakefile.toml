@@ -22,9 +22,9 @@ path = ".."
 # tactic, for the sum-of-squares algorithm on Turing machines. Built on CSLib and Mathlib, at the
 # Mathlib commit the root package pins (see its `lakefile.toml` for upgrading).
 [[require]]
-name = "complexitylib"
-git = "https://github.com/cslib-community/complexitylib"
-rev = "0ebd4671c2e7278a91f5671c11109bb254ae413c"
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier"
+rev = "eaa6d6a9af92ed5fce711f9d43356f9157351cc7"
 
 # Mathlib's header check demands Mathlib-style copyright lines, which this repository doesn't use.
 [[lean_lib]]

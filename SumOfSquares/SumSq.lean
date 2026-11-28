@@ -43,11 +43,17 @@ variable {σ : Type*}
 
 /-- **No cancellation of leading terms.** For polynomials over a formally real domain `R` (such
 as `ℝ`, or `ℝ[a]` for polynomials with polynomial coefficients),
-`2 deg q ≤ deg (∑ q ∈ L, q * q)` for every `q ∈ L`. -/
-theorem two_mul_totalDegree_le {R : Type*} [CommRing R] [IsDomain R] [Infinite R]
-    [IsFormallyReal R] {L : List (MvPolynomial σ R)} :
+`2 deg q ≤ deg (∑ q ∈ L, q * q)` for every `q ∈ L`.
+
+Known; for the degree, it follows from `N(f_j) ⊆ (1/2) N(p)` for `p = ∑ f_j²` and the Newton
+polytopes `N` [Lau09, Theorem 8.1(ii)], as every point of `(1/2) N(p)` has degree at most
+`deg p / 2`. -/
+theorem two_mul_totalDegree_le {R : Type*} [CommRing R] [IsDomain R] [IsFormallyReal R]
+    {L : List (MvPolynomial σ R)} :
     ∀ q ∈ L, 2 * q.totalDegree ≤ ((L.map fun q ↦ q * q).sum).totalDegree := by
   classical
+  have : CharZero R := IsFormallyReal.charZero R
+  have : Infinite R := Infinite.of_injective _ Nat.cast_injective
   by_contra hcon
   push Not at hcon
   obtain ⟨q₁, hq₁, hlt⟩ := hcon
@@ -75,7 +81,7 @@ theorem two_mul_totalDegree_le {R : Type*} [CommRing R] [IsDomain R] [Infinite R
 
 /-- A sum of squares of degree at most `ℓ`, over a formally real domain, is the sum of the squares
 of a list of polynomials of degree at most `ℓ / 2`. -/
-theorem IsSumSq.exists_list_of_totalDegree_le {R : Type*} [CommRing R] [IsDomain R] [Infinite R]
+theorem IsSumSq.exists_list_of_totalDegree_le {R : Type*} [CommRing R] [IsDomain R]
     [IsFormallyReal R] {h : MvPolynomial σ R} (hh : IsSumSq h) {ℓ : ℕ}
     (hdeg : h.totalDegree ≤ ℓ) :
     ∃ L : List (MvPolynomial σ R), h = (L.map fun q ↦ q * q).sum ∧

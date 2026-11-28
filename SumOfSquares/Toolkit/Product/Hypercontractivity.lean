@@ -7,12 +7,12 @@ public import SumOfSquares.Toolkit.Product.Noise
 /-!
 # Hypercontractivity on finite product spaces
 
-For a finite probability space `(Ω, μ)` (`SoS.FinProb`), coordinates `ι` and the truth table
+For a finite probability space `(Ω, μ)` (`SoS.FinProb`), coordinates `ι`, and the truth table
 `f(w) = X w` of a function on `Ω^ι`, with `A_{S,z} = ‖(L_S f)_{S→z}‖₂²` (`SoS.FinProb.derivSq`)
 and the noise operator `T_ρ` (`SoS.FinProb.noise`):
 
 * **Hypercontractivity with derivatives** (`SoS.FinProb.isSumSq_hypercontractive`): for `q = 2s`,
-  `s ≥ 2`, `a, ω > 0` with `a² (1 + ω)^{q-2} ≤ 1`, `β = a (1 + 1/ω)` and `θ ≥ 0` with
+  `s ≥ 2`, `a, ω > 0` with `a² (1 + ω)^{q-2} ≤ 1`, `β = a (1 + 1/ω)`, and `θ ≥ 0` with
   `(q - 1) θ² ≤ 1`, `∑_S (βθ)^{q|S|} E_z A_{S,z}^s - E[(T_{aθ} f)^q]` is a sum of squares. As a
   toolkit proof (`SoS.Derives.hypercontractive_derivSq`): from no hypotheses, in degree `q` and
   size `(1 + (2βθ)^q)^n + 1`, `n = |ι|`, since `‖A_{S,z}‖₁ ≤ 4^{|S|}` and `‖T_{aθ} f(x)‖₁ ≤ 1`.
@@ -26,8 +26,8 @@ gives `E_p[(op k_S p)^q] ≤ E_z A_{S,z}^s` (`SoS.FinProb.isSumSq_leaf`).
 
 ## References
 
-* [P. Keevash, N. Lifshitz, E. Long and D. Minzer, *Forbidden intersections for codes*][KLLM23]
-* [N. Keller, N. Lifshitz and O. Marcus, *Sharp hypercontractivity for global functions*][KLM26]
+* [P. Keevash, N. Lifshitz, E. Long, and D. Minzer, *Forbidden intersections for codes*][KLLM23]
+* [N. Keller, N. Lifshitz, and O. Marcus, *Sharp hypercontractivity for global functions*][KLM26]
 -/
 
 @[expose] public section
@@ -43,7 +43,7 @@ open Product
 variable {Ω ι : Type*} [Fintype Ω] [DecidableEq Ω] [Fintype ι] [DecidableEq ι] (P : FinProb Ω)
 
 /-- **Hypercontractivity with derivatives** on a finite product space: for `q = 2s`, `s ≥ 2`,
-`a, ω > 0` with `a² (1 + ω)^{q-2} ≤ 1`, `β = a (1 + 1/ω)` and `θ ≥ 0` with `(q - 1) θ² ≤ 1`,
+`a, ω > 0` with `a² (1 + ω)^{q-2} ≤ 1`, `β = a (1 + 1/ω)`, and `θ ≥ 0` with `(q - 1) θ² ≤ 1`,
 `E[(T_{aθ} f)^q] ≤ ∑_S (βθ)^{q|S|} E_z A_{S,z}^s` is a sum of squares, with
 `A_{S,z} = ‖(L_S f)_{S→z}‖₂²`. -/
 theorem isSumSq_hypercontractive {s : ℕ} (hs : 2 ≤ s) {a ω θ : ℝ} (ha : 0 < a) (hω : 0 < ω)
@@ -88,7 +88,7 @@ namespace Derives
 variable {Ω ι : Type*} [Fintype Ω] [DecidableEq Ω] [Fintype ι] [DecidableEq ι]
 
 /-- **Hypercontractivity with derivatives**, as a toolkit proof: for `q = 2s`, `s ≥ 2`,
-`a, ω > 0` with `a² (1 + ω)^{q-2} ≤ 1`, `β = a (1 + 1/ω)` and `θ ≥ 0` with `(q - 1) θ² ≤ 1`,
+`a, ω > 0` with `a² (1 + ω)^{q-2} ≤ 1`, `β = a (1 + 1/ω)`, and `θ ≥ 0` with `(q - 1) θ² ≤ 1`,
 `E[(T_{aθ} f)^q] ≤ ∑_S (βθ)^{q|S|} E_z A_{S,z}^s` from no hypotheses, in degree `q` and size
 `(1 + (2βθ)^q)^n + 1`, `n = |ι|`.
 

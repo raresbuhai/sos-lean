@@ -1,11 +1,11 @@
 module
 
 public import SumOfSquaresSolver.Spec
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.BigO
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.BigO.Constructible
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.BigO.PolyTime
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
-public import Complexity.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.BigO
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.BigO.Constructible
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.BigO.PolyTime
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Binary
 
 /-!
 # Paying for `n^O(ℓ)` time with a budget
@@ -17,12 +17,13 @@ data. `core` runs in polynomial time in the length of `(x, L)`, and with the bud
 `L = (|P| + 2)^(ℓ + 1)` (`SoS.Solver.budget`) nothing it computes is cut short.
 
 `SoS.Solver.exists_computableInTimeAndSpace_of_budget`: if `core` is computable in polynomial time,
-then `x ↦ core (x, budget x)` is computable within the time bound `SoS.Solver.timeBound C`.
+then `x ↦ core (x, budget x)` is computable within the time bound `SoS.Solver.timeBound C`, for
+outputs of any type (the solver's and the prover's).
 Writing the budget takes time polynomial in `budget x`, and `core` takes time polynomial in
 `budget x` and the length of `x`; both are at most `(|P| + 2)^(C (ℓ + 1)) (|η, γ| + 2)^C`.
 
 The encodings of `SumOfSquaresSolver/Encoding.lean` agree by definition with those of
-complexitylib's machine library, so its results apply to them directly.
+cslib-frontier's machine library, so its results apply to them directly.
 -/
 
 @[expose] public section
@@ -65,7 +66,7 @@ theorem exists_budget_inO : ∃ K D : ℕ, ComputableTidilyInO
     (fun P => K * padMeasure P ^ D) (fun P => K * padMeasure P ^ D) := by
   -- The length of the encoded problem, in binary.
   have hlen : ComputableTidilyInO (fun P : Problem => (encProblem P).length) encProblem encNat
-      (fun P => ((encProblem P).length + 1) ^ 2) (fun P => (encProblem P).length + 1) :=
+      (fun P => (encProblem P).length) (fun P => (encProblem P).length) :=
     (ComputableInO.tidy ComputableInO.lengthNat).of_encIn_eq (fun P : Problem => encProblem P)
       fun _ => rfl
   -- The degree, in unary.
@@ -154,10 +155,12 @@ theorem exists_le_timeBound (K D : ℕ) : ∃ C, ∀ x : Input,
 
 /-- **Paying for `n^O(ℓ)` time with a budget.** If `core` is computable in polynomial time in the
 length of the input and a unary budget, then running it with the budget `(|P| + 2)^(ℓ + 1)` is
-computable within the time bound `SoS.Solver.timeBound C`. -/
-theorem exists_computableInTimeAndSpace_of_budget {core : Input × ℕ → Output}
-    (hcore : ComputableInPolyTime core (encPair encInput encUnary) encOutput) :
-    ∃ C, ComputableInTimeAndSpace (fun x => core (x, budget x)) encInput encOutput
+computable within the time bound `SoS.Solver.timeBound C`. The outputs may be of any type, encoded
+by `encOut`: the solver's (`SoS.Solver.encOutput`) or the prover's
+(`SoS.Solver.encProverOutput`). -/
+theorem exists_computableInTimeAndSpace_of_budget {β : Type} {encOut : β ↪ List Bool}
+    {core : Input × ℕ → β} (hcore : ComputableInPolyTime core (encPair encInput encUnary) encOut) :
+    ∃ C, ComputableInTimeAndSpace (fun x => core (x, budget x)) encInput encOut
       (timeBound C) (fun x => timeBound C x + (encInput x).length) := by
   obtain ⟨K, D, hbud⟩ := exists_budget_inO
   -- Pad: the input, and the budget written in unary.

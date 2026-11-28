@@ -11,16 +11,16 @@ public import Mathlib.Analysis.Calculus.ContDiff.Bounds
 
 Let `b` be a **smooth drift** with curvature in `[κ, Λ]`
 (`ProbabilityTheory.LogConcave.IsSmoothDrift`): `C³`, `Db` symmetric with `κ I ⪯ Db ⪯ Λ I`
-(`0 ≤ κ ≤ Λ`), `‖D²b‖ ≤ M₃` and `‖D³b‖ ≤ M₄` (for `b = ∇V` these bound `D³V`, `D⁴V`). For a
+(`0 ≤ κ ≤ Λ`), `‖D²b‖ ≤ M₃`, and `‖D³b‖ ≤ M₄` (for `b = ∇V` these bound `D³V`, `D⁴V`). For a
 step `h > 0` with `2Λh ≤ 1` put `P_h f(x) = E f(x - h b(x) + √(2h) G)`, one integral against the
-standard Gaussian `G` on `ℝ^ι` (`ProbabilityTheory.LogConcave.stepOp`), `F_j = P_h^j f` and, for
+standard Gaussian `G` on `ℝ^ι` (`ProbabilityTheory.LogConcave.stepOp`), `F_j = P_h^j f`, and, for
 a discount `s ≥ 0` with `s + κ > 0` and `ρ = 1/(1 + s h)`, the **discounted sum**
 `u = h ρ ∑_{j<n} ρ^j F_j` (`ProbabilityTheory.LogConcave.discountedSum`). The strongly
 log-concave case is `s = 0`, `κ > 0`, `f = id`: `u = h ∑_{j<n} F_j`.
 
 * `ProbabilityTheory.LogConcave.HasBoundedDerivs f L₁ L₂ L₃`: `f` is `C³` with `‖D^r f‖ ≤ L_r`.
   Such `f` is `L₁`-Lipschitz and has polynomial growth through order three; the identity has
-  the bounds `1, 0, 0` (`hasBoundedDerivs_id`); the bounds add, scale and compose
+  the bounds `1, 0, 0` (`hasBoundedDerivs_id`); the bounds add, scale, and compose
   (`HasBoundedDerivs.add`, `HasBoundedDerivs.const_smul`, `HasBoundedDerivs.comp`).
 * **Gaussian smoothing** `T_c G(y) = E G(y + c G)`
   (`ProbabilityTheory.LogConcave.gaussianSmooth`): for `G` with bounded continuous derivative,
@@ -35,7 +35,7 @@ log-concave case is `s = 0`, `κ > 0`, `f = id`: `u = h ∑_{j<n} F_j`.
 * **Derivative bounds**
   (`ProbabilityTheory.LogConcave.IsSmoothDrift.hasBoundedDerivs_discountedSum`): if
   `‖D^r f‖ ≤ L_r` for `r = 1, 2, 3`, then, uniformly in `h` and `n`, with `c = s + κ`:
-  `‖Du‖ ≤ L₁/c`, `‖D²u‖ ≤ L₂/c + L₁ M₃/c²` and
+  `‖Du‖ ≤ L₁/c`, `‖D²u‖ ≤ L₂/c + L₁ M₃/c²`, and
   `‖D³u‖ ≤ L₃/c + 3 L₂ M₃/c² + L₁ (M₄/c² + 3 M₃²/c³)`. For `f = id`: `1/c`, `M₃/c²`,
   `M₄/c² + 3 M₃²/c³`.
 * **Telescoping** (`ProbabilityTheory.LogConcave.IsSmoothDrift.discountedSum_telescope`):
@@ -53,7 +53,7 @@ so `T_c` keeps the bounds `A, B, C` of `DG, D²G, D³G`. The chain rule and the 
 A nonnegative sequence with `x_{j+1} = a x_j + y_j` has
 `(1 - ρa) ∑_{j<n} ρ^j x_j ≤ x_0 + ρ ∑_{j<n} ρ^j y_j`; with `1 - ρσ = (s + κ) h ρ` and
 `σ³ ≤ σ² ≤ σ ≤ 1` this bounds `h ρ ∑_{j<n} ρ^j (A_j, B_j, C_j)` as stated. Telescoping: `P_h` is
-linear on Lipschitz functions, `ρ ∑_{j<n} ρ^j F_{j+1} = ∑_{j<n} ρ^j F_j + ρ^n F_n - f` and
+linear on Lipschitz functions, `ρ ∑_{j<n} ρ^j F_{j+1} = ∑_{j<n} ρ^j F_j + ρ^n F_n - f`, and
 `ρ⁻¹ = 1 + s h`.
 -/
 
@@ -69,7 +69,7 @@ section Defs
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
   [NormedSpace ℝ F]
 
-/-- `f` is `C³` with `‖Df‖ ≤ L₁`, `‖D²f‖ ≤ L₂` and `‖D³f‖ ≤ L₃` everywhere. -/
+/-- `f` is `C³` with `‖Df‖ ≤ L₁`, `‖D²f‖ ≤ L₂`, and `‖D³f‖ ≤ L₃` everywhere. -/
 structure HasBoundedDerivs (f : E → F) (L₁ L₂ L₃ : ℝ) : Prop where
   /-- `f` is `C³`. -/
   contDiff : ContDiff ℝ 3 f

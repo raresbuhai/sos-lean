@@ -11,24 +11,24 @@ For `ρ`-correlated points `x, y` of the cube `ι → Bool` (`SoS.Cube.corrWeigh
 
 * **Majority is Stablest** (`SoS.Derives.majority_is_stablest`): for the truth tables
   `f(x) = X (inl x)`, `g(y) = X (inr y)` of two functions with values in `[0, 1]` and means
-  `E f = μ`, `E g = ν` (`SoS.MIS.system`), `0 < ρ < 1`, `0 < κ ≤ 1` and `0 ≤ μ, ν ≤ 1`,
+  `E f = μ`, `E g = ν` (`SoS.MIS.system`), `0 < ρ < 1`, `0 < κ ≤ 1`, and `0 ≤ μ, ν ≤ 1`,
   `E[f(x) g(y)] ≤ J_ρ(μ, ν) + κ + (c/2) ∑ᵢ (Inf_i^{≤d₁}[f]² + Inf_i^{≤d₁}[g]²)`,
   with the Gaussian quadrant probability `J_ρ(μ, ν) = P[Φ(G₁) ≤ μ, Φ(G₂) ≤ ν]` for standard
   Gaussians `G₁, G₂` with correlation `ρ` (`SoS.Gaussian.quadrant`), in degree
   `d₀ = ⌈64/(κ² (1 - ρ)^{3/2})⌉` (`SoS.MIS.degree`), with at most eight hypotheses in each
-  term of the proof and size `2¹² (n + 1) 16ⁿ 64^{d₀} ((1 + c)/ρ)²` (`SoS.MIS.size`), where
-  `d₁ = ⌈(2/(κ s₀)) log(64/(κ⁴ s₀³))⌉ + 1`, `c = 256 · 9^{d₁}/(κ s₀)³` and `s₀ = √(1 - ρ²)`
+  term of the proof, and size `2¹² (n + 1) 16ⁿ 64^{d₀} ((1 + c)/ρ)²` (`SoS.MIS.size`), where
+  `d₁ = ⌈(2/(κ s₀)) log(64/(κ⁴ s₀³))⌉ + 1`, `c = 256 · 9^{d₁}/(κ s₀)³`, and `s₀ = √(1 - ρ²)`
   (`SoS.MIS.lowDegree`, `SoS.MIS.influenceCoeff`). Substituting `g = f` gives the one-function form.
   For `0 < μ, ν < 1`, `J_ρ(μ, ν)` is Borell's function `μ ν + ∫₀^ρ φ_r(Φ⁻¹(μ), Φ⁻¹(ν)) dr`
-  (`OAI.OptimalMaxCut.GaussianBellman.kernel`), by Plackett's identity
+  (`SoS.Gaussian.Borell.kernel`), by Plackett's identity
   (`SoS.Gaussian.quadrant_eq_kernel`, `Toolkit/Gaussian/Quadrant.lean`), and
   `J_ρ(1/2, 1/2) = 1/4 + arcsin ρ/(2π)` (`SoS.Gaussian.quadrant_half`).
 * **Majority is Stablest for negative correlations** (`SoS.Derives.majority_is_stablest_neg`): for
   the truth table `f(x) = X x` of one function with values in `[0, 1]` (`SoS.boxSystem`), of any
-  mean, `-1 < ρ < 0` and `0 < κ ≤ 1`,
+  mean, `-1 < ρ < 0`, and `0 < κ ≤ 1`,
   `E[f(x) f(y) + (1 - f(x)) (1 - f(y))] ≥ 1 - arccos ρ/π - 2κ - 2c ∑ᵢ Inf_i^{≤d₁}[f]²`, with `d₀`,
-  `d₁` and `c` at correlation `|ρ|`, in degree `d₀`, with at most eight hypotheses in each
-  term of the proof and size `2^{d₀}` times the size above at `|ρ|`.
+  `d₁`, and `c` at correlation `|ρ|`, in degree `d₀`, with at most eight hypotheses in each
+  term of the proof, and size `2^{d₀}` times the size above at `|ρ|`.
 
 **Proof.** If a mean is `0` or `1`, then `min(μ, ν) = μ ν ≤ J_ρ(μ, ν)`
 (`SoS.Gaussian.mul_le_quadrant`). Otherwise `J_ρ(μ, ν)` is Borell's function, with
@@ -46,7 +46,7 @@ The elementary regimes (`SoS.MIS.derives_regime_min`, `SoS.MIS.derives_regime_rh
 In the main regime (`SoS.MIS.derives_regime_main`, with the parameters of `SoS.MIS.params`), with
 the box `[a, 1 - a]`, `L = 1 - 2a`, `a (1 - a) = κ/2`,
 the correlations `ρ < q < R`, `r = √(ρ/q)`, the smoothed truth tables `F = T_r (a + L f)` and
-`G = T_r (a + L g)` (`SoS.MIS.smoothCoeff`) and the tensor Bernstein polynomial `P` of degree `N`
+`G = T_r (a + L g)` (`SoS.MIS.smoothCoeff`), and the tensor Bernstein polynomial `P` of degree `N`
 of the grid values of `J_R` (`SoS.MIS.kernelGrid`):
 
 1. the one-bit inequality, tensorized (`SoS.Derives.one_bit`, `SoS.Derives.tensorize`):
@@ -77,8 +77,8 @@ Stablest at correlation `|ρ|` for `g` in both functions, `μ = ν = 1/2` (`SoS.
 
 ## References
 
-* [A. De, E. Mossel and J. Neeman, *Majority is Stablest: discrete and SoS*][DMN13]
-* [E. Mossel, R. O'Donnell and K. Oleszkiewicz, *Noise stability of functions with low influences:
+* [A. De, E. Mossel, and J. Neeman, *Majority is Stablest: discrete and SoS*][DMN13]
+* [E. Mossel, R. O'Donnell, and K. Oleszkiewicz, *Noise stability of functions with low influences:
   invariance and optimality*][MOO10]
 -/
 
@@ -149,14 +149,14 @@ private theorem min_le_mul_of_notMem_Ioo {μ ν : ℝ} (hμ : μ ∈ Set.Icc 0 1
 end MIS
 
 /-- **Majority is Stablest**, two-function form: for `ρ`-correlated `x, y`, `0 < ρ < 1`,
-`0 < κ ≤ 1` and functions `f, g` on the cube with values in `[0, 1]` and means `μ, ν ∈ [0, 1]`,
+`0 < κ ≤ 1`, and functions `f, g` on the cube with values in `[0, 1]` and means `μ, ν ∈ [0, 1]`,
 `E[f(x) g(y)] ≤ J_ρ(μ, ν) + κ + (c/2) ∑ᵢ (Inf_i^{≤d₁}[f]² + Inf_i^{≤d₁}[g]²)`, with the Gaussian
 quadrant probability `J_ρ` (`SoS.Gaussian.quadrant`), in degree `d₀`, with at most eight
 hypotheses in each term of the proof, and size `2¹² (n + 1) 16ⁿ 64^{d₀} ((1 + c)/ρ)²`
 (`SoS.MIS.size`),
 `n = |ι|`, where `d₀ = ⌈64/(κ² (1 - ρ)^{3/2})⌉` (`SoS.MIS.degree`),
 `d₁ = ⌈(2/(κ s₀)) log(64/(κ⁴ s₀³))⌉ + 1` (`SoS.MIS.lowDegree`), `c = 256 · 9^{d₁}/(κ s₀)³`
-(`SoS.MIS.influenceCoeff`) and `s₀ = √(1 - ρ²)`.
+(`SoS.MIS.influenceCoeff`), and `s₀ = √(1 - ρ²)`.
 
 Extends [DMN13, §1.2] (`ρ > 0`, one function of mean `1/2`, unspecified degree, stated without proof
 as a modification of [DMN13, Theorem 6.1] for `ρ < 0`): two functions of any means, explicit degree
@@ -187,11 +187,11 @@ theorem Derives.majority_is_stablest {ι : Type*} [Fintype ι] [DecidableEq ι] 
   linarith [not_le.1 hmin, MIS.min_sub_kernel_le ⟨hρ.1.le, hρ.2⟩ hμ' hν']
 
 /-- **Majority is Stablest for negative correlations**: for `ρ`-correlated `x, y`, `-1 < ρ < 0`,
-`0 < κ ≤ 1` and a function `f` on the cube with values in `[0, 1]` and any mean,
+`0 < κ ≤ 1`, and a function `f` on the cube with values in `[0, 1]` and any mean,
 `E[f(x) f(y) + (1 - f(x)) (1 - f(y))] ≥ 1 - arccos ρ/π - 2κ - 2c ∑ᵢ Inf_i^{≤d₁}[f]²`, in degree
 `d₀`, with at most eight hypotheses in each term of the proof, and size `2^{d₀}` times
-`SoS.MIS.size n |ρ| κ`, `n = |ι|`, where `d₀`, `d₁` and `c` are `SoS.MIS.degree`,
-`SoS.MIS.lowDegree` and `SoS.MIS.influenceCoeff` at correlation `|ρ|`, as in
+`SoS.MIS.size n |ρ| κ`, `n = |ι|`, where `d₀`, `d₁`, and `c` are `SoS.MIS.degree`,
+`SoS.MIS.lowDegree`, and `SoS.MIS.influenceCoeff` at correlation `|ρ|`, as in
 `SoS.Derives.majority_is_stablest`.
 
 Known; SoS proof in [DMN13, Theorem 6.1], with unspecified `d₀`, `d₁`, `c`; here explicit, with at

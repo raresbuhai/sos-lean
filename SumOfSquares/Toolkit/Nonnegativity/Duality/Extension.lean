@@ -81,6 +81,20 @@ theorem homogenize_of_isHomogeneous {t : ℕ} {g : MvPolynomial ι ℝ}
   rw [liftMonomial, ite_eq_left (by omega), hdeg, show t - 2 * t / 2 = 0 by omega, pow_zero,
     mul_one, C_mul_monomial, mul_one]
 
+/-- On polynomials of degree at most `2t`, homogenization to degree `2(r + t)` is `‖v‖^{2r}` times
+homogenization to degree `2t`. -/
+theorem homogenize_add_eq_sum_X_sq_pow_mul {t : ℕ} (r : ℕ) {g : MvPolynomial ι ℝ}
+    (hg : g.totalDegree ≤ 2 * t) :
+    homogenize (r + t) g = (∑ i, X i ^ 2) ^ r * homogenize t g := by
+  rw [homogenize_eq_sum, homogenize_eq_sum, mul_sum]
+  refine sum_congr rfl fun β hβ ↦ ?_
+  have hβ' : β.degree ≤ 2 * t := (le_totalDegree hβ).trans hg
+  unfold liftMonomial
+  split_ifs
+  · rw [show r + t - β.degree / 2 = r + (t - β.degree / 2) by omega, pow_add]
+    ring
+  · simp
+
 private theorem sum_liftMonomial_add_single {t : ℕ} {β : ι →₀ ℕ} (hβ : β.degree + 2 ≤ 2 * t) :
     ∑ i, liftMonomial t (β + Finsupp.single i 2) = liftMonomial t β := by
   have hdeg : ∀ i, (β + Finsupp.single i 2).degree = β.degree + 2 := fun i ↦ by

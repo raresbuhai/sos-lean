@@ -19,7 +19,7 @@ vanish.
   `n = |ι|`. The difference is a sum of squares in `a` (`SoS.isSumSq_rosenthal`).
 
 **Proof sketch.** Let `uᵢ = aᵢ xᵢ`, `S = ∑ᵢ uᵢ`, `Sᵢ = S - uᵢ`, `V = ∑ᵢ σᵢ² aᵢ²`,
-`W = ∑ᵢ Mᵢ aᵢ^{2t}` and `q = 2t - 2`. The expectation over `x` maps sums of squares of degree at
+`W = ∑ᵢ Mᵢ aᵢ^{2t}`, and `q = 2t - 2`. The expectation over `x` maps sums of squares of degree at
 most `2t` in `x` to sums of squares in `a` (`SoS.isSumSq_indepExpect_of_isSumSq`), and
 `E[uᵢʲ F] = E[Xᵢʲ] aᵢʲ E[F]` for `F` not involving `xᵢ`.
 
@@ -155,7 +155,7 @@ private theorem mul_add_pow_sub_pow (u v : R) (q : ℕ) :
 
 /-- The weighted AM–GM terms of the two-variable certificate add up to
 `A u² v^q + α u^{q+2} - u ((v + u)^{q+1} - v^{q+1})`, with
-`wⱼ = C(q + 1, j + 1) q^{-(j+1)}`, `A = ∑ⱼ wⱼ (q - j)` and `α = ∑ⱼ wⱼ j q^q`. -/
+`wⱼ = C(q + 1, j + 1) q^{-(j+1)}`, `A = ∑ⱼ wⱼ (q - j)`, and `α = ∑ⱼ wⱼ j q^q`. -/
 private theorem sum_smul_amgm (u v : R) {q : ℕ} (hq : q ≠ 0) :
     ∑ j ∈ range (q + 1), (((q + 1).choose (j + 1) : ℝ) * (q : ℝ)⁻¹ ^ (j + 1)) •
       (u ^ 2 * ((j : ℝ) • ((q : ℝ) • u) ^ q + ((q - j : ℕ) : ℝ) • v ^ q -
@@ -357,7 +357,7 @@ private theorem isSumSq_indepExpect_comb (hone : ∀ i, m i 0 = 1) (hcenter : �
   ring
 
 /-- **Young's inequality** `(t - 1) Z^t + U^t - t Z^{t-1} U ≥ 0` under `E`, at `t = s + 1`,
-`Z = S²` and `U = 4(s + 1) V` for `V = ∑ᵢ E[Xᵢ²] aᵢ²`. -/
+`Z = S²`, and `U = 4(s + 1) V` for `V = ∑ᵢ E[Xᵢ²] aᵢ²`. -/
 private theorem isSumSq_indepExpect_young (hone : ∀ i, m i 0 = 1) {s : ℕ}
     (hpos : ∀ i, IsPosMoment (m i) (s + 1)) :
     IsSumSq ((s : ℝ) • indepExpect m (pairing ^ (2 * s + 2)) +
@@ -459,7 +459,7 @@ namespace Derives
 /-- **Rosenthal's inequality**: for independent centered `Xᵢ` with moments `E[Xᵢ^k] = m i k`
 (`m i 0 = 1`, `m i 1 = 0`) positive up to degree `t`,
 `E (∑ᵢ aᵢ Xᵢ)^{2t} ≤ (4t)^t (∑ᵢ σᵢ² aᵢ²)^t + (2t)^{2t} ∑ᵢ Mᵢ aᵢ^{2t}` for indeterminates `aᵢ = X i`,
-`σᵢ² = E[Xᵢ²]` and `Mᵢ = E[Xᵢ^{2t}]`, from no hypotheses, in degree `2t` and size
+`σᵢ² = E[Xᵢ²]`, and `Mᵢ = E[Xᵢ^{2t}]`, from no hypotheses, in degree `2t` and size
 `(4t)^t (∑ᵢ σᵢ²)^t + ((2t)^{2t} + n^{2t-1}) ∑ᵢ Mᵢ`, `n = |ι|`.
 
 No SoS source found; an SoS form of [Ros70] with explicit constants. In SoS, [KS17a, Lemma 5.9]

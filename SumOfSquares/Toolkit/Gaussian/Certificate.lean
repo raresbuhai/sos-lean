@@ -17,7 +17,7 @@ the contraction `T(F) = ∑_{k, l ∈ A^s} √(k! l!) a_k a_l [x^k y^l] F` (`Cer
   Hermite product formula.
 * *Interpolation*: `exp(a) - exp(b) = 𝒥((a - b) exp((1 - t) a + t b))`, for the functional
   `𝒥(p) = ∫₀¹ p(t) dt`.
-* *Symmetry*: each swap `x_i ↔ y_i` fixes `A₀`, `B` and `T`, so `A₀ - B` may be replaced by
+* *Symmetry*: each swap `x_i ↔ y_i` fixes `A₀`, `B`, and `T`, so `A₀ - B` may be replaced by
   `C = δ A₀ + ρ² ∑_c ∑_{i,l} (x_{i,c} - x_{l,c}) (y_{i,c} - y_{l,c})`, `δ = 1 - (2s - 1) ρ²`.
 * *Expansion* (`SoS.Gaussian.isHigh_truncExp_bilin`): up to degrees that `T` does not read,
   `exp((1 - t) A₀ + t B) = ∑_β c_β(t) U_β(x) U_β(y)` with `c_β = r tᵐ (1 - t)ⁿ`, `r ≥ 0`. As `T`
@@ -356,7 +356,7 @@ private theorem jK_cert (ρ : ℝ) : jK (cert s ι ρ) = bilin ex ey univ (coefC
     rename_X, mul_sum]
 
 /-- **Expansion**: `T(C E) = ∑_{j, β} b_j c_β(t) Φ(v_j U_β)²` with `C = ∑_j b_j v_j(x) v_j(y)`,
-`c_β = ∏_j a_j^{β_j} / β_j!` and `U_β = exp(Q) ∏_j u_j^{β_j}`. -/
+`c_β = ∏_j a_j^{β_j} / β_j!`, and `U_β = exp(Q) ∏_j u_j^{β_j}`. -/
 private theorem contr_cert_mul_expSeg [DecidableEq ι] {A : Finset (ι →₀ ℕ)} {D : ℕ}
     (hA : ∀ α ∈ A, α.degree ≤ D) (ρ : ℝ) :
     contr A (gK s ι) (jK (cert s ι ρ) * expSeg s ι ρ (s * D)) =
@@ -461,7 +461,7 @@ private theorem isSumSq_contrR {ρ : ℝ} (hρ : (2 * s - 1 : ℝ) * ρ ^ 2 ≤ 
 end Certificate
 
 /-- **Gaussian hypercontractivity as a sum of squares**: for `(2s - 1) ρ² ≤ 1`, a finite set `A`
-of multi-indices and `s` functions `f_i = ∑_{α ∈ A} a_{i,α} H_α` with indeterminate coefficients,
+of multi-indices, and `s` functions `f_i = ∑_{α ∈ A} a_{i,α} H_α` with indeterminate coefficients,
 `∏_i ∑_α a_{i,α}² - E_g[∏_i (U_ρ f_i)(g)²]` is a sum of squares. -/
 theorem isSumSq_hypercontractive [Finite ι] (s : ℕ) {ρ : ℝ} (hρ : (2 * s - 1 : ℝ) * ρ ^ 2 ≤ 1)
     (A : Finset (ι →₀ ℕ)) :

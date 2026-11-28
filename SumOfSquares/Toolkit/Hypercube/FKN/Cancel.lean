@@ -10,7 +10,7 @@ The terms of the FKN quartic with one `a` and three `b`'s cancel (`SoS.Cube.FKN.
 + (1/2) ∑_{|S|=6} U_S N_S`.
 
 The left side is the sum of `a_k b_{S+k} b_T b_{T ∪ S}` over the triples `(S, k, T)` with
-`|S| = 2`, `k ∉ S`, `|T| = 3` and `T ∩ S = ∅`. The triples with `k ∈ T` are in bijection with the
+`|S| = 2`, `k ∉ S`, `|T| = 3`, and `T ∩ S = ∅`. The triples with `k ∈ T` are in bijection with the
 terms of the `J` sum (`S ∪ T` minus `k`, `k`, `S`); those with `k ∉ T` are in bijection with the
 terms of the `L` sum (`T + k`, `k`, `S`), and twice over with the terms of the `N` sum
 (`S ∪ T + k`, `k`, and `S + k` or `T`).

@@ -6,9 +6,9 @@ public import SumOfSquaresSolver.Algorithm.PolyTime.Loop
 # The algorithm runs in polynomial time
 
 Certificates (`Turing.MultiTapeTM.ComputableInPolyTime`) for the setup of
-`SumOfSquaresSolver/Algorithm/Core.lean` (the sets, coordinates and set data, within the budget)
+`SumOfSquaresSolver/Algorithm/Core.lean` (the sets, coordinates, and set data, within the budget)
 and for `SoS.Solver.Core.core` itself, ending with `SoS.Solver.PolyTime.core_polytime`. The
-certificates for coordinates, the oracle and the loop are in
+certificates for coordinates, the oracle, and the loop are in
 `SumOfSquaresSolver/Algorithm/PolyTime/`.
 -/
 
@@ -57,8 +57,8 @@ theorem dsum_polytime : ComputableInPolyTime (fun x : List ℕ × List ℕ => ds
       (List.range x.1.length).map fun i => x.2.getD i 0 * x.1.getD i 0)
       (encPair encV encV) (encList encNat) :=
     mapWithInput (by fun_prop) (binary_mul' (toBinary' (by fun_prop)) (toBinary' (by fun_prop)))
-  exact .of_tidy (ComputableTidilyInPolyTime.binary_sum.comp (g := fun x : List ℕ × List ℕ =>
-    (List.range x.1.length).map fun i => x.2.getD i 0 * x.1.getD i 0) hm.tidy)
+  exact ComputableInPolyTime.binary_sum.comp (g := fun x : List ℕ × List ℕ =>
+    (List.range x.1.length).map fun i => x.2.getD i 0 * x.1.getD i 0) hm
 
 @[fun_prop]
 theorem dsum' {f g : α → List ℕ} (hf : ComputableInPolyTime f input encV)
@@ -88,9 +88,9 @@ theorem isSet_polytime : ComputableInPolyTime (fun x : ℕ × List ℕ × List �
     have : ComputableInPolyTime (fun x : ℕ × List ℕ × List ℕ => x.2.2.map fun k => k)
         (encPair encUnary (encPair encV encV)) (encList encNat) :=
       mapWithInput (by fun_prop) (toBinary' (by fun_prop))
-    have h2 := ComputableTidilyInPolyTime.binary_sum.comp (g := fun x : ℕ × List ℕ × List ℕ =>
-      x.2.2.map fun k => k) this.tidy
-    simpa only [List.map_id', Function.comp_def] using ComputableInPolyTime.of_tidy h2
+    have h2 := ComputableInPolyTime.binary_sum.comp (g := fun x : ℕ × List ℕ × List ℕ =>
+      x.2.2.map fun k => k) this
+    simpa only [List.map_id', Function.comp_def] using h2
   have h1 : ComputableInPolyTime (fun x : ℕ × List ℕ × List ℕ =>
       x.2.2.all fun a => decide (a ≤ 1)) (encPair encUnary (encPair encV encV)) encBool :=
     allWithInput (by fun_prop) (by fun_prop)
@@ -125,10 +125,10 @@ theorem coordsB_polytime : ComputableInPolyTime
   have hf : ComputableInPolyTime (fun x : ℕ × ℕ × ℕ × List ℕ =>
       (Mono.allB x.1 x.2.1 x.2.2.1).filter fun e => decide (e.sum ≠ 0))
       (encPair encUnary (encPair encUnary (encPair encUnary encV))) (encList encE) :=
-    filterWithInput hm (.of_tidy (ComputableTidilyInPolyTime.decide_ne
-      (ComputableTidilyInPolyTime.binary_sum.comp
-        (g := fun p : (ℕ × ℕ × ℕ × List ℕ) × List ℕ => p.2) (ComputableTidilyInPolyTime.snd _ _))
-      (ComputableTidilyInPolyTime.const 0)))
+    filterWithInput hm (ComputableInPolyTime.decide_ne
+      (ComputableInPolyTime.binary_sum.comp
+        (g := fun p : (ℕ × ℕ × ℕ × List ℕ) × List ℕ => p.2) (ComputableInPolyTime.snd _ _))
+      (ComputableInPolyTime.const 0))
   have h1 : ComputableInPolyTime (fun x : ℕ × ℕ × ℕ × List ℕ =>
       ((Mono.allB x.1 x.2.1 x.2.2.1).filter fun e => decide (e.sum ≠ 0)).map fun e => (none, e))
       (encPair encUnary (encPair encUnary (encPair encUnary encV))) (encList encCrd) :=
@@ -196,12 +196,12 @@ theorem eqDataB_polytime : ComputableInPolyTime
 
 /-! ### The algorithm -/
 
-/-- Problems, with complexitylib's encodings (the same as `SoS.Solver.encProblem`). -/
+/-- Problems, with cslib-frontier's encodings (the same as `SoS.Solver.encProblem`). -/
 abbrev encProblemM : Problem ↪ List Bool :=
   encPair encNat (encPair encNat (encPair (encPair (encList encRaw) (encList encRaw))
     (encPair encRaw (encList encRaw))))
 
-/-- Inputs, with complexitylib's encodings (the same as `SoS.Solver.encInput`). -/
+/-- Inputs, with cslib-frontier's encodings (the same as `SoS.Solver.encInput`). -/
 abbrev encInputM : Input ↪ List Bool := encPair encProblemM (encPair encRat encRat)
 
 theorem encInput_apply (x : Input) : encInput x = encInputM x := rfl

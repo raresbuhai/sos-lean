@@ -9,7 +9,7 @@ For polynomials `g` and `h` of degree at most `2`, with `h(x₀) > 0` at some po
 
 * **The S-lemma** (`SoS.Derives.s_lemma`): if `g(x) ≥ 0` wherever `h(x) ≥ 0`, then
   `{h ≥ 0} ⊢ g ≥ 0`, in degree `max (deg g) (deg h)`, with at most one hypothesis in each term of
-  the proof
+  the proof,
   and size `‖g‖₁ + 2 (g(x₀) / h(x₀)) ‖h‖₁`: `g = σ + λ h` for a constant `λ ≥ 0` and a nonnegative
   quadratic `σ = g - λ h` (`SoS.exists_s_lemma`), which is a sum of squares
   (`SoS.isSumSq_of_totalDegree_le_two`). Evaluating at `x₀` gives `λ ≤ g(x₀) / h(x₀)`.
@@ -231,7 +231,7 @@ namespace Derives
 
 /-- **The S-lemma**: for polynomials `g` and `h` of degree at most `2` with `h(x₀) > 0`, if
 `g(x) ≥ 0` wherever `h(x) ≥ 0`, then `{h ≥ 0} ⊢ g ≥ 0`, in degree `max (deg g) (deg h)`, with at
-most one hypothesis in each term of the proof and size `‖g‖₁ + 2 (g(x₀) / h(x₀)) ‖h‖₁`.
+most one hypothesis in each term of the proof, and size `‖g‖₁ + 2 (g(x₀) / h(x₀)) ‖h‖₁`.
 
 Known; from the S-lemma [Yak71] (see [PT07, Theorem 2.2]), as a nonnegative quadratic polynomial
 is a sum of squares. -/

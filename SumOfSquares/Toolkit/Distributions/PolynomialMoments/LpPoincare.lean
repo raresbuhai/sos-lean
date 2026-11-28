@@ -6,7 +6,7 @@ public import SumOfSquares.Toolkit.Distributions.PolynomialMoments.Size
 # The Poincaré inequality in `L^{2q}`
 
 Let `X = (Xᵢ)_{i ∈ ι}` be given by its moments `E[X^β] = M β` (`SoS.momentExpect`), with `M 0 = 1`,
-positive on squares and with the Poincaré inequality `E[f²] - E[f]² ≤ c ∑ᵢ E[(∂ᵢ f)²]` for
+positive on squares, and with the Poincaré inequality `E[f²] - E[f]² ≤ c ∑ᵢ E[(∂ᵢ f)²]` for
 polynomials of degree at most `r q`. For polynomials `P = (Pⱼ)_{j ∈ κ}` of degree at most `r` in
 `x`, with coefficients in `ℝ[a]`:
 
@@ -19,8 +19,8 @@ polynomials of degree at most `r q`. For polynomials `P = (Pⱼ)_{j ∈ κ}` of 
   `μ (c (1 + t²) n d² N²)^t + μ (N (1 + μ))^{2t}`, `μ = E[(1 + ‖X‖²)^{d t}]`, `n = |ι|`,
   `N = |A|`.
 
-**Proof sketch.** Let `Uⱼ = Pⱼ - E Pⱼ`, `R = ‖U‖²`, `W = ‖∇P‖²` and `H = c (1 + q²)`, and write
-`M_q = E[R^q]`, `G = E[W^q]`, `L = E[R^{q-1}]` and `X₁ = E[R^{q-1} W]`. For tuples `J : [q] → κ`
+**Proof sketch.** Let `Uⱼ = Pⱼ - E Pⱼ`, `R = ‖U‖²`, `W = ‖∇P‖²`, and `H = c (1 + q²)`, and write
+`M_q = E[R^q]`, `G = E[W^q]`, `L = E[R^{q-1}]`, and `X₁ = E[R^{q-1} W]`. For tuples `J : [q] → κ`
 let `f_J = ∏ₐ U_{J a}`, so that `∑_J f_J² = R^q`. Then `Q = c q² X₁ + c L E[W] - M_q` is the sum of
 four sums of squares:
 
@@ -37,7 +37,7 @@ Young's inequality `(q - 1) a^q + b^q - q a^{q-1} b ≥ 0` at `a = R`, `b = H W`
 
 For the size, every moment of degree at most `2 d t` is at most `μ` in absolute value
 (`SoS.abs_moment_le_momentExpect_one_add_sum_X_sq_pow`), so `‖E F‖₁ ≤ μ ‖F‖₁`
-(`SoS.coeffNorm1_momentExpect_le`); and `‖p‖₁ ≤ N`, `‖∂ᵢ p‖₁ ≤ d N` and `‖E p‖₁ ≤ μ N`.
+(`SoS.coeffNorm1_momentExpect_le`); and `‖p‖₁ ≤ N`, `‖∂ᵢ p‖₁ ≤ d N`, and `‖E p‖₁ ≤ μ N`.
 
 ## References
 
@@ -293,9 +293,9 @@ private theorem isSumSq_momentExpect_young_copy (hone : M 0 = 1) {r n : ℕ} {H 
 
 /-! ### The final identity -/
 
-/-- **The final identity**: with `k = n + 1`, `H = c (1 + k²)` and `u (1 + k²) = 1`,
+/-- **The final identity**: with `k = n + 1`, `H = c (1 + k²)`, and `u (1 + k²) = 1`,
 `H^k G - M_q = u (k (1 + k²) Q + k² Y + Y')` for
-`Q = c k² X₁ + c L E[W] - M_q`, `Y = n M_q + H^k G - k H X₁` and
+`Q = c k² X₁ + c L E[W] - M_q`, `Y = n M_q + H^k G - k H X₁`, and
 `Y' = n M_q + H^k G - k H L E[W]`. -/
 private theorem isSumSq_of_identity {S : Type*} [CommRing S] {u m c' h g Mq X L EW : S}
     (hu : u * (1 + (m + 1) ^ 2) = 1) (hh : h = c' * (1 + (m + 1) ^ 2)) (hu' : IsSumSq u)
@@ -412,7 +412,7 @@ end LpPoincare
 namespace Derives
 
 /-- **The Poincaré inequality in `L^{2t}`** for a polynomial with indeterminate coefficients:
-for `X` with moments `E[X^β] = M β`, `M 0 = 1`, positive on squares and with the Poincaré
+for `X` with moments `E[X^β] = M β`, `M 0 = 1`, positive on squares, and with the Poincaré
 inequality `E[f²] - E[f]² ≤ c ∑ᵢ E[(∂ᵢ f)²]` for polynomials `f` of degree at most `d t`, and
 `p = ∑_{α ∈ A} p_α x^α` (`SoS.genericPoly`) with every `|α| ≤ d` and indeterminates `p_α = X α`,
 `E[(p - E p)^{2t}] ≤ [c (1 + t²)]^t E[‖∇p‖^{2t}]`, from no hypotheses, in degree `2t` and size

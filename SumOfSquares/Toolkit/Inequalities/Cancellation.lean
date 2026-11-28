@@ -16,7 +16,7 @@ equivalently `2n x c^{2n-1} ≤ x^{2n} + (2n-1) c^{2n}`, the inequality of arith
 means for `x^{2n}` and `2n - 1` copies of `c^{2n}`.
 
 * **Cancellation** (`SoS.Derives.cancel`): `{a^{2n} ≤ y a^{2n-1}} ⊢ a^{2n} ≤ y^{2n}`, with no sign
-  condition, in degree `2n`, with at most one hypothesis in each term of the proof and size `8n`:
+  condition, in degree `2n`, with at most one hypothesis in each term of the proof, and size `8n`:
   `y^{2n} - a^{2n} = (y^{2n} - 2n a^{2n-1} y + (2n-1) a^{2n}) + 2n (y a^{2n-1} - a^{2n})`.
 * **Cancellation of a nonnegative variable** (`SoS.Derives.cancel_of_nonneg`):
   `{a ≥ 0, a^t ≤ y a^{t-1}} ⊢ a^{2t} ≤ y^{2t}` for `t ≥ 1`, in degree `2t` and size `8t`, with
@@ -28,7 +28,7 @@ means for `x^{2n}` and `2n - 1` copies of `c^{2n}`.
   even `t`, `a ≥ 0` is not needed: cancellation gives `a^t ≤ y^t` with at most one hypothesis in
   each term of the proof, and `y^{2t} - a^{2t} = (y^t - a^t)² + 2 (a^{t/2})² (y^t - a^t)`.
 * **Root bound** (`SoS.Derives.le_of_pow_le_pow`): `{x^{2n} ≤ c^{2n}} ⊢ x ≤ c` for a constant
-  `c > 0`, in degree `2n`, with at most one hypothesis in each term of the proof and size
+  `c > 0`, in degree `2n`, with at most one hypothesis in each term of the proof, and size
   `1 + c + 1 / (n c^{2n-1})`:
   `2n c^{2n-1} (c - x) = (x^{2n} - 2n c^{2n-1} x + (2n-1) c^{2n}) + (c^{2n} - x^{2n})`. The
   bound `c` must be a constant: the certificate divides by `c^{2n-1}`.
@@ -85,7 +85,7 @@ namespace Derives
 
 /-- **Cancellation** `{a^{2n} ≤ y a^{2n-1}} ⊢ a^{2n} ≤ y^{2n}`, for `n ≥ 1`, with `a = X 0` and
 `y = X 1`, and no sign condition: in degree `2n`, with at most one hypothesis in each term of the
-proof and
+proof, and
 size `8n`.
 
 Extends [BK20, Lemma 9.3] (with `a ≥ 0`, and a conclusion of twice the degree of the hypothesis): no
@@ -117,7 +117,7 @@ theorem cancel {n : ℕ} (hn : 1 ≤ n) :
 
 /-- **Cancellation of a nonnegative variable** `{a ≥ 0, a^t ≤ y a^{t-1}} ⊢ a^{2t} ≤ y^{2t}`, for
 `t ≥ 1`, with `a = X 0` and `y = X 1`: in degree `2t`, with at most two hypotheses in each term of
-the proof
+the proof,
 and size `8t`.
 
 Known; SoS proof in [BK20, Lemma 9.3]. -/
@@ -152,7 +152,7 @@ theorem cancel_of_nonneg {t : ℕ} (ht : 1 ≤ t) :
     ring
 
 /-- **Root bound** `{x^{2n} ≤ c^{2n}} ⊢ x ≤ c`, for a constant `c > 0` and `n ≥ 1`, with
-`x = X 0`: in degree `2n`, with at most one hypothesis in each term of the proof and size
+`x = X 0`: in degree `2n`, with at most one hypothesis in each term of the proof, and size
 `1 + c + 1 / (n c^{2n-1})`.
 
 Known; SoS proofs in [OZ13, Fact 3.3] (exponent `2`) and [KS17a, Lemma A.3] (every even

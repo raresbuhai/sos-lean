@@ -9,7 +9,7 @@ The tensor power `z = v^{⊗k}` has coordinates `z_w = ∏ⱼ v_{w j}` indexed b
 `w : Fin k → ι`. The substitution `z_w ↦ ∏ⱼ v_{w j}` is an algebra map
 (`SoS.Conditioning.tensorSubst k`) that multiplies degrees by at most `k`
 (`SoS.Conditioning.totalDegree_tensorSubst_le`), preserves sums of squares
-(`SoS.Conditioning.isSumSq_tensorSubst`) and maps `‖z‖²` to `‖v‖^{2k}`
+(`SoS.Conditioning.isSumSq_tensorSubst`), and maps `‖z‖²` to `‖v‖^{2k}`
 (`SoS.Conditioning.tensorSubst_sum_sq`). So a sphere pseudo-expectation `L` of degree `ℓ` pulls
 back to a sphere pseudo-expectation `p ↦ L (p (v^{⊗k}))` of degree `⌊ℓ/k⌋` in `z`
 (`SoS.PseudoExpectation.tensorPullback`, `SoS.PseudoExpectation.satisfies_tensorPullback`).
@@ -411,24 +411,13 @@ open Conditioning
 
 variable {ι : Type*} (k : ℕ) {ℓ : ℕ}
 
-/-- The pullback functional `p ↦ L (p (v^{⊗k}))` is positive semidefinite in degree `⌊ℓ/k⌋`. -/
-theorem isPosSemidef_tensorPullback (L : PseudoExpectation ι ℓ) :
-    IsPosSemidef (L.toLinearMap ∘ₗ (tensorSubst (ι := ι) k).toLinearMap) (ℓ / k) := by
-  intro g hg
-  simp only [LinearMap.comp_apply, AlgHom.toLinearMap_apply, map_mul, coe_toLinearMap]
-  refine L.map_mul_self_nonneg ?_
-  have h₁ := totalDegree_tensorSubst_le k g
-  have h₂ := Nat.mul_div_le ℓ k
-  have h₃ : k * (2 * g.totalDegree) ≤ k * (ℓ / k) := Nat.mul_le_mul_left k hg
-  nlinarith
-
-/-- The **tensor-power pullback** `p ↦ L (p (v^{⊗k}))`, a pseudo-expectation of degree `⌊ℓ/k⌋` in
-the indeterminates `z_w`, `w : Fin k → ι`. -/
+/-- The **tensor-power pullback** `p ↦ L (p (v^{⊗k}))`, the substitution `z_w ↦ ∏ⱼ v_{w j}`
+(`SoS.PseudoExpectation.subst`): a pseudo-expectation of degree `⌊ℓ/k⌋` in the indeterminates
+`z_w`, `w : Fin k → ι`. -/
 noncomputable def tensorPullback (L : PseudoExpectation ι ℓ) :
-    PseudoExpectation (Fin k → ι) (ℓ / k) where
-  toLinearMap := L.toLinearMap ∘ₗ (tensorSubst k).toLinearMap
-  map_one' := by simp
-  isPosSemidef := isPosSemidef_tensorPullback k L
+    PseudoExpectation (Fin k → ι) (ℓ / k) :=
+  L.subst (fun w : Fin k → ι ↦ ∏ j, X (w j)) (e := k)
+    (fun w ↦ by rw [totalDegree_prod_X, Finset.card_univ, Fintype.card_fin]) (Nat.mul_div_le ℓ k)
 
 @[simp] theorem tensorPullback_apply (L : PseudoExpectation ι ℓ)
     (p : MvPolynomial (Fin k → ι) ℝ) : tensorPullback k L p = L (tensorSubst k p) := rfl
