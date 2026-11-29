@@ -9,14 +9,17 @@ public import Mathlib.Data.Fintype.Option
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 public import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
+public import TauCeti.Algebra.MvPolynomial.Degrees
+public import TauCeti.Algebra.MvPolynomial.PDeriv
+public import TauCeti.Data.Finsupp.Multiset
+public import TauCeti.RingTheory.MvPolynomial.Homogeneous
 
 /-!
 # Multivariate polynomials
 
 General facts about multivariate polynomials that the library uses and Mathlib lacks.
 
-* Degrees: of list sums (`MvPolynomial.totalDegree_list_sum_le`), of substitutions
-  (`MvPolynomial.totalDegree_aeval_le`), of injective renamings
+* Degrees: of list sums (`MvPolynomial.totalDegree_list_sum_le`), of injective renamings
   (`MvPolynomial.totalDegree_rename_of_injective`), of monomials
   (`MvPolynomial.totalDegree_monomial_one`, `MvPolynomial.totalDegree_prod_X`,
   `MvPolynomial.totalDegree_prod_X_le`; a product of variables is a monomial,
@@ -36,8 +39,8 @@ General facts about multivariate polynomials that the library uses and Mathlib l
 * Exponents: a nonzero exponent is `eᵢ + m'` with `|m'| + 1 = |m|`
   (`Finsupp.exists_eq_single_add_of_ne_zero`).
 * Multilinear polynomials `∑_{S ∈ L} f_S ∏_{i ∈ S} xᵢ`, with the indicator exponents
-  `∑_{j ∈ S} eⱼ` of the sets `S` (`Finsupp.sum_single_one_apply`,
-  `Finsupp.sum_single_one_injective`, `Finsupp.degree_sum_single_one`): they are combinations of
+  `∑_{j ∈ S} eⱼ` of the sets `S` (`Finsupp.finset_sum_single_one_apply`,
+  `Finsupp.support_sum_single_one`, `Finsupp.degree_sum_single_one`): they are combinations of
   monomials (`MvPolynomial.sum_C_mul_prod_X_eq_sum_monomial`), multilinear
   (`MvPolynomial.le_one_of_mem_support_sum_C_mul_prod_X`), of degree at most `max |S|`
   (`MvPolynomial.totalDegree_sum_C_mul_prod_X_le`).
@@ -48,11 +51,9 @@ General facts about multivariate polynomials that the library uses and Mathlib l
   `MvPolynomial.le_one_of_mem_support_pderiv`).
 * Coefficients in an `R`-algebra `A`: a polynomial over `A` is the combination of the monomials
   over `R` with its coefficients (`MvPolynomial.eq_sum_C_coeff_mul_map_monomial`).
-* Homogeneous components: a polynomial of degree at most `D` is the sum of its components of
-  degrees `0, …, D`; the top component of `q²` is the square of that of `q`, also for integer
-  weights (`MvPolynomial.weightedHomogeneousComponent_mul_self`); a nonzero polynomial
-  has a nonzero component in its total degree; a form of degree `d` scales by `t^d`
-  (`MvPolynomial.IsHomogeneous.eval_smul`).
+* Homogeneous components: the top component of `q²` is the square of that of `q`, also for
+  integer weights (`MvPolynomial.weightedHomogeneousComponent_mul_self`); a form of degree `d`
+  scales by `t^d` (`MvPolynomial.IsHomogeneous.eval_smul`).
 * Counting monomials: in `n` variables there are at most `(n + 1)^d` monomials of degree at most
   `d` (`Finsupp.card_le_of_degree_le`, `MvPolynomial.card_support_le`), and a monomial of degree
   at most `m + n` is a product of monomials of degrees at most `m` and `n`
@@ -62,8 +63,7 @@ General facts about multivariate polynomials that the library uses and Mathlib l
   `∂ᵢ (rename f p) = 0` for `i` outside the range of `f`
   (`MvPolynomial.pderiv_rename_of_notMem_range`), and degrees: a nonzero `∂ᵢ p` has degree at
   most `deg p - 1` (`MvPolynomial.totalDegree_pderiv_add_one_le`,
-  `MvPolynomial.totalDegree_pderiv_le_sub_one`), and `∂ᵢ^r p` at most `deg p - r`
-  (`MvPolynomial.totalDegree_iterate_pderiv_le`).
+  `MvPolynomial.totalDegree_pderiv_le_sub_one`).
 * Polynomials with polynomial coefficients: degree bounds on the coefficients of products, powers,
   and partial derivatives (`MvPolynomial.totalDegree_coeff_mul_le`,
   `MvPolynomial.totalDegree_coeff_prod_le`, `MvPolynomial.totalDegree_coeff_pow_le`,
@@ -71,6 +71,13 @@ General facts about multivariate polynomials that the library uses and Mathlib l
 * Nonnegative coefficients, over an ordered semiring, are kept by sums, products, powers, and
   renamings (`MvPolynomial.coeff_mul_nonneg`, `MvPolynomial.coeff_rename_nonneg`, …).
 * Polynomials over a formally real domain, such as `ℝ`, form a formally real ring.
+
+Tau Ceti supplies the degrees of substitutions and partial derivatives
+(`MvPolynomial.totalDegree_aeval_le`, `MvPolynomial.totalDegree_pderiv_le`,
+`MvPolynomial.totalDegree_iterate_pderiv_le`), the decomposition into homogeneous components
+(`MvPolynomial.sum_homogeneousComponent_of_totalDegree_le`,
+`MvPolynomial.homogeneousComponent_totalDegree_ne_zero`), and the injectivity of indicator
+exponents (`Finsupp.sum_single_one_injective`).
 -/
 
 @[expose] public section
@@ -143,7 +150,7 @@ theorem exists_add_eq_of_degree_le_add {m n : ℕ} {β : σ →₀ ℕ} (hβ : �
 /-! ### Indicators of sets -/
 
 /-- The exponent `∑_{j ∈ S} eⱼ` of `∏_{j ∈ S} xⱼ` is the indicator of `S`. -/
-theorem sum_single_one_apply [DecidableEq σ] (S : Finset σ) (i : σ) :
+theorem finset_sum_single_one_apply [DecidableEq σ] (S : Finset σ) (i : σ) :
     (∑ j ∈ S, single j 1 : σ →₀ ℕ) i = if i ∈ S then 1 else 0 := by
   simp only [Finset.sum_apply', single_apply, Finset.sum_ite_eq']
 
@@ -151,12 +158,7 @@ theorem sum_single_one_apply [DecidableEq σ] (S : Finset σ) (i : σ) :
 theorem support_sum_single_one (S : Finset σ) : (∑ j ∈ S, single j 1 : σ →₀ ℕ).support = S := by
   classical
   ext j
-  simp [mem_support_iff, sum_single_one_apply]
-
-/-- Distinct sets have distinct indicator exponents. -/
-theorem sum_single_one_injective :
-    Function.Injective fun S : Finset σ ↦ (∑ j ∈ S, single j 1 : σ →₀ ℕ) := fun S T h ↦ by
-  simpa only [support_sum_single_one] using congrArg support h
+  simp [mem_support_iff, finset_sum_single_one_apply]
 
 /-- The indicator exponent of `S` has degree `|S|`. -/
 theorem degree_sum_single_one (S : Finset σ) :
@@ -194,24 +196,6 @@ theorem totalDegree_list_sum_le {R : Type*} [CommSemiring R] {l : List (MvPolyno
     rw [List.sum_cons]
     exact (totalDegree_add _ _).trans (max_le (h p List.mem_cons_self)
       (ih fun q hq ↦ h q (List.mem_cons_of_mem _ hq)))
-
-/-- Substituting polynomials of degree at most `e` for the variables multiplies the degree by at
-most `e`. -/
-theorem totalDegree_aeval_le {τ R : Type*} [CommSemiring R] (φ : σ → MvPolynomial τ R) {e : ℕ}
-    (hφ : ∀ j, (φ j).totalDegree ≤ e) (p : MvPolynomial σ R) :
-    (aeval φ p).totalDegree ≤ p.totalDegree * e := by
-  classical
-  conv_lhs => rw [p.as_sum, map_sum]
-  refine totalDegree_finsetSum_le fun m hm ↦ ?_
-  rw [aeval_monomial, algebraMap_eq]
-  refine (totalDegree_mul _ _).trans ?_
-  rw [totalDegree_C, zero_add, Finsupp.prod]
-  refine (totalDegree_finsetProd _ _).trans ?_
-  have hm' : (m.sum fun _ e ↦ e) ≤ p.totalDegree := le_totalDegree hm
-  calc ∑ j ∈ m.support, (φ j ^ m j).totalDegree ≤ ∑ j ∈ m.support, m j * e :=
-        Finset.sum_le_sum fun j _ ↦ (totalDegree_pow _ _).trans (Nat.mul_le_mul_left _ (hφ j))
-    _ = (m.sum fun _ e ↦ e) * e := by rw [Finsupp.sum, Finset.sum_mul]
-    _ ≤ p.totalDegree * e := Nat.mul_le_mul_right _ hm'
 
 /-- Renaming the variables injectively preserves the degree. -/
 theorem totalDegree_rename_of_injective {τ R : Type*} [CommSemiring R] {e : σ → τ}
@@ -296,7 +280,7 @@ theorem totalDegree_sum_C_mul_monomial_le {S : Finset (σ →₀ ℕ)} {t : ℕ}
     (hS : ∀ β ∈ S, β.degree ≤ t) (c : S → R) :
     (∑ β : S, C (c β) * monomial (β : σ →₀ ℕ) (1 : R)).totalDegree ≤ t :=
   totalDegree_finsetSum_le fun β _ ↦ (totalDegree_C_mul_le _ _).trans
-    ((totalDegree_monomial_le _ _).trans (hS β β.2))
+    ((totalDegree_monomial_le _ _).trans (hS β β.property))
 
 /-- `∑_{a ∈ A} c p = |A| c p`. -/
 theorem sum_const_C_mul {α : Type*} (A : Finset α) (c : R) (p : MvPolynomial σ R) :
@@ -322,7 +306,7 @@ theorem le_one_of_mem_support_sum_C_mul_prod_X (L : Finset (Finset σ)) (f : Fin
   classical
   rw [sum_C_mul_prod_X_eq_sum_monomial] at hβ
   obtain ⟨S, -, hβS⟩ := Finset.mem_biUnion.1 (support_sum hβ)
-  rw [Finset.mem_singleton.1 (support_monomial_subset hβS), Finsupp.sum_single_one_apply]
+  rw [Finset.mem_singleton.1 (support_monomial_subset hβS), Finsupp.finset_sum_single_one_apply]
   split_ifs <;> simp
 
 /-- The value of `∏_{i ∈ U} xᵢ` at the indicator vector of `T` is `[U ⊆ T]`. -/
@@ -414,21 +398,6 @@ theorem card_support_le [Fintype σ] {R : Type*} [CommSemiring R] (p : MvPolynom
     p.support.card ≤ (Fintype.card σ + 1) ^ p.totalDegree :=
   Finsupp.card_le_of_degree_le _ fun _ hm ↦ le_totalDegree hm
 
-/-- A polynomial of total degree at most `D` is the sum of its homogeneous components of degrees
-`0, …, D`. -/
-theorem sum_homogeneousComponent_of_totalDegree_le {R : Type*} [CommSemiring R]
-    {q : MvPolynomial σ R} {D : ℕ} (hq : q.totalDegree ≤ D) :
-    ∑ i ∈ Finset.range (D + 1), homogeneousComponent i q = q := by
-  conv_rhs => rw [← sum_homogeneousComponent q]
-  symm
-  apply Finset.sum_subset
-  · intro i hi
-    simp only [Finset.mem_range] at hi ⊢
-    omega
-  · intro i hi hi'
-    simp only [Finset.mem_range, not_lt] at hi hi'
-    exact homogeneousComponent_eq_zero _ _ (by omega)
-
 /-- If `deg q ≤ D`, the degree-`2D` part of `q²` is the square of the degree-`D` part of `q`. -/
 theorem homogeneousComponent_mul_self {R : Type*} [CommSemiring R] {q : MvPolynomial σ R}
     {D : ℕ} (hq : q.totalDegree ≤ D) :
@@ -482,19 +451,6 @@ theorem weightedHomogeneousComponent_mul_self {R : Type*} [CommSemiring R] {w : 
     split_ifs with h₁ h₂
     · exact absurd (by rw [← Finset.mem_antidiagonal.1 hx, map_add, h₁, h₂, two_mul]) hd
     all_goals simp
-
-/-- A nonzero polynomial has a nonzero homogeneous component in its total degree. -/
-theorem homogeneousComponent_totalDegree_ne_zero {R : Type*} [CommSemiring R]
-    {q : MvPolynomial σ R} (hq : q ≠ 0) : homogeneousComponent q.totalDegree q ≠ 0 := by
-  obtain ⟨d, hd, hdeg⟩ := Finset.exists_mem_eq_sup q.support (support_nonempty.2 hq)
-    fun s ↦ s.sum fun _ e ↦ e
-  intro h0
-  have hdeg' : d.degree = q.totalDegree := by
-    rw [totalDegree, hdeg]
-    rfl
-  have hcoeff := congrArg (fun p : MvPolynomial σ R ↦ p.coeff d) h0
-  simp only [coeff_homogeneousComponent, hdeg', ite_true] at hcoeff
-  exact mem_support_iff.1 hd (by simpa using hcoeff)
 
 /-- Polynomials over a formally real domain form a formally real ring: a vanishing sum
 of squares vanishes at every point. -/
@@ -559,33 +515,10 @@ theorem totalDegree_pderiv_add_one_le {i : σ} {p : MvPolynomial σ R} (h : pder
   rw [totalDegree, heq]
   exact this
 
-/-- A partial derivative does not raise the degree. -/
-theorem totalDegree_pderiv_le (i : σ) (p : MvPolynomial σ R) :
-    (pderiv i p).totalDegree ≤ p.totalDegree := by
-  by_cases h : pderiv i p = 0
-  · simp [h]
-  · exact (Nat.le_succ _).trans (totalDegree_pderiv_add_one_le h)
-
-/-- The `r`-th partial derivative in `xᵢ` has degree at most `deg p - r`. -/
-theorem totalDegree_iterate_pderiv_le (i : σ) (p : MvPolynomial σ R) (r : ℕ) :
-    ((pderiv i)^[r] p).totalDegree ≤ p.totalDegree - r := by
-  induction r with
-  | zero => simp
-  | succ r ih =>
-    rw [Function.iterate_succ_apply']
-    by_cases h : pderiv i ((pderiv i)^[r] p) = 0
-    · rw [h, totalDegree_zero]
-      exact Nat.zero_le _
-    · have := totalDegree_pderiv_add_one_le h
-      omega
-
 /-- `∂ᵢ p` has degree at most `d - 1` for `p` of degree at most `d`. -/
 theorem totalDegree_pderiv_le_sub_one {p : MvPolynomial σ R} {d : ℕ} (hp : p.totalDegree ≤ d)
-    (i : σ) : (pderiv i p).totalDegree ≤ d - 1 := by
-  by_cases h : pderiv i p = 0
-  · simp [h]
-  · have := totalDegree_pderiv_add_one_le h
-    omega
+    (i : σ) : (pderiv i p).totalDegree ≤ d - 1 :=
+  (totalDegree_pderiv_le i p).trans (Nat.sub_le_sub_right hp 1)
 
 end PDeriv
 
@@ -612,7 +545,7 @@ those of `p` on the monomials without `xₑ`, and `0` on the others. -/
 private theorem coeff_sub_X_mul_pderiv (hp : ∀ m ∈ p.support, m e ≤ 1) (γ : σ →₀ ℕ) :
     (p - X e * pderiv e p).coeff γ = if γ e = 0 then p.coeff γ else 0 := by
   classical
-  rw [coeff_sub, coeff_X_mul']
+  rw [AddMonoidAlgebra.coeff_sub_apply, coeff_X_mul']
   by_cases h : γ e = 0
   · rw [ite_eq_right (by simpa using h), ite_eq_left h, sub_zero]
   rw [ite_eq_left (Finsupp.mem_support_iff.2 h), ite_eq_right h, coeff_pderiv_of_le_one hp]

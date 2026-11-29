@@ -24,7 +24,7 @@ path = ".."
 [[require]]
 name = "cslib-frontier"
 git = "https://github.com/cslib-community/cslib-frontier"
-rev = "eaa6d6a9af92ed5fce711f9d43356f9157351cc7"
+rev = "419e4b1f11502d02c38493d17e5b72c254f5b9da"
 
 # Mathlib's header check demands Mathlib-style copyright lines, which this repository doesn't use.
 [[lean_lib]]

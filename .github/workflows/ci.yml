@@ -1,6 +1,7 @@
 # Builds both packages, warnings counting as errors, and runs the quick checks of
 # Challenge/README.md: the challenge files and the writeup's source lines are up to date with the
-# library, and the library proves exactly the challenge's statements. The kernel replay is in
+# library, and the library proves exactly the challenge's statements. It also checks that no
+# constant of the library is declared by a built module of a dependency. The kernel replay is in
 # comparator.yml.
 name: CI
 
@@ -70,3 +71,6 @@ jobs:
 
       - name: Check the solver challenge
         run: scripts/challenge/check.sh solver
+
+      - name: Check for names that a dependency also declares
+        run: scripts/clashes/check.sh

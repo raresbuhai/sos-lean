@@ -131,7 +131,7 @@ private theorem isSumSq_leibniz_prod {c : ℝ} (hc : 0 ≤ c) {r n : ℕ}
   have hd : ∀ (J : Fin (n + 1) → κ) i a,
       ((∏ b ∈ univ.erase a, U (J b)) * pderiv i (U (J a))).totalDegree ≤ r * (n + 1) :=
     fun J i a ↦ (totalDegree_mul_le_of_le (totalDegree_prod_le_of_le _ fun b _ ↦ hU (J b))
-      ((totalDegree_pderiv_le i _).trans (hU (J a)))).trans_eq (by
+      (((totalDegree_pderiv_le i _).trans tsub_le_self).trans (hU (J a)))).trans_eq (by
         rw [card_erase_of_mem (mem_univ a), card_univ, Fintype.card_fin, Nat.add_sub_cancel]
         ring)
   have hF : ∀ (J : Fin (n + 1) → κ) i, IsSumSq (momentExpect M
@@ -234,7 +234,7 @@ private theorem isSumSq_sumSq_gradSq {r : ℕ} {U : κ → MvPolynomial ι (MvPo
         (∑ j, ∑ i, pderiv i (U j) ^ 2).totalDegree ≤ 2 * r) :=
   ⟨⟨IsSumSq.sum_sq _ _, totalDegree_sum_sq_le hU⟩, IsSumSq.sum fun _ _ ↦ IsSumSq.sum_sq _ _,
     totalDegree_finsetSum_le fun j _ ↦
-      totalDegree_sum_sq_le fun i ↦ (totalDegree_pderiv_le i _).trans (hU j)⟩
+      totalDegree_sum_sq_le fun i ↦ ((totalDegree_pderiv_le i _).trans tsub_le_self).trans (hU j)⟩
 
 /-- **Young's inequality under an expectation** `E'` that maps sums of squares of degree at most
 `2r (n + 1)` in `x` to sums of squares: for sums of squares `A`, `B` of degree at most `2r` and
@@ -396,7 +396,7 @@ private theorem coeffNorm1_momentExpect_gradSq_genericPoly_pow_le {A : Finset (�
   have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0 (by simp))
   have hdeg : (∑ i, pderiv i (genericPoly A) ^ 2).totalDegree ≤ 2 * d :=
     totalDegree_finsetSum_le fun i _ ↦
-      totalDegree_pow_le_of_le 2 ((totalDegree_pderiv_le i _).trans hp)
+      totalDegree_pow_le_of_le 2 (((totalDegree_pderiv_le i _).trans tsub_le_self).trans hp)
   have hnorm : iterCoeffNorm1 (∑ i, pderiv i (genericPoly A) ^ 2) ≤
       Fintype.card ι * d ^ 2 * A.card ^ 2 :=
     (iterCoeffNorm1_sum_le_card_mul _ _ (b := (d * A.card) ^ 2) fun i _ ↦

@@ -172,23 +172,23 @@ private theorem mem_admissible {A : System σ} {hA : A.ineq.Finite} {d : ℕ}
 /-- The pairs `(S, b)` with `S` admissible and `b ∈ B_{k_S}`. -/
 private abbrev Idx {A : System σ} (hA : A.ineq.Finite) (d : ℕ) (B : ℕ → Finset (MvPolynomial σ ℝ)) :
     Type _ :=
-  Σ S : admissible hA d, B (half d S.1)
+  Σ S : admissible hA d, B (half d S.val)
 
 variable {A : System σ} {hA : A.ineq.Finite} {d : ℕ} {B : ℕ → Finset (MvPolynomial σ ℝ)}
 
 open Classical in
 /-- The generators: `b b' q_S` at `((S, b), (S, b'))`, and `0` across blocks. -/
 private noncomputable def gen (a c : Idx hA d B) : MvPolynomial σ ℝ :=
-  if a.1 = c.1 then (a.2 : MvPolynomial σ ℝ) * c.2 * ∏ p ∈ a.1.1, p else 0
+  if a.1 = c.1 then (a.2 : MvPolynomial σ ℝ) * c.2 * ∏ p ∈ a.1.val, p else 0
 
 /-- The block `∑_{b, b' ∈ B_{k_S}} M_{(S,b),(S,b')} b b'` of `S`. -/
 private noncomputable def blockSum (M : Idx hA d B → Idx hA d B → ℝ) (S : admissible hA d) :
     MvPolynomial σ ℝ :=
-  ∑ b : B (half d S.1), ∑ b' : B (half d S.1), C (M ⟨S, b⟩ ⟨S, b'⟩) *
+  ∑ b : B (half d S.val), ∑ b' : B (half d S.val), C (M ⟨S, b⟩ ⟨S, b'⟩) *
     ((b : MvPolynomial σ ℝ) * (b' : MvPolynomial σ ℝ))
 
 private theorem sum_C_mul_gen (M : Idx hA d B → Idx hA d B → ℝ) :
-    ∑ a, ∑ c, C (M a c) * gen a c = ∑ S, blockSum M S * ∏ p ∈ S.1, p := by
+    ∑ a, ∑ c, C (M a c) * gen a c = ∑ S, blockSum M S * ∏ p ∈ S.val, p := by
   classical
   rw [Fintype.sum_sigma]
   refine sum_congr rfl fun S _ ↦ ?_
@@ -202,24 +202,24 @@ private theorem sum_C_mul_gen (M : Idx hA d B → Idx hA d B → ℝ) :
 
 private theorem blockSum_mul_self (x : Idx hA d B → ℝ) (S : admissible hA d) :
     blockSum (fun a c ↦ x a * x c) S =
-      (∑ b : B (half d S.1), C (x ⟨S, b⟩) * (b : MvPolynomial σ ℝ)) ^ 2 := by
+      (∑ b : B (half d S.val), C (x ⟨S, b⟩) * (b : MvPolynomial σ ℝ)) ^ 2 := by
   rw [sq, sum_mul_sum, blockSum]
   exact sum_congr rfl fun b _ ↦ sum_congr rfl fun b' _ ↦ by rw [C_mul]; ring
 
 private theorem totalDegree_blockSum_le (hB : ∀ k, 2 * k ≤ d → ∀ b ∈ B k, b.totalDegree ≤ k)
     (M : Idx hA d B → Idx hA d B → ℝ) (S : admissible hA d) :
-    (blockSum M S).totalDegree ≤ 2 * half d S.1 := by
-  have hk := two_mul_half_le d S.1
+    (blockSum M S).totalDegree ≤ 2 * half d S.val := by
+  have hk := two_mul_half_le d S.val
   refine totalDegree_finsetSum_le fun b _ ↦ totalDegree_finsetSum_le fun b' _ ↦ ?_
   refine (totalDegree_C_mul_le _ _).trans ((totalDegree_mul_le_of_le
-    (hB _ (by omega) b b.2) (hB _ (by omega) b' b'.2)).trans (by omega))
+    (hB _ (by omega) b b.property) (hB _ (by omega) b' b'.property)).trans (by omega))
 
 private theorem totalDegree_sum_blockSum_le (hB : ∀ k, 2 * k ≤ d → ∀ b ∈ B k, b.totalDegree ≤ k)
     (M : Idx hA d B → Idx hA d B → ℝ) :
-    (∑ S, blockSum M S * ∏ p ∈ S.1, p).totalDegree ≤ d := by
+    (∑ S, blockSum M S * ∏ p ∈ S.val, p).totalDegree ≤ d := by
   refine totalDegree_finsetSum_le fun S _ ↦ ?_
-  have := (mem_admissible.1 S.2).2
-  have := two_mul_half_le d S.1
+  have := (mem_admissible.1 S.property).2
+  have := two_mul_half_le d S.val
   exact (totalDegree_mul_le_of_le (totalDegree_blockSum_le hB M S)
     (totalDegree_finsetProd _ _)).trans (by omega)
 
@@ -228,15 +228,15 @@ private theorem isSumSq_blockSum {Y : Matrix (Idx hA d B) (Idx hA d B) ℝ} (hY 
     (S : admissible hA d) : IsSumSq (blockSum Y S) :=
   isSumSq_kernel (fun _ _ ↦ posSemidef_apply_comm hY _ _)
     (posSemidef_sum_mul_nonneg (hY.submatrix fun b ↦ ⟨S, b⟩))
-    fun b : B (half d S.1) ↦ (b : MvPolynomial σ ℝ)
+    fun b : B (half d S.val) ↦ (b : MvPolynomial σ ℝ)
 
 /-- `‖σ_S‖₁ ≤ β² N tr Y_S` for the block `σ_S` of a positive semidefinite `Y`. -/
 private theorem coeffNorm1_blockSum_le {Y : Matrix (Idx hA d B) (Idx hA d B) ℝ} (hY : Y.PosSemidef)
-    (S : admissible hA d) {β N : ℝ} (hβ : ∀ b ∈ B (half d S.1), coeffNorm1 b ≤ β)
-    (hN : ((B (half d S.1)).card : ℝ) ≤ N) :
+    (S : admissible hA d) {β N : ℝ} (hβ : ∀ b ∈ B (half d S.val), coeffNorm1 b ≤ β)
+    (hN : ((B (half d S.val)).card : ℝ) ≤ N) :
     coeffNorm1 (blockSum Y S) ≤ β ^ 2 * N * ∑ b, Y ⟨S, b⟩ ⟨S, b⟩ := by
-  have htr : 0 ≤ ∑ b : B (half d S.1), Y ⟨S, b⟩ ⟨S, b⟩ := sum_nonneg fun b _ ↦ hY.diag_nonneg
-  have hterm : ∀ b b' : B (half d S.1),
+  have htr : 0 ≤ ∑ b : B (half d S.val), Y ⟨S, b⟩ ⟨S, b⟩ := sum_nonneg fun b _ ↦ hY.diag_nonneg
+  have hterm : ∀ b b' : B (half d S.val),
       coeffNorm1 (C (Y ⟨S, b⟩ ⟨S, b'⟩) * ((b : MvPolynomial σ ℝ) * (b' : MvPolynomial σ ℝ))) ≤
         β ^ 2 * ((Y ⟨S, b⟩ ⟨S, b⟩ + Y ⟨S, b'⟩ ⟨S, b'⟩) / 2) := by
     intro b b'
@@ -244,18 +244,18 @@ private theorem coeffNorm1_blockSum_le {Y : Matrix (Idx hA d B) (Idx hA d B) ℝ
     have hbb : coeffNorm1 ((b : MvPolynomial σ ℝ) * (b' : MvPolynomial σ ℝ)) ≤ β ^ 2 :=
       (coeffNorm1_mul_le _ _).trans (by
         rw [sq]
-        exact mul_le_mul (hβ b b.2) (hβ b' b'.2) (coeffNorm1_nonneg _)
-          ((coeffNorm1_nonneg _).trans (hβ b b.2)))
+        exact mul_le_mul (hβ b b.property) (hβ b' b'.property) (coeffNorm1_nonneg _)
+          ((coeffNorm1_nonneg _).trans (hβ b b.property)))
     rw [coeffNorm1_C_mul, mul_comm (β ^ 2)]
     exact mul_le_mul hY' hbb (coeffNorm1_nonneg _) ((abs_nonneg _).trans hY')
   calc coeffNorm1 (blockSum Y S)
-      ≤ ∑ b : B (half d S.1), ∑ b' : B (half d S.1),
+      ≤ ∑ b : B (half d S.val), ∑ b' : B (half d S.val),
           coeffNorm1 (C (Y ⟨S, b⟩ ⟨S, b'⟩) * ((b : MvPolynomial σ ℝ) * (b' : MvPolynomial σ ℝ))) :=
         (coeffNorm1_sum_le _ _).trans (sum_le_sum fun b _ ↦ coeffNorm1_sum_le _ _)
-    _ ≤ ∑ b : B (half d S.1), ∑ b' : B (half d S.1),
+    _ ≤ ∑ b : B (half d S.val), ∑ b' : B (half d S.val),
           β ^ 2 * ((Y ⟨S, b⟩ ⟨S, b⟩ + Y ⟨S, b'⟩ ⟨S, b'⟩) / 2) :=
         sum_le_sum fun b _ ↦ sum_le_sum fun b' _ ↦ hterm b b'
-    _ = β ^ 2 * ((B (half d S.1)).card * ∑ b, Y ⟨S, b⟩ ⟨S, b⟩) := by
+    _ = β ^ 2 * ((B (half d S.val)).card * ∑ b, Y ⟨S, b⟩ ⟨S, b⟩) := by
         simp only [← mul_sum, add_div, sum_add_distrib, sum_const, card_univ, Fintype.card_coe,
           nsmul_eq_mul, ← sum_div]
         ring
@@ -269,15 +269,15 @@ private theorem sum_coeffNorm1_blockSum_le {Y : Matrix (Idx hA d B) (Idx hA d B)
     (hN : ∀ k, 2 * k ≤ d → ((B k).card : ℝ) ≤ N)
     (hP : ∀ S : Finset (MvPolynomial σ ℝ), (S : Set (MvPolynomial σ ℝ)) ⊆ A.ineq →
       ∑ p ∈ S, p.totalDegree ≤ d → ∏ p ∈ S, coeffNorm1 p ≤ P) :
-    ∑ S, coeffNorm1 (blockSum Y S) * ∏ p ∈ S.1, coeffNorm1 p ≤ β ^ 2 * N * P * Y.trace := by
+    ∑ S, coeffNorm1 (blockSum Y S) * ∏ p ∈ S.val, coeffNorm1 p ≤ β ^ 2 * N * P * Y.trace := by
   have hN0 : 0 ≤ N := (Nat.cast_nonneg _).trans (hN 0 (Nat.zero_le _))
-  calc ∑ S, coeffNorm1 (blockSum Y S) * ∏ p ∈ S.1, coeffNorm1 p
+  calc ∑ S, coeffNorm1 (blockSum Y S) * ∏ p ∈ S.val, coeffNorm1 p
       ≤ ∑ S : admissible hA d, β ^ 2 * N * (∑ b, Y ⟨S, b⟩ ⟨S, b⟩) * P := by
         refine sum_le_sum fun S _ ↦ ?_
-        obtain ⟨hS, hSd⟩ := mem_admissible.1 S.2
-        have hk := two_mul_half_le d S.1
+        obtain ⟨hS, hSd⟩ := mem_admissible.1 S.property
+        have hk := two_mul_half_le d S.val
         exact mul_le_mul (coeffNorm1_blockSum_le hY S (hβ _ (by omega)) (hN _ (by omega)))
-          (hP S.1 hS hSd) (prod_nonneg fun _ _ ↦ coeffNorm1_nonneg _)
+          (hP S.val hS hSd) (prod_nonneg fun _ _ ↦ coeffNorm1_nonneg _)
           (mul_nonneg (mul_nonneg (sq_nonneg β) hN0) (sum_nonneg fun _ _ ↦ hY.diag_nonneg))
     _ = β ^ 2 * N * P * Y.trace := by
         rw [Matrix.trace, Fintype.sum_sigma, mul_sum]
@@ -322,7 +322,7 @@ private theorem onCoeffs_coeffsLE (L : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) {p :
 
 private theorem sum_smul_coeffsLE_gen (M : Idx hA d B → Idx hA d B → ℝ) :
     ∑ a, ∑ c, M a c • coeffsLE d (gen a c) =
-      coeffsLE d (∑ S, blockSum M S * ∏ p ∈ S.1, p) := by
+      coeffsLE d (∑ S, blockSum M S * ∏ p ∈ S.val, p) := by
   rw [← sum_C_mul_gen]
   simp only [C_mul', map_sum, map_smul]
 
@@ -342,10 +342,10 @@ private theorem margin_gen (hB : ∀ k, 2 * k ≤ d → ∀ b ∈ B k, b.totalDe
   rw [sum_smul_coeffsLE_gen, onCoeffs_coeffsLE _ (totalDegree_sum_blockSum_le hB _), map_sum,
     Fintype.sum_sigma, mul_sum]
   refine sum_le_sum fun S _ ↦ ?_
-  obtain ⟨hS, hSd⟩ := mem_admissible.1 S.2
-  let y : MvPolynomial σ ℝ → ℝ := fun b ↦ if hb : b ∈ B (half d S.1) then x ⟨S, ⟨b, hb⟩⟩ else 0
-  have hy : ∀ b : B (half d S.1), y b = x ⟨S, b⟩ := fun b ↦ by simp [y]
-  have := hmargin S.1 hS hSd y
+  obtain ⟨hS, hSd⟩ := mem_admissible.1 S.property
+  let y : MvPolynomial σ ℝ → ℝ := fun b ↦ if hb : b ∈ B (half d S.val) then x ⟨S, ⟨b, hb⟩⟩ else 0
+  have hy : ∀ b : B (half d S.val), y b = x ⟨S, b⟩ := fun b ↦ by simp [y]
+  have := hmargin S.val hS hSd y
   rw [← sum_coe_sort (B _), ← sum_coe_sort (B _)] at this
   simpa only [hy, blockSum_mul_self, PseudoExpectation.coe_toLinearMap] using this
 
@@ -386,7 +386,7 @@ private theorem exists_posSemidef (hA : A.ineq.Finite)
     {g : MvPolynomial σ ℝ} (hg : g.totalDegree ≤ d)
     (h : ∀ E : PseudoExpectation σ d, E.Satisfies A → 0 ≤ E g) :
     ∃ Y : Matrix (Idx hA d B) (Idx hA d B) ℝ, Y.PosSemidef ∧ τ * Y.trace ≤ L₀ g ∧
-      ∃ Z, DerivesEq A d Z (g - ∑ S, blockSum Y S * ∏ p ∈ S.1, p) := by
+      ∃ Z, DerivesEq A d Z (g - ∑ S, blockSum Y S * ∏ p ∈ S.val, p) := by
   have hW : ∀ w ∈ (derivedEqs A d).map (coeffsLE d), onCoeffs d L₀.toLinearMap w = 0 := by
     rintro _ ⟨e, ⟨Z, he⟩, rfl⟩
     rw [onCoeffs_coeffsLE _ he.totalDegree_le]
@@ -449,20 +449,20 @@ theorem of_forall_nonneg_pseudoExpectation {A : System σ} (hA : A.ineq.Finite) 
     Derives A d q (κ * coeffNorm1 g + (1 + κ) * β ^ 2 * N * P * L₀ g / τ) g := by
   have hBd : ∀ k, 2 * k ≤ d → ∀ b ∈ B k, b.totalDegree ≤ k := fun k hk b hb ↦ (hB k hk b hb).1
   obtain ⟨Y, hY, htr, Z, he⟩ := exists_posSemidef hA hBd hspan L₀ hL₀ hτ hmargin hg h
-  set Q := ∑ S, blockSum Y S * ∏ p ∈ S.1, p
+  set Q := ∑ S, blockSum Y S * ∏ p ∈ S.val, p
   have hN0 : 0 ≤ N := (Nat.cast_nonneg _).trans (hN 0 (Nat.zero_le _))
   have hP1 : 1 ≤ P := by simpa using hP ∅ (by simp) (by simp)
   have htr' : Y.trace ≤ L₀ g / τ := by
     rw [le_div_iff₀ hτ]
     linarith
   have hQ : Derives A d q (β ^ 2 * N * P * L₀ g / τ) Q := by
-    refine (Derives.sum univ (Z := fun S ↦ coeffNorm1 (blockSum Y S) * ∏ p ∈ S.1, coeffNorm1 p)
+    refine (Derives.sum univ (Z := fun S ↦ coeffNorm1 (blockSum Y S) * ∏ p ∈ S.val, coeffNorm1 p)
       fun S _ ↦ ?_).mono_size ?_
-    · obtain ⟨hS, hSd⟩ := mem_admissible.1 S.2
-      have := two_mul_half_le d S.1
+    · obtain ⟨hS, hSd⟩ := mem_admissible.1 S.property
+      have := two_mul_half_le d S.val
       exact Derives.mul_prod hS (isSumSq_blockSum hY S)
         ((Nat.add_le_add_right (totalDegree_blockSum_le hBd Y S) _).trans (by omega))
-        (hq S.1 hS hSd)
+        (hq S.val hS hSd)
     · refine (sum_coeffNorm1_blockSum_le hY (fun k hk b hb ↦ (hB k hk b hb).2) hN hP).trans ?_
       rw [mul_div_assoc]
       exact mul_le_mul_of_nonneg_left htr'

@@ -155,7 +155,7 @@ theorem totalDegree_polyLE_le (D : ℕ) (y : (σ →₀ ℕ) → ℝ) : (polyLE 
 theorem vecLE_coeff_polyLE (D : ℕ) (y : (σ →₀ ℕ) → ℝ) :
     (vecLE D fun m ↦ (polyLE D y).coeff m) = vecLE D y := by
   ext m
-  exact coeff_polyLE_of_mem D y m.2
+  exact coeff_polyLE_of_mem D y m.property
 
 /-- **Bounded on all polynomials, by Cauchy–Schwarz.** A functional satisfies
 `|Λ r| ≤ c ‖r‖₂` for every `r` of degree at most `D` if and only if its moments `Λ xᵐ`,
@@ -228,7 +228,7 @@ theorem approxNonneg_iff [Finite σ] (Λ : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) 
           refine ⟨(c : ℝ) • h, ⟨?_, (totalDegree_smul_le _ _).trans hd⟩,
             by ext; simp [cv]⟩
           rw [smul_eq_C_mul, show C (c : ℝ) = C (Real.sqrt c) * C (Real.sqrt c) by
-            rw [← map_mul, Real.mul_self_sqrt c.2]]
+            rw [← map_mul, Real.mul_self_sqrt c.property]]
           exact (IsSumSq.mul_self _).mul hh }
     -- The hypothesis extends to the closure of `K`.
     have Hc : ∀ v ∈ (Submodule.closure K : ProperCone ℝ _), -(t * ‖v‖) ≤ ⟪z, v⟫ := by
@@ -280,7 +280,7 @@ theorem approxNonneg_iff [Finite σ] (Λ : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) 
     have hwv : vecLE D w' = w := by
       ext m
       change w' m = w m
-      simp only [w', dite_eq_left m.2]
+      simp only [w', dite_eq_left m.property]
     refine ⟨w', fun g hg ↦ ?_, ?_⟩
     · have hd : (g * g).totalDegree ≤ D := (totalDegree_mul g g).trans (by omega)
       rw [riesz_eq_inner_vecLE w' hd, hwv, real_inner_comm]

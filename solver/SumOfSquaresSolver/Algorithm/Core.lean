@@ -55,7 +55,7 @@ theorem toFinset_filter_ind {m : ℕ} (S : Finset (Fin m)) :
     by_contra hS
     simp [hS] at h1
   · rintro ⟨j, hj, rfl⟩
-    refine ⟨j.2, ?_⟩
+    refine ⟨j.isLt, ?_⟩
     rw [getD_ind S j]
     simp [hj]
 
@@ -85,7 +85,7 @@ theorem prod_pick {M : Type*} [CommMonoid M] (φ : RawPoly → M) (As : List Raw
 
 theorem get_map_toPoly (n : ℕ) (As : List RawPoly) (i : Fin (As.map (RawPoly.toPoly n)).length) :
     (As.map (RawPoly.toPoly n)).get i = (As.getD i []).toPoly n := by
-  have hi : (i : ℕ) < As.length := by simpa using i.2
+  have hi : (i : ℕ) < As.length := by simpa using i.isLt
   simp [List.getElem?_eq_getElem hi]
 
 /-- The product of the inequalities of `S`. -/
@@ -200,7 +200,7 @@ theorem gridL_eq {n : ℕ} (d : ℕ) {e : List ℕ} (he : e.length = n) :
   conv_lhs => rw [← List.ofFn_getElem (xs := e)]
   rw [List.map_ofFn, List.prod_ofFn]
   refine Finset.prod_congr rfl fun i _ => ?_
-  rw [Mono.toFinsupp_apply, List.getD_eq_getElem _ _ i.2, Function.comp_apply, sum_range_map,
+  rw [Mono.toFinsupp_apply, List.getD_eq_getElem _ _ i.isLt, Function.comp_apply, sum_range_map,
     ← Fin.sum_univ_eq_sum_range (fun t => (t : ℚ) ^ e[(i : ℕ)])]
 
 /-- The output: the moments of `x` mixed with the grid moments in the ratio `1 : t`, for the
@@ -301,7 +301,7 @@ theorem matL_shape₀ (N : ℕ) (s : ℚ) :
     matL N (shape₀ N s) = (s : ℝ) • (1 : Matrix (Fin N) (Fin N) ℝ) := by
   ext i j
   simp only [matL, shape₀, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul,
-    List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range, i.2, j.2,
+    List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range, i.isLt, j.isLt,
     Option.map_some, Option.getD_some, Fin.ext_iff]
   split_ifs <;> simp
 

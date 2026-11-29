@@ -93,8 +93,8 @@ theorem ms' {v : α → List ℕ} (hf : ComputableInPolyTime f input encCore)
     (hv : ComputableInPolyTime v input encV) :
     ComputableInPolyTime (fun a => ms (f a) (v a)) input (encList encE) := by
   unfold ms
-  exact allBE' (budget' hf) (nV' hf) (.of_tidy ((ComputableTidilyInPolyTime.unary_div_const 2).comp
-    (sub_dsum' (deg' hf) (ds' hf) hv).tidy))
+  exact allBE' (budget' hf) (nV' hf) ((ComputableInPolyTime.unary_div_const 2).comp
+    (sub_dsum' (deg' hf) (ds' hf) hv))
 
 @[fun_prop]
 theorem prodOf' {v : α → List ℕ} (hf : ComputableInPolyTime f input encCore)

@@ -77,7 +77,7 @@ private theorem cube_sub_self {σ : Type*} {A : System σ} {a b : σ} (hab : a �
   have hcD : D.coeff (Finsupp.single a 1) = 1 / 2 := by
     simp [hDdef, coeff_C_mul, coeff_X, Finsupp.single_left_inj one_ne_zero, hab.symm]
   have hc : (D ^ 3 - D).coeff (Finsupp.single a 1) = -(1 / 2) := by
-    rw [coeff_sub, hD3.coeff_eq_zero (by simp), hcD, zero_sub]
+    rw [AddMonoidAlgebra.coeff_sub_apply, hD3.coeff_eq_zero (by simp), hcD, zero_sub]
   have hn : 1 / 2 ≤ coeffNorm1 (D ^ 3 - D) := by
     have := abs_coeff_le_coeffNorm1 (D ^ 3 - D) (Finsupp.single a 1)
     rwa [hc, abs_neg, abs_of_pos (by norm_num)] at this

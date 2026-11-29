@@ -90,7 +90,7 @@ theorem le_card_support_ball (n : ℕ) (B : ℝ) :
       (C B - ∑ i : Fin n, X i ^ 2 : MvPolynomial (Fin n) ℝ).support := by
     intro s hs
     obtain ⟨i, -, rfl⟩ := Finset.mem_image.1 hs
-    rw [mem_support_iff, coeff_sub, coeff_C, coeff_sum]
+    rw [mem_support_iff, AddMonoidAlgebra.coeff_sub_apply, coeff_C, coeff_sum]
     have : ∑ j : Fin n, (X j ^ 2 : MvPolynomial (Fin n) ℝ).coeff (Finsupp.single i 2) = 1 := by
       rw [Finset.sum_eq_single i]
       · simp [X_pow_eq_monomial, coeff_monomial]
@@ -124,7 +124,7 @@ def degs (P : Problem) : List ℕ := P.ineqs.map (degCap P.numVars (P.degree + 1
 
 theorem degsSpec (P : Problem) : DegsSpec P.ineqList P.degree (degs P) := by
   refine ⟨by simp [degs, Problem.ineqList], fun i => ?_⟩
-  have hi : (i : ℕ) < P.ineqs.length := by simpa [Problem.ineqList] using i.2
+  have hi : (i : ℕ) < P.ineqs.length := by simpa [Problem.ineqList] using i.isLt
   rw [degs, List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map, degCap_eq,
     degree_eq_totalDegree]
   change _ = min (P.degree + 1) ((P.ineqs.map (RawPoly.toPoly P.numVars))[(i : ℕ)]).totalDegree

@@ -84,7 +84,7 @@ private theorem doubleFactorial_le (j : ℕ) : (2 * j - 1)‼ ≤ 2 ^ j * j ! :=
 private theorem two_le_log {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) : 2 ≤ Real.log (112 / δ) := by
   rw [Real.le_log_iff_exp_le (by positivity)]
   have h1 := Real.exp_one_lt_d9
-  have h2 : Real.exp 2 = Real.exp 1 ^ 2 := by rw [← Real.exp_nat_mul]; norm_num
+  have h2 : Real.exp 2 = Real.exp 1 ^ 2 := by rw [← Real.exp_natCast_mul]; norm_num
   have h3 : (112 : ℝ) ≤ 112 / δ := by rw [le_div_iff₀ hδ]; nlinarith
   nlinarith [Real.exp_pos 1]
 
@@ -242,7 +242,7 @@ theorem derivBound_scaledBoxMajorant_of_mgf_le [IsProbabilityMeasure P] (hY : AE
     Real.sq_sqrt (by positivity)
   have hu : 0 < √(2 ^ 27 * c * Real.log (112 / δ)) := Real.sqrt_pos.2 (by positivity)
   refine derivBound_of_abs_le_exp_sq hY hYm
-    (((totalDegree_iterate_pderiv_le 0 _ r).trans (Nat.sub_le _ r)).trans hm)
+    (((totalDegree_iterate_pderiv_le 0 r _).trans (Nat.sub_le _ r)).trans hm)
     (b := 1 / (2 * (2 ^ 27 * c * Real.log (112 / δ)))) (c := 27 / 4 / δ ^ r) (by positivity)
     (fun t ↦ ?_) (D := fun j ↦ ((2 * j - 1)‼ : ℝ) * (384 ^ 2 * c) ^ j)
     (fun j _ ↦ by positivity) (fun j _ ↦ isSumSq_jointLaw_of_mgf_le hint hmgf hc.le j) ?_

@@ -109,7 +109,7 @@ private def Lists (s : Finset ι) {k : ℕ} (f : Fin k → ι) : Prop :=
 
 private theorem lists_equivFin (s : Finset ι) : Lists s fun a ↦ (s.equivFin.symm a : ι) :=
   ⟨Subtype.val_injective.comp s.equivFin.symm.injective, fun i ↦
-    ⟨fun hi ↦ ⟨s.equivFin ⟨i, hi⟩, by simp⟩, fun ⟨a, ha⟩ ↦ ha ▸ (s.equivFin.symm a).2⟩⟩
+    ⟨fun hi ↦ ⟨s.equivFin ⟨i, hi⟩, by simp⟩, fun ⟨a, ha⟩ ↦ ha ▸ (s.equivFin.symm a).property⟩⟩
 
 private theorem Lists.append {s t x : Finset ι} {m n : ℕ} {f : Fin m → ι} {g : Fin n → ι}
     (hf : Lists s f) (hg : Lists t g) (hst : Disjoint s t) (hx : ∀ i, i ∈ x ↔ i ∈ s ∨ i ∈ t) :
@@ -136,7 +136,7 @@ private theorem det_eq_gramDet [DecidableEq ι] {S : Finset ι} {k : ℕ} {f : F
     (hf : Lists S f) : det κ S = Clifford.gramDet (row ∘ f) := by
   let e : Fin k ≃ S := Equiv.ofBijective (fun a ↦ ⟨f a, (hf.2 _).2 ⟨a, rfl⟩⟩)
     ⟨fun a b h ↦ hf.1 (congrArg Subtype.val h), fun i ↦
-      let ⟨a, ha⟩ := (hf.2 i).1 i.2; ⟨a, Subtype.ext ha⟩⟩
+      let ⟨a, ha⟩ := (hf.2 i).1 i.property; ⟨a, Subtype.ext ha⟩⟩
   rw [det, ← Matrix.det_submatrix_equiv_self e]
   rfl
 

@@ -153,7 +153,7 @@ private theorem two_mul_totalDegree_le_iff {g : MvPolynomial σ ℝ} {D : ℕ} :
 theorem isPosSemidef_iff_momentForm {Λ : MvPolynomial σ ℝ →ₗ[ℝ] ℝ} {D : ℕ} :
     IsPosSemidef Λ D ↔ (momentForm Λ D).IsPosSemidef := by
   refine ⟨fun h ↦ ⟨⟨fun f g ↦ by simp [mul_comm]⟩, ⟨fun f ↦ ?_⟩⟩, fun h g hg ↦ ?_⟩
-  · simpa using h f.1 (two_mul_totalDegree_le_iff.2 f.2)
+  · simpa using h f.val (two_mul_totalDegree_le_iff.2 f.property)
   · simpa using h.isNonneg.nonneg ⟨g, two_mul_totalDegree_le_iff.1 hg⟩
 
 namespace IsPosSemidef

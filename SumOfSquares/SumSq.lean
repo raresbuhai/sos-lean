@@ -77,7 +77,7 @@ theorem two_mul_totalDegree_le {R : Type*} [CommRing R] [IsDomain R] [IsFormally
   have hq₀ne : q₀ ≠ 0 := by
     rintro rfl
     simp [hD] at hlt'
-  exact homogeneousComponent_totalDegree_ne_zero hq₀ne h₀
+  exact homogeneousComponent_totalDegree_ne_zero _ hq₀ne h₀
 
 /-- A sum of squares of degree at most `ℓ`, over a formally real domain, is the sum of the squares
 of a list of polynomials of degree at most `ℓ / 2`. -/

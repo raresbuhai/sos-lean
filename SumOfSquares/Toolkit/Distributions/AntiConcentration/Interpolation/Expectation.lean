@@ -179,7 +179,7 @@ variable [Algebra ℝ S]
 theorem XDegLE.smul {d : ℕ} {F : MvPolynomial (Fin 1) (MvPolynomial ι S)} (h : XDegLE d F)
     (c : ℝ) : XDegLE d (c • F) := by
   intro s
-  rw [coeff_smul]
+  rw [AddMonoidAlgebra.coeff_smul_apply]
   exact (totalDegree_smul_le _ _).trans (h s)
 
 theorem XDegLE.aeval {e : ℕ} {W : MvPolynomial (Fin 1) (MvPolynomial ι S)} (hW : XDegLE e W)

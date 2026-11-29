@@ -3,7 +3,7 @@ module
 public import SumOfSquares.Toolkit.Basic
 public import SumOfSquares.Moments
 public import SumOfSquares.Toolkit.Gaussian.Exponential
-public import SumOfSquares.Polynomial
+public import TauCeti.RingTheory.Polynomial.Hermite.Derivative
 public import Mathlib.Data.Nat.Factorial.DoubleFactorial
 public import Mathlib.Algebra.MvPolynomial.PDeriv
 
@@ -553,8 +553,8 @@ private theorem fact_mul_coeff_truncExp_succ [Fintype ι] (m : κ × ι →₀ �
         rw [coeff_pderiv, fact_add_single_one]
         ring
     _ = _ := by
-        rw [pderiv_truncExp_succ, pderiv_pairSum, sub_mul, sum_mul, coeff_sub, coeff_sum, mul_sub,
-          mul_sum]
+        rw [pderiv_truncExp_succ, pderiv_pairSum, sub_mul, sum_mul,
+          AddMonoidAlgebra.coeff_sub_apply, coeff_sum, mul_sub, mul_sum]
         simp only [fact_mul_coeff_X_mul]
 
 /-- The recursion for `E[∏_{j,c} He_{ν_{j,c}}(g_c)]`, from Gaussian integration by parts. -/

@@ -52,7 +52,7 @@ theorem term_eq_monomial (n : ℕ) (t : List ℕ × ℚ) :
   rw [monomial_eq, Finsupp.prod_fintype _ _ (fun i => by simp)]
   congr 1
   refine Finset.prod_congr rfl fun i _ => ?_
-  rw [Mono.toFinsupp_apply, getD_expo _ i.2]
+  rw [Mono.toFinsupp_apply, getD_expo _ i.isLt]
 
 theorem toPoly_eq_sum (n : ℕ) (p : RawPoly) :
     p.toPoly n = (p.map fun t => monomial (Mono.toFinsupp n (expo n t.1)) (t.2 : ℝ)).sum := by
@@ -157,7 +157,7 @@ theorem degree_eq_totalDegree (n : ℕ) (p : RawPoly) : degree n p = (p.toPoly n
 
 theorem toFinsupp_expo (n : ℕ) (e : List ℕ) : Mono.toFinsupp n (expo n e) = Mono.toFinsupp n e := by
   ext i
-  rw [Mono.toFinsupp_apply, Mono.toFinsupp_apply, getD_expo _ i.2]
+  rw [Mono.toFinsupp_apply, Mono.toFinsupp_apply, getD_expo _ i.isLt]
 
 /-- A term as a polynomial. -/
 noncomputable def termPoly (n : ℕ) (t : List ℕ × ℚ) : MvPolynomial (Fin n) ℝ :=
@@ -233,7 +233,7 @@ def addE (n : ℕ) (a b : List ℕ) : List ℕ := (List.range n).map fun i => a.
 theorem toFinsupp_addE (n : ℕ) (a b : List ℕ) :
     Mono.toFinsupp n (addE n a b) = Mono.toFinsupp n a + Mono.toFinsupp n b := by
   ext i
-  simp [addE, List.getD_eq_getElem?_getD, i.2]
+  simp [addE, List.getD_eq_getElem?_getD, i.isLt]
 
 /-- `xᵐ p`. -/
 def shift (n : ℕ) (m : List ℕ) (p : RawPoly) : RawPoly :=
@@ -259,13 +259,13 @@ theorem termPoly_prodTerm (n : ℕ) (tup : List (List ℕ × ℚ)) :
   induction tup with
   | nil =>
     have : Mono.toFinsupp n (sumE n []) = 0 := by
-      ext i; simp [sumE, List.getD_eq_getElem?_getD, i.2]
+      ext i; simp [sumE, List.getD_eq_getElem?_getD, i.isLt]
     simp [termPoly, prodTerm, this]
   | cons t tup ih =>
     have : Mono.toFinsupp n (sumE n (t :: tup)) =
         Mono.toFinsupp n t.1 + Mono.toFinsupp n (sumE n tup) := by
       ext i
-      simp [sumE, List.getD_eq_getElem?_getD, i.2]
+      simp [sumE, List.getD_eq_getElem?_getD, i.isLt]
     rw [List.map_cons, List.prod_cons, ← ih]
     simp only [termPoly, prodTerm, this, List.map_cons, List.prod_cons, monomial_mul_monomial,
       Rat.cast_mul]
@@ -584,7 +584,7 @@ theorem degCap_polytime :
         (fun p : (ℕ × ℕ × RawPoly) × (List ℕ × ℚ) => expo p.1.1 p.2.1) _ _)
     fun_prop
   refine (foldl_spec (init := fun _ => 0) (step := max) hl (by fun_prop)
-    (.of_tidy ComputableTidilyInPolyTime.unary_max)
+    ComputableInPolyTime.unary_max
     (fun x _ state => state ≤ x.2.1) (fun x => Nat.zero_le _) ?_
     (size := fun x => (encPair encUnary (encPair encUnary encRaw) x).length) PolyBounded.self ?_).1
   · intro x consumed state value hpre hs

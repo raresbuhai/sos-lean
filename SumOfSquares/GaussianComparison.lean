@@ -337,7 +337,7 @@ private lemma exists_perm_card_ne_le {κ : Type*} [Fintype κ] [DecidableEq κ] 
 private lemma sup'_eq_univ_sup' {T : Type*} (S : Finset T) [Nonempty S] (hS : S.Nonempty)
     (f : T → ℝ) : S.sup' hS f = univ.sup' univ_nonempty (fun x : S ↦ f x) :=
   le_antisymm (sup'_le _ _ fun t ht ↦ le_sup' (fun x : S ↦ f x) (mem_univ ⟨t, ht⟩))
-    (sup'_le _ _ fun x _ ↦ le_sup' f x.2)
+    (sup'_le _ _ fun x _ ↦ le_sup' f x.property)
 
 /-- A map preserving the canonical distance preserves expected maxima (by Sudakov–Fernique in
 both directions). -/
@@ -373,8 +373,8 @@ private lemma comp_mem_seqOrbit [DecidableEq κ] {ω₀ u : Fin N → κ} (hu : 
 /-- Rearranging the positions of all the sequences of the orbit by `τ`. -/
 private noncomputable def seqShift [DecidableEq κ] (ω₀ : Fin N → κ) (τ : Equiv.Perm (Fin N)) :
     seqOrbit ω₀ ≃ seqOrbit ω₀ where
-  toFun u := ⟨u.1 ∘ τ, comp_mem_seqOrbit u.2 τ⟩
-  invFun u := ⟨u.1 ∘ τ.symm, comp_mem_seqOrbit u.2 τ.symm⟩
+  toFun u := ⟨u.val ∘ τ, comp_mem_seqOrbit u.property τ⟩
+  invFun u := ⟨u.val ∘ τ.symm, comp_mem_seqOrbit u.property τ.symm⟩
   left_inv u := Subtype.ext (funext fun j ↦ by simp)
   right_inv u := Subtype.ext (funext fun j ↦ by simp)
 
@@ -402,20 +402,20 @@ private lemma gaussDistSq_seqVec_comp (σ : ℝ) (b : κ → ι → ℝ) (s t : 
 the expected maxima. -/
 private lemma seqOrbit_transitive [DecidableEq κ] (ω₀ : Fin N → κ) (σ : ℝ) (b : κ → ι → ℝ)
     (s t : seqOrbit ω₀) : ∃ e : seqOrbit ω₀ ≃ seqOrbit ω₀, e s = t ∧
-      (∀ u v, gaussDist (fun u : seqOrbit ω₀ ↦ seqVec σ b u.1) (e u) (e v) =
-        gaussDist (fun u : seqOrbit ω₀ ↦ seqVec σ b u.1) u v) ∧
+      (∀ u v, gaussDist (fun u : seqOrbit ω₀ ↦ seqVec σ b u.val) (e u) (e v) =
+        gaussDist (fun u : seqOrbit ω₀ ↦ seqVec σ b u.val) u v) ∧
       ∀ S : Finset (seqOrbit ω₀),
-        expMax (fun u : seqOrbit ω₀ ↦ seqVec σ b u.1) (S.map e.toEmbedding) =
-          expMax (fun u : seqOrbit ω₀ ↦ seqVec σ b u.1) S := by
-  obtain ⟨πs, -, hs⟩ := mem_image.1 s.2
-  obtain ⟨πt, -, ht⟩ := mem_image.1 t.2
+        expMax (fun u : seqOrbit ω₀ ↦ seqVec σ b u.val) (S.map e.toEmbedding) =
+          expMax (fun u : seqOrbit ω₀ ↦ seqVec σ b u.val) S := by
+  obtain ⟨πs, -, hs⟩ := mem_image.1 s.property
+  obtain ⟨πt, -, ht⟩ := mem_image.1 t.property
   set e := seqShift ω₀ (πt.trans πs.symm)
-  have hsq : ∀ u v : seqOrbit ω₀, gaussDistSq (fun u : seqOrbit ω₀ ↦ seqVec σ b u.1) (e u)
-      (e v) = gaussDistSq (fun u : seqOrbit ω₀ ↦ seqVec σ b u.1) u v :=
-    fun u v ↦ gaussDistSq_seqVec_comp σ b u.1 v.1 _
+  have hsq : ∀ u v : seqOrbit ω₀, gaussDistSq (fun u : seqOrbit ω₀ ↦ seqVec σ b u.val) (e u)
+      (e v) = gaussDistSq (fun u : seqOrbit ω₀ ↦ seqVec σ b u.val) u v :=
+    fun u v ↦ gaussDistSq_seqVec_comp σ b u.val v.val _
   refine ⟨e, ?_, fun u v ↦ ?_, expMax_map_eq _ e.toEmbedding hsq⟩
   · apply Subtype.ext
-    change s.1 ∘ (πt.trans πs.symm) = t.1
+    change s.val ∘ (πt.trans πs.symm) = t.val
     rw [← hs, ← ht]
     ext j
     simp
@@ -494,7 +494,7 @@ private lemma sub_le_sup'_seqProc [DecidableEq κ] {b w : κ → ι → ℝ} {B 
     (hB : ∀ c d, |b c ⬝ᵥ w d| ≤ B) (ω₀ ω : Fin N → κ) :
     (N : ℝ)⁻¹ * ∑ j, b (ω j) ⬝ᵥ w (ω j) - 2 * B / N * ∑ c,
         |((univ.filter fun j ↦ ω₀ j = c).card : ℝ) - (univ.filter fun j ↦ ω j = c).card| ≤
-      univ.sup' univ_nonempty fun t : seqOrbit ω₀ ↦ seqProc b w t.1 ω := by
+      univ.sup' univ_nonempty fun t : seqOrbit ω₀ ↦ seqProc b w t.val ω := by
   obtain ⟨π, hπ⟩ := exists_perm_card_ne_le ω₀ ω
   refine le_sup'_of_le _ (mem_univ ⟨ω₀ ∘ π, mem_image.2 ⟨π, mem_univ _, rfl⟩⟩) ?_
   have hpt : ∀ j, b (ω j) ⬝ᵥ w (ω j) - 2 * B * (if ω₀ (π j) ≠ ω j then 1 else 0) ≤
@@ -562,7 +562,7 @@ private lemma sum_sub_le_sum_sup'_seqProc [DecidableEq κ] {p : κ → ℝ} (hp 
     (hω₀ : ∑ c, |((univ.filter fun j ↦ ω₀ j = c).card : ℝ) - N * p c| ≤ Fintype.card κ * √N) :
     ∑ c, p c * (b c ⬝ᵥ w c) - 4 * B * Fintype.card κ / √N ≤
       ∑ ω : Fin N → κ, (∏ j, p (ω j)) *
-        univ.sup' univ_nonempty fun t : seqOrbit ω₀ ↦ seqProc b w t.1 ω := by
+        univ.sup' univ_nonempty fun t : seqOrbit ω₀ ↦ seqProc b w t.val ω := by
   set R : (Fin N → κ) → κ → ℝ := fun ω c ↦ ((univ.filter fun j ↦ ω j = c).card : ℝ)
   have hq : ∀ ω : Fin N → κ, 0 ≤ ∏ j, p (ω j) := fun ω ↦ prod_nonneg fun j _ ↦ hp (ω j)
   have hN' : (0 : ℝ) < N := by exact_mod_cast hN
@@ -623,7 +623,7 @@ splitting the Gaussian vector into its `N` blocks gives
 `N⁻¹ ∑ⱼ a_{ω₀ j} + 384 E max_T G ≤ E max_c (a_c + 384 σ ⟨b_c, g⟩)`. -/
 private lemma inv_mul_sum_add_le_integral_sup' [DecidableEq κ] [Nonempty κ] (hN : 0 < N)
     (ω₀ : Fin N → κ) (a : κ → ℝ) (b : κ → ι → ℝ) (σ : ℝ) :
-    (N : ℝ)⁻¹ * ∑ j, a (ω₀ j) + 384 * expMax (fun t : seqOrbit ω₀ ↦ seqVec σ b t.1) univ ≤
+    (N : ℝ)⁻¹ * ∑ j, a (ω₀ j) + 384 * expMax (fun t : seqOrbit ω₀ ↦ seqVec σ b t.val) univ ≤
       ∫ g, univ.sup' univ_nonempty (fun c ↦ a c + 384 * σ * (b c ⬝ᵥ g)) ∂gaussianPi ι := by
   set F : (ι → ℝ) → ℝ := fun x ↦ univ.sup' univ_nonempty fun c ↦ a c + 384 * σ * (b c ⬝ᵥ x)
   have hN' : (0 : ℝ) < N := by exact_mod_cast hN
@@ -638,38 +638,38 @@ private lemma inv_mul_sum_add_le_integral_sup' [DecidableEq κ] [Nonempty κ] (h
       Integrable (fun g ↦ F (fun i ↦ g (j, i))) (gaussianPi (Fin N × ι)) :=
     fun j ↦ (measurePreserving_row_gaussianPi j).integrable_comp_of_integrable hF
   have hG : Integrable (fun g ↦ univ.sup' univ_nonempty fun t : seqOrbit ω₀ ↦
-      seqVec σ b t.1 ⬝ᵥ g) (gaussianPi (Fin N × ι)) := by
+      seqVec σ b t.val ⬝ᵥ g) (gaussianPi (Fin N × ι)) := by
     simpa only [zero_add] using
-      integrable_sup' univ univ_nonempty (fun _ ↦ 0) fun t : seqOrbit ω₀ ↦ seqVec σ b t.1
+      integrable_sup' univ univ_nonempty (fun _ ↦ 0) fun t : seqOrbit ω₀ ↦ seqVec σ b t.val
   have hpt : ∀ g : Fin N × ι → ℝ, (N : ℝ)⁻¹ * ∑ j, a (ω₀ j) + 384 * univ.sup' univ_nonempty
-      (fun t : seqOrbit ω₀ ↦ seqVec σ b t.1 ⬝ᵥ g) ≤ (N : ℝ)⁻¹ * ∑ j, F (fun i ↦ g (j, i)) := by
+      (fun t : seqOrbit ω₀ ↦ seqVec σ b t.val ⬝ᵥ g) ≤ (N : ℝ)⁻¹ * ∑ j, F (fun i ↦ g (j, i)) := by
     intro g
     obtain ⟨t, -, ht⟩ := exists_mem_eq_sup' univ_nonempty
-      fun t : seqOrbit ω₀ ↦ seqVec σ b t.1 ⬝ᵥ g
-    obtain ⟨π, -, hπ⟩ := mem_image.1 t.2
-    have ha : ∑ j, a (ω₀ j) = ∑ j, a (t.1 j) := by
+      fun t : seqOrbit ω₀ ↦ seqVec σ b t.val ⬝ᵥ g
+    obtain ⟨π, -, hπ⟩ := mem_image.1 t.property
+    have ha : ∑ j, a (ω₀ j) = ∑ j, a (t.val j) := by
       rw [← hπ]
       exact (Equiv.sum_comp π fun j ↦ a (ω₀ j)).symm
-    have hdot : seqVec σ b t.1 ⬝ᵥ g = (N : ℝ)⁻¹ * ∑ j, σ * (b (t.1 j) ⬝ᵥ fun i ↦ g (j, i)) := by
+    have hdot : seqVec σ b t.val ⬝ᵥ g = (N : ℝ)⁻¹ * ∑ j, σ * (b (t.val j) ⬝ᵥ fun i ↦ g (j, i)) := by
       simp only [dotProduct, seqVec, Fintype.sum_prod_type, mul_sum]
       refine sum_congr rfl fun j _ ↦ sum_congr rfl fun i _ ↦ ?_
       ring
-    calc _ = (N : ℝ)⁻¹ * ∑ j, (a (t.1 j) + 384 * σ * (b (t.1 j) ⬝ᵥ fun i ↦ g (j, i))) := by
+    calc _ = (N : ℝ)⁻¹ * ∑ j, (a (t.val j) + 384 * σ * (b (t.val j) ⬝ᵥ fun i ↦ g (j, i))) := by
           rw [ht, ha, hdot, sum_add_distrib, mul_add]
           congr 1
           simp only [mul_sum]
           exact sum_congr rfl fun j _ ↦ by ring
       _ ≤ _ := mul_le_mul_of_nonneg_left (sum_le_sum fun j _ ↦
-          le_sup' (fun c ↦ a c + 384 * σ * (b c ⬝ᵥ fun i ↦ g (j, i))) (mem_univ (t.1 j)))
+          le_sup' (fun c ↦ a c + 384 * σ * (b c ⬝ᵥ fun i ↦ g (j, i))) (mem_univ (t.val j)))
           (inv_nonneg.2 hN'.le)
-  have hexp : expMax (fun t : seqOrbit ω₀ ↦ seqVec σ b t.1) univ = ∫ g, univ.sup' univ_nonempty
-      (fun t : seqOrbit ω₀ ↦ seqVec σ b t.1 ⬝ᵥ g) ∂gaussianPi (Fin N × ι) := by
+  have hexp : expMax (fun t : seqOrbit ω₀ ↦ seqVec σ b t.val) univ = ∫ g, univ.sup' univ_nonempty
+      (fun t : seqOrbit ω₀ ↦ seqVec σ b t.val ⬝ᵥ g) ∂gaussianPi (Fin N × ι) := by
     simp only [expMax, univ_nonempty, ↓reduceDIte]
   rw [hexp]
   calc (N : ℝ)⁻¹ * ∑ j, a (ω₀ j) + 384 * ∫ g, univ.sup' univ_nonempty
-        (fun t : seqOrbit ω₀ ↦ seqVec σ b t.1 ⬝ᵥ g) ∂gaussianPi (Fin N × ι)
+        (fun t : seqOrbit ω₀ ↦ seqVec σ b t.val ⬝ᵥ g) ∂gaussianPi (Fin N × ι)
       = ∫ g, ((N : ℝ)⁻¹ * ∑ j, a (ω₀ j) + 384 * univ.sup' univ_nonempty
-        (fun t : seqOrbit ω₀ ↦ seqVec σ b t.1 ⬝ᵥ g)) ∂gaussianPi (Fin N × ι) := by
+        (fun t : seqOrbit ω₀ ↦ seqVec σ b t.val ⬝ᵥ g)) ∂gaussianPi (Fin N × ι) := by
         rw [integral_add (integrable_const _) (hG.const_mul _), integral_const,
           integral_const_mul]
         simp
@@ -715,11 +715,11 @@ private lemma sum_mul_le_integral_sup'_add {ι κ : Type*} [Fintype ι] [Fintype
       _ = _ := by rw [sum_const, card_univ, nsmul_eq_mul]
   let _ : MeasurableSpace (Fin N → κ) := ⊤
   have := isProbabilityMeasure_weightMeasure hq (sum_prod_eq_one hp1)
-  have h41 := integral_sup'_le_of_transitive (fun t : seqOrbit ω₀ ↦ seqVec σ b t.1)
-    (seqOrbit_transitive ω₀ σ b) (fun t ω ↦ seqProc b w t.1 ω)
+  have h41 := integral_sup'_le_of_transitive (fun t : seqOrbit ω₀ ↦ seqVec σ b t.val)
+    (seqOrbit_transitive ω₀ σ b) (fun t ω ↦ seqProc b w t.val ω)
     (μ := weightMeasure fun ω : Fin N → κ ↦ ∏ j, p (ω j)) (fun t ↦ .of_finite)
-    (fun t ↦ integral_seqProc hp hp1 hmgf b t.1)
-    (fun s t ↦ hasSubgaussianMGF_seqProc hp hp1 hmgf b s.1 t.1)
+    (fun t ↦ integral_seqProc hp hp1 hmgf b t.val)
+    (fun s t ↦ hasSubgaussianMGF_seqProc hp hp1 hmgf b s.val t.val)
   rw [integral_weightMeasure hq (sum_prod_eq_one hp1)] at h41
   have hL := sum_sub_le_sum_sup'_seqProc hp hp1 hN hB0 hB ω₀ hω₀'
   have hU := inv_mul_sum_add_le_integral_sup' hN ω₀ a b σ
@@ -895,7 +895,7 @@ theorem integral_sup'_le_of_mgf_le {Ω ι κ : Type*} [MeasurableSpace Ω] {μ :
       _ = _ := sum_setIntegral_eq hA hcov hdisj (hint h)
       _ ≤ _ := hmgf h
   have hMint : Integrable (fun ω ↦ univ.sup' univ_nonempty fun c ↦ a c + b c ⬝ᵥ W ω) μ :=
-    integrable_finset_sup' _ _ fun c _ ↦ (integrable_const _).add (hdot (b c))
+    integrable_finset_sup' _ fun c _ ↦ (integrable_const _).add (hdot (b c))
   rw [← sum_setIntegral_eq hA hcov hdisj hMint]
   calc _ = ∑ c, p c * (a c + b c ⬝ᵥ w c) := by
         refine sum_congr rfl fun c _ ↦ ?_
@@ -956,7 +956,7 @@ theorem integral_comp_le_of_convexOn_of_mgf_le {Ω ι : Type*} [MeasurableSpace 
         (mem_univ (Fin.last k))).trans (hu ⟨k, rfl⟩)
   have hdot := integrable_dotProduct_of_integrable_exp hW hint
   have hAint : ∀ M, Integrable (fun ω ↦ A M (W ω)) μ := fun M ↦
-    integrable_finset_sup' _ _ fun k _ ↦ (integrable_const _).add (hdot _)
+    integrable_finset_sup' _ fun k _ ↦ (integrable_const _).add (hdot _)
   have hbound : ∀ M, ∫ ω, A M (W ω) ∂μ ≤ ∫ g, φ ((384 * σ) • g) ∂gaussianPi ι := by
     intro M
     have hG : Integrable (fun g ↦ univ.sup' univ_nonempty fun k : Fin (M + 1) ↦

@@ -101,7 +101,7 @@ system has no degree-`ℓ` proof of `g ≥ 0` of size at most `Z`. For `g = -1` 
   [Challenge/README.md](Challenge/README.md).
 * **The solver** has its own challenge, for its nine theorems, in
   [solver/Challenge/](solver/Challenge/).
-* **Status:** both passed in full on 2026-11-28, kernel replay included, also with `--paranoid`
+* **Status:** both passed in full on 2026-11-29, kernel replay included, also with `--paranoid`
   (every external checker bundled with Lean).
 * **Axioms:** everything in both packages is proved with only `propext`, `Classical.choice`, and
   `Quot.sound`.
@@ -133,10 +133,10 @@ subDir = "solver"
 ```
 
 The project needs the same Lean toolchain, [lean-toolchain](lean-toolchain) (currently the release
-candidate `leanprover/lean4:v4.36.0-rc2`), and the same Mathlib commit. Mathlib is pinned to the
+candidate `leanprover/lean4:v4.37.0-rc1`), and the same Mathlib commit. Mathlib is pinned to the
 commit that cslib-frontier uses, so both packages build against one Mathlib, and Tau Ceti to a
-commit on the same Lean version; [lakefile.toml](lakefile.toml) describes how to upgrade them
-together. If a project requires both packages, the core comes from its own requirement, so give
+commit on the same Lean version (currently one that pins the same Mathlib);
+[lakefile.toml](lakefile.toml) describes how to upgrade them together. If a project requires both packages, the core comes from its own requirement, so give
 both the same `rev`.
 
 ## Building and checking
@@ -155,6 +155,7 @@ scripts/challenge/check.sh solver
 scripts/challenge/run-comparator.sh root    # the full comparator, kernel replay included;
 scripts/challenge/run-comparator.sh solver  # --paranoid adds every external checker bundled with
                                             # Lean (13 and 4 minutes, from the built files)
+scripts/clashes/check.sh                    # no constant is also declared by a dependency
 ```
 
 After a change to a cited statement or to a definition it uses, regenerate the challenge with

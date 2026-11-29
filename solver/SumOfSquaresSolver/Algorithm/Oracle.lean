@@ -216,8 +216,8 @@ noncomputable def msF (n : ℕ) (ms : List (List ℕ)) : Fin ms.length → Fin n
 
 theorem msF_injective (n D : ℕ) : Function.Injective (msF n (Mono.all n D)) := by
   intro i j hij
-  have hi := Mono.mem_all.1 (List.getElem_mem i.2)
-  have hj := Mono.mem_all.1 (List.getElem_mem j.2)
+  have hi := Mono.mem_all.1 (List.getElem_mem i.isLt)
+  have hj := Mono.mem_all.1 (List.getElem_mem j.isLt)
   have := Mono.toFinsupp_inj hi.1 hj.1 hij
   exact Fin.ext ((Mono.nodup_all n D).getElem_inj_iff.1 this)
 
@@ -225,8 +225,8 @@ theorem mem_range_msF (n D : ℕ) (s : Fin n →₀ ℕ) :
     s ∈ Set.range (msF n (Mono.all n D)) ↔ s.degree ≤ D := by
   constructor
   · rintro ⟨i, rfl⟩
-    have hi := Mono.mem_all.1 (List.getElem_mem i.2)
-    change (Mono.toFinsupp n (Mono.all n D)[i.1]).degree ≤ D
+    have hi := Mono.mem_all.1 (List.getElem_mem i.isLt)
+    change (Mono.toFinsupp n (Mono.all n D)[i.val]).degree ≤ D
     rw [Mono.degree_toFinsupp hi.1]
     exact hi.2
   · intro hs
@@ -248,8 +248,8 @@ theorem moment_entry {f : (Fin n →₀ ℕ) → ℝ} {g : List ℕ → ℚ}
     (hfg : ∀ s, f s = (g (List.ofFn s) : ℝ)) {τ : ℚ} {ms : List (List ℕ)}
     (hms : ∀ e ∈ ms, e.length = n) (i j : Fin ms.length) :
     momentMatrix f τ (msF n ms) i j = (PDTestRat.entry (momRows n g τ ms) i j : ℝ) := by
-  have hi := hms _ (List.getElem_mem i.2)
-  rw [momentMatrix, entry_momRows i.2 j.2, hfg, msF, msF, ofFn_add_toFinsupp]
+  have hi := hms _ (List.getElem_mem i.isLt)
+  rw [momentMatrix, entry_momRows i.isLt j.isLt, hfg, msF, msF, ofFn_add_toFinsupp]
   rw [Rat.cast_add, apply_ite (Rat.cast : ℚ → ℝ), Rat.cast_zero]
   simp [Fin.ext_iff]
 
@@ -339,29 +339,29 @@ theorem validAnswer_of_mem_psdYCuts (h : DegsSpec A ℓ ds) {η τ R : ℚ} (hτ
 /-- **The positive definiteness cut of an auxiliary sequence is valid.** -/
 theorem validAnswer_of_mem_psdWCuts (h : DegsSpec A ℓ ds) {η τ R : ℚ} (hτ : 0 < τ)
     {c a : List ℚ} (hN : 0 < (coordsL n ℓ ds).length) (S : sets A ℓ)
-    (ha : a ∈ psdWCuts n (coordsL n ℓ ds) τ (ind S.1) (Mono.all n ((ℓ - A.degree S.1) / 2)) c) :
+    (ha : a ∈ psdWCuts n (coordsL n ℓ ds) τ (ind S.val) (Mono.all n ((ℓ - A.degree S.val) / 2)) c) :
     ValidAnswer H (η : ℝ) τ R (pt h c) (some (pt h a)) := by
   unfold psdWCuts at ha
-  cases hw : PDTestRat.test (momRows n (wv (coordsL n ℓ ds) c (ind S.1)) τ
-      (Mono.all n ((ℓ - A.degree S.1) / 2))) with
+  cases hw : PDTestRat.test (momRows n (wv (coordsL n ℓ ds) c (ind S.val)) τ
+      (Mono.all n ((ℓ - A.degree S.val) / 2))) with
   | none => rw [hw] at ha; simp at ha
   | some w =>
     rw [hw] at ha
     simp only [Option.elim, List.mem_singleton] at ha
     subst ha
     obtain ⟨v, rfl, hv, hle⟩ :=
-      (test_momRows_spec (fun s => ws_pt h c S s) τ ((ℓ - A.degree S.1) / 2)).2 _ hw
+      (test_momRows_spec (fun s => ws_pt h c S s) τ ((ℓ - A.degree S.val) / 2)).2 _ hw
     refine validAnswer_orDef_dense h hN (validAnswer_of_psd_aux (H := H) (η := (η : ℝ))
-      (R := (R : ℝ)) S (msF_injective n ((ℓ - A.degree S.1) / 2)) (mem_range_msF n _)
+      (R := (R : ℝ)) S (msF_injective n ((ℓ - A.degree S.val) / 2)) (mem_range_msF n _)
       (by exact_mod_cast hτ) (cast_ne_zero_fun hv) hle ((equiv h).symm ⟨0, hN⟩)) fun k => ?_
     rw [spAt_scale, Rat.cast_mul, spAt_spW, toPoly_sqRaw]
     simp
 
 /-- The residuals on lists are `SoS.Solver.Lifted.resid`. -/
 theorem resid_pt (h : DegsSpec A ℓ ds) (c : List ℚ) (S : sets A ℓ) {fv : RawPoly}
-    (hfv : fv.toPoly n = A.prod S.1) (s : Fin n →₀ ℕ) :
+    (hfv : fv.toPoly n = A.prod S.val) (s : Fin n →₀ ℕ) :
     Lifted.resid (pt h c) S s =
-      (resid n (coordsL n ℓ ds) c (ind S.1) fv (List.ofFn s) : ℝ) := by
+      (resid n (coordsL n ℓ ds) c (ind S.val) fv (List.ofFn s) : ℝ) := by
   rw [Lifted.resid, locEq, resid, ← hfv, Rat.cast_sub, ws_pt, ← riesz_ys_pt h c, toPoly_shift,
     toFinsupp_ofFn]
 
@@ -373,16 +373,16 @@ theorem toPoly_single (e : List ℕ) :
 /-- **The distance cut is valid.** -/
 theorem validAnswer_of_mem_distCuts (h : DegsSpec A ℓ ds) {η τ R : ℚ} {c a : List ℚ}
     (hN : 0 < (coordsL n ℓ ds).length) (S : sets A ℓ) {fv : RawPoly}
-    (hfv : fv.toPoly n = A.prod S.1) {ν : ℚ}
-    (hν : (ν : ℝ) = ∏ i ∈ S.1, coeffNorm (A.get i) ^ 2)
-    (ha : a ∈ distCuts n (coordsL n ℓ ds) η c (ind S.1) (Mono.all n (ℓ - A.degree S.1)) fv ν) :
+    (hfv : fv.toPoly n = A.prod S.val) {ν : ℚ}
+    (hν : (ν : ℝ) = ∏ i ∈ S.val, coeffNorm (A.get i) ^ 2)
+    (ha : a ∈ distCuts n (coordsL n ℓ ds) η c (ind S.val) (Mono.all n (ℓ - A.degree S.val)) fv ν) :
     ValidAnswer H (η : ℝ) τ R (pt h c) (some (pt h a)) := by
   unfold distCuts at ha
   split_ifs at ha with hviol
   · rw [List.mem_singleton] at ha
     subst ha
-    have hS : ((η : ℝ) * ∏ i ∈ S.1, coeffNorm (A.get i)) ^ 2 <
-        ∑ m ∈ monomialsLE (Fin n) (ℓ - A.degree S.1), Lifted.resid (pt h c) S m ^ 2 := by
+    have hS : ((η : ℝ) * ∏ i ∈ S.val, coeffNorm (A.get i)) ^ 2 <
+        ∑ m ∈ monomialsLE (Fin n) (ℓ - A.degree S.val), Lifted.resid (pt h c) S m ^ 2 := by
       rw [sum_sq_monomialsLE (resid_pt h c S hfv), mul_pow, ← Finset.prod_pow, ← hν]
       exact_mod_cast hviol
     refine validAnswer_orDef_dense h hN (validAnswer_of_dist (H := H) (η := (η : ℝ))
@@ -393,9 +393,9 @@ theorem validAnswer_of_mem_distCuts (h : DegsSpec A ℓ ds) {η τ R : ℚ} {c a
     refine List.map_congr_left fun e he => ?_
     have hlen := (Mono.mem_all.1 he).1
     have h1 : (spAt (spY n (shift n e fv)) (crd k) : ℝ) =
-        gradY (monomial (Mono.toFinsupp n e) 1 * (A.prod S.1)) k := by
+        gradY (monomial (Mono.toFinsupp n e) 1 * (A.prod S.val)) k := by
       rw [spAt_spY, toPoly_shift, hfv]
-    have h2 : (spAt (spW n (ind S.1) [(e, 1)]) (crd k) : ℝ) =
+    have h2 : (spAt (spW n (ind S.val) [(e, 1)]) (crd k) : ℝ) =
         gradW S (monomial (Mono.toFinsupp n e) 1) k := by
       rw [spAt_spW, toPoly_single]
     simp only [Function.comp, spAt_scale, spAt_append, Rat.cast_mul, Rat.cast_add, Rat.cast_neg,
@@ -417,17 +417,17 @@ structure SetDataSpec (A : ListSystem (Fin n)) (ℓ : ℕ) (F : List ℕ → Raw
 
 theorem mem_setData (h : DegsSpec A ℓ ds) {F : List ℕ → RawPoly} {G : List ℕ → ℚ}
     {d : SetData} (hd : d ∈ setData n ℓ ds F G) :
-    ∃ S : sets A ℓ, d = (ind S.1, Mono.all n ((ℓ - A.degree S.1) / 2),
-      Mono.all n (ℓ - A.degree S.1), F (ind S.1), G (ind S.1)) := by
+    ∃ S : sets A ℓ, d = (ind S.val, Mono.all n ((ℓ - A.degree S.val) / 2),
+      Mono.all n (ℓ - A.degree S.val), F (ind S.val), G (ind S.val)) := by
   obtain ⟨v, hv, rfl⟩ := List.mem_map.1 hd
   obtain ⟨S, hS, rfl⟩ := (mem_setsL h).1 hv
   exact ⟨⟨S, hS⟩, by simp only [dsum_ind_eq_of_mem h hS]⟩
 
 theorem ind_mem_setData (h : DegsSpec A ℓ ds) (F : List ℕ → RawPoly) (G : List ℕ → ℚ)
-    (S : sets A ℓ) : (ind S.1, Mono.all n ((ℓ - A.degree S.1) / 2),
-      Mono.all n (ℓ - A.degree S.1), F (ind S.1), G (ind S.1)) ∈ setData n ℓ ds F G := by
-  refine List.mem_map.2 ⟨ind S.1, (mem_setsL h).2 ⟨S.1, S.2, rfl⟩, ?_⟩
-  simp only [dsum_ind_eq_of_mem h S.2]
+    (S : sets A ℓ) : (ind S.val, Mono.all n ((ℓ - A.degree S.val) / 2),
+      Mono.all n (ℓ - A.degree S.val), F (ind S.val), G (ind S.val)) ∈ setData n ℓ ds F G := by
+  refine List.mem_map.2 ⟨ind S.val, (mem_setsL h).2 ⟨S.val, S.property, rfl⟩, ?_⟩
+  simp only [dsum_ind_eq_of_mem h S.property]
 
 /-! ### Equality constraints -/
 
@@ -458,7 +458,7 @@ theorem spAt_spW_nil_crd (h : DegsSpec A ℓ ds) (p : RawPoly) (k : Coord A ℓ)
   · exact spAt_spW_none n [] p _
   · rw [crd, spAt_spW_some, ite_eq_right_iff.2 (fun hS => absurd hS ?_)]
     intro hS
-    exact nil_notMem_setsL ℓ ds (hS ▸ (mem_setsL h).2 ⟨S.1, S.2, rfl⟩)
+    exact nil_notMem_setsL ℓ ds (hS ▸ (mem_setsL h).2 ⟨S.val, S.property, rfl⟩)
 
 /-- With no monomials, the positive definiteness test passes. -/
 theorem psdWCuts_nil (cs : List Crd) (τ : ℚ) (v : List ℕ) (c : List ℚ) :
@@ -547,7 +547,8 @@ theorem validAnswer_of_mem_cuts (h : DegsSpec A ℓ ds) {F : List ℕ → RawPol
   · obtain ⟨p, -, -, rfl⟩ := mem_eqData hd
     simp [psdWCuts_nil] at ha
   · obtain ⟨S, rfl⟩ := mem_setData h hd
-    exact validAnswer_of_mem_distCuts h hN S (hFG.prod S.1 S.2) (hFG.norm S.1 S.2) ha
+    exact validAnswer_of_mem_distCuts h hN S (hFG.prod S.val S.property)
+      (hFG.norm S.val S.property) ha
   · obtain ⟨p, hp, hdp, rfl⟩ := mem_eqData hd
     exact validAnswer_of_mem_distCuts_nil h hN (hH ▸ List.mem_map_of_mem hp) hdp ha
 
@@ -562,11 +563,11 @@ theorem inSet_of_cuts_eq_nil (h : DegsSpec A ℓ ds) {F : List ℕ → RawPoly}
   simp only [cuts, List.append_eq_nil_iff, List.flatMap_eq_nil_iff] at hnil
   obtain ⟨⟨⟨hbox, hpsd⟩, hpsdS⟩, hdist⟩ := hnil
   refine validAnswer_none (η := (η : ℝ)) ?_ (msF_injective n (ℓ / 2)) (mem_range_msF n (ℓ / 2))
-    ?_ (fun S => ⟨_, msF n (Mono.all n ((ℓ - A.degree S.1) / 2))⟩) (fun S => msF_injective n _)
+    ?_ (fun S => ⟨_, msF n (Mono.all n ((ℓ - A.degree S.val) / 2))⟩) (fun S => msF_injective n _)
     (fun S => mem_range_msF n _) ?_ ?_ ?_
   · -- The box.
     intro k
-    have hk : (equiv h k : ℕ) < c.length := by rw [hc]; exact (equiv h k).2
+    have hk : (equiv h k : ℕ) < c.length := by rw [hc]; exact (equiv h k).isLt
     have hmem : (c[(equiv h k : ℕ)], (equiv h k : ℕ)) ∈ c.zipIdx :=
       List.mem_zipIdx_iff_getElem?.2 (by simp [hk])
     have := List.filter_eq_nil_iff.1 (List.map_eq_nil_iff.1 hbox) _ hmem
@@ -582,21 +583,21 @@ theorem inSet_of_cuts_eq_nil (h : DegsSpec A ℓ ds) {F : List ℕ → RawPoly}
     intro S
     have := hpsdS _ (List.mem_append_left _ (ind_mem_setData h F G S))
     unfold psdWCuts at this
-    cases hw : PDTestRat.test (momRows n (wv (coordsL n ℓ ds) c (ind S.1)) τ
-        (Mono.all n ((ℓ - A.degree S.1) / 2))) with
+    cases hw : PDTestRat.test (momRows n (wv (coordsL n ℓ ds) c (ind S.val)) τ
+        (Mono.all n ((ℓ - A.degree S.val) / 2))) with
     | some w => rw [hw] at this; simp at this
     | none => exact (test_momRows_spec (fun s => ws_pt h c S s) τ _).1 hw
   · -- The distances.
     intro S
     have := hdist _ (List.mem_append_left _ (ind_mem_setData h F G S))
-    have hviol : ¬ (η ^ 2 * G (ind S.1) < ((Mono.all n (ℓ - A.degree S.1)).map fun e =>
-        resid n (coordsL n ℓ ds) c (ind S.1) (F (ind S.1)) e ^ 2).sum) := by
+    have hviol : ¬ (η ^ 2 * G (ind S.val) < ((Mono.all n (ℓ - A.degree S.val)).map fun e =>
+        resid n (coordsL n ℓ ds) c (ind S.val) (F (ind S.val)) e ^ 2).sum) := by
       intro hv
       simp [distCuts, hv] at this
     rw [not_lt] at hviol
-    change ∑ m ∈ monomialsLE (Fin n) (ℓ - A.degree S.1), Lifted.resid (pt h c) S m ^ 2 ≤ _
-    rw [sum_sq_monomialsLE (resid_pt h c S (hFG.prod S.1 S.2)), mul_pow, ← Finset.prod_pow,
-      ← hFG.norm S.1 S.2]
+    change ∑ m ∈ monomialsLE (Fin n) (ℓ - A.degree S.val), Lifted.resid (pt h c) S m ^ 2 ≤ _
+    rw [sum_sq_monomialsLE (resid_pt h c S (hFG.prod S.val S.property)), mul_pow, ← Finset.prod_pow,
+      ← hFG.norm S.val S.property]
     exact_mod_cast hviol
   · -- The equalities.
     intro q hq hdq

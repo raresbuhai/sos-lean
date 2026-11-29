@@ -347,7 +347,7 @@ theorem hasDerivAt_interpValue [IsProbabilityMeasure P] (hY : SteinPair P Y H r 
     simp [hq0]
   have hd : (pderiv 0 q).totalDegree + 1 ≤ m := (totalDegree_pderiv_add_one_le hq0).trans hq
   have hd2 : (pderiv 0 (pderiv 0 q)).totalDegree ≤ m :=
-    (totalDegree_pderiv_le 0 _).trans ((totalDegree_pderiv_le 0 q).trans hq)
+    (totalDegree_pderiv_le 0 _).trans (by omega)
   convert hD using 1
   rw [expectFun_mul_pairing_sub hY L μ (xDegLE_aeval_path μ ρ _) (by omega),
     pathCoefDeriv_mul_pathCoef μ hρ hμ,

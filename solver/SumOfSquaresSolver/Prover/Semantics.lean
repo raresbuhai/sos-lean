@@ -194,11 +194,11 @@ theorem totalDegree_ineqProd_le (P : Problem) (S : List ℕ) :
 
 theorem getD_unitV (N p : ℕ) (i : Fin N) :
     (unitV N p).getD i 0 = if (i : ℕ) = p then 1 else 0 := by
-  simp [unitV, List.getD_eq_getElem?_getD, i.2]
+  simp [unitV, List.getD_eq_getElem?_getD, i.isLt]
 
 theorem getD_pairV (N p q : ℕ) (i : Fin N) :
     (pairV N p q).getD i 0 = (if (i : ℕ) = p then 1 else 0) + (if (i : ℕ) = q then 1 else 0) := by
-  simp [pairV, List.getD_eq_getElem?_getD, i.2]
+  simp [pairV, List.getD_eq_getElem?_getD, i.isLt]
 
 theorem toFinsupp_unitV {N p : ℕ} (hp : p < N) :
     Mono.toFinsupp N (unitV N p) = Finsupp.single ⟨p, hp⟩ 1 := by
@@ -221,7 +221,7 @@ theorem degree_toFinsupp_unitV_le (N p : ℕ) : (Mono.toFinsupp N (unitV N p)).d
   · rw [toFinsupp_unitV hp, Finsupp.degree_single]
   · have h0 : Mono.toFinsupp N (unitV N p) = 0 := by
       ext i
-      have := i.2
+      have := i.isLt
       rw [Mono.toFinsupp_apply, getD_unitV, Finsupp.coe_zero, Pi.zero_apply]
       split_ifs
       · omega
@@ -306,7 +306,7 @@ theorem toPoly_ballR :
   rw [ballR, toPoly_eq_sum', List.map_cons, List.sum_cons, List.map_map, sum_range_map,
     sub_eq_add_neg, ← Finset.sum_neg_distrib, termPoly, toFinsupp_nil, ← C_apply]
   refine congrArg _ (Finset.sum_congr rfl fun i _ => ?_)
-  rw [Function.comp_apply, termPoly, toFinsupp_pairV, toFinsupp_unitV i.2, Rat.cast_neg,
+  rw [Function.comp_apply, termPoly, toFinsupp_pairV, toFinsupp_unitV i.isLt, Rat.cast_neg,
     Rat.cast_one, map_neg, X_pow_eq_monomial, Fin.eta, ← Finsupp.single_add, one_add_one_eq_two]
 
 /-- The equalities of the reduced problem have degree at most `2`. -/
@@ -420,7 +420,7 @@ theorem ineqProd_idx_ind (S : Finset (Fin x.1.1.ineqList.length)) :
     toFinset_idx_ind (m := x.1.1.ineqList.length) (List.length_map _) S, Finset.prod_map,
     ListSystem.prod]
   refine Finset.prod_congr rfl fun i _ => ?_
-  rw [Fin.valEmbedding_apply, List.getD_eq_getElem _ _ i.2, List.get_eq_getElem]
+  rw [Fin.valEmbedding_apply, List.getD_eq_getElem _ _ i.isLt, List.get_eq_getElem]
 
 /-- The sum of the degrees of the inequalities of the set `S` of indices. -/
 theorem ineqDegree_idx_ind (S : Finset (Fin x.1.1.ineqList.length)) :
@@ -429,7 +429,7 @@ theorem ineqDegree_idx_ind (S : Finset (Fin x.1.1.ineqList.length)) :
     toFinset_idx_ind (m := x.1.1.ineqList.length) (List.length_map _) S, Finset.sum_map,
     ListSystem.degree]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Fin.valEmbedding_apply, List.getD_eq_getElem _ _ i.2, List.get_eq_getElem]
+  rw [Fin.valEmbedding_apply, List.getD_eq_getElem _ _ i.isLt, List.get_eq_getElem]
 
 end Semantics
 
@@ -530,9 +530,9 @@ theorem apply_hEq (Λ : MvPolynomial (Fin (nVars x)) ℝ →ₗ[ℝ] ℝ) (hΛ :
     rw [nV_eq hP hL]
     exact coeff_toPoly p hlen
   dsimp only [hEq, gramValue]
-  rw [toPoly_append, toPoly_append, map_add, map_add, coeff_sub, AddMonoidAlgebra.coeff_add,
-    Finsupp.add_apply, hc (tgt x), sub_eq_add_neg, toPoly_const, ← mul_one (C _), C_mul',
-    map_smul, hΛ, smul_eq_mul, mul_one, Rat.cast_neg]
+  rw [toPoly_append, toPoly_append, map_add, map_add, AddMonoidAlgebra.coeff_sub_apply,
+    AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hc (tgt x), sub_eq_add_neg, toPoly_const,
+    ← mul_one (C _), C_mul', map_smul, hΛ, smul_eq_mul, mul_one, Rat.cast_neg]
   refine congrArg₂ _ (congrArg₂ _ ?_ ?_) rfl
   · rw [toPoly_flatMap_range, map_sum, coeff_sum]
     refine Finset.sum_congr rfl fun k _ => ?_

@@ -162,11 +162,11 @@ theorem Derives.of_forall_nonneg_pseudoExpectation_of_pos {A : System σ} (hA : 
     have hv : ic.value = 0 := by simp [IdealCertificate.value, hic]
     rw [hv, zero_mul]
     exact DerivesEq.zero A d le_rfl
-  · exact PseudoExpectation.satisfies_uniform (fun z p hp ↦ (hpos z z.2 p hp).le)
+  · exact PseudoExpectation.satisfies_uniform (fun z p hp ↦ (hpos z z.property p hp).le)
       fun _ h hh ↦ by simp [heq] at hh
   · intro S hS _ x
     have := mul_uniform_le (ℓ := d) (c := c) (q := ∏ p ∈ S, p)
-      (fun z : Fintype.piFinset T ↦ by rw [eval_prod]; exact hcS S hS z z.2)
+      (fun z : Fintype.piFinset T ↦ by rw [eval_prod]; exact hcS S hS z z.property)
       (∑ b ∈ B ((d - ∑ p ∈ S, p.totalDegree) / 2), C (x b) * b)
     rwa [← PseudoExpectation.coe_toLinearMap, hBorth] at this
   · intro S hS _

@@ -93,7 +93,7 @@ theorem pow (hF : IsHigh m F) (p : ℕ) : IsHigh (m * p) (F ^ p) := by
   | succ p ih => rw [pow_succ, mul_add, mul_one]; exact ih.mul hF
 
 theorem smul {S : Type*} [SMulZeroClass S K] (r : S) (hF : IsHigh m F) : IsHigh m (r • F) :=
-  fun γ hγ ↦ by rw [coeff_smul, hF γ hγ, smul_zero]
+  fun γ hγ ↦ by rw [AddMonoidAlgebra.coeff_smul_apply, hF γ hγ, smul_zero]
 
 theorem rename (f : σ → τ) (hF : IsHigh m F) : IsHigh m (rename f F) := fun γ hγ ↦
   coeff_rename_eq_zero f F γ fun u hu ↦ hF u (by rwa [← Finsupp.degree_mapDomain f, hu])

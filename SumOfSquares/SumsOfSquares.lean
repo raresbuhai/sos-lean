@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.Algebra.Defs
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
 public import Mathlib.Algebra.Ring.IsFormallyReal
+public import TauCeti.Algebra.Ring.Semireal
 
 /-!
 # Sums of squares in rings
@@ -12,8 +13,8 @@ General facts about Mathlib's `IsSumSq` that the library uses and Mathlib lacks.
 * `IsSumSq.exists_list`: a sum of squares is `∑ q ∈ L, q * q` for a list `L`, and
   `IsSumSq.list_sum_mul_self`: every such sum is one.
 * `IsSumSq.sq`, `IsSumSq.pow`: squares, and powers of sums of squares; `IsSumSq.ofNat`: numerals;
-  `IsSumSq.smul`: a sum of squares of scalars times a sum of squares; `IsSumSq.map`: maps that
-  preserve multiplication and addition preserve sums of squares.
+  `IsSumSq.smul`: a sum of squares of scalars times a sum of squares. Ring homomorphisms preserve
+  sums of squares by Tau Ceti's `IsSumSq.map`.
 * `IsFormallyReal.eq_zero_of_list_sum_mul_self_eq_zero`: in a formally real ring, a vanishing sum
   of the squares of a list has every term zero.
 -/
@@ -51,17 +52,6 @@ theorem IsSumSq.pow {R : Type*} [CommSemiring R] {x : R} (hx : IsSumSq x) (n : �
   induction n with
   | zero => rw [pow_zero]; exact IsSumSq.one
   | succ n ih => rw [pow_succ]; exact ih.mul hx
-
-/-- Maps preserving multiplication and addition, such as ring homomorphisms, preserve sums of
-squares. -/
-theorem IsSumSq.map {R S F : Type*} [Mul R] [AddZeroClass R] [Mul S] [AddZeroClass S]
-    [FunLike F R S] [MulHomClass F R S] [AddMonoidHomClass F R S] {s : R} (hs : IsSumSq s)
-    (f : F) : IsSumSq (f s) := by
-  induction hs with
-  | zero => simp
-  | sq_add a _ ih =>
-    rw [map_add, map_mul]
-    exact IsSumSq.sq_add _ ih
 
 /-- A sum of squares of scalars times a sum of squares is a sum of squares, such as `c • s` for a
 real `c ≥ 0` (`(Real.isSquare_iff.2 hc).isSumSq`). -/

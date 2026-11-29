@@ -182,7 +182,7 @@ theorem sum_le_sum_ineqs (n : ℕ) (As : List RawPoly)
     _ = (As.map g).sum := by
         rw [Coords.sum_map_getElem]
         refine Fintype.sum_equiv (finCongr (by simp)) _ _ fun i => ?_
-        have hi : (i : ℕ) < As.length := by simpa using i.2
+        have hi : (i : ℕ) < As.length := by simpa using i.isLt
         simp [List.getElem?_eq_getElem hi]
 
 /-- The constraints of a set are together no longer than the problem. -/

@@ -153,7 +153,7 @@ theorem posSemidef_readQ (hM : HasMoments E (M.toPoly (nVars x))) {k : ℕ}
     (hk : k < (blocks x).length) :
     (Matrix.of fun a b : Fin (gsz x k) => (readQ x M k a b : ℝ)).PosSemidef := by
   have hlt (a : Fin (gsz x k)) : zOff x k + a < nVars x :=
-    (zOff_add_lt hk a.2).trans_le nZ_le_nVars
+    (zOff_add_lt hk a.isLt).trans_le nZ_le_nVars
   let p (a : Fin (gsz x k)) : Fin (nVars x) := ⟨zOff x k + a, hlt a⟩
   have hQ (a b : Fin (gsz x k)) : (readQ x M k a b : ℝ) = E (X (p a) * X (p b)) := by
     rw [← apply_zz hM, zz, monomial_pairV (hlt a) (hlt b)]
@@ -225,7 +225,8 @@ theorem apply_hEq_eq (hM : HasMoments E (M.toPoly (nVars x))) {α : List ℕ}
     E ((hEq x α).toPoly (nVars x)) = -(coeff x.1.1.numVars (resid x M) α : ℝ) := by
   have h := apply_hEq hP hL E.toLinearMap E.map_one hα
   simp only [PseudoExpectation.coe_toLinearMap, apply_zz hM, apply_wv hM] at h
-  rw [h, ← coeff_toPoly _ (length_of_mem_alphas hP hL hα), toPoly_resid, coeff_sub, coeff_sub]
+  rw [h, ← coeff_toPoly _ (length_of_mem_alphas hP hL hα), toPoly_resid,
+    AddMonoidAlgebra.coeff_sub_apply, AddMonoidAlgebra.coeff_sub_apply]
   ring
 
 /-- `|e_α| ≤ 2η ‖h_α‖₁`, from the equality `h_α = 0` with the multiplier `1`. -/
@@ -294,8 +295,8 @@ theorem sum_abs_spread_le_mu (hε : 0 < x.1.2.2) (hM : HasMoments E (M.toPoly (n
     (fun γ => (coeff x.1.1.numVars (resid x M) γ : ℝ)) a).trans
       (sum_abs_coeff_resid_le hP hL hε hM hE))
   refine Finset.sum_congr rfl fun b _ => ?_
-  rw [spread_eq hP hL, abs_div, Nat.abs_cast, List.getD_eq_getElem _ _ a.2,
-    List.getD_eq_getElem _ _ b.2]
+  rw [spread_eq hP hL, abs_div, Nat.abs_cast, List.getD_eq_getElem _ _ a.isLt,
+    List.getD_eq_getElem _ _ b.isLt]
   rfl
 
 end Budget
@@ -339,14 +340,14 @@ theorem gram_eq_sum_range (t : GramTerm) (n : ℕ) :
   rw [GramTerm.gram]
   simp only [← Fin.sum_univ_eq_sum_range]
   refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-  rw [List.getD_eq_getElem _ _ a.2, List.getD_eq_getElem _ _ b.2]
+  rw [List.getD_eq_getElem _ _ a.isLt, List.getD_eq_getElem _ _ b.isLt]
   rfl
 
 theorem list_sum_map_eq_sum_range {R : Type*} [AddCommMonoid R] (l : List (List ℕ))
     (f : List ℕ → R) : (l.map f).sum = ∑ a ∈ Finset.range l.length, f (l.getD a []) := by
   rw [sum_map_getElem, ← Fin.sum_univ_eq_sum_range]
   refine Finset.sum_congr rfl fun a _ => ?_
-  rw [List.getD_eq_getElem _ _ a.2]
+  rw [List.getD_eq_getElem _ _ a.isLt]
   rfl
 
 section Budget
@@ -376,7 +377,7 @@ theorem posSemidef_extract (hε : 0 < x.1.2.2) (hM : HasMoments E (M.toPoly (nVa
             Matrix.of fun a b : Fin (ms x (blk x 0)).length => (spread x M a b : ℝ)) := by
       ext a b
       simp only [GramTerm.matrix]
-      rw [getD_gramRows M a.2 b.2, ite_eq_left rfl]
+      rw [getD_gramRows M a.isLt b.isLt, ite_eq_left rfl]
       by_cases hab : (a : ℕ) = b
       · simp only [hab, ↓reduceIte, Rat.cast_add, Matrix.add_apply, Matrix.of_apply,
           Matrix.smul_apply, Matrix.one_apply, Fin.ext_iff, smul_eq_mul, mul_one]
@@ -392,7 +393,7 @@ theorem posSemidef_extract (hε : 0 < x.1.2.2) (hM : HasMoments E (M.toPoly (nVa
         Matrix.of fun a b : Fin (ms x (blk x k)).length => (readQ x M k a b : ℝ) := by
       ext a b
       simp only [GramTerm.matrix, Matrix.of_apply]
-      rw [getD_gramRows M a.2 b.2]
+      rw [getD_gramRows M a.isLt b.isLt]
       simp only [hk0, ↓reduceIte, add_zero]
     rw [h]
     exact hQ
@@ -530,8 +531,8 @@ theorem sum_extra_eq (M : RawPoly) :
   · rw [← sum_pairSums_eq_resid hP hL M, ← sum_spread]
     simp only [← Fin.sum_univ_eq_sum_range]
     refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-    rw [spread_eq hP hL, monomialOf_mul, List.getD_eq_getElem _ _ a.2,
-      List.getD_eq_getElem _ _ b.2]
+    rw [spread_eq hP hL, monomialOf_mul, List.getD_eq_getElem _ _ a.isLt,
+      List.getD_eq_getElem _ _ b.isLt]
     rfl
 
 /-- The Gram polynomial of a block times its product: the moments, and for the block `∅` the

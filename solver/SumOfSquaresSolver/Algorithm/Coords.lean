@@ -51,7 +51,7 @@ def ind (S : Finset (Fin m)) : List ℕ := List.ofFn fun i => if i ∈ S then 1 
 
 theorem getD_ind (S : Finset (Fin m)) (i : Fin m) :
     (ind S).getD i 0 = if i ∈ S then 1 else 0 := by
-  simp [ind, List.getD_eq_getElem?_getD, i.2]
+  simp [ind, List.getD_eq_getElem?_getD, i.isLt]
 
 theorem le_one_of_mem_ind {S : Finset (Fin m)} {a : ℕ} (ha : a ∈ ind S) : a ≤ 1 := by
   obtain ⟨i, rfl⟩ := List.mem_ofFn.1 ha
@@ -152,7 +152,7 @@ theorem mem_setsL (h : DegsSpec A ℓ ds) {v : List ℕ} :
     have hmem : ∀ i, i ∈ ofInd A.length v ↔ v.getD i 0 = 1 := fun i => by simp [ofInd]
     have hnc' : ∀ i ∈ ofInd A.length v, (A.get i).totalDegree ≠ 0 := by
       intro i hi
-      have h1 := hnc i (by rw [h.length]; exact i.2)
+      have h1 := hnc i (by rw [h.length]; exact i.isLt)
       rw [(hmem i).1 hi] at h1
       have h2 := h.getD i
       simp only [one_ne_zero, false_or] at h1
@@ -254,8 +254,8 @@ theorem ofFn_toFinsupp_expo (e : List ℕ) : List.ofFn (Mono.toFinsupp n e) = ex
 
 /-- The coordinate of a point of `SoS.Solver.Lifted.Coord`. -/
 def crd : Coord A ℓ → Crd
-  | .inl s => (none, List.ofFn s.1)
-  | .inr p => (some (ind p.1.1), List.ofFn p.2.1)
+  | .inl s => (none, List.ofFn s.val)
+  | .inr p => (some (ind p.1.val), List.ofFn p.2.val)
 
 theorem crd_injective : Function.Injective (crd (A := A) (ℓ := ℓ)) := by
   rintro (s | ⟨S, s⟩) (s' | ⟨S', s'⟩) h <;> simp only [crd, Prod.mk.injEq, reduceCtorEq,
@@ -313,7 +313,7 @@ theorem mem_coordsL (h : DegsSpec A ℓ ds) {c : Crd} :
 noncomputable def coordEquiv (h : DegsSpec A ℓ ds) : Coord A ℓ ≃ {c // c ∈ coordsL n ℓ ds} :=
   Equiv.ofBijective (fun k => ⟨crd k, (mem_coordsL h).2 ⟨k, rfl⟩⟩)
     ⟨fun k k' hk => crd_injective (congrArg Subtype.val hk), fun c => by
-      obtain ⟨k, hk⟩ := (mem_coordsL h).1 c.2
+      obtain ⟨k, hk⟩ := (mem_coordsL h).1 c.property
       exact ⟨k, Subtype.ext hk⟩⟩
 
 /-- **The coordinates, numbered** by their positions in `coordsL`. -/
@@ -380,10 +380,10 @@ theorem ys_pt (h : DegsSpec A ℓ ds) (x : List ℚ) (s : Fin n →₀ ℕ) :
 
 /-- **The auxiliary moments of a point.** -/
 theorem ws_pt (h : DegsSpec A ℓ ds) (x : List ℚ) (S : sets A ℓ) (s : Fin n →₀ ℕ) :
-    ws (pt h x) S s = (wv (coordsL n ℓ ds) x (ind S.1) (List.ofFn s) : ℝ) := by
+    ws (pt h x) S s = (wv (coordsL n ℓ ds) x (ind S.val) (List.ofFn s) : ℝ) := by
   classical
   rw [ws, wv]
-  by_cases hs : s ∈ monomialsLE (Fin n) (ℓ - A.degree S.1)
+  by_cases hs : s ∈ monomialsLE (Fin n) (ℓ - A.degree S.val)
   · rw [dite_eq_left hs, pt_apply]
     rfl
   · rw [dite_eq_right hs, val, ite_eq_right]
@@ -489,7 +489,7 @@ theorem spAt_spY (p : RawPoly) (k : Coord A ℓ) :
 
 /-- **The gradient on an auxiliary sequence**, sparse. -/
 theorem spAt_spW (S : sets A ℓ) (p : RawPoly) (k : Coord A ℓ) :
-    (spAt (spW n (ind S.1) p) (crd k) : ℝ) = gradW S (p.toPoly n) k := by
+    (spAt (spW n (ind S.val) p) (crd k) : ℝ) = gradW S (p.toPoly n) k := by
   rcases k with s | ⟨S', s⟩
   · rw [crd, spAt_spW_none, gradW, Sum.elim_inl]
     simp
@@ -497,7 +497,7 @@ theorem spAt_spW (S : sets A ℓ) (p : RawPoly) (k : Coord A ℓ) :
     by_cases hS : S' = S
     · subst hS
       simp [coeff_toPoly_ofFn]
-    · have : ind S.1 ≠ ind S'.1 := fun h' => hS (Subtype.ext (ind_injective h').symm)
+    · have : ind S.val ≠ ind S'.val := fun h' => hS (Subtype.ext (ind_injective h').symm)
       simp [this, hS]
 
 end SparseSpec
@@ -544,7 +544,7 @@ theorem toPoly_polyRaw (n : ℕ) {es : List (List ℕ)} {w : List ℚ}
     (hw : w.length = es.length) :
     ((polyRaw es w).toPoly n) =
       polyOf (fun i : Fin es.length => Mono.toFinsupp n es[i])
-        (fun i => (w[i.1]'(by rw [hw]; exact i.2) : ℝ)) := by
+        (fun i => (w[i.val]'(by rw [hw]; exact i.isLt) : ℝ)) := by
   rw [toPoly_eq_sum_monomial, polyRaw, sum_map_getElem, polyOf]
   have hlen : (es.zip w).length = es.length := by simp [hw]
   refine Fintype.sum_equiv (finCongr hlen) _ _ fun i => ?_

@@ -44,8 +44,8 @@ by `ρ^{|γ|}`. -/
 theorem coeff_truncExp_C_mul {σ : Type*} {F : MvPolynomial σ ℝ} (hF : F.IsHomogeneous 2)
     (ρ : ℝ) (M : ℕ) (γ : σ →₀ ℕ) :
     (truncExp M (C (ρ ^ 2) * F)).coeff γ = ρ ^ γ.degree * (truncExp M F).coeff γ := by
-  simp only [truncExp, coeff_sum, coeff_smul, mul_pow, ← C_pow, coeff_C_mul, mul_sum,
-    smul_eq_mul]
+  simp only [truncExp, coeff_sum, AddMonoidAlgebra.coeff_smul_apply, mul_pow, ← C_pow, coeff_C_mul,
+    mul_sum, smul_eq_mul]
   refine sum_congr rfl fun p _ ↦ ?_
   by_cases h : γ.degree = 2 * p
   · rw [h, pow_mul]

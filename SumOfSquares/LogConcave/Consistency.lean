@@ -537,7 +537,7 @@ private lemma continuous_dens1 : Continuous (dens1 (ι := ι)) :=
 private lemma continuous_dens2 : Continuous (dens2 (ι := ι)) := by
   unfold dens2
   have : Continuous fun w : 𝔼 ↦ (ipL w).smulRight (ipL w) :=
-    ((ContinuousLinearMap.smulRightL ℝ 𝔼 (𝔼 →L[ℝ] ℝ)).continuous₂.comp
+    ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ 𝔼 (𝔼 →L[ℝ] ℝ)).continuous₂.comp
       (ipL.continuous.prodMk ipL.continuous) :)
   exact continuous_stdGaussianDensity.smul (this.sub continuous_const)
 
@@ -1099,7 +1099,8 @@ theorem integral_equationError (hμ : IsSmoothLogConcave μ V κ Λ) (s : ℝ)
   have iu : Integrable u μ :=
     hμ.integrable_of_hasPolyGrowth (hu.mono (Nat.zero_le _))
   have iL : Integrable (generator (gradient V) u) μ :=
-    hμ.integrable_of_hasPolyGrowth (hμ.1.hasPolyGrowth_generator (Nat.zero_le 1) hu)
+    hμ.integrable_of_hasPolyGrowth
+      (hμ.toIsConvexPotential.hasPolyGrowth_generator (Nat.zero_le 1) hu)
   have i1 : Integrable (fun x ↦ s • u x) μ := iu.smul s
   have i2 : Integrable (fun x ↦ s • u x - generator (gradient V) u x) μ := i1.sub iL
   simp only [equationError]

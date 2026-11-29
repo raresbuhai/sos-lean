@@ -187,8 +187,8 @@ theorem totalDegree_centerSubst_linForm_le (μ c : ι → ℝ) :
 omit [DecidableEq ι] in
 theorem totalDegree_centerSubst_quadForm_le (μ : ι → ℝ) (B : Matrix ι ι ℝ) :
     (centerSubst μ (quadForm B)).totalDegree ≤ 2 := by
-  refine (totalDegree_aeval_le _ (e := 1) (fun a ↦ (totalDegree_sub_le_of_le
-    (totalDegree_X _).le (totalDegree_C _).le).trans (by simp)) _).trans ?_
+  refine (totalDegree_aeval_le (D := 1) _ fun a _ ↦ (totalDegree_sub_le_of_le
+    (totalDegree_X _).le (totalDegree_C _).le).trans (by simp)).trans ?_
   simpa using totalDegree_quadForm_le B
 
 omit [IsProbabilityMeasure P] in

@@ -234,13 +234,13 @@ private theorem sq_le_sum_mul_dotProduct (hL : L.Satisfies (sphereSystem ι)) (h
   have hterm : ∀ x, Q.p x * (((Q.child x).mean - L.mean) ⬝ᵥ ((Q.child x).mean - L.mean)) =
       (w ⬝ᵥ w) / (4 * L (splitWeight b (sgn (e x)))) := fun x ↦ by
     rw [(hQ x).1]
-    exact mul_dotProduct_sub_eq (e x).2 (sgn_sq _) (fun a ↦ (hQ x).2 (X a))
+    exact mul_dotProduct_sub_eq (e x).property (sgn_sq _) (fun a ↦ (hQ x).2 (X a))
       (fun a ↦ apply_splitWeight_mul_X_sub hL (by omega) b _ a)
   rw [sum_congr rfl fun x _ ↦ hterm x,
-    e.sum_comp (fun j ↦ (w ⬝ᵥ w) / (4 * L (splitWeight b (sgn j.1))))]
+    e.sum_comp (fun j ↦ (w ⬝ᵥ w) / (4 * L (splitWeight b (sgn j.val))))]
   by_cases hζ : b ⬝ᵥ w = 0
   · rw [hζ, sq, zero_mul]
-    exact sum_nonneg fun j _ ↦ div_nonneg hN (by linarith [j.2])
+    exact sum_nonneg fun j _ ↦ div_nonneg hN (by linarith [j.property])
   have hpos : ∀ j, 0 < L (splitWeight b (sgn j)) := fun j ↦ by
     refine (L.nonneg_of_isSumSq (isSumSq_splitWeight hb (sgn_sq j))
       ((totalDegree_splitWeight_le b _).trans (by omega))).lt_of_ne' fun h0 ↦ hζ ?_

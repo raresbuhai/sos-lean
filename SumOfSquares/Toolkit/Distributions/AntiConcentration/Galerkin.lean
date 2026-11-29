@@ -148,13 +148,13 @@ private theorem exists_riesz (hN : 1 ≤ N) (hmom : Integrable (fun x ↦ x ^ (2
   let ℓ : degreeLE ℝ N →ₗ[ℝ] ℝ :=
     polyExpect ν ∘ₗ LinearMap.mulLeft ℝ X ∘ₗ (degreeLE ℝ N).subtype
   obtain ⟨u, hu⟩ := exists_eq_of_forall_ker B (fun u v ↦ by simp [B, mul_comm]) ℓ fun v hv ↦ by
-    have h0 : polyExpect ν (derivative v.1 ^ 2) = 0 := by
+    have h0 : polyExpect ν (derivative v.val ^ 2) = 0 := by
       rw [sq]
       exact hv v
-    have h := polyExpect_X_mul_sq_le hN hmom hmean hvar hpoinc ((hV v.1).1 v.2)
+    have h := polyExpect_X_mul_sq_le hN hmom hmean hvar hpoinc ((hV v.val).1 v.property)
     rw [h0, mul_zero] at h
     exact pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm h (sq_nonneg _))
-  exact ⟨u.1, (hV u.1).1 u.2, fun g hg ↦ hu ⟨g, (hV g).2 hg⟩⟩
+  exact ⟨u.val, (hV u.val).1 u.property, fun g hg ↦ hu ⟨g, (hV g).2 hg⟩⟩
 
 end Galerkin
 

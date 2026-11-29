@@ -27,7 +27,7 @@ variable {α : Type} {input : α ↪ List Bool}
 /-- A unary natural, in binary. -/
 theorem toBinary' {f : α → ℕ} (hf : ComputableInPolyTime f input encUnary) :
     ComputableInPolyTime f input encNat :=
-  .of_tidy (ComputableTidilyInPolyTime.unary_to_binary.comp (g := f) hf.tidy)
+  ComputableInPolyTime.unary_to_binary.comp (g := f) hf
 
 @[fun_prop]
 theorem allBU' {f g h : α → ℕ} (hf : ComputableInPolyTime f input encUnary)
@@ -71,9 +71,9 @@ theorem sub_dsum' {f : α → ℕ} {g h : α → List ℕ} (hf : ComputableInPol
     (hg : ComputableInPolyTime g input encV) (hh : ComputableInPolyTime h input encV) :
     ComputableInPolyTime (fun a => f a - dsum (g a) (h a)) input encUnary := by
   have h1 : ComputableInPolyTime (fun a => f a - min (f a) (dsum (g a) (h a))) input encUnary :=
-    .of_tidy (ComputableTidilyInPolyTime.unary_sub.comp
+    ComputableInPolyTime.unary_sub.comp
       (g := fun a => (f a, min (f a) (dsum (g a) (h a))))
-      (hf.prod (binary_min_unary' hf (dsum' hg hh))).tidy)
+      (hf.prod (binary_min_unary' hf (dsum' hg hh)))
   have heq : ∀ a, f a - min (f a) (dsum (g a) (h a)) = f a - dsum (g a) (h a) := fun a => by
     rcases le_total (f a) (dsum (g a) (h a)) with h' | h'
     · rw [min_eq_left h']; omega
@@ -240,8 +240,8 @@ theorem ctx_polytime : ComputableInPolyTime ctx encCore encCtx := by
         (hn.prod (hl.prod hds)))
   have hms : ComputableInPolyTime (fun x : Input × ℕ =>
       Mono.allB x.2 (min x.2 x.1.1.1) (min x.2 x.1.1.2.1 / 2)) encCore (encList encE) :=
-    allBE' (by fun_prop) hn (.of_tidy ((ComputableTidilyInPolyTime.unary_div_const 2).comp
-      (g := fun x : Input × ℕ => min x.2 x.1.1.2.1) hl.tidy))
+    allBE' (by fun_prop) hn ((ComputableInPolyTime.unary_div_const 2).comp
+      (g := fun x : Input × ℕ => min x.2 x.1.1.2.1) hl)
   have hsd : ComputableInPolyTime (fun x : Input × ℕ => setDataB x.2 (min x.2 x.1.1.1)
       (min x.2 x.1.1.2.1) x.1.1.2.2.1.1
       (x.1.1.2.2.1.1.map (degCap (min x.2 x.1.1.1) (min x.2 x.1.1.2.1 + 1))))
@@ -399,8 +399,8 @@ theorem outputL_polytime : ComputableInPolyTime
   have hd : ComputableInPolyTime (fun p : (ℕ × ℕ × ℕ × List Crd × List ℚ × ℚ) × List ℕ =>
       p.1.2.2.1 / 2) (encPair (encPair encUnary (encPair encUnary (encPair encUnary
         (encPair (encList encCrd) (encPair encPt encRat))))) encV) encUnary :=
-    .of_tidy ((ComputableTidilyInPolyTime.unary_div_const 2).comp
-      (g := fun p : (ℕ × ℕ × ℕ × List Crd × List ℚ × ℚ) × List ℕ => p.1.2.2.1) (by fun_prop))
+    (ComputableInPolyTime.unary_div_const 2).comp
+      (g := fun p : (ℕ × ℕ × ℕ × List Crd × List ℚ × ℚ) × List ℕ => p.1.2.2.1) (by fun_prop)
   exact he.prod (by fun_prop)
 
 @[fun_prop]

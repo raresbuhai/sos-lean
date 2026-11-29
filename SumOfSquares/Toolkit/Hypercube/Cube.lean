@@ -182,7 +182,7 @@ theorem sum_chi [Fintype ι] [DecidableEq ι] (U : Finset ι) :
   split_ifs with hU
   · subst hU
     simp
-  · obtain ⟨j, hj⟩ := Finset.nonempty_iff_ne_empty.2 hU
+  · obtain ⟨j, hj⟩ := Finset.nonempty_of_ne_empty hU
     exact Finset.prod_eq_zero (Finset.mem_univ j) (by simp [hj])
 
 /-- **Orthogonality of characters**: `∑ₓ χ_S(x) χ_T(x) = 2^n [S = T]`. -/

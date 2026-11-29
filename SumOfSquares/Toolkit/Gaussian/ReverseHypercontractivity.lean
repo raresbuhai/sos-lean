@@ -71,15 +71,20 @@ coefficients in an `ℝ`-algebra: with `y = ρ x + √(1 - ρ²) z` for a standa
 independent of `x`, it is the Gaussian expectation (`SoS.Gaussian.expect`) of `F(x, y)` over the
 independent coordinates `x_i = X (inl i)`, `z_i = X (inr i)`. -/
 noncomputable def corrExpect (ρ : ℝ) (F : MvPolynomial (ι ⊕ ι) R) : R :=
-  expect (bind₁ (Sum.elim (fun i ↦ (X (Sum.inl i) : MvPolynomial (ι ⊕ ι) R))
+  expect (aeval (Sum.elim (fun i ↦ (X (Sum.inl i) : MvPolynomial (ι ⊕ ι) R))
     fun i ↦ ρ • X (Sum.inl i) + √(1 - ρ ^ 2) • X (Sum.inr i)) F)
 
 /-- The coordinates `x_i ↦ x_i`, `y_i ↦ ρ x_i + √(1 - ρ²) z_i` of a correlated pair. -/
 private noncomputable def corrVar (ρ : ℝ) : ι ⊕ ι → MvPolynomial (ι ⊕ ι) R :=
   Sum.elim (fun i ↦ X (Sum.inl i)) fun i ↦ ρ • X (Sum.inl i) + √(1 - ρ ^ 2) • X (Sum.inr i)
 
+/-- The substitution `F(x, y) ↦ F(x, ρ x + √(1 - ρ²) z)` of the correlated coordinates. -/
+private noncomputable abbrev corrSubst (ρ : ℝ) :
+    MvPolynomial (ι ⊕ ι) R →ₐ[R] MvPolynomial (ι ⊕ ι) R :=
+  aeval (corrVar ρ)
+
 private theorem corrExpect_eq (ρ : ℝ) (F : MvPolynomial (ι ⊕ ι) R) :
-    corrExpect ρ F = expect (bind₁ (corrVar ρ) F) := rfl
+    corrExpect ρ F = expect (corrSubst ρ F) := rfl
 
 variable {ρ : ℝ}
 
@@ -98,14 +103,14 @@ theorem corrExpect_sum {κ : Type*} (t : Finset κ) (F : κ → MvPolynomial (ι
 
 theorem corrExpect_C_mul (r : R) (F : MvPolynomial (ι ⊕ ι) R) :
     corrExpect ρ (C r * F) = r * corrExpect ρ F := by
-  rw [corrExpect_eq, corrExpect_eq, map_mul, bind₁_C_right, expect_C_mul]
+  rw [corrExpect_eq, corrExpect_eq, map_mul, aeval_C, algebraMap_eq, expect_C_mul]
 
 theorem corrExpect_smul (c : ℝ) (F : MvPolynomial (ι ⊕ ι) R) :
     corrExpect ρ (c • F) = c • corrExpect ρ F := by
   rw [Algebra.smul_def, MvPolynomial.algebraMap_apply, corrExpect_C_mul, Algebra.smul_def]
 
 theorem corrExpect_C (r : R) : corrExpect ρ (C r : MvPolynomial (ι ⊕ ι) R) = r := by
-  rw [corrExpect_eq, bind₁_C_right, expect_C]
+  rw [corrExpect_eq, aeval_C, algebraMap_eq, expect_C]
 
 /-- Correlated expectations commute with `ℝ`-algebra maps of the coefficients. -/
 theorem corrExpect_map_algHom {R' : Type*} [CommRing R'] [Algebra ℝ R'] (f : R →ₐ[ℝ] R')
@@ -115,7 +120,7 @@ theorem corrExpect_map_algHom {R' : Type*} [CommRing R'] [Algebra ℝ R'] (f : R
     · simp [corrVar]
     · simp only [corrVar, Sum.elim_inr, map_add, Algebra.smul_def, map_mul, map_X,
         MvPolynomial.algebraMap_apply, map_C, RingHom.coe_coe, AlgHom.commutes]
-  rw [corrExpect_eq, corrExpect_eq, ← expect_map_algHom, map_bind₁]
+  rw [corrExpect_eq, corrExpect_eq, ← expect_map_algHom, map_aeval_eq_aeval_map_map]
   simp only [hv]
 
 theorem corrExpect_map (F : MvPolynomial (ι ⊕ ι) ℝ) :
@@ -124,8 +129,8 @@ theorem corrExpect_map (F : MvPolynomial (ι ⊕ ι) ℝ) :
 
 private theorem pderiv_inl_corrVar (i : ι) (j : ι ⊕ ι) :
     pderiv (Sum.inl i) (corrVar ρ j : MvPolynomial (ι ⊕ ι) R) =
-      bind₁ (corrVar ρ) (pderiv (Sum.inl i) (X j)) +
-        ρ • bind₁ (corrVar ρ) (pderiv (Sum.inr i) (X j)) := by
+      corrSubst ρ (pderiv (Sum.inl i) (X j)) +
+        ρ • corrSubst ρ (pderiv (Sum.inr i) (X j)) := by
   rcases j with j | j <;> by_cases hji : j = i
   · subst hji
     simp [corrVar]
@@ -136,7 +141,7 @@ private theorem pderiv_inl_corrVar (i : ι) (j : ι ⊕ ι) :
 
 private theorem pderiv_inr_corrVar (i : ι) (j : ι ⊕ ι) :
     pderiv (Sum.inr i) (corrVar ρ j : MvPolynomial (ι ⊕ ι) R) =
-      √(1 - ρ ^ 2) • bind₁ (corrVar ρ) (pderiv (Sum.inr i) (X j)) := by
+      √(1 - ρ ^ 2) • corrSubst ρ (pderiv (Sum.inr i) (X j)) := by
   rcases j with j | j
   · simp [corrVar, pderiv_X_of_ne]
   by_cases hji : j = i
@@ -146,28 +151,28 @@ private theorem pderiv_inr_corrVar (i : ι) (j : ι ⊕ ι) :
 
 /-- The chain rule for the correlated coordinates in `x`:
 `∂_{x_i} F(x, ρ x + √(1 - ρ²) z) = (∂_{x_i} F + ρ ∂_{y_i} F)(x, ρ x + √(1 - ρ²) z)`. -/
-private theorem pderiv_inl_bind₁ (i : ι) (F : MvPolynomial (ι ⊕ ι) R) :
-    pderiv (Sum.inl i) (bind₁ (corrVar ρ) F) = bind₁ (corrVar ρ) (pderiv (Sum.inl i) F) +
-      ρ • bind₁ (corrVar ρ) (pderiv (Sum.inr i) F) := by
+private theorem pderiv_inl_corrSubst (i : ι) (F : MvPolynomial (ι ⊕ ι) R) :
+    pderiv (Sum.inl i) (corrSubst ρ F) = corrSubst ρ (pderiv (Sum.inl i) F) +
+      ρ • corrSubst ρ (pderiv (Sum.inr i) F) := by
   induction F using MvPolynomial.induction_on with
   | C a => simp
   | add p q hp hq => simp only [map_add, hp, hq, smul_add]; abel
   | mul_X p j h =>
-    simp only [map_mul, bind₁_X_right, Derivation.leibniz, smul_eq_mul, h, pderiv_inl_corrVar,
+    simp only [map_mul, aeval_X, Derivation.leibniz, smul_eq_mul, h, pderiv_inl_corrVar,
       map_add]
     simp only [Algebra.smul_def]
     ring
 
 /-- The chain rule for the correlated coordinates in `z`:
 `∂_{z_i} F(x, ρ x + √(1 - ρ²) z) = √(1 - ρ²) (∂_{y_i} F)(x, ρ x + √(1 - ρ²) z)`. -/
-private theorem pderiv_inr_bind₁ (i : ι) (F : MvPolynomial (ι ⊕ ι) R) :
-    pderiv (Sum.inr i) (bind₁ (corrVar ρ) F) =
-      √(1 - ρ ^ 2) • bind₁ (corrVar ρ) (pderiv (Sum.inr i) F) := by
+private theorem pderiv_inr_corrSubst (i : ι) (F : MvPolynomial (ι ⊕ ι) R) :
+    pderiv (Sum.inr i) (corrSubst ρ F) =
+      √(1 - ρ ^ 2) • corrSubst ρ (pderiv (Sum.inr i) F) := by
   induction F using MvPolynomial.induction_on with
   | C a => simp
   | add p q hp hq => simp only [map_add, hp, hq, smul_add]
   | mul_X p j h =>
-    simp only [map_mul, bind₁_X_right, Derivation.leibniz, smul_eq_mul, h, pderiv_inr_corrVar,
+    simp only [map_mul, aeval_X, Derivation.leibniz, smul_eq_mul, h, pderiv_inr_corrVar,
       map_add]
     simp only [Algebra.smul_def]
     ring
@@ -176,8 +181,8 @@ private theorem pderiv_inr_bind₁ (i : ι) (F : MvPolynomial (ι ⊕ ι) R) :
 theorem corrExpect_X_inl_mul (i : ι) (F : MvPolynomial (ι ⊕ ι) R) :
     corrExpect ρ (X (Sum.inl i) * F) =
       corrExpect ρ (pderiv (Sum.inl i) F) + ρ • corrExpect ρ (pderiv (Sum.inr i) F) := by
-  rw [corrExpect_eq, map_mul, bind₁_X_right, show corrVar ρ (Sum.inl i) =
-    (X (Sum.inl i) : MvPolynomial (ι ⊕ ι) R) from rfl, expect_X_mul, pderiv_inl_bind₁,
+  rw [corrExpect_eq, map_mul, aeval_X, show corrVar ρ (Sum.inl i) =
+    (X (Sum.inl i) : MvPolynomial (ι ⊕ ι) R) from rfl, expect_X_mul, pderiv_inl_corrSubst,
     expect_add, expect_smul]
   rfl
 
@@ -187,10 +192,10 @@ theorem corrExpect_X_inr_mul (hρ : ρ ^ 2 ≤ 1) (i : ι) (F : MvPolynomial (ι
     corrExpect ρ (X (Sum.inr i) * F) =
       ρ • corrExpect ρ (pderiv (Sum.inl i) F) + corrExpect ρ (pderiv (Sum.inr i) F) := by
   have hδ : √(1 - ρ ^ 2) * √(1 - ρ ^ 2) = 1 - ρ ^ 2 := Real.mul_self_sqrt (by linarith)
-  rw [corrExpect_eq, map_mul, bind₁_X_right, show corrVar ρ (Sum.inr i) =
+  rw [corrExpect_eq, map_mul, aeval_X, show corrVar ρ (Sum.inr i) =
     ρ • (X (Sum.inl i) : MvPolynomial (ι ⊕ ι) R) + √(1 - ρ ^ 2) • X (Sum.inr i) from rfl,
     add_mul, smul_mul_assoc, smul_mul_assoc, expect_add, expect_smul, expect_smul, expect_X_mul,
-    expect_X_mul, pderiv_inl_bind₁, pderiv_inr_bind₁, expect_add, expect_smul, expect_smul,
+    expect_X_mul, pderiv_inl_corrSubst, pderiv_inr_corrSubst, expect_add, expect_smul, expect_smul,
     ← corrExpect_eq, ← corrExpect_eq, smul_add, smul_smul, smul_smul, hδ, add_assoc, ← add_smul]
   congr 1
   rw [show ρ * ρ + (1 - ρ ^ 2) = 1 by ring, one_smul]
@@ -295,19 +300,19 @@ private theorem dt_corrVar (j : ι ⊕ ι) :
   · exact dt_X _
   · rw [corrVar, Sum.elim_inr, dt_add, dt_smul, dt_smul, dt_X, dt_X, smul_zero, smul_zero, add_zero]
 
-private theorem dt_bind₁ (G : MvPolynomial (ι ⊕ ι) (Polynomial R)) :
-    dt (bind₁ (corrVar ρ) G) = bind₁ (corrVar ρ) (dt G) := by
+private theorem dt_corrSubst (G : MvPolynomial (ι ⊕ ι) (Polynomial R)) :
+    dt (corrSubst ρ G) = corrSubst ρ (dt G) := by
   induction G using MvPolynomial.induction_on with
-  | C a => rw [bind₁_C_right, dt_C, bind₁_C_right]
+  | C a => rw [aeval_C, algebraMap_eq, dt_C, aeval_C, algebraMap_eq]
   | add p q hp hq => rw [map_add, dt_add, hp, hq, dt_add, map_add]
   | mul_X p j h =>
-    rw [map_mul, dt_mul, h, bind₁_X_right, dt_corrVar, dt_mul, dt_X, map_add, map_mul, map_mul,
-      bind₁_X_right, mul_zero, map_zero, mul_zero, add_zero]
+    rw [map_mul, dt_mul, h, aeval_X, dt_corrVar, dt_mul, dt_X, map_add, map_mul, map_mul,
+      aeval_X, mul_zero, map_zero, mul_zero, add_zero]
 
 /-- `∂_t E_ρ[G] = E_ρ[∂_t G]`. -/
 private theorem derivative_corrExpect (G : MvPolynomial (ι ⊕ ι) (Polynomial R)) :
     Polynomial.derivative (corrExpect ρ G) = corrExpect ρ (dt G) := by
-  rw [corrExpect_eq, corrExpect_eq, ← dt_bind₁, expect_dt]
+  rw [corrExpect_eq, corrExpect_eq, ← dt_corrSubst, expect_dt]
 
 end Deriv
 
@@ -645,12 +650,12 @@ private theorem coeffNorm1_corrVar_le (hρ : ρ ^ 2 ≤ 1) (j : ι ⊕ ι) :
 private theorem abs_corrExpect_le [Fintype ι] (hρ : ρ ^ 2 ≤ 1) {G : MvPolynomial (ι ⊕ ι) ℝ}
     {t : ℕ} (hG : G.totalDegree ≤ 2 * t) :
     |corrExpect ρ G| ≤ ((2 * t - 1)‼ : ℝ) ^ (2 * Fintype.card ι) * (2 ^ t * coeffNorm1 G) := by
-  set P := bind₁ (corrVar ρ) G
-  have hP : P.totalDegree ≤ 2 * t := (totalDegree_aeval_le _ (e := 1) (fun j ↦ by
+  set P := corrSubst ρ G
+  have hP : P.totalDegree ≤ 2 * t := (totalDegree_aeval_le (D := 1) G (fun j _ ↦ by
     rcases j with j | j
     · exact (totalDegree_X _).le
     · exact (totalDegree_add _ _).trans (max_le ((totalDegree_smul_le _ _).trans
-        (totalDegree_X _).le) ((totalDegree_smul_le _ _).trans (totalDegree_X _).le))) G).trans
+        (totalDegree_X _).le) ((totalDegree_smul_le _ _).trans (totalDegree_X _).le)))).trans
     (by rw [mul_one]; exact hG)
   have hN : coeffNorm1 P ≤ 2 ^ t * coeffNorm1 G := by
     refine (coeffNorm1_aeval_le _ (Real.one_le_sqrt.2 one_le_two) (coeffNorm1_corrVar_le hρ)

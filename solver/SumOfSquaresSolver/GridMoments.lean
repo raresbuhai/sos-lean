@@ -95,10 +95,10 @@ theorem abs_interpWeight_le (d a : ℕ) (t : Fin (d + 1)) :
           · rw [Pi.single_eq_of_ne hj, abs_zero]
             positivity
         · rw [gridVandermonde, vandermonde_apply, abs_pow, Nat.abs_cast]
-          have hi : ((i : ℕ) : ℝ) ≤ d + 1 := by exact_mod_cast i.2.le
+          have hi : ((i : ℕ) : ℝ) ≤ d + 1 := by exact_mod_cast i.isLt.le
           calc ((i : ℕ) : ℝ) ^ (j : ℕ) ≤ ((d : ℝ) + 1) ^ (j : ℕ) :=
                 pow_le_pow_left₀ (Nat.cast_nonneg _) hi _
-            _ ≤ ((d : ℝ) + 1) ^ d := pow_le_pow_right₀ (by linarith) (Nat.lt_succ_iff.1 j.2)
+            _ ≤ ((d : ℝ) + 1) ^ d := pow_le_pow_right₀ (by linarith) (Nat.lt_succ_iff.1 j.isLt)
             _ = (((d + 1) ^ d : ℕ) : ℝ) := by push_cast; ring
       have := det_le (abv := AbsoluteValue.abs) hent
       simp only [AbsoluteValue.abs_apply, Fintype.card_fin, nsmul_eq_mul] at this

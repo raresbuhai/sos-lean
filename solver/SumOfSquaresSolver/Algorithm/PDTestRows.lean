@@ -66,14 +66,14 @@ variable (rows : List (List ℤ)) (k : Fin rows.length)
 theorem det_lead_leadBlock :
     (PDTest.lead (PDTest.leadBlock (ofRows rows) k)).det = detRows (block rows k) := by
   refine (detRows_eq_det_of_rowEntry _ (by simp [block]) fun i j => ?_).symm
-  rw [block, rowEntry_tabulateTable_of_lt _ i.2 j.2]
+  rw [block, rowEntry_tabulateTable_of_lt _ i.isLt j.isLt]
   rfl
 
 theorem cof_leadBlock (c : Fin k) :
     PDTest.cof (PDTest.leadBlock (ofRows rows) k) c = detRows (cramerBlock rows k c) := by
   rw [PDTest.cof, ← cramer_eq_adjugate_mulVec, cramer_apply]
   refine (detRows_eq_det_of_rowEntry _ (by simp [cramerBlock]) fun i j => ?_).symm
-  rw [cramerBlock, rowEntry_tabulateTable_of_lt _ i.2 j.2, updateCol_apply]
+  rw [cramerBlock, rowEntry_tabulateTable_of_lt _ i.isLt j.isLt, updateCol_apply]
   simp only [Fin.val_inj]
   split_ifs <;> rfl
 
@@ -228,9 +228,9 @@ theorem test_polytime : ComputableInPolyTime test encRows (encOption (encList en
       encRows (encOption encUnary) :=
     ComputableInPolyTime.findWithInput (by fun_prop)
       (ComputableInPolyTime.intBin_le' schur_polytime (ComputableInPolyTime.const 0))
-  exact ComputableInPolyTime.of_tidy (ComputableTidilyInPolyTime.optionElimWithInput hfind.tidy
-    (ComputableTidilyInPolyTime.const none)
-    (ComputableTidilyInPolyTime.optionSome _ |>.comp witness_polytime.tidy))
+  exact ComputableInPolyTime.optionElimWithInput hfind
+    (ComputableInPolyTime.const none)
+    (ComputableInPolyTime.optionSome _ |>.comp witness_polytime)
 
 end PolyTime
 

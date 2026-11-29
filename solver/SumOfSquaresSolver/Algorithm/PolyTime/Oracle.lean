@@ -115,8 +115,8 @@ theorem psdYCuts_polytime : ComputableInPolyTime
   have hbody : ComputableInPolyTime (fun p : (ℕ × List Crd × ℚ × List (List ℕ) × List ℚ) ×
       List ℤ => [orDef (dense p.1.2.1 (scale (-1) (spY p.1.1 (sqRaw p.1.1 p.1.2.2.2.1 p.2))))])
       (encPair encPsdY (encList encIntBin)) (encList encPt) := by fun_prop
-  exact .of_tidy (ComputableTidilyInPolyTime.optionElimWithInput htest.tidy
-    (ComputableTidilyInPolyTime.const []) hbody.tidy)
+  exact ComputableInPolyTime.optionElimWithInput htest
+    (ComputableInPolyTime.const []) hbody
 
 /-- The input of a positive definiteness test of an auxiliary sequence: `(n, cs, τ, v, ms, c)`. -/
 abbrev encPsdW : ℕ × List Crd × ℚ × List ℕ × List (List ℕ) × List ℚ ↪ List Bool :=
@@ -136,8 +136,8 @@ theorem psdWCuts_polytime : ComputableInPolyTime
       List ℚ) × List ℤ => [orDef (dense p.1.2.1 (scale (-1) (spW p.1.1 p.1.2.2.2.1
         (sqRaw p.1.1 p.1.2.2.2.2.1 p.2))))])
       (encPair encPsdW (encList encIntBin)) (encList encPt) := by fun_prop
-  exact .of_tidy (ComputableTidilyInPolyTime.optionElimWithInput htest.tidy
-    (ComputableTidilyInPolyTime.const []) hbody.tidy)
+  exact ComputableInPolyTime.optionElimWithInput htest
+    (ComputableInPolyTime.const []) hbody
 
 theorem resid_polytime : ComputableInPolyTime
     (fun x : ℕ × List Crd × List ℚ × List ℕ × RawPoly × List ℕ =>

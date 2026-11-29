@@ -57,10 +57,10 @@ the definitions, and the comparator checks that they are the same terms.
 
 ## What a reader must trust
 
-* Lean (toolchain `leanprover/lean4:v4.36.0-rc2`), with its kernel and its `lake comparator`.
+* Lean (toolchain `leanprover/lean4:v4.37.0-rc1`), with its kernel and its `lake comparator`.
 * Mathlib, at the commit in [`lake-manifest.json`](../lake-manifest.json)
-  (`69552756cd8a2d2d48763cf7279fd814d6a1224d`).
-* CSLib, at the commit in the manifest (`254e30e6d4299c51323aaeaf5f51a4763b375d4a`). Its machine
+  (`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`).
+* CSLib, at the commit in the manifest (`5d861be63267a0680e6123f6a0e90a56b4c9fc22`). Its machine
   model is what makes "a Turing machine computes the solver" mean what it should. The statements
   rest on these definitions (and the constructors and projections of its structures), and on
   nothing else from CSLib:
@@ -94,14 +94,14 @@ library, the solver, and cslib-frontier are checked by the comparator.
 
 ## Status
 
-As of 2026-11-28, for the current statement file (the nine theorems of the solver and the
+As of 2026-11-29, for the current statement file (the nine theorems of the solver and the
 prover): **passed in full.** `lake comparator` (macOS, unsandboxed, from the built files:
 `run-comparator.sh solver --from-oleans --paranoid`) accepted the solver, with the statements, the
 axioms, and the kernel replay, and printed `Your solution is okay!`. With `--paranoid`, every
-external checker bundled with Lean also accepted the exported closure of 47,385 declarations. The
-run took 4.4 minutes. On 2026-11-17 an earlier version, with the two theorems of the algorithm,
+external checker bundled with Lean also accepted the exported closure of 47,809 declarations. The
+run took 3.9 minutes. On 2026-11-17 an earlier version, with the two theorems of the algorithm,
 had also passed on its own build and export. The quick check below passes too: the 12 statements
-(the nine theorems and three that the definitions use) and the 12,962 constants they use agree.
+(the nine theorems and three that the definitions use) and the 13,527 constants they use agree.
 
 ## Workflow
 

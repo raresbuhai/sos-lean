@@ -253,14 +253,15 @@ theorem exists_mixture_of_partition {A : System σ} (hL : L.Satisfies A) {κ : T
       ← Fintype.sum_subtype_add_sum_subtype (fun j ↦ 0 < L (r j)) (fun j ↦ L (r j * g)),
       left_eq_add]
     exact sum_eq_zero fun j _ ↦ h0 j
-      (le_antisymm (not_lt.1 j.2) (L.nonneg_of_isSumSq (hr j) ((hra j).trans haℓ))) g hg
+      (le_antisymm (not_lt.1 j.property) (L.nonneg_of_isSumSq (hr j) ((hra j).trans haℓ))) g hg
   refine ⟨⟨Fintype.card {j // 0 < L (r j)}, fun x ↦ L (r (e x)),
-    fun x ↦ (L.reweight a (r (e x)) (hr _) (hra _) haℓ (e x).2.ne').mono (by omega : ℓ' ≤ ℓ - a),
-    fun x ↦ (e x).2.le, ?_, fun x ↦ hL.reweight.mono _, fun f hf ↦ ?_⟩, e,
+    fun x ↦
+      (L.reweight a (r (e x)) (hr _) (hra _) haℓ (e x).property.ne').mono (by omega : ℓ' ≤ ℓ - a),
+    fun x ↦ (e x).property.le, ?_, fun x ↦ hL.reweight.mono _, fun f hf ↦ ?_⟩, e,
     fun x ↦ ⟨rfl, fun f ↦ by simp⟩⟩
   · simpa using hsub 1 (by simp)
   · simp only [mono_apply, reweight_apply]
     rw [← hsub f hf]
-    exact sum_congr rfl fun x _ ↦ mul_div_cancel₀ _ (e x).2.ne'
+    exact sum_congr rfl fun x _ ↦ mul_div_cancel₀ _ (e x).property.ne'
 
 end SoS.PseudoExpectation

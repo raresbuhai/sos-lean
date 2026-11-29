@@ -71,7 +71,7 @@ private theorem martDiff_eq_sum {a L r : ℝ} (i : Fin (Fintype.card ι)) (x : �
     martDiff (smoothCoeff a L r) i x =
       ∑ S ∈ (prefixSet (ι := ι) i).powerset, term L r i x S := by
   refine sum_congr rfl fun S hS ↦ ?_
-  rw [smoothCoeff, ite_eq_right (insert_ne_empty _ _),
+  rw [smoothCoeff, ite_eq_right (insert_nonempty _ _).ne_empty,
     card_insert_of_notMem (notMem_of_mem_powerset hS)]
   rfl
 
@@ -313,7 +313,7 @@ private theorem derives_high {d : ℕ} {L r : ℝ} (hL : 0 < L) (hr0 : 0 < r) (h
     refine ⟨by positivity, mul_le_mul_of_nonneg_left
       (pow_le_pow_of_le_one hr0.le hr1 (by omega)) (by positivity)⟩
   have h₁ := derives_sum_sub_sum (boxSystem (ι → Bool)) (k := 4) (by norm_num) 2 hinj
-    (fun a _ ↦ mem_erase.2 ⟨insert_ne_empty _ _, mem_univ _⟩) (by positivity) hv
+    (fun a _ ↦ mem_erase.2 ⟨(insert_nonempty _ _).ne_empty, mem_univ _⟩) (by positivity) hv
   rw [← Cube.var_eq] at h₁
   have h₂ := ((derives_quarter_sub_var (ι := ι)).mono_degree (by norm_num : 2 ≤ 4)).C_mul
     (c := u) (by positivity)

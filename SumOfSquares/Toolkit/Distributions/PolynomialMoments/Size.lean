@@ -41,7 +41,8 @@ theorem totalDegree_iterPderiv_le {R : Type*} [CommSemiring R] {d : ℕ} :
       (iterPderiv I F).totalDegree ≤ d
   | 0, _, _, hF => hF
   | _ + 1, I, _, hF =>
-    totalDegree_iterPderiv_le (Fin.tail I) ((totalDegree_pderiv_le _ _).trans hF)
+    totalDegree_iterPderiv_le (Fin.tail I)
+      (((totalDegree_pderiv_le _ _).trans tsub_le_self).trans hF)
 
 /-- Iterated partial derivatives keep degree bounds on the coefficients. -/
 theorem totalDegree_coeff_iterPderiv_le {σ R : Type*} [CommSemiring R] {a : ℕ} :
@@ -58,7 +59,7 @@ theorem iterCoeffNorm1_iterPderiv_le {σ : Type*} {d : ℕ} :
   | 0, _, F, _ => (one_mul (iterCoeffNorm1 F)).symm.le
   | k + 1, I, F, hF => by
     refine (iterCoeffNorm1_iterPderiv_le (Fin.tail I)
-      ((totalDegree_pderiv_le _ _).trans hF)).trans ?_
+      (((totalDegree_pderiv_le _ _).trans tsub_le_self).trans hF)).trans ?_
     rw [pow_succ, mul_assoc]
     exact mul_le_mul_of_nonneg_left (iterCoeffNorm1_pderiv_le hF _) (by positivity)
 
@@ -96,7 +97,7 @@ theorem iterCoeffNorm1_genericPoly_le (A : Finset (ι →₀ ℕ)) :
 private theorem totalDegree_coeff_genericPoly_sub_le (β : ι →₀ ℕ) :
     ((genericPoly A - C (momentExpect M (genericPoly A))).coeff β).totalDegree ≤ 1 := by
   classical
-  rw [coeff_sub, coeff_C]
+  rw [AddMonoidAlgebra.coeff_sub_apply, coeff_C]
   refine (totalDegree_sub_le_of_le (totalDegree_coeff_genericPoly_le A β) ?_).trans_eq
     (max_self 1)
   split_ifs

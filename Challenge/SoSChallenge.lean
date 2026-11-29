@@ -1,63 +1,126 @@
 module
 
 public import Mathlib.Algebra.Group.ForwardDiff
-public import Mathlib.Algebra.MvPolynomial.Coeff
+public import Mathlib.Algebra.Lie.SkewAdjoint
+public import Mathlib.Algebra.Module.LinearMap.FiniteRange
 public import Mathlib.Algebra.MvPolynomial.Funext
 public import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
+public import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
 public import Mathlib.Algebra.Order.Archimedean.Real.Hom
 public import Mathlib.Algebra.Order.Chebyshev
 public import Mathlib.Algebra.Order.Field.GeomSum
 public import Mathlib.Algebra.Order.Field.Subfield
+public import Mathlib.Algebra.Order.Floor.Semifield
 public import Mathlib.Algebra.Order.Ring.Cone
 public import Mathlib.Algebra.Order.Ring.Ordering.Basic
-public import Mathlib.Algebra.Polynomial.Derivation
+public import Mathlib.Algebra.Order.Star.Projection
 public import Mathlib.Algebra.Polynomial.Homogenize
+public import Mathlib.Algebra.Polynomial.OfFn
 public import Mathlib.Algebra.Polynomial.SpecificDegree
 public import Mathlib.Algebra.Polynomial.Sturm.Sequence
 public import Mathlib.Algebra.QuadraticAlgebra.Discriminant
 public import Mathlib.Algebra.QuadraticAlgebra.IsQuadraticExtension
 public import Mathlib.Algebra.Ring.IsFormallyReal
+public import Mathlib.Algebra.Ring.Subgroup
+public import Mathlib.Analysis.Analytic.Binomial
+public import Mathlib.Analysis.Analytic.Order
 public import Mathlib.Analysis.Calculus.BumpFunction.Convolution
+public import Mathlib.Analysis.Calculus.ContDiff.RestrictScalars
 public import Mathlib.Analysis.Calculus.Deriv.Pi
+public import Mathlib.Analysis.Calculus.DerivativeTest
 public import Mathlib.Analysis.Calculus.FDeriv.Partial
+public import Mathlib.Analysis.Calculus.FDeriv.Star
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Analysis.Calculus.Gradient.Basic
+public import Mathlib.Analysis.Calculus.TaylorIntegral
+public import Mathlib.Analysis.Complex.Angle
 public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.Complex.HasPrimitives
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
 public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.Complex.Schwarz
 public import Mathlib.Analysis.Convex.Caratheodory
 public import Mathlib.Analysis.Convex.SpecificFunctions.Pow
 public import Mathlib.Analysis.Convex.Strong
+public import Mathlib.Analysis.InnerProductSpace.Completion
+public import Mathlib.Analysis.InnerProductSpace.SingularValues
+public import Mathlib.Analysis.InnerProductSpace.Trace
+public import Mathlib.Analysis.Matrix.LDL
+public import Mathlib.Analysis.Normed.Affine.MazurUlam
+public import Mathlib.Analysis.Normed.Module.Ball.Action
+public import Mathlib.Analysis.RCLike.ContinuousMap
 public import Mathlib.Analysis.Real.Pi.Bounds
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.ConjSqrt
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Extremal
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.RootsExtrema
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+public import Mathlib.Combinatorics.Enumerative.DoubleCounting
 public import Mathlib.Combinatorics.Nullstellensatz
 public import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Data.Finset.DenselyOrdered
 public import Mathlib.Data.List.SignVariations
+public import Mathlib.Data.Matrix.ColumnRowPartitioned
+public import Mathlib.Data.Nat.Dist
+public import Mathlib.Data.Nat.Factorial.NatCast
 public import Mathlib.FieldTheory.IsRealClosed.Real
 public import Mathlib.GroupTheory.Nilpotent
+public import Mathlib.LinearAlgebra.Complex.Orientation
+public import Mathlib.LinearAlgebra.FixedSubmodule
+public import Mathlib.LinearAlgebra.LinearIndependent.BaseChange
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Univ
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import Mathlib.LinearAlgebra.Matrix.Module
+public import Mathlib.LinearAlgebra.Matrix.Unique
+public import Mathlib.LinearAlgebra.Multilinear.FiniteDimensional
+public import Mathlib.LinearAlgebra.PID
+public import Mathlib.LinearAlgebra.SesquilinearForm.Star
+public import Mathlib.LinearAlgebra.SpecialLinearGroup
+public import Mathlib.MeasureTheory.Constructions.UnitInterval
 public import Mathlib.MeasureTheory.Group.ModularCharacter
-public import Mathlib.MeasureTheory.Integral.Gamma
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.MeasureTheory.Measure.Support
+public import Mathlib.MeasureTheory.Measure.TotalVariation.Basic
+public import Mathlib.MeasureTheory.Measure.WithDensityFinite
 public import Mathlib.NumberTheory.Harmonic.Bounds
+public import Mathlib.NumberTheory.Multiplicity
+public import Mathlib.Order.CompleteSublattice
 public import Mathlib.Order.CountableDenseLinearOrder
 public import Mathlib.Order.Filter.FilterProduct
-public import Mathlib.Probability.CDF
+public import Mathlib.Probability.Distributions.Binomial
+public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.Probability.Distributions.Poisson.Basic
+public import Mathlib.Probability.Independence.InfinitePi
 public import Mathlib.Probability.Moments.SubGaussian
+public import Mathlib.RingTheory.Complex
 public import Mathlib.RingTheory.MvPolynomial.EulerIdentity
+public import Mathlib.RingTheory.MvPolynomial.Ideal
 public import Mathlib.RingTheory.Nilpotent.Exp
 public import Mathlib.RingTheory.Polynomial.Hermite.Basic
 public import Mathlib.RingTheory.Polynomial.SmallDegreeVieta
+public import Mathlib.RingTheory.PowerSeries.Derivative
+public import Mathlib.RingTheory.PowerSeries.Inverse
+public import Mathlib.RingTheory.RootsOfUnity.CyclotomicUnits
+public import Mathlib.RingTheory.RootsOfUnity.EnoughRootsOfUnity
+public import Mathlib.RingTheory.RootsOfUnity.Lemmas
+public import Mathlib.RingTheory.SimpleRing.DivisionRing
+public import Mathlib.RingTheory.ZMod.UnitsCyclic
 public import Mathlib.Tactic
+public import Mathlib.Topology.Algebra.IsOpenUnits
+public import Mathlib.Topology.Algebra.Module.Equiv.Submodule
+public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 public import Mathlib.Topology.Algebra.MvPolynomial
+public import Mathlib.Topology.Algebra.ProperAction.Basic
+public import Mathlib.Topology.MetricSpace.HausdorffDimension
+public import Mathlib.Topology.MetricSpace.Sequences
 
 /-!
 # The statements of the sum-of-squares library
@@ -1265,7 +1328,7 @@ coefficients in an `ℝ`-algebra: with `y = ρ x + √(1 - ρ²) z` for a standa
 independent of `x`, it is the Gaussian expectation (`SoS.Gaussian.expect`) of `F(x, y)` over the
 independent coordinates `x_i = X (inl i)`, `z_i = X (inr i)`. -/
 noncomputable def corrExpect (ρ : ℝ) (F : MvPolynomial (ι ⊕ ι) R) : R :=
-  expect (bind₁ (Sum.elim (fun i ↦ (X (Sum.inl i) : MvPolynomial (ι ⊕ ι) R))
+  expect (aeval (Sum.elim (fun i ↦ (X (Sum.inl i) : MvPolynomial (ι ⊕ ι) R))
     fun i ↦ ρ • X (Sum.inl i) + √(1 - ρ ^ 2) • X (Sum.inr i)) F)
 
 end Gaussian
@@ -5969,34 +6032,7 @@ end ProbabilityTheory
 
 -- cited in the text of §B
 namespace ProbabilityTheory.HasSubgaussianMGF
-open MeasureTheory Filter Topology
-open scoped NNReal
-variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsZeroOrProbabilityMeasure μ]
-  {X : Ω → ℝ} {c : ℝ≥0}
-
-/-- A random variable with a sub-Gaussian moment generating function has mean zero. -/
-theorem integral_eq_zero (h : HasSubgaussianMGF X c μ) : ∫ ω, X ω ∂μ = 0 := by
-  sorry
-
-end ProbabilityTheory.HasSubgaussianMGF
-
--- cited in the text of §B
-namespace ProbabilityTheory.HasSubgaussianMGF
-open MeasureTheory Filter Topology
-open scoped NNReal
-variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsZeroOrProbabilityMeasure μ]
-  {X : Ω → ℝ} {c : ℝ≥0}
-
-/-- A random variable with a sub-Gaussian moment generating function with parameter `c` has
-second moment at most `c`. -/
-theorem integral_sq_le (h : HasSubgaussianMGF X c μ) : ∫ ω, X ω ^ 2 ∂μ ≤ c := by
-  sorry
-
-end ProbabilityTheory.HasSubgaussianMGF
-
--- cited in the text of §B
-namespace ProbabilityTheory.HasSubgaussianMGF
-open MeasureTheory Filter Topology
+open MeasureTheory
 open scoped NNReal
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsZeroOrProbabilityMeasure μ]
   {X : Ω → ℝ} {c : ℝ≥0}
@@ -6004,20 +6040,6 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsZeroOrProb
 /-- A random variable with a sub-Gaussian moment generating function with parameter `c` has
 variance at most `c`. -/
 theorem variance_le (h : HasSubgaussianMGF X c μ) : variance X μ ≤ c := by
-  sorry
-
-end ProbabilityTheory.HasSubgaussianMGF
-
--- cited in the text of §B
-namespace ProbabilityTheory.HasSubgaussianMGF
-open MeasureTheory Filter Topology
-open scoped NNReal
-variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {X : Ω → ℝ} {c : ℝ≥0}
-
-/-- A sub-Gaussian `X` with variance proxy `c` has `E e^{β X²} ≤ 1/√(1 - 2cβ)` for `β ≥ 0` and
-`2cβ < 1`. -/
-theorem integral_exp_mul_sq_le (h : HasSubgaussianMGF X c μ) {β : ℝ} (hβ : 0 ≤ β)
-    (hβc : 2 * c * β < 1) : ∫ ω, Real.exp (β * X ω ^ 2) ∂μ ≤ (√(1 - 2 * c * β))⁻¹ := by
   sorry
 
 end ProbabilityTheory.HasSubgaussianMGF

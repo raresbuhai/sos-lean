@@ -3268,15 +3268,10 @@ The subgaussian comparison theorem: if
   & \cite[Theorems~1.3 and~1.1]{vHa25} \\
 \addlinespace
 \multicolumn{3}{@{}l}{\emph{Subgaussian variables and densities of sums}} \\
-Moments of subgaussian variables: $\mathbb{E} e^{t X} \le e^{c t^2/2}$ for all $t$ gives
-  $\mathbb{E} X = 0$ and $\mathbb{E} X^2 \le c$ under a probability measure, and
-  $\mathbb{E} e^{\beta X^2} \le (1 - 2 c \beta)^{-1/2}$ for $\beta \ge 0$, $2 c \beta < 1$
-  & \lname{ProbabilityTheory.HasSubgaussianMGF.integral_eq_zero},
-    \lname{ProbabilityTheory.HasSubgaussianMGF.integral_sq_le},
-    \lname{ProbabilityTheory.HasSubgaussianMGF.variance_le},
-    \lname{ProbabilityTheory.HasSubgaussianMGF.integral_exp_mul_sq_le} in
-    \texttt{SubgaussianMGF.lean}
-  & \cite[Proposition~2.1]{Riv12}; \cite[Theorem~2.6]{Wai19} \\
+Variance of subgaussian variables: $\mathbb{E} e^{t X} \le e^{c t^2/2}$ for all $t$ gives
+  $\mathrm{Var}\, X \le c$ under a probability measure
+  & \lname{ProbabilityTheory.HasSubgaussianMGF.variance_le} in \texttt{SubgaussianMGF.lean}
+  & \cite[Proposition~2.1]{Riv12} \\
 The uniform law on $[-\sqrt{3}, \sqrt{3}]$ is strictly subgaussian,
   $\mathbb{E} e^{h X} \le e^{h^2/2}$, and has
   $\mathrm{Var} f(X) \le \frac{3}{2} \mathbb{E} f'(X)^2$ for $f$ with a continuous derivative
@@ -3335,9 +3330,12 @@ the moments of the real Gaussian law
 (\filepath{TauCeti.Probability.integral_sub_pow_two_mul_gaussianReal}), the Gaussian distribution
 function through the error function
 (\filepath{TauCeti.Probability.intervalIntegral_gaussianPDFReal}), Gaussian integration by parts
-(\filepath{TauCeti.Probability.integral_mul_eq_integral_deriv_gaussianReal}), and orderings and real
-closures of fields (\filepath{TauCeti.RealClosure.exists_realClosure}); the algorithm depends on
-cslib-frontier \cite{CslibFrontier}.
+(\filepath{TauCeti.Probability.integral_mul_eq_integral_deriv_gaussianReal}), the moments of
+subgaussian variables (\filepath{ProbabilityTheory.HasSubgaussianMGF.integral_exp_mul_sq_le}),
+the degrees of substitutions and derivatives of polynomials
+(\filepath{MvPolynomial.totalDegree_aeval_le}), and orderings and real closures of fields
+(\filepath{TauCeti.RealClosure.exists_realClosure}); the algorithm depends on cslib-frontier
+\cite{CslibFrontier}.
 
 % The bibliography: the entries of docs/references.bib cited here, labeled by their keys as in
 % the Lean docstrings, written by scripts/writeup/sources.py. The paper has its own, before its

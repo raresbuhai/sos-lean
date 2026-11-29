@@ -436,7 +436,7 @@ theorem two_le_totalDegree_ball {N : ℕ} (hN : 0 < N) (b : ℝ) :
       (C b - ∑ i : Fin N, X i ^ 2 : MvPolynomial (Fin N) ℝ).support := by
     have h0 : (0 : Fin N →₀ ℕ) ≠ Finsupp.single ⟨0, hN⟩ 2 :=
       (Finsupp.single_ne_zero.2 two_ne_zero).symm
-    rw [mem_support_iff, coeff_sub, coeff_sum]
+    rw [mem_support_iff, AddMonoidAlgebra.coeff_sub_apply, coeff_sum]
     simp [X_pow_eq_monomial, coeff_monomial, coeff_C, Finsupp.single_eq_single_iff, h0]
   simpa using le_totalDegree hm
 

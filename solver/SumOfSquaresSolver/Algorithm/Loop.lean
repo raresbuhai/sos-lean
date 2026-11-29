@@ -133,7 +133,7 @@ theorem vecL_mulVecL {N : ℕ} {P : List (List ℚ)} {a : List ℚ} (hP : P.leng
     (hrows : ∀ row ∈ P, row.length = N) (ha : a.length = N) :
     vecL N (mulVecL P a) = matL N P *ᵥ vecL N a := by
   ext i
-  have hi : (i : ℕ) < P.length := hP ▸ i.2
+  have hi : (i : ℕ) < P.length := hP ▸ i.isLt
   rw [vecL, mulVecL, List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map,
     dotL_eq (hrows _ (List.getElem_mem hi)) ha, mulVec, dotProduct]
   refine Finset.sum_congr rfl fun j _ => ?_
@@ -236,13 +236,13 @@ theorem stepL_spec {N p : ℕ} {B : ℚ} {c a : List ℚ} {P : List (List ℚ)} 
       exact_mod_cast this
     rw [clamp_of_abs_le h2]
     exact h1
-  have hPai : ∀ i : Fin N, (matL N P *ᵥ vecL N a) i = (Pa[(i : ℕ)]'(hPa_len ▸ i.2) : ℝ) := by
+  have hPai : ∀ i : Fin N, (matL N P *ᵥ vecL N a) i = (Pa[(i : ℕ)]'(hPa_len ▸ i.isLt) : ℝ) := by
     intro i
-    rw [← hvPa, vecL, List.getD_eq_getElem _ _ (hPa_len ▸ i.2)]
+    rw [← hvPa, vecL, List.getD_eq_getElem _ _ (hPa_len ▸ i.isLt)]
   constructor
   · intro i
-    have hi : (i : ℕ) < c.length := hc ▸ i.2
-    have hiPa : (i : ℕ) < Pa.length := hPa_len ▸ i.2
+    have hi : (i : ℕ) < c.length := hc ▸ i.isLt
+    have hiPa : (i : ℕ) < Pa.length := hPa_len ▸ i.isLt
     have hlen : (i : ℕ) < (c.zip Pa).length := by simp [hi, hiPa]
     have hentry : vecL N (stepL N p B c a P).1 i = ((clamp B (roundP p (c[(i : ℕ)] - σ *
         (sgn Pa[(i : ℕ)] * sqrtP p (Pa[(i : ℕ)] ^ 2 / q)))) : ℚ) : ℝ) := by
@@ -283,17 +283,17 @@ theorem stepL_spec {N p : ℕ} {B : ℚ} {c a : List ℚ} {P : List (List ℚ)} 
         ≤ 1 * (1 / 2 ^ p) := mul_le_mul hσ1 hsq (abs_nonneg _) zero_le_one
       _ = 1 / 2 ^ p := one_mul _
   · intro i j
-    have hi : (i : ℕ) < P.length := hP ▸ i.2
-    have hiPa : (i : ℕ) < Pa.length := hPa_len ▸ i.2
-    have hjPa : (j : ℕ) < Pa.length := hPa_len ▸ j.2
+    have hi : (i : ℕ) < P.length := hP ▸ i.isLt
+    have hiPa : (i : ℕ) < Pa.length := hPa_len ▸ i.isLt
+    have hjPa : (j : ℕ) < Pa.length := hPa_len ▸ j.isLt
     have hrow : P[(i : ℕ)].length = N := hrows _ (List.getElem_mem hi)
-    have hj : (j : ℕ) < P[(i : ℕ)].length := by rw [hrow]; exact j.2
+    have hj : (j : ℕ) < P[(i : ℕ)].length := by rw [hrow]; exact j.isLt
     have hentry : matL N (stepL N p B c a P).2 i j = ((clamp B (roundP p ((1 + 4 * σ ^ 2) *
         (P[(i : ℕ)][(j : ℕ)] - 2 * σ / q * (Pa[(i : ℕ)] * Pa[(j : ℕ)])))) : ℚ) : ℝ) := by
-      have h1 : (i : ℕ) < (stepL N p B c a P).2.length := by rw [length_stepL_snd hP]; exact i.2
+      have h1 : (i : ℕ) < (stepL N p B c a P).2.length := by rw [length_stepL_snd hP]; exact i.isLt
       have hrl := length_row_stepL (p := p) (B := B) (c := c) (a := a) hP hrows _
         (List.getElem_mem h1)
-      have h2 : (j : ℕ) < ((stepL N p B c a P).2)[(i : ℕ)].length := by rw [hrl]; exact j.2
+      have h2 : (j : ℕ) < ((stepL N p B c a P).2)[(i : ℕ)].length := by rw [hrl]; exact j.isLt
       change (((stepL N p B c a P).2.getD i []).getD j 0 : ℝ) = _
       rw [List.getD_eq_getElem _ _ h1, List.getD_eq_getElem _ _ h2]
       simp only [stepL, List.getElem_map, List.getElem_zip]
@@ -323,14 +323,14 @@ theorem stepL_symm {N p : ℕ} {B : ℚ} {c a : List ℚ} {P : List (List ℚ)}
       ((1 + 4 * (1 / (4 * N)) ^ 2) * ((P.getD i []).getD j 0 - 2 * (1 / (4 * N)) / dotL a Pa *
         (Pa.getD i 0 * Pa.getD j 0)))) : ℚ) : ℝ) := by
     intro i j
-    have hi : (i : ℕ) < P.length := by rw [hP]; exact i.2
-    have hj : (j : ℕ) < P[(i : ℕ)].length := by rw [hrows _ (List.getElem_mem hi)]; exact j.2
-    have hiPa : (i : ℕ) < Pa.length := by rw [hPa_len]; exact i.2
-    have hjPa : (j : ℕ) < Pa.length := by rw [hPa_len]; exact j.2
-    have h1 : (i : ℕ) < (stepL N p B c a P).2.length := by rw [length_stepL_snd hP]; exact i.2
+    have hi : (i : ℕ) < P.length := by rw [hP]; exact i.isLt
+    have hj : (j : ℕ) < P[(i : ℕ)].length := by rw [hrows _ (List.getElem_mem hi)]; exact j.isLt
+    have hiPa : (i : ℕ) < Pa.length := by rw [hPa_len]; exact i.isLt
+    have hjPa : (j : ℕ) < Pa.length := by rw [hPa_len]; exact j.isLt
+    have h1 : (i : ℕ) < (stepL N p B c a P).2.length := by rw [length_stepL_snd hP]; exact i.isLt
     have hrl := length_row_stepL (p := p) (B := B) (c := c) (a := a) hP hrows _
       (List.getElem_mem h1)
-    have h2 : (j : ℕ) < ((stepL N p B c a P).2)[(i : ℕ)].length := by rw [hrl]; exact j.2
+    have h2 : (j : ℕ) < ((stepL N p B c a P).2)[(i : ℕ)].length := by rw [hrl]; exact j.isLt
     change (((stepL N p B c a P).2.getD i []).getD j 0 : ℝ) = _
     rw [List.getD_eq_getElem _ _ h1, List.getD_eq_getElem _ _ h2, List.getD_eq_getElem P [] hi,
       List.getD_eq_getElem _ 0 hj, List.getD_eq_getElem Pa 0 hiPa, List.getD_eq_getElem Pa 0 hjPa]

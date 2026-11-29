@@ -395,7 +395,7 @@ private theorem hermiteMv_sum_single_one (T : Finset ι) :
   classical
   rw [Gaussian.hermiteMv, Finsupp.prod, Finsupp.support_sum_single_one]
   refine prod_congr rfl fun j hj ↦ ?_
-  rw [Finsupp.sum_single_one_apply, ite_eq_left hj]
+  rw [Finsupp.finset_sum_single_one_apply, ite_eq_left hj]
   simp [Gaussian.hermite]
 
 end Ind

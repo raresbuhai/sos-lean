@@ -499,7 +499,7 @@ theorem monomial_capExp (m : τ →₀ ℕ) (c : ℝ) :
   classical
   rw [prod_X_eq_monomial m.support fun i ↦ i, C_mul_monomial, mul_one]
   refine congrArg (monomial · c) (Finsupp.ext fun i ↦ ?_)
-  rw [capExp_apply, Finsupp.sum_single_one_apply]
+  rw [capExp_apply, Finsupp.finset_sum_single_one_apply]
   by_cases h : i ∈ m.support
   · rw [ite_eq_left h]
     have := Finsupp.mem_support_iff.1 h

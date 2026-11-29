@@ -88,7 +88,7 @@ theorem gaussianExpect_mul_self_pos [Finite ι] {p : MvPolynomial ι ℝ} (hp : 
   obtain ⟨w, rfl⟩ := Gaussian.exists_eq_sum_hermiteMv p
   rw [gaussianExpect_apply, ← sq, Finsupp.sum, Gaussian.expect_sum_C_mul_hermiteMv_sq]
   have hne : w.support.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h
     exact hp (by simp [Finsupp.sum, h])
   exact sum_pos (fun α hα ↦ by have := Finsupp.mem_support_iff.1 hα; positivity) hne
@@ -189,7 +189,7 @@ theorem exists_orthonormal_forms [Fintype ι] [DecidableEq ι] (t : ℕ) :
   set v : finsuppAntidiag (univ : Finset ι) t → MvPolynomial ι ℝ :=
     fun α ↦ monomial (α : ι →₀ ℕ) 1
   have hv : ∀ α, (v α).IsHomogeneous t :=
-    fun α ↦ isHomogeneous_monomial _ (mem_finsuppAntidiag_univ.1 α.2)
+    fun α ↦ isHomogeneous_monomial _ (mem_finsuppAntidiag_univ.1 α.property)
   have hpos : ∀ x : finsuppAntidiag (univ : Finset ι) t → ℝ, x ≠ 0 →
       0 < gaussianExpect ι ((∑ a, C (x a) * v a) * ∑ a, C (x a) * v a) := by
     intro x hx
@@ -224,7 +224,7 @@ theorem exists_orthonormal_le [Finite ι] [DecidableEq ι] (ℓ : MvPolynomial �
         ∃ x : monomialsLE ι k → ℝ, p = ∑ a, C (x a) * q a := by
   set v : monomialsLE ι k → MvPolynomial ι ℝ := fun α ↦ monomial (α : ι →₀ ℕ) 1
   have hv : ∀ α, (v α).totalDegree ≤ k :=
-    fun α ↦ (isHomogeneous_monomial _ rfl).totalDegree_le.trans (mem_monomialsLE.1 α.2)
+    fun α ↦ (isHomogeneous_monomial _ rfl).totalDegree_le.trans (mem_monomialsLE.1 α.property)
   have hpos : ∀ x : monomialsLE ι k → ℝ, x ≠ 0 →
       0 < ℓ ((∑ a, C (x a) * v a) * ∑ a, C (x a) * v a) := by
     intro x hx

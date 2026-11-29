@@ -59,10 +59,10 @@ private lemma integral_finset_sup'_le_sqrt_log {ι : Type*} (S : Finset ι) (hS 
     (hv : ∀ i ∈ S, (c i : ℝ) ≤ v) :
     ∫ ω, S.sup' hS (fun i ↦ Z i ω) ∂μ ≤ √(2 * v * Real.log S.card) := by
   set M := fun ω ↦ S.sup' hS fun i ↦ Z i ω
-  have hMi : Integrable M μ := integrable_finset_sup' S hS fun i hi ↦ (h i hi).integrable
+  have hMi : Integrable M μ := integrable_finset_sup' hS fun i hi ↦ (h i hi).integrable
   set m := ∫ ω, M ω ∂μ
   obtain ⟨i₀, hi₀⟩ := hS
-  have hv0 : 0 ≤ v := (c i₀).2.trans (hv i₀ hi₀)
+  have hv0 : 0 ≤ v := (c i₀).property.trans (hv i₀ hi₀)
   have hcard : (0 : ℝ) < S.card := by exact_mod_cast Finset.card_pos.2 ⟨i₀, hi₀⟩
   refine le_sqrt_of_forall_mul_le hv0 fun l hl ↦ ?_
   have hpt : ∀ ω, Real.exp (l * m) * (1 - l * m) + Real.exp (l * m) * l * M ω ≤
@@ -281,8 +281,8 @@ private lemma integral_sup'_le_chain {T : Type*} [Fintype T] [Nonempty T] [Decid
   set Y : ℕ → Ω → ℝ := fun j ω ↦ (E j).sup' (hE j) fun e ↦ X e.2 ω - X e.1 ω
   set R : Ω → ℝ := fun ω ↦ univ.sup' univ_nonempty fun t ↦ X t ω - X (π L t) ω
   have hYi : ∀ j, Integrable (Y j) μ := fun j ↦
-    integrable_finset_sup' _ _ fun e _ ↦ (hXi e.2).sub (hXi e.1)
-  have hRi : Integrable R μ := integrable_finset_sup' _ _ fun t _ ↦ (hXi t).sub (hXi _)
+    integrable_finset_sup' _ fun e _ ↦ (hXi e.2).sub (hXi e.1)
+  have hRi : Integrable R μ := integrable_finset_sup' _ fun t _ ↦ (hXi t).sub (hXi _)
   have hSi : Integrable (fun ω ↦ ∑ j ∈ range L, Y j ω) μ :=
     integrable_finsetSum _ fun j _ ↦ hYi j
   have hpt : ∀ ω, univ.sup' univ_nonempty (fun t ↦ X t ω) ≤
@@ -299,7 +299,7 @@ private lemma integral_sup'_le_chain {T : Type*} [Fintype T] [Nonempty T] [Decid
     linarith [Finset.sum_le_sum hY]
   calc ∫ ω, univ.sup' univ_nonempty (fun t ↦ X t ω) ∂μ
       ≤ ∫ ω, (X t₀ ω + ∑ j ∈ range L, Y j ω + R ω) ∂μ :=
-        integral_mono (integrable_finset_sup' _ _ fun t _ ↦ hXi t)
+        integral_mono (integrable_finset_sup' _ fun t _ ↦ hXi t)
           (((hXi t₀).add hSi).add hRi) hpt
     _ = ∑ j ∈ range L, ∫ ω, Y j ω ∂μ + ∫ ω, R ω ∂μ := by
         rw [integral_add (f := fun ω ↦ X t₀ ω + ∑ j ∈ range L, Y j ω) ((hXi t₀).add hSi) hRi,

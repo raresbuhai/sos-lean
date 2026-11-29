@@ -178,7 +178,7 @@ theorem exists_mixture_integral_var_le (hL : L.Satisfies (sphereSystem ι))
   have hkey : ∀ x ω, Q.p x * (Q.child x).var (quadForm (S ω)) =
       (tensorPullback k L).weightedVar (r (e x)) (quadForm (avgOp k (S ω))) := fun x ω ↦ by
     rw [(hQ x).1, VarCond.weightedVar_tensorPullback hL hk hℓ (hrd _),
-      weightedVar_eq_mul_var L (e x).2 (hQ x).2]
+      weightedVar_eq_mul_var L (e x).property (hQ x).2]
   have hg : 6 * (tensorPullback k L) (gPoly (fun ω ↦ avgOp k (S ω)) P) ≤ 6 * K ^ 2 / k := by
     rw [tensorPullback_apply_gPoly_avgOp k hS hL hk (by omega)]
     have := L.apply_gPoly_le hS hK (by omega) hL
@@ -195,7 +195,8 @@ theorem exists_mixture_integral_var_le (hL : L.Satisfies (sphereSystem ι))
         congr 1
         funext ω
         rw [sum_congr rfl fun x _ ↦ hkey x ω,
-          e.sum_comp (fun o ↦ (tensorPullback k L).weightedVar (r o.1) (quadForm (avgOp k (S ω))))]
+          e.sum_comp fun o ↦
+            (tensorPullback k L).weightedVar (r o.val) (quadForm (avgOp k (S ω)))]
         refine (Finset.sum_subtype (p := fun o ↦ 0 < L (tensorSubst k (r o))) _ (fun o ↦ ?_)
           (fun o ↦ (tensorPullback k L).weightedVar (r o) (quadForm (avgOp k (S ω))))).symm
         rw [Finset.mem_filter]

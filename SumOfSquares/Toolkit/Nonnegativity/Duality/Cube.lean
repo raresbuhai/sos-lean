@@ -98,7 +98,7 @@ theorem monomial_parityExp (m : τ →₀ ℕ) (c : ℝ) :
   classical
   have e : (∑ i ∈ (parityExp m).support, Finsupp.single i 1 : τ →₀ ℕ) = parityExp m := by
     ext i
-    simp only [Finsupp.sum_single_one_apply, Finsupp.mem_support_iff, parityExp_apply]
+    simp only [Finsupp.finset_sum_single_one_apply, Finsupp.mem_support_iff, parityExp_apply]
     split_ifs <;> omega
   rw [monomialEmb_apply, prod_X_eq_monomial _ fun i ↦ i, e, C_mul_monomial, mul_one]
 

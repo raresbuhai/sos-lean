@@ -287,7 +287,7 @@ theorem rat_sum : ComputableInPolyTime List.sum (encList encRat) encRat := by
     have h : ComputableInPolyTime (fun l : List ℚ => l.map fun q => q.num * (denProd l / q.den))
         (encList encRat) (encList encIntBin) :=
       mapWithInput (by fun_prop) (by fun_prop)
-    exact .of_tidy (ComputableTidilyInPolyTime.intBin_sum.comp h.tidy)
+    exact ComputableInPolyTime.intBin_sum.comp h
   have h : ComputableInPolyTime
       (fun l : List ℚ => (((l.map fun q => q.num * (denProd l / q.den)).sum : ℤ) : ℚ) /
         (denProd l : ℚ)) (encList encRat) encRat := by fun_prop

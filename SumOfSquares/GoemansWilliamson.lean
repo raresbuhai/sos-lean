@@ -73,7 +73,7 @@ private lemma bddBelow_goemansWilliamson :
   refine ⟨0, ?_⟩
   rintro _ ⟨θ, rfl⟩
   exact mul_nonneg (div_nonneg zero_le_two pi_pos.le)
-    (div_nonneg θ.2.1.le (sub_nonneg.2 (cos_le_one _)))
+    (div_nonneg θ.property.1.le (sub_nonneg.2 (cos_le_one _)))
 
 /-- **The Goemans–Williamson inequality** `arccos t / π ≥ α_GW (1 - t)/2` for `-1 ≤ t ≤ 1`. -/
 theorem goemansWilliamson_mul_le_arccos {t : ℝ} (ht : -1 ≤ t) (ht' : t ≤ 1) :

@@ -24,12 +24,12 @@ three things:
 
 The names are those the reference cites: `\nm{…}` (`SoS.Derives.…`), the names in its Lean lines
 (`\lean`, `\leancore`, `\leanmany`), `\texttt{SoS.…}` in the text, and `\lname{…}` (names outside
-`SoS`, in Appendix B), except the algorithm's (`SoS.Solver.…`). Today these are 296 theorems; they
+`SoS`, in Appendix B), except the algorithm's (`SoS.Solver.…`). Today these are 293 theorems; they
 come by section of the reference, with the number, title, and label of the Fact, Rule, or Definition
 citing them above each statement. A cited theorem that a copied definition uses is stated once,
 with `sorry`, before that definition. `comparator.json` also names six theorems that copied
 definitions use but the reference does not cite (such as `SoS.System.ext`, which the `@[ext]`
-attribute of a copied structure generates): 302 in all. The reference also cites 23 definitions
+attribute of a copied structure generates): 299 in all. The reference also cites 23 definitions
 (`SoS.Derives`, `SoS.PseudoExpectation`, `SoS.coeffNorm1`, …). They are not theorems, so they are
 not in `theorem_names`; the statements use them, so `SoSChallenge.lean` restates them and the
 comparator compares them. [`generated.json`](generated.json) records what the
@@ -37,9 +37,9 @@ last generation found; a cited name that does not resolve fails the check.
 
 ## What a reader must trust
 
-* Lean (toolchain `leanprover/lean4:v4.36.0-rc2`), with its kernel and its `lake comparator`.
+* Lean (toolchain `leanprover/lean4:v4.37.0-rc1`), with its kernel and its `lake comparator`.
 * Mathlib, at the commit in [`lake-manifest.json`](../lake-manifest.json)
-  (`69552756cd8a2d2d48763cf7279fd814d6a1224d`). `SoSChallenge.lean` imports some of its modules (see
+  (`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`). `SoSChallenge.lean` imports some of its modules (see
   below).
 * `SoSChallenge.lean`: that its definitions mean what their docstrings say, and that its statements
   are the ones the reference states.
@@ -95,14 +95,14 @@ instances that the library does not see would be found instead (for example
 
 ## Status
 
-As of 2026-11-28, for the current statement file (302 theorems): **passed in full.**
+As of 2026-11-29, for the current statement file (299 theorems): **passed in full.**
 `lake comparator` (macOS, unsandboxed, from the built files:
 `run-comparator.sh root --from-oleans --paranoid`) accepted the library for these theorems, with
 the statements and every definition they use, the axioms of the proofs, and the kernel replay, and
 printed `Your solution is okay!`. With `--paranoid`, every external checker bundled with Lean
 (Lean's paranoid kernel, lean4lean, nanoda, con-leche, con-ron) also accepted the exported closure
-of 85,306 declarations. The run took 13 minutes. The quick check below passes too: the 302
-statements and the 43,370 constants they use agree. The comparator workflow on GitHub Actions (`.github/workflows/comparator.yml`)
+of 86,306 declarations. The run took 12 minutes. The quick check below passes too: the 299
+statements and the 43,871 constants they use agree. The comparator workflow on GitHub Actions (`.github/workflows/comparator.yml`)
 also passed, on 2026-11-25, for an earlier version of this challenge; its sandboxed job is new and
 has not run yet.
 

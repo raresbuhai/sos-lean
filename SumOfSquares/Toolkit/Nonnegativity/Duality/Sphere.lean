@@ -131,7 +131,7 @@ theorem sphereNorm_C_mul (t : ℕ) (c : ℝ) (g : MvPolynomial ι ℝ) :
     sphereNorm t (C c * g) = |c| * sphereNorm t g := by
   rw [← smul_eq_C_mul, sphereNorm_eq_of_support_subset support_smul, sphereNorm, Finset.mul_sum]
   refine Finset.sum_congr rfl fun m _ ↦ ?_
-  rw [coeff_smul, smul_eq_mul, abs_mul, mul_assoc]
+  rw [AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, abs_mul, mul_assoc]
 
 theorem sphereNorm_neg (t : ℕ) (g : MvPolynomial ι ℝ) : sphereNorm t (-g) = sphereNorm t g := by
   have h := sphereNorm_C_mul t (-1) g

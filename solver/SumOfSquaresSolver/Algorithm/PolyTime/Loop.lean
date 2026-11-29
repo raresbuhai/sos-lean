@@ -48,8 +48,8 @@ theorem sqrtP_polytime : ComputableInPolyTime (fun x : ℕ × ℚ => sqrtP x.1 x
       (encPair encUnary encRat) encIntBin := by fun_prop
   have habs : ComputableInPolyTime (fun x : ℕ × ℚ => ⌊x.2 * (2 ^ x.1 * 2 ^ x.1)⌋.natAbs)
       (encPair encUnary encRat) encNat :=
-    .of_tidy (ComputableTidilyInPolyTime.intBin_natAbs.comp (g := fun x : ℕ × ℚ =>
-      ⌊x.2 * (2 ^ x.1 * 2 ^ x.1)⌋) hfl.tidy)
+    ComputableInPolyTime.intBin_natAbs.comp (g := fun x : ℕ × ℚ =>
+      ⌊x.2 * (2 ^ x.1 * 2 ^ x.1)⌋) hfl
   have hsq : ComputableInPolyTime (fun x : ℕ × ℚ => (⌊x.2 * (2 ^ x.1 * 2 ^ x.1)⌋.natAbs).sqrt)
       (encPair encUnary encRat) encNat := binary_sqrt' habs
   have h : ComputableInPolyTime (fun x : ℕ × ℚ =>
@@ -69,7 +69,7 @@ theorem dotL_polytime : ComputableInPolyTime (fun x : List ℚ × List ℚ => do
       q.1 * q.2).sum) (encPair encPt encPt) encRat := by
     have hz : ComputableInPolyTime (fun x : List ℚ × List ℚ => x.1.zip x.2) (encPair encPt encPt)
         (encList (encPair encRat encRat)) :=
-      .of_tidy (ComputableTidilyInPolyTime.zip encRat encRat)
+      ComputableInPolyTime.zip encRat encRat
     have hm : ComputableInPolyTime (fun x : List ℚ × List ℚ => (x.1.zip x.2).map fun q =>
         q.1 * q.2) (encPair encPt encPt) encPt := mapWithInput hz (by fun_prop)
     fun_prop
@@ -111,27 +111,27 @@ theorem stepL_polytime : ComputableInPolyTime
   have hz1 : ComputableInPolyTime (fun x : ℕ × ℕ × ℚ × List ℚ × List ℚ × List (List ℚ) =>
       x.2.2.2.1.zip (mulVecL x.2.2.2.2.2 x.2.2.2.2.1)) encStepIn
       (encList (encPair encRat encRat)) :=
-    .of_tidy ((ComputableTidilyInPolyTime.zip encRat encRat).comp
+    (ComputableInPolyTime.zip encRat encRat).comp
       (g := fun x : ℕ × ℕ × ℚ × List ℚ × List ℚ × List (List ℚ) =>
         (x.2.2.2.1, mulVecL x.2.2.2.2.2 x.2.2.2.2.1)) ((by fun_prop : ComputableInPolyTime
           (fun x : ℕ × ℕ × ℚ × List ℚ × List ℚ × List (List ℚ) => x.2.2.2.1) encStepIn
-            encPt).prod hPa).tidy)
+            encPt).prod hPa)
   have hz2 : ComputableInPolyTime (fun x : ℕ × ℕ × ℚ × List ℚ × List ℚ × List (List ℚ) =>
       x.2.2.2.2.2.zip (mulVecL x.2.2.2.2.2 x.2.2.2.2.1)) encStepIn
       (encList (encPair encPt encRat)) :=
-    .of_tidy ((ComputableTidilyInPolyTime.zip encPt encRat).comp
+    (ComputableInPolyTime.zip encPt encRat).comp
       (g := fun x : ℕ × ℕ × ℚ × List ℚ × List ℚ × List (List ℚ) =>
         (x.2.2.2.2.2, mulVecL x.2.2.2.2.2 x.2.2.2.2.1)) ((by fun_prop : ComputableInPolyTime
           (fun x : ℕ × ℕ × ℚ × List ℚ × List ℚ × List (List ℚ) => x.2.2.2.2.2) encStepIn
-            (encList encPt)).prod hPa).tidy)
+            (encList encPt)).prod hPa)
   refine (mapWithInput hz1 (by fun_prop)).prod (mapWithInput hz2 ?_)
   have hz3 : ComputableInPolyTime (fun p : (ℕ × ℕ × ℚ × List ℚ × List ℚ × List (List ℚ)) ×
       (List ℚ × ℚ) => p.2.1.zip (mulVecL p.1.2.2.2.2.2 p.1.2.2.2.2.1))
       (encPair encStepIn (encPair encPt encRat)) (encList (encPair encRat encRat)) :=
-    .of_tidy ((ComputableTidilyInPolyTime.zip encRat encRat).comp
+    (ComputableInPolyTime.zip encRat encRat).comp
       (g := fun p : (ℕ × ℕ × ℚ × List ℚ × List ℚ × List (List ℚ)) × (List ℚ × ℚ) =>
         (p.2.1, mulVecL p.1.2.2.2.2.2 p.1.2.2.2.2.1)) (by fun_prop : ComputableInPolyTime _ _
-          (encPair encPt encPt)).tidy)
+          (encPair encPt encPt))
   exact mapWithInput hz3 (by fun_prop)
 
 @[fun_prop]

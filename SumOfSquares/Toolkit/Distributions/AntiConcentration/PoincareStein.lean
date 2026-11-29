@@ -145,7 +145,7 @@ private theorem derivBound_laplaceMajorant_of_weight [IsProbabilityMeasure P]
     (hB : 2 * (2 ^ (12 - 3 * r) / δ ^ r) ^ 2 * S ≤ B ^ 2) :
     DerivBound P Y ((pderiv 0)^[r] (laplaceMajorant a δ)) m B := by
   have hint := integrable_sum_sq_pow_of_le hY hYm (Nat.sub_le m r)
-  have hdeg := (totalDegree_iterate_pderiv_le 0 (laplaceMajorant a δ) r).trans
+  have hdeg := (totalDegree_iterate_pderiv_le 0 r (laplaceMajorant a δ)).trans
     (Nat.sub_le_sub_right hq r)
   refine derivBound_of_envelope hY hint
     (c := fun j ↦ 2 * (2 ^ (12 - 3 * r) / δ ^ r) ^ 2 * (12 * a) ^ (2 * j) / (2 * j)!)

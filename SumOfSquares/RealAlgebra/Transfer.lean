@@ -118,7 +118,7 @@ private theorem exists_eval_of_transcendental {M : Type*} [Field M] [LinearOrder
     rw [aeval_def, ← hφ]
     exact (eval₂_comp_left (algebraMap S₁ M) _ y p).symm
   refine Subfield.exists_eval_of_isAlgebraic_adjoin S ht (fun i ↦ (y i : M))
-    (fun i ↦ mem_algebraicClosure_iff.mp (y i).2) (fun p hp ↦ ?_) (fun q hq ↦ ?_)
+    (fun i ↦ mem_algebraicClosure_iff.mp (y i).property) (fun p hp ↦ ?_) (fun q hq ↦ ?_)
   · rw [hy]
     exact_mod_cast hyP p hp
   · rw [hy, hyQ q hq]

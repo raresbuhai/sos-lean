@@ -108,7 +108,7 @@ private theorem prod_funSplitAt (j : ι) (a : α) (r : {i // i ≠ j} → α) :
   congr 1
   · simp [Equiv.funSplitAt, Equiv.piSplitAt]
   · refine Fintype.prod_congr _ _ fun i ↦ ?_
-    simp [Equiv.funSplitAt, Equiv.piSplitAt, i.2]
+    simp [Equiv.funSplitAt, Equiv.piSplitAt, i.property]
 
 /-- An average as a double sum over the coordinate `j` and the others. -/
 private theorem avg_funSplitAt (j : ι) (F : (ι → α) → MvPolynomial σ ℝ) :

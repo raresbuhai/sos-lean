@@ -61,7 +61,7 @@ variable {n : ℕ}
 theorem sum_map_eq_sum_range {β M : Type*} [AddCommMonoid M] (l : List β) (f : β → M) (d : β) :
     (l.map f).sum = ∑ a ∈ Finset.range l.length, f (l.getD a d) := by
   rw [sum_map_getElem, Finset.sum_range]
-  exact Finset.sum_congr rfl fun a _ => by rw [List.getD_eq_getElem _ _ a.2]; rfl
+  exact Finset.sum_congr rfl fun a _ => by rw [List.getD_eq_getElem _ _ a.isLt]; rfl
 
 /-- A sum over the monomials of degree at most `D`, as a sum over the indices of
 `Mono.all n D`. -/
@@ -279,7 +279,7 @@ theorem exists_set (hA : A.Nodup) (hc : ∀ f ∈ A, f.totalDegree = 0 → 0 ≤
     refine Or.inr ?_
     unfold Lifted.sets
     rw [Finset.mem_filter]
-    refine ⟨Finset.mem_univ _, Finset.nonempty_iff_ne_empty.2 hS, fun i hi => ?_, ?_⟩
+    refine ⟨Finset.mem_univ _, Finset.nonempty_of_ne_empty hS, fun i hi => ?_, ?_⟩
     · exact (Finset.mem_filter.1 (Finset.mem_filter.1 hi).2).2
     · rw [hdS]
       omega
@@ -495,7 +495,7 @@ theorem exists_gram (c : Certificate x.1.1.system)
             x.1.1.numVars = c.posValue ∧
       ∑ k ∈ Finset.range (blocks x).length, ∑ a ∈ Finset.range (gsz x k), Q k a a ≤
         2 ^ (16 * sizeZ x.1 x.2 ^ 4) * c.posSize := by
-  have hmem : ∀ i : Fin c.pos.length, c.pos[i] ∈ c.pos := fun i => List.getElem_mem i.2
+  have hmem : ∀ i : Fin c.pos.length, c.pos[i] ∈ c.pos := fun i => List.getElem_mem i.isLt
   choose kOf hk L hval hLdeg hnorm using fun i : Fin c.pos.length =>
     exists_block hP hL (c.subset_ineq _ (hmem i)) (c.isSumSq_pos _ (hmem i)) (hc _ (hmem i))
   refine ⟨gramQ x kOf L, fun k _ => posSemidef_gramQ k, ?_, ?_⟩
@@ -666,12 +666,12 @@ theorem exists_mult (hP : x.1.1.Valid) (hL : BudgetOK x.1.1 x.2) (c : IdealCerti
       ∑ j ∈ Finset.range x.1.1.eqs.length, ∑ b ∈ Finset.range (mr x j).length, r j b ^ 2 ≤
         (2 ^ sizeZ x.1 x.2 * c.size) ^ 2 := by
   have hmem : ∀ i : Fin c.terms.length, c.terms[i].1 ∈ x.1.1.eqList :=
-    fun i => c.mem_eq _ (List.getElem_mem i.2)
+    fun i => c.mem_eq _ (List.getElem_mem i.isLt)
   choose jOf hjlt hjeq using fun i => List.getElem_of_mem (hmem i)
   have hj : ∀ i, jOf i < x.1.1.eqs.length := fun i => by simpa [Problem.eqList] using hjlt i
   have hdeg : ∀ i : Fin c.terms.length,
       c.terms[i].2.totalDegree + c.terms[i].1.totalDegree ≤ x.1.1.degree :=
-    fun i => hc _ (List.getElem_mem i.2)
+    fun i => hc _ (List.getElem_mem i.isLt)
   have hjh : ∀ i : Fin c.terms.length, c.terms[i].1 ≠ 0 →
       (eqP x (jOf i)).toPoly x.1.1.numVars = c.terms[i].1 := by
     intro i _

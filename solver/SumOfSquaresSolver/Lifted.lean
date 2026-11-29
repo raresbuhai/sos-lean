@@ -86,7 +86,7 @@ theorem card_le_of_mem_sets {A : ListSystem σ} {ℓ : ℕ}
 /-- The coordinates: the moments of the monomials of degree `1` to `ℓ`, and for each set `S` of
 constraints, the auxiliary moments of degree at most `ℓ - deg S`. -/
 abbrev Coord (A : ListSystem σ) (ℓ : ℕ) : Type _ :=
-  (monomialsLE σ ℓ).erase 0 ⊕ (S : sets A ℓ) × monomialsLE σ (ℓ - A.degree S.1)
+  (monomialsLE σ ℓ).erase 0 ⊕ (S : sets A ℓ) × monomialsLE σ (ℓ - A.degree S.val)
 
 variable {A : ListSystem σ} {ℓ : ℕ}
 
@@ -97,7 +97,7 @@ noncomputable def ys (x : Coord A ℓ → ℝ) : (σ →₀ ℕ) → ℝ := fun 
 
 /-- The auxiliary moments of a point for the set `S`, and `0` beyond degree `ℓ - deg S`. -/
 noncomputable def ws (x : Coord A ℓ → ℝ) (S : sets A ℓ) : (σ →₀ ℕ) → ℝ := fun m ↦
-  if h : m ∈ monomialsLE σ (ℓ - A.degree S.1) then x (.inr ⟨S, ⟨m, h⟩⟩) else 0
+  if h : m ∈ monomialsLE σ (ℓ - A.degree S.val) then x (.inr ⟨S, ⟨m, h⟩⟩) else 0
 
 @[simp] theorem ys_zero (x : Coord A ℓ → ℝ) : ys x 0 = 1 := by
   simp [ys]
@@ -137,9 +137,9 @@ moments of each set `S` of inequalities are within `η ∏ i ∈ S, ‖fᵢ‖�
 of each equality `h` within `η ‖h‖₂` of `0`, and every coordinate is at most `R`. -/
 structure InSet (A H : ListSystem σ) (ℓ : ℕ) (η τ R : ℝ) (x : Coord A ℓ → ℝ) : Prop where
   psd : MinEigGE (riesz (ys x)) ℓ (-τ)
-  psd_aux : ∀ S, MinEigGE (riesz (ws x S)) (ℓ - A.degree S.1) (-τ)
-  dist : ∀ S : sets A ℓ, ∑ m ∈ monomialsLE σ (ℓ - A.degree S.1), resid x S m ^ 2 ≤
-    (η * ∏ i ∈ S.1, coeffNorm (A.get i)) ^ 2
+  psd_aux : ∀ S, MinEigGE (riesz (ws x S)) (ℓ - A.degree S.val) (-τ)
+  dist : ∀ S : sets A ℓ, ∑ m ∈ monomialsLE σ (ℓ - A.degree S.val), resid x S m ^ 2 ≤
+    (η * ∏ i ∈ S.val, coeffNorm (A.get i)) ^ 2
   eq : ∀ h ∈ H, h.totalDegree ≤ ℓ →
     ∑ m ∈ monomialsLE σ (ℓ - h.totalDegree), locEq (ys x) h m ^ 2 ≤ (η * coeffNorm h) ^ 2
   box : ∀ i, |x i| ≤ R
@@ -190,17 +190,17 @@ theorem exists_lift (E : PseudoExpectation σ ℓ) {η : ℝ} (hη : 0 ≤ η) (
     ∃ x : Coord A ℓ → ℝ, InSet A H ℓ η 0 R x ∧
       ∀ m : σ →₀ ℕ, m.degree ≤ ℓ → ys x m = E (monomial m 1) := by
   classical
-  have hw : ∀ S : sets A ℓ, ∃ w : (σ →₀ ℕ) → ℝ, IsPosSemidef (riesz w) (ℓ - A.degree S.1) ∧
-      ∑ m ∈ monomialsLE σ (ℓ - A.degree S.1),
-          (E (monomial m 1 * (A.prod S.1)) - w m) ^ 2 ≤
-        (η * ∏ i ∈ S.1, coeffNorm (A.get i)) ^ 2 := by
+  have hw : ∀ S : sets A ℓ, ∃ w : (σ →₀ ℕ) → ℝ, IsPosSemidef (riesz w) (ℓ - A.degree S.val) ∧
+      ∑ m ∈ monomialsLE σ (ℓ - A.degree S.val),
+          (E (monomial m 1 * (A.prod S.val)) - w m) ^ 2 ≤
+        (η * ∏ i ∈ S.val, coeffNorm (A.get i)) ^ 2 := by
     intro S
-    exact (approxSatisfiesList_iff E A hη).1 (ApproxSatisfiesList.of_approxSatisfies hA hE) S.1
-      (degree_le_of_mem_sets S.2)
+    exact (approxSatisfiesList_iff E A hη).1 (ApproxSatisfiesList.of_approxSatisfies hA hE) S.val
+      (degree_le_of_mem_sets S.property)
   choose w hwpsd hwdist using hw
   let x : Coord A ℓ → ℝ := fun
-    | .inl m => E (monomial m.1 1)
-    | .inr ⟨S, m⟩ => w S m.1
+    | .inl m => E (monomial m.val 1)
+    | .inr ⟨S, m⟩ => w S m.val
   have hys : ∀ m : σ →₀ ℕ, m.degree ≤ ℓ → ys x m = E (monomial m 1) := by
     intro m hm
     by_cases h0 : m = 0
@@ -210,7 +210,7 @@ theorem exists_lift (E : PseudoExpectation σ ℓ) {η : ℝ} (hη : 0 ≤ η) (
       simp [ys, hmem, x]
   have hagree : ∀ h : MvPolynomial σ ℝ, h.totalDegree ≤ ℓ → riesz (ys x) h = E h :=
     fun _ hh ↦ riesz_eq_of_agree E hys hh
-  have hws : ∀ (S : sets A ℓ) (m : σ →₀ ℕ), m ∈ monomialsLE σ (ℓ - A.degree S.1) →
+  have hws : ∀ (S : sets A ℓ) (m : σ →₀ ℕ), m ∈ monomialsLE σ (ℓ - A.degree S.val) →
       ws x S m = w S m := by
     intro S m hm
     simp [ws, hm, x]
@@ -224,7 +224,7 @@ theorem exists_lift (E : PseudoExpectation σ ℓ) {η : ℝ} (hη : 0 ≤ η) (
     rw [riesz_congr hgg]
     simpa using hwpsd S g hg
   · refine le_of_eq_of_le (Finset.sum_congr rfl fun m hm ↦ ?_) (hwdist S)
-    rw [resid, locEq, hagree _ (totalDegree_monomial_mul_prod_le (degree_le_of_mem_sets S.2)
+    rw [resid, locEq, hagree _ (totalDegree_monomial_mul_prod_le (degree_le_of_mem_sets S.property)
       (mem_monomialsLE.1 hm)), hws S m hm]
   · -- An equality: `|Ẽ (r h)| ≤ η ‖h‖₂ ‖r‖₂` bounds the localized moments, by Cauchy–Schwarz.
     have hc : 0 ≤ η * coeffNorm h := mul_nonneg hη (coeffNorm_nonneg h)
@@ -240,31 +240,31 @@ theorem exists_lift (E : PseudoExpectation σ ℓ) {η : ℝ} (hη : 0 ≤ η) (
     · exact (hRy m (mem_monomialsLE.1 (Finset.mem_of_mem_erase hm))).trans hR₁
     · -- `|w_S m| ≤ |Ẽ (xᵐ f_S)| + η F_S ≤ W R_y + η F`.
       change |w S m| ≤ R
-      have hdist1 : (E (monomial m 1 * (A.prod S.1)) - w S m) ^ 2 ≤
-          (η * ∏ i ∈ S.1, coeffNorm (A.get i)) ^ 2 :=
-        (Finset.single_le_sum (f := fun m ↦ (E (monomial m 1 * (A.prod S.1)) - w S m) ^ 2)
+      have hdist1 : (E (monomial m 1 * (A.prod S.val)) - w S m) ^ 2 ≤
+          (η * ∏ i ∈ S.val, coeffNorm (A.get i)) ^ 2 :=
+        (Finset.single_le_sum (f := fun m ↦ (E (monomial m 1 * (A.prod S.val)) - w S m) ^ 2)
           (fun _ _ ↦ sq_nonneg _) hm).trans (hwdist S)
-      have hF0 : 0 ≤ ∏ i ∈ S.1, coeffNorm (A.get i) :=
+      have hF0 : 0 ≤ ∏ i ∈ S.val, coeffNorm (A.get i) :=
         Finset.prod_nonneg fun _ _ ↦ coeffNorm_nonneg _
-      have h1 : |E (monomial m 1 * (A.prod S.1)) - w S m| ≤
-          η * ∏ i ∈ S.1, coeffNorm (A.get i) := by
+      have h1 : |E (monomial m 1 * (A.prod S.val)) - w S m| ≤
+          η * ∏ i ∈ S.val, coeffNorm (A.get i) := by
         have := sq_le_sq.1 hdist1
         rwa [abs_of_nonneg (mul_nonneg hη hF0)] at this
-      have hdegm := totalDegree_monomial_mul_prod_le (degree_le_of_mem_sets S.2)
+      have hdegm := totalDegree_monomial_mul_prod_le (degree_le_of_mem_sets S.property)
         (mem_monomialsLE.1 hm)
-      have h2 : |E (monomial m 1 * (A.prod S.1))| ≤ Ry * W := by
+      have h2 : |E (monomial m 1 * (A.prod S.val))| ≤ Ry * W := by
         rw [← hagree _ hdegm]
         refine (abs_riesz_le (B := Ry) fun m' hm' ↦ ?_).trans ?_
         · rw [hys m' ((le_totalDegree hm').trans hdegm)]
           exact hRy m' ((le_totalDegree hm').trans hdegm)
         · rw [coeffNorm1_monomial_mul]
-          exact mul_le_mul_of_nonneg_left (hW S.1 S.2) hRy0
-      have h3 : η * ∏ i ∈ S.1, coeffNorm (A.get i) ≤ η * F :=
-        mul_le_mul_of_nonneg_left (hF S.1 S.2) hη
-      calc |w S m| = |E (monomial m 1 * (A.prod S.1)) -
-            (E (monomial m 1 * (A.prod S.1)) - w S m)| := by ring_nf
-        _ ≤ |E (monomial m 1 * (A.prod S.1))| +
-            |E (monomial m 1 * (A.prod S.1)) - w S m| := abs_sub _ _
+          exact mul_le_mul_of_nonneg_left (hW S.val S.property) hRy0
+      have h3 : η * ∏ i ∈ S.val, coeffNorm (A.get i) ≤ η * F :=
+        mul_le_mul_of_nonneg_left (hF S.val S.property) hη
+      calc |w S m| = |E (monomial m 1 * (A.prod S.val)) -
+            (E (monomial m 1 * (A.prod S.val)) - w S m)| := by ring_nf
+        _ ≤ |E (monomial m 1 * (A.prod S.val))| +
+            |E (monomial m 1 * (A.prod S.val)) - w S m| := abs_sub _ _
         _ ≤ Ry * W + η * F := add_le_add h2 (h1.trans h3)
         _ ≤ R := by linarith
 
@@ -384,7 +384,7 @@ theorem mem_of_near {H : ListSystem σ} {x x' : Coord A ℓ → ℝ} {η γ τ �
   refine ⟨minEigGE_of_near (by simpa using hx'.psd) hys hτ,
     fun S ↦ minEigGE_of_near (by simpa using hx'.psd_aux S) (hws S) (hτ' _ (Nat.sub_le _ _)),
     fun S ↦ ?_, fun h hh hdh ↦ ?_, fun i ↦ ?_⟩
-  · set F := ∏ i ∈ S.1, coeffNorm (A.get i)
+  · set F := ∏ i ∈ S.val, coeffNorm (A.get i)
     have hF : 0 ≤ F := Finset.prod_nonneg fun _ _ ↦ coeffNorm_nonneg _
     -- The residuals move by at most `ρ (W + 1)` each.
     have he : ∀ m, |resid x S m - resid x' S m| ≤ ρ * (W + 1) := by
@@ -392,7 +392,7 @@ theorem mem_of_near {H : ListSystem σ} {x x' : Coord A ℓ → ℝ} {η γ τ �
       have h1 : |locEq (ys x) (A.prod S) m - locEq (ys x') (A.prod S) m| ≤ ρ * W := by
         refine (abs_riesz_sub_le fun m' _ ↦ hys m').trans ?_
         rw [coeffNorm1_monomial_mul]
-        exact mul_le_mul_of_nonneg_left (hW S.1 S.2) hρ
+        exact mul_le_mul_of_nonneg_left (hW S.val S.property) hρ
       calc |resid x S m - resid x' S m| = |(locEq (ys x) (A.prod S) m -
             locEq (ys x') (A.prod S) m) - (ws x S m - ws x' S m)| := by rw [resid, resid]; ring_nf
         _ ≤ |locEq (ys x) (A.prod S) m - locEq (ys x') (A.prod S) m| +
@@ -400,7 +400,7 @@ theorem mem_of_near {H : ListSystem σ} {x x' : Coord A ℓ → ℝ} {η γ τ �
         _ ≤ ρ * W + ρ := add_le_add h1 (hws S m)
         _ = ρ * (W + 1) := by ring
     have h := sum_sq_add_le (Nat.sub_le _ _) (mul_nonneg hη hF) (mul_nonneg hγ hF) (hx'.dist S)
-      (fun m _ ↦ he m) (hdist S.1 S.2)
+      (fun m _ ↦ he m) (hdist S.val S.property)
     simp only [add_sub_cancel] at h
     exact h.trans_eq (by ring)
   · -- An equality: the localized moments move by at most `ρ ‖h‖₁` each.

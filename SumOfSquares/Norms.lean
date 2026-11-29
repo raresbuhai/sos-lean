@@ -121,7 +121,7 @@ theorem coeffNorm_sum_le {ι : Type*} (s : Finset ι) (f : ι → MvPolynomial �
 @[simp] theorem coeffNorm_smul (c : ℝ) (p : MvPolynomial σ ℝ) :
     coeffNorm (c • p) = |c| * coeffNorm p := by
   rw [coeffNorm_eq_of_support_subset (support_smul : (c • p).support ⊆ p.support), coeffNorm]
-  simp only [coeff_smul, smul_eq_mul, mul_pow, ← Finset.mul_sum]
+  simp only [AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, mul_pow, ← Finset.mul_sum]
   rw [Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs]
 
 /-- Multiplying by a monomial shifts the coefficients, so it preserves `‖·‖₂`. -/

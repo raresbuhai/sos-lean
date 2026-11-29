@@ -264,8 +264,8 @@ private theorem martDiff_smoothCoeff_eq (i : Fin (Fintype.card ι)) (x : ι → 
         have heS : e ∉ S := fun h ↦ he (mem_powerset.1 hS h)
         have hchi : ∀ y, Cube.chi (insert e S) y = Cube.sgn (y e) * Cube.chi S y :=
           fun y ↦ prod_insert heS
-        simp only [smoothCoeff, insert_ne_empty, ite_false, card_insert_of_notMem heS,
-          Cube.coeff, mul_sum, hchi]
+        simp only [smoothCoeff, (insert_nonempty _ _).ne_empty, ite_false,
+          card_insert_of_notMem heS, Cube.coeff, mul_sum, hchi]
         refine sum_congr rfl fun y _ ↦ ?_
         simp only [C_mul, pow_succ]
         ring

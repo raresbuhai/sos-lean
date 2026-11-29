@@ -341,7 +341,7 @@ theorem isSumSq_indepExpect_sq {μ : ι → ℕ → ℝ} {t : ℕ} (hpos : ∀ i
     Finsupp.coe_add, Pi.add_apply]
   exact isSumSq_kernel (fun a b ↦ prod_congr rfl fun i _ ↦ by rw [add_comm])
     (MomentComparison.sum_prod_moment_nonneg hpos (a := fun β : W.support ↦ ⇑(β : ι →₀ ℕ))
-      fun β i ↦ hW β β.2 i) _
+      fun β i ↦ hW β β.property i) _
 
 /-- **Positivity of products** for real polynomials: if the moments `μ i` of independent
 coordinates are positive up to degree `t`, then `E[p²] ≥ 0` for every real polynomial `p` of
@@ -357,7 +357,7 @@ theorem momentExpect_prod_sq_nonneg {μ : ι → ℕ → ℝ} {t : ℕ} (hpos : 
   simp only [monomial_mul_monomial, mul_one, momentExpect_monomial, smul_eq_mul,
     Finsupp.coe_add, Pi.add_apply, Algebra.algebraMap_self, RingHom.id_apply]
   exact MomentComparison.sum_prod_moment_nonneg hpos (a := fun β : p.support ↦ ⇑(β : ι →₀ ℕ))
-    (fun β i ↦ ((Finsupp.le_degree i _).trans (le_totalDegree β.2)).trans hp) _
+    (fun β i ↦ ((Finsupp.le_degree i _).trans (le_totalDegree β.property)).trans hp) _
 
 /-- **The expectation of a sum of squares**: if the moments `μ i` of independent coordinates are
 positive up to degree `t`, then `E[G]` is a sum of squares in `a` for every sum of squares `G` of
@@ -511,7 +511,7 @@ theorem indepExpect_fourier_pow_le (μ : ι → ℕ → ℝ) (L : Finset (Finset
   have hβ : ∀ (p : Fin N → Finset ι) i,
       (∑ l, ∑ j ∈ p l, Finsupp.single j 1 : ι →₀ ℕ) i ≤ N := fun p i ↦ by
     rw [Finset.sum_apply']
-    simp only [Finsupp.sum_single_one_apply]
+    simp only [Finsupp.finset_sum_single_one_apply]
     calc ∑ l, (if i ∈ p l then 1 else 0) ≤ ∑ _l : Fin N, 1 :=
           sum_le_sum fun l _ ↦ by split_ifs <;> simp
       _ = N := by simp

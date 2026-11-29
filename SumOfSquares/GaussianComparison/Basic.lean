@@ -4,6 +4,7 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.Moments.SubGaussian
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.LinearAlgebra.Matrix.DotProduct
+public import TauCeti.MeasureTheory.Function.L1Space.Integrable
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
@@ -40,16 +41,6 @@ noncomputable def gaussianPi (P : Type*) [Fintype P] : Measure (P → ℝ) :=
 instance (P : Type*) [Fintype P] : IsProbabilityMeasure (gaussianPi P) := by
   unfold gaussianPi
   infer_instance
-
-/-- The pointwise maximum of finitely many integrable functions is integrable. -/
-theorem _root_.MeasureTheory.integrable_finset_sup' {Ω ι : Type*} [MeasurableSpace Ω]
-    {μ : Measure Ω} (S : Finset ι) (hS : S.Nonempty) {Z : ι → Ω → ℝ}
-    (hZ : ∀ i ∈ S, Integrable (Z i) μ) : Integrable (fun ω ↦ S.sup' hS fun i ↦ Z i ω) μ := by
-  have : (fun ω ↦ S.sup' hS fun i ↦ Z i ω) = S.sup' hS Z := by
-    ext ω
-    rw [Finset.sup'_apply]
-  rw [this]
-  exact Finset.sup'_induction (p := fun f ↦ Integrable f μ) hS Z (fun f hf g hg ↦ hf.sup hg) hZ
 
 variable {T P : Type*} [Fintype P]
 
@@ -98,7 +89,7 @@ theorem gaussDist_triangle (φ : T → P → ℝ) (s t u : T) :
 
 theorem sq_gaussDist (φ : T → P → ℝ) (s t : T) :
     gaussDist φ s t ^ 2 = (gaussDistSq φ s t : ℝ) :=
-  Real.sq_sqrt (gaussDistSq φ s t).2
+  Real.sq_sqrt (gaussDistSq φ s t).property
 
 theorem mem_gaussBall [Fintype T] {φ : T → P → ℝ} {c t : T} {r : ℝ} :
     t ∈ gaussBall φ c r ↔ gaussDist φ c t ≤ r := by

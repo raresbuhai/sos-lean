@@ -233,7 +233,7 @@ unsafe def main (args : List String) : IO Unit := do
     let wanted := candidates.foldl (·.insert ·) ({} : NameSet)
     -- A namespace of the trusted modules is a proper prefix of one of their constants.
     let mut found : NameSet := {}
-    for (c, _) in env.constants.map₁.toList do
+    for (c, _) in env.constants.map₁.toArray do
       if classify c == "trusted" then
         let mut p := c.getPrefix
         while !p.isAnonymous do

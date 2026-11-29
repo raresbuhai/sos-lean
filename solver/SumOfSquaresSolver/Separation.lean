@@ -167,12 +167,12 @@ variable {σ : Type*} [Fintype σ] [DecidableEq σ]
 
 /-- The coefficients of `h` on the moment coordinates: the gradient of `x ↦ L_{y(x)}(h)`. -/
 noncomputable def gradY (h : MvPolynomial σ ℝ) : Coord A ℓ → ℝ :=
-  Sum.elim (fun m ↦ h.coeff m.1) 0
+  Sum.elim (fun m ↦ h.coeff m.val) 0
 
 /-- The coefficients of `h` on the auxiliary coordinates of `S`: the gradient of
 `x ↦ L_{w_S(x)}(h)`. -/
 noncomputable def gradW (S : sets A ℓ) (h : MvPolynomial σ ℝ) : Coord A ℓ → ℝ :=
-  Sum.elim 0 fun p ↦ if p.1 = S then h.coeff p.2.1 else 0
+  Sum.elim 0 fun p ↦ if p.1 = S then h.coeff p.2.val else 0
 
 /-- `L_{y(x)}(h) - L_{y(c)}(h) = ∇ ⬝ (x - c)` for `deg h ≤ ℓ`. -/
 theorem riesz_ys_sub {h : MvPolynomial σ ℝ} (hh : h.totalDegree ≤ ℓ) (x c : Coord A ℓ → ℝ) :
@@ -187,11 +187,11 @@ theorem riesz_ys_sub {h : MvPolynomial σ ℝ} (hh : h.totalDegree ≤ ℓ) (x c
   simp only [dotProduct, Fintype.sum_sum_type, gradY, Sum.elim_inl, Sum.elim_inr, Pi.zero_apply,
     zero_mul, Finset.sum_const_zero, add_zero, Pi.sub_apply]
   refine Finset.sum_congr rfl fun m _ ↦ ?_
-  simp [ys, m.2]
+  simp [ys, m.property]
 
 /-- `L_{w_S(x)}(h) - L_{w_S(c)}(h) = ∇ ⬝ (x - c)` for `deg h ≤ ℓ - deg S`. -/
 theorem riesz_ws_sub (S : sets A ℓ) {h : MvPolynomial σ ℝ}
-    (hh : h.totalDegree ≤ ℓ - A.degree S.1) (x c : Coord A ℓ → ℝ) :
+    (hh : h.totalDegree ≤ ℓ - A.degree S.val) (x c : Coord A ℓ → ℝ) :
     riesz (ws x S) h - riesz (ws c S) h = gradW S h ⬝ᵥ (x - c) := by
   classical
   rw [riesz_apply, riesz_apply, ← Finset.sum_sub_distrib]
@@ -202,7 +202,7 @@ theorem riesz_ws_sub (S : sets A ℓ) {h : MvPolynomial σ ℝ}
     zero_mul, Finset.sum_const_zero, zero_add, Pi.sub_apply, Fintype.sum_sigma, ite_mul]
   rw [Finset.sum_eq_single S (fun S' _ hS' ↦ by simp [hS']) (by simp)]
   refine Finset.sum_congr rfl fun m _ ↦ ?_
-  simp [ws, m.2]
+  simp [ws, m.property]
 
 /-! ### Valid answers -/
 
@@ -269,13 +269,13 @@ theorem validAnswer_of_psd {η τ R : ℝ} {c : Coord A ℓ → ℝ} {N : ℕ} {
 /-- **The positive semidefiniteness cut for an auxiliary sequence.** -/
 theorem validAnswer_of_psd_aux {η τ R : ℝ} {c : Coord A ℓ → ℝ} (S : sets A ℓ) {N : ℕ}
     {ms : Fin N → σ →₀ ℕ} (hms : Function.Injective ms)
-    (hrange : ∀ m, m ∈ Set.range ms ↔ m.degree ≤ (ℓ - A.degree S.1) / 2)
+    (hrange : ∀ m, m ∈ Set.range ms ↔ m.degree ≤ (ℓ - A.degree S.val) / 2)
     (hτ : 0 < τ) {v : Fin N → ℝ} (hv : v ≠ 0)
     (hwit : v ⬝ᵥ momentMatrix (ws c S) τ ms *ᵥ v ≤ 0) (i₀ : Coord A ℓ) :
     ValidAnswer H η τ R c
       (some (orDefault i₀ (-gradW S (polyOf ms v * polyOf ms v)))) := by
   refine ValidAnswer.orDefault i₀ fun x hx ↦ ?_
-  have hdeg : (polyOf ms v * polyOf ms v).totalDegree ≤ ℓ - A.degree S.1 := by
+  have hdeg : (polyOf ms v * polyOf ms v).totalDegree ≤ ℓ - A.degree S.val := by
     have := totalDegree_polyOf_le (fun i ↦ (hrange (ms i)).1 ⟨i, rfl⟩) v
     exact (totalDegree_mul _ _).trans (by omega)
   have hlt := riesz_lt_of_witness hms hrange hτ hv hwit (hx.psd_aux S)
@@ -284,11 +284,11 @@ theorem validAnswer_of_psd_aux {η τ R : ℝ} {c : Coord A ℓ → ℝ} (S : se
 
 /-- The gradient of the residual. -/
 noncomputable def gradResid (S : sets A ℓ) (m : σ →₀ ℕ) : Coord A ℓ → ℝ :=
-  gradY (monomial m 1 * (A.prod S.1)) - gradW S (monomial m 1)
+  gradY (monomial m 1 * (A.prod S.val)) - gradW S (monomial m 1)
 
-theorem resid_sub (S : sets A ℓ) {m : σ →₀ ℕ} (hm : m ∈ monomialsLE σ (ℓ - A.degree S.1))
+theorem resid_sub (S : sets A ℓ) {m : σ →₀ ℕ} (hm : m ∈ monomialsLE σ (ℓ - A.degree S.val))
     (x c : Coord A ℓ → ℝ) : resid x S m - resid c S m = gradResid S m ⬝ᵥ (x - c) := by
-  have h1 := riesz_ys_sub (totalDegree_monomial_mul_prod_le (degree_le_of_mem_sets S.2)
+  have h1 := riesz_ys_sub (totalDegree_monomial_mul_prod_le (degree_le_of_mem_sets S.property)
     (mem_monomialsLE.1 hm)) x c
   have h2 := riesz_ws_sub S (h := monomial m 1)
     (by rw [totalDegree_monomial_one]; exact mem_monomialsLE.1 hm) x c
@@ -316,10 +316,10 @@ theorem validAnswer_of_sum_sq {η τ R b : ℝ} {c : Coord A ℓ → ℝ} {ι : 
 /-- **The distance cut.** If the distance constraint of `S` fails at `c`, its gradient
 `2 ∑ₘ rₘ(c) ∇rₘ` is a valid cut. -/
 theorem validAnswer_of_dist {η τ R : ℝ} {c : Coord A ℓ → ℝ} (S : sets A ℓ)
-    (hS : (η * ∏ i ∈ S.1, coeffNorm (A.get i)) ^ 2 <
-      ∑ m ∈ monomialsLE σ (ℓ - A.degree S.1), resid c S m ^ 2) (i₀ : Coord A ℓ) :
+    (hS : (η * ∏ i ∈ S.val, coeffNorm (A.get i)) ^ 2 <
+      ∑ m ∈ monomialsLE σ (ℓ - A.degree S.val), resid c S m ^ 2) (i₀ : Coord A ℓ) :
     ValidAnswer H η τ R c (some (orDefault i₀
-      (∑ m ∈ monomialsLE σ (ℓ - A.degree S.1), (2 * resid c S m) • gradResid S m))) :=
+      (∑ m ∈ monomialsLE σ (ℓ - A.degree S.val), (2 * resid c S m) • gradResid S m))) :=
   validAnswer_of_sum_sq _ (fun m x ↦ resid x S m) (gradResid S)
     (fun _ hm x ↦ resid_sub S hm x c) hS (fun _ hx ↦ hx.dist S) i₀
 
@@ -345,10 +345,10 @@ theorem validAnswer_none {η τ R : ℝ} {c : Coord A ℓ → ℝ} (hbox : ∀ i
     (hpsd : ∀ v, v ≠ 0 → 0 < v ⬝ᵥ momentMatrix (ys c) τ ms *ᵥ v)
     (msS : sets A ℓ → Σ N, Fin N → σ →₀ ℕ)
     (hmsS : ∀ S, Function.Injective (msS S).2)
-    (hrangeS : ∀ S m, m ∈ Set.range (msS S).2 ↔ m.degree ≤ (ℓ - A.degree S.1) / 2)
+    (hrangeS : ∀ S m, m ∈ Set.range (msS S).2 ↔ m.degree ≤ (ℓ - A.degree S.val) / 2)
     (hpsdS : ∀ S v, v ≠ 0 → 0 < v ⬝ᵥ momentMatrix (ws c S) τ (msS S).2 *ᵥ v)
-    (hdist : ∀ S : sets A ℓ, ∑ m ∈ monomialsLE σ (ℓ - A.degree S.1), resid c S m ^ 2 ≤
-      (η * ∏ i ∈ S.1, coeffNorm (A.get i)) ^ 2)
+    (hdist : ∀ S : sets A ℓ, ∑ m ∈ monomialsLE σ (ℓ - A.degree S.val), resid c S m ^ 2 ≤
+      (η * ∏ i ∈ S.val, coeffNorm (A.get i)) ^ 2)
     (heq : ∀ h ∈ H, h.totalDegree ≤ ℓ →
       ∑ m ∈ monomialsLE σ (ℓ - h.totalDegree), locEq (ys c) h m ^ 2 ≤ (η * coeffNorm h) ^ 2) :
     ValidAnswer H η τ R c none := by

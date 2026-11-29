@@ -54,8 +54,8 @@ theorem isSumSq_expect_mul_sq {σ : Type*} {F : MvPolynomial ι ℝ} (hF : ∀ y
     IsSumSq (Gaussian.expect (F.map (algebraMap ℝ (MvPolynomial σ ℝ)) * H ^ 2)) := by
   classical
   have := Fintype.ofFinite ι
-  let m : H.support → MvPolynomial ι ℝ := fun β ↦ monomial β.1 1
-  let h : H.support → MvPolynomial σ ℝ := fun β ↦ H.coeff β.1
+  let m : H.support → MvPolynomial ι ℝ := fun β ↦ monomial β.val 1
+  let h : H.support → MvPolynomial σ ℝ := fun β ↦ H.coeff β.val
   let K : H.support → H.support → ℝ := fun β γ ↦ Gaussian.expect (F * m β * m γ)
   have hH : H = ∑ β, C (h β) * (m β).map (algebraMap ℝ (MvPolynomial σ ℝ)) := by
     conv_lhs => rw [H.as_sum]

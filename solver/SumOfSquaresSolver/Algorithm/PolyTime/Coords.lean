@@ -53,27 +53,27 @@ theorem idxOf_eq_dec {β : Type} [BEq β] [LawfulBEq β] [DecidableEq β] (a : �
 theorem val_polytime : ComputableInPolyTime (fun x : List Crd × List ℚ × Crd => val x.1 x.2.1 x.2.2)
     (encPair (encList encCrd) (encPair encPt encCrd)) encRat := by
   unfold val
-  have hl : ComputableTidilyInPolyTime (fun x : List Crd × List ℚ × Crd => x.1)
+  have hl : ComputableInPolyTime (fun x : List Crd × List ℚ × Crd => x.1)
       (encPair (encList encCrd) (encPair encPt encCrd)) (encList encCrd) :=
-    ComputableTidilyInPolyTime.fst _ _
-  have hx : ComputableTidilyInPolyTime (fun x : List Crd × List ℚ × Crd => x.2.1)
+    ComputableInPolyTime.fst _ _
+  have hx : ComputableInPolyTime (fun x : List Crd × List ℚ × Crd => x.2.1)
       (encPair (encList encCrd) (encPair encPt encCrd)) encPt :=
-    (ComputableTidilyInPolyTime.snd _ _).fst'
-  have hc : ComputableTidilyInPolyTime (fun x : List Crd × List ℚ × Crd => x.2.2)
+    (ComputableInPolyTime.snd _ _).fst'
+  have hc : ComputableInPolyTime (fun x : List Crd × List ℚ × Crd => x.2.2)
       (encPair (encList encCrd) (encPair encPt encCrd)) encCrd :=
-    (ComputableTidilyInPolyTime.snd _ _).snd'
-  have hidx : ComputableTidilyInPolyTime (fun x : List Crd × List ℚ × Crd => x.1.idxOf x.2.2)
+    (ComputableInPolyTime.snd _ _).snd'
+  have hidx : ComputableInPolyTime (fun x : List Crd × List ℚ × Crd => x.1.idxOf x.2.2)
       (encPair (encList encCrd) (encPair encPt encCrd)) encUnary := by
     have heq : (fun x : List Crd × List ℚ × Crd => x.1.idxOf x.2.2) =
         fun x => @List.idxOf Crd instBEqOfDecidableEq x.2.2 x.1 :=
       funext fun x => idxOf_eq_dec _ _
     rw [heq]
-    exact ComputableTidilyInPolyTime.idxOfWithInput (encA := encCrd) hl hc
+    exact ComputableInPolyTime.idxOfWithInput (encA := encCrd) hl hc
   have hget : ComputableInPolyTime (fun x : List Crd × List ℚ × Crd =>
       x.2.1.getD (x.1.idxOf x.2.2) 0) (encPair (encList encCrd) (encPair encPt encCrd)) encRat :=
-    .of_tidy ((ComputableTidilyInPolyTime.listGetD (encA := encRat) (encL := encList encRat) 0).comp
-      (g := fun x : List Crd × List ℚ × Crd => (x.2.1, x.1.idxOf x.2.2)) (hx.prod hidx))
-  exact ite_prop (decide_mem (encA := encCrd) (.of_tidy hl) (.of_tidy hc)) hget (const 0)
+    (ComputableInPolyTime.listGetD (encA := encRat) (encL := encList encRat) 0).comp
+      (g := fun x : List Crd × List ℚ × Crd => (x.2.1, x.1.idxOf x.2.2)) (hx.prod hidx)
+  exact ite_prop (decide_mem (encA := encCrd) hl hc) hget (const 0)
 
 @[fun_prop]
 theorem val' {f : α → List Crd} {g : α → List ℚ} {h : α → Crd}

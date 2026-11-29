@@ -34,8 +34,8 @@ Let `n = ⌊u²/(8δ²)⌋ = boxIndex (δ/u)` (`SoS.AntiConcentration.boxIndex_d
 
 The endpoint bound uses two general bounds: `∫ f dν ≤ B ∫ f dμ` for `ν ≤ B μ` and `f ≥ 0`
 (`MeasureTheory.integral_le_mul_integral_of_le_smul`, in `SumOfSquares.DensityOfSums`), and
-`E e^{βX²} ≤ 1/√(1 - 2cβ)` for `X` sub-Gaussian with variance proxy `c`, `β ≥ 0`, and `2cβ < 1`
-(`ProbabilityTheory.HasSubgaussianMGF.integral_exp_mul_sq_le`, in `SumOfSquares.SubgaussianMGF`).
+`E e^{βX²} ≤ (1 - 2cβ)^{-1/2}` for `X` sub-Gaussian with variance proxy `c`, `β ≥ 0`, and
+`2cβ < 1` (`ProbabilityTheory.HasSubgaussianMGF.integral_exp_mul_sq_le`, from Tau Ceti).
 
 **Proof sketch.** Substituting `x ↦ x/u` into the interval certificate for `q_{δ/u}` gives the
 interval bound, and `q^{(r)}(t) = u^{-r} q_{δ/u}^{(r)}(t/u)` the envelope; the change of variables
@@ -73,8 +73,8 @@ theorem isSumSq_scaledBoxMajorant (u δ : ℝ) : IsSumSq (scaledBoxMajorant u δ
 /-- The rescaled box majorant has degree at most `4 ⌊u²/(8δ²)⌋`. -/
 theorem totalDegree_scaledBoxMajorant_le (u δ : ℝ) :
     (scaledBoxMajorant u δ).totalDegree ≤ 4 * boxIndex (δ / u) := by
-  refine (totalDegree_aeval_le _ (e := 1) (fun _ ↦ (totalDegree_C_mul_le _ _).trans
-    (totalDegree_X _).le) _).trans ?_
+  refine (totalDegree_aeval_le (D := 1) _ fun _ _ ↦ (totalDegree_C_mul_le _ _).trans
+    (totalDegree_X _).le).trans ?_
   rw [mul_one]
   exact totalDegree_boxMajorant_le _
 
@@ -340,7 +340,7 @@ theorem integrable_eval_scaledBoxMajorant (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hc :
   have hg1 := ((integrable_scaledBoxMajorant_mul_exp hu.ne' δ).smul_measure
     ENNReal.ofReal_ne_top).mono_measure hν
   have hg2 : Integrable (fun z ↦ Real.exp (1 / (4 * c) * z ^ 2)) ν :=
-    hσ.integrable_exp_mul_sq (by positivity) (by field_simp; norm_num)
+    hσ.integrable_exp_mul_sq (by field_simp; norm_num)
   refine ((hg1.const_mul (Real.exp (1 / 2 ^ 26))).add
     (hg2.const_mul (27 / 4 * Real.exp (1 / 2 ^ 26) * (δ / 112)))).mono'
     ((continuous_eval _).comp (continuous_pi fun _ ↦ continuous_id)).aestronglyMeasurable
@@ -369,7 +369,7 @@ theorem integral_eval_scaledBoxMajorant_le (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hc 
   have hg1 := (hvol.smul_measure ENNReal.ofReal_ne_top).mono_measure hν
   have hβ : 2 * (c : ℝ) * (1 / (4 * c)) < 1 := by field_simp; norm_num
   have hg2 : Integrable (fun z ↦ Real.exp (1 / (4 * c) * z ^ 2)) ν :=
-    hσ.integrable_exp_mul_sq (by positivity) hβ
+    hσ.integrable_exp_mul_sq hβ
   set K := Real.exp (1 / 2 ^ 26)
   have hI : ∫ z, eval (fun _ ↦ z) q * Real.exp (-z ^ 2 / (2 * u ^ 2)) ∂ν ≤
       B * (7 * √(2 * Real.pi) * δ) :=
@@ -377,7 +377,8 @@ theorem integral_eval_scaledBoxMajorant_le (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hc 
       hvol).trans (mul_le_mul_of_nonneg_left (integral_scaledBoxMajorant_mul_exp_le hu hδ) hB)
   have hS : ∫ z, Real.exp (1 / (4 * c) * z ^ 2) ∂ν ≤ 2 := by
     refine (hσ.integral_exp_mul_sq_le (by positivity) hβ).trans ?_
-    rw [show 1 - 2 * (c : ℝ) * (1 / (4 * c)) = 1 / 2 by field_simp; norm_num,
+    rw [show 1 - 2 * (c : ℝ) * (1 / (4 * c)) = 1 / 2 by field_simp; norm_num, neg_div,
+      Real.rpow_neg (by norm_num), ← Real.sqrt_eq_rpow,
       inv_le_comm₀ (Real.sqrt_pos.2 (by norm_num)) (by norm_num),
       Real.le_sqrt (by norm_num) (by norm_num)]
     norm_num

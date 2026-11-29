@@ -150,7 +150,7 @@ theorem moment_bound (hP : P.Valid) (hbud : BudgetOK P L) (hη : 0 ≤ (η : ℝ
       (two_pow_le (length_encRaw_le_of_mem hf)))
   have hB' : |B| ≤ 2 ^ (encProblem P).length := by
     have hc : (g).coeff 0 = B := by
-      simp only [g, coeff_sub, coeff_C, coeff_sum]
+      simp only [g, AddMonoidAlgebra.coeff_sub_apply, coeff_C, coeff_sum]
       rw [Finset.sum_eq_zero fun i _ => by
         rw [X_pow_eq_monomial, coeff_monomial, ite_eq_right (fun h0 => by
           have := congrArg (fun f => f i) h0

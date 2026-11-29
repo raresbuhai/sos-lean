@@ -2,7 +2,6 @@ module
 
 public import Mathlib.Algebra.Order.Ring.Defs
 public import Mathlib.Algebra.Polynomial.Monic
-public import Mathlib.RingTheory.Polynomial.Hermite.Basic
 
 /-!
 # Univariate polynomials
@@ -11,8 +10,6 @@ General facts that the library uses and Mathlib lacks.
 
 * `Polynomial.natDegree_sq_add_sq`: over a linearly ordered ring the leading coefficients of two
   squares do not cancel, `deg (a² + b²) = 2 max (deg a) (deg b)`.
-* `Polynomial.derivative_hermite_succ`: the probabilists' Hermite polynomials satisfy
-  `He_{n+1}' = (n + 1) He_n`.
 -/
 
 @[expose] public section
@@ -37,15 +34,5 @@ theorem natDegree_sq_add_sq {R : Type*} [CommRing R] [LinearOrder R] [IsStrictOr
       coeff_mul_add_eq_of_natDegree_le hab hab]
     exact (add_pos_of_pos_of_nonneg (mul_self_pos.2 (leadingCoeff_ne_zero.2 ha))
       (mul_self_nonneg _)).ne'
-
-/-- `He_{n+1}' = (n + 1) He_n` for the probabilists' Hermite polynomials. -/
-theorem derivative_hermite_succ (n : ℕ) :
-    derivative (hermite (n + 1)) = (n + 1) • hermite n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [hermite_succ (n + 1), derivative_sub, derivative_mul, derivative_X, one_mul, ih, map_nsmul,
-      mul_smul_comm, add_sub_assoc, ← smul_sub, ← hermite_succ, succ_nsmul _ (n + 1),
-      add_comm (hermite (n + 1))]
 
 end Polynomial

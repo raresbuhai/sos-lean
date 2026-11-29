@@ -125,20 +125,20 @@ private abbrev Idx := {p : S × T // p.2 ∈ gaussBall φ (p.1 : T) ρ}
 /-- The vectors of `Y_{s,t} = ⟨φ t - φ s, u_s⟩ + ρ ξ_s` for a standard Gaussian vector
 `(ξ, u)` on `S ⊕ (S × P)`. -/
 private def psi (j : Idx φ ρ S) : S ⊕ (S × P) → ℝ :=
-  Sum.elim (fun k ↦ if k = j.1.1 then ρ else 0) (row j.1.1 (φ j.1.2 - φ j.1.1))
+  Sum.elim (fun k ↦ if k = j.val.1 then ρ else 0) (row j.val.1 (φ j.val.2 - φ j.val.1))
 
 private theorem psi_dotProduct (j : Idx φ ρ S) (g : S ⊕ (S × P) → ℝ) :
     psi φ ρ S j ⬝ᵥ g =
-      ρ * g (Sum.inl j.1.1) + row j.1.1 (φ j.1.2 - φ j.1.1) ⬝ᵥ fun q ↦ g (Sum.inr q) := by
+      ρ * g (Sum.inl j.val.1) + row j.val.1 (φ j.val.2 - φ j.val.1) ⬝ᵥ fun q ↦ g (Sum.inr q) := by
   simp [psi, dotProduct, Fintype.sum_sum_type, ite_mul]
 
 /-- Within a ball the increments of `Y` are those of `G`; across balls they are at most
 `4ρ² < d(t, t')²`. -/
 private theorem gaussDistSq_psi_le (hρ : 0 ≤ ρ)
     (hsep : ∀ s ∈ S, ∀ s' ∈ S, s ≠ s' → 4 * ρ < gaussDist φ s s') (j j' : Idx φ ρ S) :
-    gaussDistSq (psi φ ρ S) j j' ≤ gaussDistSq (fun j : Idx φ ρ S ↦ φ j.1.2) j j' := by
+    gaussDistSq (psi φ ρ S) j j' ≤ gaussDistSq (fun j : Idx φ ρ S ↦ φ j.val.2) j j' := by
   rw [← NNReal.coe_le_coe]
-  change ∑ q, (psi φ ρ S j q - psi φ ρ S j' q) ^ 2 ≤ ∑ p, (φ j.1.2 p - φ j'.1.2 p) ^ 2
+  change ∑ q, (psi φ ρ S j q - psi φ ρ S j' q) ^ 2 ≤ ∑ p, (φ j.val.2 p - φ j'.val.2 p) ^ 2
   rw [Fintype.sum_sum_type]
   simp only [psi, Sum.elim_inl, Sum.elim_inr]
   rw [sum_ite_sub_sq, sum_row_sub_sq]
@@ -155,7 +155,7 @@ private theorem gaussDistSq_psi_le (hρ : 0 ≤ ρ)
       calc _ = ∑ p, (φ s p - φ u p) ^ 2 := sum_congr rfl fun p _ ↦ by simp only [Pi.sub_apply]; ring
         _ ≤ ρ ^ 2 := h
     have hd : 2 * ρ ≤ gaussDist φ t t' := by
-      have h1 := hsep k k.2 l l.2 fun h ↦ hkl (Subtype.ext h)
+      have h1 := hsep k k.property l l.property fun h ↦ hkl (Subtype.ext h)
       have h2 := gaussDist_triangle φ k t l
       have h3 := gaussDist_triangle φ t t' l
       have h4 := mem_gaussBall.1 ht
@@ -172,14 +172,14 @@ private theorem gaussDistSq_psi_le (hρ : 0 ≤ ρ)
 `E max_{B(t₀, r + ρ)} G`. -/
 private theorem integral_sup'_le_expMax [Nonempty (Idx φ ρ S)] (t₀ : T) {r : ℝ}
     (hball : ∀ s ∈ S, gaussDist φ t₀ s ≤ r) :
-    ∫ g, univ.sup' univ_nonempty (fun j : Idx φ ρ S ↦ φ j.1.2 ⬝ᵥ g) ∂gaussianPi P ≤
+    ∫ g, univ.sup' univ_nonempty (fun j : Idx φ ρ S ↦ φ j.val.2 ⬝ᵥ g) ∂gaussianPi P ≤
       expMax φ (gaussBall φ t₀ (r + ρ)) := by
-  have hmem : ∀ j : Idx φ ρ S, j.1.2 ∈ gaussBall φ t₀ (r + ρ) := fun j ↦ mem_gaussBall.2
-    ((gaussDist_triangle φ t₀ j.1.1 j.1.2).trans
-      (add_le_add (hball _ j.1.1.2) (mem_gaussBall.1 j.2)))
+  have hmem : ∀ j : Idx φ ρ S, j.val.2 ∈ gaussBall φ t₀ (r + ρ) := fun j ↦ mem_gaussBall.2
+    ((gaussDist_triangle φ t₀ j.val.1 j.val.2).trans
+      (add_le_add (hball _ j.val.1.property) (mem_gaussBall.1 j.property)))
   have hne : (gaussBall φ t₀ (r + ρ)).Nonempty := ⟨_, hmem (Classical.arbitrary _)⟩
   rw [expMax, dite_eq_left hne]
-  have h1 := integrable_sup' univ univ_nonempty 0 fun j : Idx φ ρ S ↦ φ j.1.2
+  have h1 := integrable_sup' univ univ_nonempty 0 fun j : Idx φ ρ S ↦ φ j.val.2
   have h2 := integrable_sup' _ hne 0 φ
   simp only [Pi.zero_apply, zero_add] at h1 h2
   refine integral_mono h1 h2 fun g ↦ ?_
@@ -192,19 +192,19 @@ private theorem inf'_add_le_integral [Nonempty S] [Nonempty (Idx φ ρ S)] (hS :
     (hρ : 0 ≤ ρ) (ξ : S → ℝ) :
     S.inf' hS (fun s ↦ expMax φ (gaussBall φ s ρ)) + ρ * univ.sup' univ_nonempty ξ ≤
       ∫ u, univ.sup' univ_nonempty (fun j : Idx φ ρ S ↦
-        ρ * ξ j.1.1 + row j.1.1 (φ j.1.2 - φ j.1.1) ⬝ᵥ u) ∂gaussianPi (S × P) := by
+        ρ * ξ j.val.1 + row j.val.1 (φ j.val.2 - φ j.val.1) ⬝ᵥ u) ∂gaussianPi (S × P) := by
   obtain ⟨k, -, hk⟩ := exists_max_image univ ξ univ_nonempty
   have hmax : univ.sup' univ_nonempty ξ = ξ k :=
     le_antisymm (sup'_le _ _ fun k' _ ↦ hk k' (mem_univ _)) (le_sup' ξ (mem_univ k))
   have hB : (gaussBall φ k ρ).Nonempty := ⟨k, mem_gaussBall_self φ k hρ⟩
-  have h1 := integrable_sup' univ univ_nonempty (fun j : Idx φ ρ S ↦ ρ * ξ j.1.1)
-    fun j ↦ row j.1.1 (φ j.1.2 - φ j.1.1)
+  have h1 := integrable_sup' univ univ_nonempty (fun j : Idx φ ρ S ↦ ρ * ξ j.val.1)
+    fun j ↦ row j.val.1 (φ j.val.2 - φ j.val.1)
   have h2 := integrable_sup' (gaussBall φ k ρ) hB 0 fun t ↦ row k (φ t - φ k)
   simp only [Pi.zero_apply, zero_add, row_dotProduct] at h2
   calc _ ≤ expMax φ (gaussBall φ k ρ) + ρ * ξ k := by
         rw [hmax]
         gcongr
-        exact inf'_le _ k.2
+        exact inf'_le _ k.property
     _ = ∫ u, ((gaussBall φ k ρ).sup' hB (fun t ↦ (φ t - φ k) ⬝ᵥ fun p ↦ u (k, p)) + ρ * ξ k)
           ∂gaussianPi (S × P) := by
         rw [integral_add h2 (integrable_const _), integral_sup'_row, integral_const,
@@ -212,11 +212,11 @@ private theorem inf'_add_le_integral [Nonempty S] [Nonempty (Idx φ ρ S)] (hS :
     _ ≤ _ := integral_mono (h2.add (integrable_const _)) h1 fun u ↦ ?_
   rw [sup'_add]
   refine sup'_le _ _ fun t ht ↦ ?_
-  calc _ = ρ * ξ (⟨(k, t), ht⟩ : Idx φ ρ S).1.1 +
-        row (⟨(k, t), ht⟩ : Idx φ ρ S).1.1 (φ t - φ k) ⬝ᵥ u := by
+  calc _ = ρ * ξ (⟨(k, t), ht⟩ : Idx φ ρ S).val.1 +
+        row (⟨(k, t), ht⟩ : Idx φ ρ S).val.1 (φ t - φ k) ⬝ᵥ u := by
         rw [row_dotProduct]
         ring
-    _ ≤ _ := le_sup' (fun j : Idx φ ρ S ↦ ρ * ξ j.1.1 + row j.1.1 (φ j.1.2 - φ j.1.1) ⬝ᵥ u)
+    _ ≤ _ := le_sup' (fun j : Idx φ ρ S ↦ ρ * ξ j.val.1 + row j.val.1 (φ j.val.2 - φ j.val.1) ⬝ᵥ u)
         (mem_univ _)
 
 private theorem continuous_dotProduct' {R : Type*} [Fintype R] (v : R → ℝ) :
@@ -230,7 +230,7 @@ private theorem lower_bound [Nonempty S] [Nonempty (Idx φ ρ S)] (hS : S.Nonemp
       ∫ g, univ.sup' univ_nonempty (fun j ↦ psi φ ρ S j ⬝ᵥ g) ∂gaussianPi (S ⊕ (S × P)) := by
   set m := S.inf' hS (fun s ↦ expMax φ (gaussBall φ s ρ))
   let G : (S → ℝ) × (S × P → ℝ) → ℝ := fun z ↦ univ.sup' univ_nonempty fun j : Idx φ ρ S ↦
-    ρ * z.1 j.1.1 + row j.1.1 (φ j.1.2 - φ j.1.1) ⬝ᵥ z.2
+    ρ * z.1 j.val.1 + row j.val.1 (φ j.val.2 - φ j.val.1) ⬝ᵥ z.2
   have he : MeasurePreserving (MeasurableEquiv.sumPiEquivProdPi fun _ : S ⊕ (S × P) ↦ ℝ)
       (gaussianPi (S ⊕ (S × P))) ((gaussianPi S).prod (gaussianPi (S × P))) :=
     measurePreserving_sumPiEquivProdPi _
@@ -277,7 +277,7 @@ theorem local_growth {T P : Type*} [Fintype T] [Fintype P] (φ : T → P → ℝ
   obtain ⟨s, hs⟩ := hS
   have : Nonempty (Idx φ ρ S) := ⟨⟨(⟨s, hs⟩, s), mem_gaussBall_self φ s hρ⟩⟩
   exact (lower_bound φ ρ S ⟨s, hs⟩ hρ).trans
-    ((integral_sup'_le_of_gaussDistSq_le (fun j : Idx φ ρ S ↦ φ j.1.2) (psi φ ρ S)
+    ((integral_sup'_le_of_gaussDistSq_le (fun j : Idx φ ρ S ↦ φ j.val.2) (psi φ ρ S)
       (gaussDistSq_psi_le φ ρ S hρ hsep)).trans (integral_sup'_le_expMax φ ρ S t₀ hball))
 
 end ProbabilityTheory

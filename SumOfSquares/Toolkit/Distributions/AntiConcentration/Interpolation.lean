@@ -88,8 +88,8 @@ theorem deriv_le [IsProbabilityMeasure P] (hY : SteinPair P Y H r m)
       B₂ * (√(∫ ω, L.var (quadForm (H ω)) ∂P) + (2 * Ks + Kh) * √ζ + √J * ζ ^ (α / 2) + η) +
         η * B₁ := by
   have hμ := L.sum_mean_sq_le_one hL hℓ2
-  have hd1 := (totalDegree_pderiv_le 0 q).trans hq
-  have hd2 := (totalDegree_pderiv_le 0 _).trans hd1
+  have hd1 := ((totalDegree_pderiv_le 0 q).trans tsub_le_self).trans hq
+  have hd2 := ((totalDegree_pderiv_le 0 _).trans tsub_le_self).trans hd1
   rw [integral_apply_add_interp hY L (isL2_weight hY _ c)
     (isL2_centerSubst_linForm hY.memLp_r _) _ _ hd2 hd1]
   have hE : 0 ≤ √(∫ ω, L.var (quadForm (H ω)) ∂P) + (2 * Ks + Kh) * √ζ +

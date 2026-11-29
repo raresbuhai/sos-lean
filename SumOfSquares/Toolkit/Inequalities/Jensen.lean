@@ -147,7 +147,7 @@ theorem isSumSq_first_order_of_isSoSConvex {f : MvPolynomial ι ℝ} (hf : IsSoS
     IsSumSq (rename Sum.inr f - rename Sum.inl f -
       ∑ a, rename Sum.inl (pderiv a f) * (X (Sum.inr a) - X (Sum.inl a))) := by
   have e := taylor_one (aeval line f)
-  rw [derivative_derivative_aeval_line, derivative_aeval] at e
+  rw [derivative_derivative_aeval_line, Jensen.derivative_aeval] at e
   have h₁ : (fun a : ι ↦ (line a).eval 1) = fun a ↦ X (Sum.inr a) :=
     funext fun a ↦ by simp [line]
   have h₀ : (fun a : ι ↦ (line a).eval 0) = fun a ↦ X (Sum.inl a) :=
@@ -336,11 +336,11 @@ theorem jensen_of_isSoSConvex {J : Type*} [Fintype J] {f : MvPolynomial ι ℝ}
   refine of_isSumSq ∅ (isSumSq_jensen_of_isSoSConvex hf hw hw1) ?_ le_rfl
   have hy : ∀ j, (aeval (fun a ↦ (X (j, a) : MvPolynomial (J × ι) ℝ)) f).totalDegree ≤
       f.totalDegree := fun j ↦
-    (totalDegree_aeval_le _ (fun a ↦ (totalDegree_X _).le) f).trans_eq (mul_one _)
+    (totalDegree_aeval_le f fun a _ ↦ (totalDegree_X _).le).trans_eq (mul_one _)
   have hx : (aeval (fun a ↦ ∑ j, C (w j) * (X (j, a) : MvPolynomial (J × ι) ℝ)) f).totalDegree ≤
       f.totalDegree :=
-    (totalDegree_aeval_le _ (fun a ↦ totalDegree_finsetSum_le fun j _ ↦
-      (totalDegree_C_mul_le _ _).trans (totalDegree_X _).le) f).trans_eq (mul_one _)
+    (totalDegree_aeval_le f fun a _ ↦ totalDegree_finsetSum_le fun j _ ↦
+      (totalDegree_C_mul_le _ _).trans (totalDegree_X _).le).trans_eq (mul_one _)
   exact (totalDegree_sub_le_of_le (totalDegree_finsetSum_le fun j _ ↦
     (totalDegree_C_mul_le _ _).trans (hy j)) hx).trans (by simp)
 

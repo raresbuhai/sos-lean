@@ -195,7 +195,7 @@ theorem amgm (s : Finset ι) :
       Set.range (X : s → MvPolynomial s ℝ)) ⊆ System.ineqs (X '' (s : Set ι)) := by
     rw [System.ineqs_subset_iff, System.ineq_ineqs]
     rintro _ ⟨_, ⟨i, rfl⟩, rfl⟩
-    exact ⟨i, i.2, by rw [aeval_X]⟩
+    exact ⟨i, i.property, by rw [aeval_X]⟩
   rw [he, System.map_ineqs, Fintype.card_coe] at h
   have hn : 1 ≤ s.card := hs.card_pos
   refine ((((of_subset hsub h).mono_degree (by omega)).mono_width (by omega)).mono_size
