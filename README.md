@@ -160,7 +160,9 @@ scripts/clashes/check.sh                    # no constant is also declared by a 
 
 After a change to a cited statement or to a definition it uses, regenerate the challenge with
 `python3 scripts/challenge/generate.py root` (or `solver`). On macOS the comparator runs without a
-sandbox; [Challenge/README.md](Challenge/README.md) describes the sandboxed run on Linux and in CI.
+sandbox; [Challenge/README.md](Challenge/README.md) describes the sandboxed run on Linux and in CI,
+which covers the core challenge only ([solver/Challenge/README.md](solver/Challenge/README.md) says
+why).
 
 The reference:
 

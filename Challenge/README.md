@@ -102,9 +102,9 @@ the statements and every definition they use, the axioms of the proofs, and the 
 printed `Your solution is okay!`. With `--paranoid`, every external checker bundled with Lean
 (Lean's paranoid kernel, lean4lean, nanoda, con-leche, con-ron) also accepted the exported closure
 of 86,306 declarations. The run took 12 minutes. The quick check below passes too: the 299
-statements and the 43,871 constants they use agree. The comparator workflow on GitHub Actions (`.github/workflows/comparator.yml`)
-also passed, on 2026-11-25, for an earlier version of this challenge; its sandboxed job is new and
-has not run yet.
+statements and the 43,871 constants they use agree. The comparator workflow on GitHub Actions
+(`.github/workflows/comparator.yml`) also passed, on 2026-11-30, in both of its jobs: from the
+built files, and with the challenge and the solution built inside the `bwrap` sandbox.
 
 An earlier replay, on 2026-11-17, did not finish: one auxiliary lemma
 (`SoS.MIS.aeval_endpoints`, in `Toolkit/Hypercube/MajorityIsStablest/Tensorization.lean`) ended

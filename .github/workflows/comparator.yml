@@ -3,7 +3,9 @@
 # `comparator` judges exports of the files that an ordinary build produced, outside the sandbox;
 # `comparator-sandboxed` lets `lake comparator` build and export both modules itself inside its
 # `bwrap` sandbox (home directory hidden, only `.lake` writable, no network), the check of
-# Challenge/README.md for code one does not trust.
+# Challenge/README.md for code one does not trust. The sandboxed job judges the core challenge
+# only: the solver package reaches outside `solver/`, which the sandbox does not allow (see
+# solver/Challenge/README.md).
 name: Comparator
 
 on:
@@ -105,6 +107,3 @@ jobs:
       # in its sandbox; the script runs it sandboxed when `bwrap` is present.
       - name: Run the sandboxed comparator on the core challenge
         run: scripts/challenge/run-comparator.sh root
-
-      - name: Run the sandboxed comparator on the solver challenge
-        run: scripts/challenge/run-comparator.sh solver

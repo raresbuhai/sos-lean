@@ -99,9 +99,12 @@ prover): **passed in full.** `lake comparator` (macOS, unsandboxed, from the bui
 `run-comparator.sh solver --from-oleans --paranoid`) accepted the solver, with the statements, the
 axioms, and the kernel replay, and printed `Your solution is okay!`. With `--paranoid`, every
 external checker bundled with Lean also accepted the exported closure of 47,809 declarations. The
-run took 3.9 minutes. On 2026-11-17 an earlier version, with the two theorems of the algorithm,
-had also passed on its own build and export. The quick check below passes too: the 12 statements
-(the nine theorems and three that the definitions use) and the 13,527 constants they use agree.
+run took 3.9 minutes. The comparator workflow on GitHub Actions
+(`.github/workflows/comparator.yml`) also passed, on 2026-11-30, from the built files; it does not
+run this challenge in the sandbox (see below). On 2026-11-17 an earlier version, with the two
+theorems of the algorithm, had also passed on its own build and export. The quick check below
+passes too: the 12 statements (the nine theorems and three that the definitions use) and the
+13,527 constants they use agree.
 
 ## Workflow
 
@@ -135,12 +138,16 @@ build of the solution then runs as an ordinary process on this machine: fine for
 own code, but not for untrusted code. `--from-oleans` judges exports of the built modules and
 builds nothing.
 
-The sandbox on Linux binds only the package directory, `solver/`. This package reaches outside
-it, to the core package (`path = ".."`) and to the shared `../.lake/packages`. So a sandboxed run
-needs the repository outside the home directory, which the sandbox hides, with the core package
-already built, since `..` is read-only in the sandbox. This is untested here. Where it fails,
-`scripts/challenge/run-comparator.sh solver --from-oleans` still runs the comparison, the axiom
-check, and the kernel replay, with the build outside the sandbox.
+On Linux the sandbox cannot build this package, so judge it there with `--from-oleans`. The
+sandbox hides the home directory and binds back only the package directory, `solver/`, with only
+`solver/.lake` writable, while this package reaches outside it, to the core package
+(`path = ".."`) and to the shared `../.lake/packages`. On GitHub's Ubuntu runners (2026-11-30),
+from a checkout in the home directory, Lake did not find the core package. From a checkout
+elsewhere the sandbox saw both, read-only, but the build stopped: cslib-frontier enables Lake's
+artifact cache, and saving its outputs to that cache changes the permissions of files in
+`../.lake/packages`. With `--from-oleans` the comparator still compares the statements, checks the
+axioms, and replays the proofs in Lean's kernel; only the build runs outside the sandbox, which is
+fine for this repository's own code.
 
 See [`Challenge/README.md`](../../Challenge/README.md) for how the generator works. The solver's
 run differs in three ways. The CSLib module counts as trusted, together with what it imports. The
