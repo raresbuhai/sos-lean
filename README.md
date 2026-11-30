@@ -142,7 +142,7 @@ both the same `rev`.
 ## Building and checking
 
 ```sh
-scripts/get-cache.sh                        # prebuilt Mathlib, and cslib-frontier for the solver
+scripts/get-cache.sh                        # prebuilt Mathlib, Tau Ceti, and cslib-frontier
 lake build                                  # the core and the toolkit
 (cd solver && lake build)                   # the solver
 ```

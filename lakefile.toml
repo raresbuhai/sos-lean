@@ -31,6 +31,14 @@ name = "TauCeti"
 git = "https://github.com/TauCetiProject/TauCeti"
 rev = "4071e1725e798ed7572a60c53c63638ac4ea8a4b"
 
+# Tau Ceti's remote cache of build outputs. `scripts/get-cache.sh` downloads its mappings, and
+# `lake build` reads this entry when it downloads the outputs it needs.
+[[cache_service]]
+name = "tauceti"
+kind = "s3"
+artifactEndpoint = "https://cache.taucetiproject.org/artifacts"
+revisionEndpoint = "https://cache.taucetiproject.org/revisions"
+
 # Mathlib's header check demands Mathlib-style copyright lines, which this repository doesn't use.
 [[lean_lib]]
 name = "SumOfSquares"

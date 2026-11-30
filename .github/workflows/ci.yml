@@ -14,6 +14,12 @@ on:
 permissions:
   contents: read
 
+# Lake's cache, which holds the mappings that `scripts/get-cache.sh` downloads and the Tau Ceti and
+# cslib-frontier outputs that `lake build` downloads. It is outside the workspace by default; inside
+# `.lake`, the build cache below keeps it.
+env:
+  LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/cache
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -45,7 +51,7 @@ jobs:
           key: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'solver/lake-manifest.json') }}-${{ github.sha }}
           restore-keys: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'solver/lake-manifest.json') }}-
 
-      - name: Get the Mathlib and cslib-frontier caches
+      - name: Get the Mathlib, Tau Ceti, and cslib-frontier caches
         run: scripts/get-cache.sh
 
       - name: Build the core library

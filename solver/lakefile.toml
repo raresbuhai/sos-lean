@@ -26,6 +26,22 @@ name = "cslib-frontier"
 git = "https://github.com/cslib-community/cslib-frontier"
 rev = "419e4b1f11502d02c38493d17e5b72c254f5b9da"
 
+# Remote caches of build outputs: cslib-frontier's, which keeps the library's former name,
+# complexitylib, and Tau Ceti's, which the root package also declares. `scripts/get-cache.sh`
+# downloads their mappings, and `lake build` reads the entries of the workspace it builds when it
+# downloads the outputs it needs, so the solver declares both.
+[[cache_service]]
+name = "complexitylib"
+kind = "s3"
+artifactEndpoint = "https://storage.googleapis.com/complexitylib-lake-cache/a0"
+revisionEndpoint = "https://storage.googleapis.com/complexitylib-lake-cache/r0"
+
+[[cache_service]]
+name = "tauceti"
+kind = "s3"
+artifactEndpoint = "https://cache.taucetiproject.org/artifacts"
+revisionEndpoint = "https://cache.taucetiproject.org/revisions"
+
 # Mathlib's header check demands Mathlib-style copyright lines, which this repository doesn't use.
 [[lean_lib]]
 name = "SumOfSquaresSolver"

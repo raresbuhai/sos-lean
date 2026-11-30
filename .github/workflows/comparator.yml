@@ -14,6 +14,13 @@ on:
 permissions:
   contents: read
 
+# Lake's cache, which holds the mappings that `scripts/get-cache.sh` downloads and the Tau Ceti and
+# cslib-frontier outputs that `lake build` downloads. It is outside the workspace by default; inside
+# `.lake`, the build cache of ci.yml keeps it. `lake comparator` clears the environment of its
+# sandbox, so the sandboxed job builds only from what the restored `.lake` holds.
+env:
+  LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/cache
+
 jobs:
   comparator:
     runs-on: ubuntu-latest
@@ -42,7 +49,7 @@ jobs:
           key: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'solver/lake-manifest.json') }}-${{ github.sha }}
           restore-keys: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'solver/lake-manifest.json') }}-
 
-      - name: Get the Mathlib and cslib-frontier caches
+      - name: Get the Mathlib, Tau Ceti, and cslib-frontier caches
         run: scripts/get-cache.sh
 
       - name: Build the core challenge and solution
@@ -81,7 +88,7 @@ jobs:
           key: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'solver/lake-manifest.json') }}-${{ github.sha }}
           restore-keys: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'solver/lake-manifest.json') }}-
 
-      - name: Get the Mathlib and cslib-frontier caches
+      - name: Get the Mathlib, Tau Ceti, and cslib-frontier caches
         run: scripts/get-cache.sh
 
       # bubblewrap needs unprivileged user namespaces, which Ubuntu 24.04 restricts through
