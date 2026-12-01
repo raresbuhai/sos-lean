@@ -12,14 +12,11 @@ Let `X = (Xᵢ)_{i ∈ ι}` be a random vector given by its moments `E[X^β] = M
 (`SoS.momentExpect`) that is positive on squares of degree at most `t`: `E[p²] ≥ 0` for real
 polynomials `p` of degree at most `t`. Then `(p, q) ↦ E[p q]` is a positive semidefinite form in
 the real coefficients of `p` and `q`, so at coefficients that are polynomials in indeterminates `a`
-its squares are sums of squares in `a`.
+its squares are sums of squares in `a` (`SoS.isSumSq_momentExpect_sq`, with the Cauchy–Schwarz
+inequality `SoS.isSumSq_momentExpect_mul_sub_sq`, in `SumOfSquares/Gram.lean`).
 
 ## Main results
 
-* `SoS.isSumSq_momentExpect_sq`: `E[F²]` is a sum of squares in `a`, for `F` of degree at most `t`
-  in `x` with coefficients in `ℝ[a]`.
-* `SoS.isSumSq_momentExpect_mul_sub_sq`: the Cauchy–Schwarz inequality, `E[F²] E[G²] - E[F G]²`
-  is a sum of squares in `a`.
 * `SoS.abs_moment_add_le`: `|M(β + γ)| ≤ (M(2β) + M(2γ)) / 2` for `|β|, |γ| ≤ t`, and
   `SoS.momentExpect_nonneg_of_isSumSq`: `E[p] ≥ 0` for a real sum of squares `p` of degree at most
   `2t`; at polynomial coefficients, `E[F]` is a sum of squares in `a` for a sum of squares `F` of
@@ -34,10 +31,7 @@ its squares are sums of squares in `a`.
 
 ## Proof sketch
 
-For `F = ∑_{β ∈ S} F_β x^β` and `G = ∑_{β ∈ S} G_β x^β`, `E[F G] = ∑_{β, γ} E[x^β x^γ] F_β G_γ`,
-and the kernel `E[x^β x^γ]` is positive semidefinite by positivity on `(∑_β c_β x^β)²`; a Gram
-factorization gives the sums of squares (`SoS.isSumSq_kernel`, `SoS.isSumSq_kernel_mul_sub_sq`). By
-the multinomial theorem, `E⟨a, X⟩^{2t} = ∑_{|γ| = |δ| = t} M(γ + δ) t!/γ! t!/δ! a^{γ+δ}`, and
+By the multinomial theorem, `E⟨a, X⟩^{2t} = ∑_{|γ| = |δ| = t} M(γ + δ) t!/γ! t!/δ! a^{γ+δ}`, and
 `|M(γ + δ)| ≤ (M(2γ) + M(2δ)) / 2` by positivity on `(x^γ ± x^δ)²`, so
 `‖E⟨a, X⟩^{2t}‖₁ ≤ n^t E[‖X‖^{2t}]`, which the power mean bounds.
 -/
@@ -48,74 +42,9 @@ namespace SoS
 
 open MvPolynomial Finset
 
-variable {ι σ : Type*}
-
-/-- `E[(∑ₐ uₐ fₐ)(∑_b v_b g_b)] = ∑ₐ ∑_b E[fₐ g_b] uₐ v_b` for real polynomials `fₐ`, `g_b` and
-coefficients `uₐ`, `v_b`. -/
-theorem momentExpect_sum_mul_sum {κ R : Type*} [Fintype κ] [CommRing R] [Algebra ℝ R]
-    (M : (ι →₀ ℕ) → ℝ) (f g : κ → MvPolynomial ι ℝ) (u v : κ → R) :
-    momentExpect M ((∑ a, C (u a) * (f a).map (algebraMap ℝ R)) *
-      ∑ b, C (v b) * (g b).map (algebraMap ℝ R)) =
-      ∑ a, ∑ b, algebraMap ℝ R (momentExpect M (f a * g b)) * (u a * v b) := by
-  rw [sum_mul_sum, momentExpect_sum]
-  refine sum_congr rfl fun a _ ↦ ?_
-  rw [momentExpect_sum]
-  refine sum_congr rfl fun b _ ↦ ?_
-  have e : C (u a) * (f a).map (algebraMap ℝ R) * (C (v b) * (g b).map (algebraMap ℝ R)) =
-      C (u a * v b) * (f a * g b).map (algebraMap ℝ R) := by
-    simp only [map_mul]
-    ring
-  rw [e, momentExpect_C_mul, momentExpect_map, mul_comm]
-
-variable {M : (ι →₀ ℕ) → ℝ} {t : ℕ}
+variable {ι σ : Type*} {M : (ι →₀ ℕ) → ℝ} {t : ℕ}
 
 /-! ### Positivity at polynomial coefficients -/
-
-/-- The kernel `E[x^β x^γ]` on monomials `β, γ ∈ S` of degree at most `t` is symmetric and
-positive semidefinite, and `E[P Q] = ∑_{β, γ} E[x^β x^γ] P_β Q_γ` for `P`, `Q` supported in `S`. -/
-private theorem exists_kernel
-    (hpos : ∀ p : MvPolynomial ι ℝ, p.totalDegree ≤ t → 0 ≤ momentExpect M (p ^ 2))
-    {S : Finset (ι →₀ ℕ)} (hS : ∀ β ∈ S, β.degree ≤ t) :
-    ∃ K : S → S → ℝ, (∀ a b, K a b = K b a) ∧ (∀ x : S → ℝ, 0 ≤ ∑ a, ∑ b, K a b * (x a * x b)) ∧
-      ∀ P Q : MvPolynomial ι (MvPolynomial σ ℝ), P.support ⊆ S → Q.support ⊆ S →
-        momentExpect M (P * Q) = ∑ a, ∑ b, C (K a b) * (P.coeff a * Q.coeff b) := by
-  refine ⟨fun a b ↦ momentExpect M (monomial (a : ι →₀ ℕ) (1 : ℝ) * monomial (b : ι →₀ ℕ) 1),
-    fun a b ↦ by simp only [mul_comm], fun x ↦ ?_, fun P Q hP hQ ↦ ?_⟩
-  · have e := momentExpect_sum_mul_sum M (fun β : S ↦ monomial (β : ι →₀ ℕ) (1 : ℝ))
-      (fun β : S ↦ monomial (β : ι →₀ ℕ) (1 : ℝ)) x x
-    simp only [Algebra.algebraMap_self, map_id, RingHom.id_apply] at e
-    rw [← e, ← sq]
-    exact hpos _ (totalDegree_sum_C_mul_monomial_le hS x)
-  · conv_lhs => rw [eq_sum_C_coeff_mul_map_monomial (R := ℝ) hP,
-      eq_sum_C_coeff_mul_map_monomial (R := ℝ) hQ]
-    rw [momentExpect_sum_mul_sum, algebraMap_eq]
-
-/-- **Positivity at polynomial coefficients**: for `F` of degree at most `t` in `x` with
-coefficients that are polynomials in indeterminates `a`, `E[F²]` is a sum of squares in `a`. -/
-theorem isSumSq_momentExpect_sq
-    (hpos : ∀ p : MvPolynomial ι ℝ, p.totalDegree ≤ t → 0 ≤ momentExpect M (p ^ 2))
-    {F : MvPolynomial ι (MvPolynomial σ ℝ)} (hF : F.totalDegree ≤ t) :
-    IsSumSq (momentExpect M (F ^ 2)) := by
-  obtain ⟨K, hK, hN, e⟩ := exists_kernel (σ := σ) hpos (S := F.support)
-    fun _ hβ ↦ (le_totalDegree hβ).trans hF
-  rw [sq, e F F subset_rfl subset_rfl]
-  exact isSumSq_kernel hK hN _
-
-/-- **The Cauchy–Schwarz inequality at polynomial coefficients**: for `F`, `G` of degree at most
-`t` in `x` with coefficients that are polynomials in indeterminates `a`,
-`E[F²] E[G²] - E[F G]²` is a sum of squares in `a`. -/
-theorem isSumSq_momentExpect_mul_sub_sq
-    (hpos : ∀ p : MvPolynomial ι ℝ, p.totalDegree ≤ t → 0 ≤ momentExpect M (p ^ 2))
-    {F G : MvPolynomial ι (MvPolynomial σ ℝ)} (hF : F.totalDegree ≤ t) (hG : G.totalDegree ≤ t) :
-    IsSumSq (momentExpect M (F ^ 2) * momentExpect M (G ^ 2) - momentExpect M (F * G) ^ 2) := by
-  classical
-  obtain ⟨K, hK, hN, e⟩ := exists_kernel (σ := σ) hpos (S := F.support ∪ G.support)
-    fun _ hβ ↦ (mem_union.1 hβ).elim (fun h ↦ (le_totalDegree h).trans hF)
-      fun h ↦ (le_totalDegree h).trans hG
-  have hFS : F.support ⊆ F.support ∪ G.support := subset_union_left
-  have hGS : G.support ⊆ F.support ∪ G.support := subset_union_right
-  rw [sq F, sq G, e F F hFS hFS, e G G hGS hGS, e F G hFS hGS]
-  exact isSumSq_kernel_mul_sub_sq hK hN _ _
 
 /-- `|M(β + γ)| ≤ (M(2β) + M(2γ)) / 2` for `|β|, |γ| ≤ t`, from `E[(x^β ± x^γ)²] ≥ 0`. -/
 theorem abs_moment_add_le

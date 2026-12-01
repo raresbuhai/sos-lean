@@ -43,6 +43,7 @@ public import Mathlib.Analysis.Convex.Caratheodory
 public import Mathlib.Analysis.Convex.SpecificFunctions.Pow
 public import Mathlib.Analysis.Convex.Strong
 public import Mathlib.Analysis.InnerProductSpace.Completion
+public import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 public import Mathlib.Analysis.InnerProductSpace.SingularValues
 public import Mathlib.Analysis.InnerProductSpace.Trace
 public import Mathlib.Analysis.Matrix.LDL
@@ -83,6 +84,7 @@ public import Mathlib.LinearAlgebra.SesquilinearForm.Star
 public import Mathlib.LinearAlgebra.SpecialLinearGroup
 public import Mathlib.MeasureTheory.Constructions.UnitInterval
 public import Mathlib.MeasureTheory.Group.ModularCharacter
+public import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
 public import Mathlib.MeasureTheory.Integral.TorusIntegral
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.MeasureTheory.Measure.Support
@@ -145,6 +147,49 @@ context and with `sorry` for its proof, by section of the writeup.
 
 /-! ## Definitions -/
 
+/-! ### `SumOfSquares/SumsOfSquares.lean` -/
+
+/-- A square is a sum of squares. -/
+theorem IsSumSq.sq {R : Type*} [CommSemiring R] (x : R) : IsSumSq (x ^ 2) := by
+  sorry
+
+/-! ### `.lake/packages/TauCeti/TauCeti/Algebra/MvPolynomial/Degrees.lean` -/
+
+namespace MvPolynomial
+
+/-- Substituting polynomials of total degree at most `D` for the variables of `p` multiplies the
+total degree by at most `D`. Only the variables that occur in `p` need to be bounded. -/
+theorem totalDegree_aeval_le {σ τ R S : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
+    {f : σ → MvPolynomial τ S} {D : ℕ} (p : MvPolynomial σ R)
+    (hf : ∀ i ∈ p.vars, (f i).totalDegree ≤ D) :
+    (aeval f p).totalDegree ≤ p.totalDegree * D := by
+  sorry
+
+end MvPolynomial
+
+/-! ### `SumOfSquares/MvPolynomial.lean` -/
+
+namespace MvPolynomial
+variable {σ : Type*}
+
+section Bounds
+variable {R : Type*} [CommSemiring R] {p q : MvPolynomial σ R} {m n : ℕ}
+
+theorem totalDegree_pow_le_of_le (n : ℕ) (hp : p.totalDegree ≤ m) :
+    (p ^ n).totalDegree ≤ n * m := by
+  sorry
+
+/-- An algebra map that sends every indeterminate to a polynomial of degree at most `e` multiplies
+degrees by at most `e`. -/
+theorem totalDegree_algHom_apply_le {τ : Type*} (φ : MvPolynomial σ R →ₐ[R] MvPolynomial τ R)
+    {e : ℕ} (hφ : ∀ i, (φ (X i)).totalDegree ≤ e) (f : MvPolynomial σ R) :
+    (φ f).totalDegree ≤ f.totalDegree * e := by
+  sorry
+
+end Bounds
+
+end MvPolynomial
+
 /-! ### `SumOfSquares/Norms.lean` -/
 
 namespace SoS
@@ -158,6 +203,89 @@ noncomputable def coeffNorm (p : MvPolynomial σ ℝ) : ℝ :=
 /-- The sum `‖p‖₁` of the absolute values of the coefficients of a real polynomial. -/
 noncomputable def coeffNorm1 (p : MvPolynomial σ ℝ) : ℝ :=
   ∑ m ∈ p.support, |p.coeff m|
+
+end SoS
+
+/-! ### `SumOfSquares/Moments.lean` -/
+
+run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
+
+namespace SoS
+open MvPolynomial
+variable {σ : Type*}
+
+/-- The Riesz functional of a sequence `y` indexed by monomials: the linear functional with
+moments `y`. As a map from sequences to functionals, a linear equivalence, whose inverse takes a
+functional to its moments (`SoS.riesz_symm_apply`). -/
+noncomputable def riesz : ((σ →₀ ℕ) → ℝ) ≃ₗ[ℝ] (MvPolynomial σ ℝ →ₗ[ℝ] ℝ) :=
+  (basisMonomials σ ℝ).constr ℝ
+
+@[simp] theorem riesz_monomial (y : (σ →₀ ℕ) → ℝ) (m : σ →₀ ℕ) (c : ℝ) :
+    riesz y (monomial m c) = c * y m := by
+  sorry
+
+/-- `Λ` is positive semidefinite in degree `D`: `Λ (g * g) ≥ 0` for every polynomial `g` of degree
+at most `D / 2`: the bilinear form `(f, g) ↦ Λ (f g)` on the polynomials of degree at most `D / 2`
+is positive semidefinite (`SoS.isPosSemidef_iff_momentForm`). For `Λ = riesz y`, its matrix in the
+basis of monomials is the moment matrix `(y (α + β))_{α, β}`. -/
+def IsPosSemidef (Λ : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) (D : ℕ) : Prop :=
+  ∀ g : MvPolynomial σ ℝ, 2 * g.totalDegree ≤ D → 0 ≤ Λ (g * g)
+
+/-- The moment form `(f, g) ↦ Λ (f g)` of `Λ`, on the polynomials of degree at most `D / 2`. -/
+noncomputable def momentForm (Λ : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) (D : ℕ) :
+    LinearMap.BilinForm ℝ (restrictTotalDegree σ ℝ (D / 2)) :=
+  ((LinearMap.mul ℝ (MvPolynomial σ ℝ)).compl₁₂ (restrictTotalDegree σ ℝ (D / 2)).subtype
+    (restrictTotalDegree σ ℝ (D / 2)).subtype).compr₂ Λ
+
+namespace IsPosSemidef
+variable {Λ Λ' : MvPolynomial σ ℝ →ₗ[ℝ] ℝ} {D : ℕ}
+
+theorem mono (hΛ : IsPosSemidef Λ D) {D' : ℕ} (h : D' ≤ D) : IsPosSemidef Λ D' := by
+  sorry
+
+theorem add (hΛ : IsPosSemidef Λ D) (hΛ' : IsPosSemidef Λ' D) : IsPosSemidef (Λ + Λ') D := by
+  sorry
+
+theorem smul (hΛ : IsPosSemidef Λ D) {c : ℝ} (hc : 0 ≤ c) : IsPosSemidef (c • Λ) D := by
+  sorry
+
+/-- Localizing at a sum of squares `p` of degree at most `e`: `h ↦ Λ (p h)` is positive
+semidefinite in every degree `D'` with `e + D' ≤ D`.
+
+No SoS source found; for positive semidefinite functionals, `Λ (p g²) ≥ 0` as `p g²` is a sum of
+squares of degree at most `D`. -/
+theorem comp_mulLeft (hΛ : IsPosSemidef Λ D) {p : MvPolynomial σ ℝ} (hp : IsSumSq p) {e D' : ℕ}
+    (hpe : p.totalDegree ≤ e) (hD : e + D' ≤ D) :
+    IsPosSemidef (Λ ∘ₗ LinearMap.mulLeft ℝ p) D' := by
+  sorry
+
+end IsPosSemidef
+
+/-- The **expectation from moments** `E[F(X)]` of a polynomial `F` in a random vector
+`X = (Xᵢ)_{i ∈ ι}` with moments `E[X^β] = M β`: each monomial `x^β` is replaced by `M β`. The
+coefficients of `F` may lie in any `ℝ`-algebra. -/
+noncomputable def momentExpect {ι R : Type*} [CommRing R] [Algebra ℝ R] (M : (ι →₀ ℕ) → ℝ)
+    (F : MvPolynomial ι R) : R :=
+  ∑ β ∈ F.support, M β • F.coeff β
+
+section MomentExpect
+variable {ι R : Type*} [CommRing R] [Algebra ℝ R] (M : (ι →₀ ℕ) → ℝ)
+
+/-- `E[F + G] = E[F] + E[G]`. -/
+theorem momentExpect_add (F G : MvPolynomial ι R) :
+    momentExpect M (F + G) = momentExpect M F + momentExpect M G := by
+  sorry
+
+/-- `E[r F] = r E[F]` for a real `r`. -/
+theorem momentExpect_smul (r : ℝ) (F : MvPolynomial ι R) :
+    momentExpect M (r • F) = r • momentExpect M F := by
+  sorry
+
+/-- `E[1] = M 0`. -/
+theorem momentExpect_one : momentExpect M (1 : MvPolynomial ι R) = algebraMap ℝ R (M 0) := by
+  sorry
+
+end MomentExpect
 
 end SoS
 
@@ -511,54 +639,6 @@ end ProbabilityTheory
 
 end
 
-/-! ### `SumOfSquares/Moments.lean` -/
-
-run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
-
-namespace SoS
-open MvPolynomial
-variable {σ : Type*}
-
-/-- The Riesz functional of a sequence `y` indexed by monomials: the linear functional with
-moments `y`. As a map from sequences to functionals, a linear equivalence, whose inverse takes a
-functional to its moments (`SoS.riesz_symm_apply`). -/
-noncomputable def riesz : ((σ →₀ ℕ) → ℝ) ≃ₗ[ℝ] (MvPolynomial σ ℝ →ₗ[ℝ] ℝ) :=
-  (basisMonomials σ ℝ).constr ℝ
-
-@[simp] theorem riesz_monomial (y : (σ →₀ ℕ) → ℝ) (m : σ →₀ ℕ) (c : ℝ) :
-    riesz y (monomial m c) = c * y m := by
-  sorry
-
-/-- `Λ` is positive semidefinite in degree `D`: `Λ (g * g) ≥ 0` for every polynomial `g` of degree
-at most `D / 2`: the bilinear form `(f, g) ↦ Λ (f g)` on the polynomials of degree at most `D / 2`
-is positive semidefinite (`SoS.isPosSemidef_iff_momentForm`). For `Λ = riesz y`, its matrix in the
-basis of monomials is the moment matrix `(y (α + β))_{α, β}`. -/
-def IsPosSemidef (Λ : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) (D : ℕ) : Prop :=
-  ∀ g : MvPolynomial σ ℝ, 2 * g.totalDegree ≤ D → 0 ≤ Λ (g * g)
-
-/-- The moment form `(f, g) ↦ Λ (f g)` of `Λ`, on the polynomials of degree at most `D / 2`. -/
-noncomputable def momentForm (Λ : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) (D : ℕ) :
-    LinearMap.BilinForm ℝ (restrictTotalDegree σ ℝ (D / 2)) :=
-  ((LinearMap.mul ℝ (MvPolynomial σ ℝ)).compl₁₂ (restrictTotalDegree σ ℝ (D / 2)).subtype
-    (restrictTotalDegree σ ℝ (D / 2)).subtype).compr₂ Λ
-
-namespace IsPosSemidef
-variable {Λ Λ' : MvPolynomial σ ℝ →ₗ[ℝ] ℝ} {D : ℕ}
-
-theorem mono (hΛ : IsPosSemidef Λ D) {D' : ℕ} (h : D' ≤ D) : IsPosSemidef Λ D' := by
-  sorry
-
-end IsPosSemidef
-
-/-- The **expectation from moments** `E[F(X)]` of a polynomial `F` in a random vector
-`X = (Xᵢ)_{i ∈ ι}` with moments `E[X^β] = M β`: each monomial `x^β` is replaced by `M β`. The
-coefficients of `F` may lie in any `ℝ`-algebra. -/
-noncomputable def momentExpect {ι R : Type*} [CommRing R] [Algebra ℝ R] (M : (ι →₀ ℕ) → ℝ)
-    (F : MvPolynomial ι R) : R :=
-  ∑ β ∈ F.support, M β • F.coeff β
-
-end SoS
-
 /-! ### `SumOfSquares/PseudoExpectation.lean` -/
 
 run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
@@ -587,6 +667,9 @@ instance : FunLike (PseudoExpectation σ ℓ) (MvPolynomial σ ℝ) ℝ where
     obtain ⟨⟨⟨_, _⟩, _⟩, _, _⟩ := E
     obtain ⟨⟨⟨_, _⟩, _⟩, _, _⟩ := E'
     congr
+
+instance : LinearMapClass (PseudoExpectation σ ℓ) ℝ (MvPolynomial σ ℝ) ℝ := by
+  sorry
 
 variable (E : PseudoExpectation σ ℓ)
 
@@ -675,6 +758,137 @@ end SoS
 
 end
 
+/-! ### `SumOfSquares/Facts.lean` -/
+
+run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
+
+namespace SoS
+
+namespace PseudoExpectation
+open MvPolynomial
+variable {σ : Type*} {ℓ : ℕ} (E : PseudoExpectation σ ℓ)
+
+/-- A sum of squares `p` of degree at most `ℓ` with `Ẽ p ≠ 0` has `Ẽ p > 0`.
+
+No SoS source found; for `Ẽ p > 0`, `Ẽ` is nonnegative on the sums of squares of degree at most
+`ℓ`. -/
+theorem pos_of_isSumSq {p : MvPolynomial σ ℝ} (hp : IsSumSq p) (hdeg : p.totalDegree ≤ ℓ)
+    (hE : E p ≠ 0) : 0 < E p := by
+  sorry
+
+/-- **Reweighting**: for a sum of squares `p` of degree at most `t ≤ ℓ` with `Ẽ p ≠ 0`, the
+functional `f ↦ Ẽ[p f] / Ẽ[p]` is a pseudo-expectation of degree `ℓ - t`. -/
+noncomputable def reweight (t : ℕ) (p : MvPolynomial σ ℝ) (hp : IsSumSq p)
+    (hdeg : p.totalDegree ≤ t) (htℓ : t ≤ ℓ) (hE : E p ≠ 0) : PseudoExpectation σ (ℓ - t) where
+  toLinearMap := (E p)⁻¹ • (E.toLinearMap ∘ₗ LinearMap.mulLeft ℝ p)
+  map_one' := by
+    change (E p)⁻¹ * E (p * 1) = 1
+    rw [mul_one, inv_mul_cancel₀ hE]
+  isPosSemidef := (E.isPosSemidef.comp_mulLeft hp hdeg (by omega)).smul
+    (inv_nonneg.2 (E.pos_of_isSumSq hp (hdeg.trans htℓ) hE).le)
+
+variable {E}
+
+section Subst
+variable {τ : Type*} (E)
+
+/-- **Substitution**: for polynomials `φ j` in `x` of degree at most `e`, the functional
+`f ↦ Ẽ f(φ)` on polynomials in the indeterminates `τ` is a pseudo-expectation of every degree `ℓ'`
+with `e ℓ' ≤ ℓ`. -/
+noncomputable def subst (φ : τ → MvPolynomial σ ℝ) {e ℓ' : ℕ} (hφ : ∀ j, (φ j).totalDegree ≤ e)
+    (hℓ : e * ℓ' ≤ ℓ) : PseudoExpectation τ ℓ' where
+  toLinearMap := E.toLinearMap ∘ₗ (aeval φ).toLinearMap
+  map_one' := by
+    change E.toLinearMap (aeval φ 1) = 1
+    rw [_root_.map_one]
+    exact E.map_one'
+  isPosSemidef g hg := by
+    change 0 ≤ E.toLinearMap (aeval φ (g * g))
+    rw [_root_.map_mul]
+    refine E.isPosSemidef _ ?_
+    have hdeg := MvPolynomial.totalDegree_aeval_le g fun i _ ↦ hφ i
+    calc 2 * (aeval φ g).totalDegree ≤ 2 * g.totalDegree * e := by
+          rw [mul_assoc]
+          exact Nat.mul_le_mul_left 2 hdeg
+      _ ≤ ℓ' * e := Nat.mul_le_mul_right e hg
+      _ ≤ ℓ := by
+          rw [mul_comm]
+          exact hℓ
+
+end Subst
+
+end PseudoExpectation
+
+end SoS
+
+/-! ### `SumOfSquares/Covariance.lean` -/
+
+namespace SoS
+open MvPolynomial Finset Matrix
+
+namespace PseudoExpectation
+variable {ι : Type*} {ℓ : ℕ}
+variable (L : PseudoExpectation ι ℓ)
+
+/-- The pseudo-mean `μ = L x`. -/
+noncomputable def mean : ι → ℝ := fun a ↦ L (X a)
+
+/-- The pseudo-second moment `M = L x xᵀ`. -/
+noncomputable def secondMoment : Matrix ι ι ℝ := Matrix.of fun a b ↦ L (X a * X b)
+
+/-- The pseudo-covariance `Σ = M - μ μᵀ`. -/
+noncomputable def cov : Matrix ι ι ℝ := L.secondMoment - vecMulVec L.mean L.mean
+
+end PseudoExpectation
+
+end SoS
+
+/-! ### `SumOfSquares/Mixture.lean` -/
+
+run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
+
+namespace SoS.PseudoExpectation
+open MvPolynomial Finset Matrix
+variable {σ : Type*} {ℓ : ℕ}
+
+/-- The mixture `(1 - t) Ẽ + t Ẽ'`, for `0 ≤ t ≤ 1`. -/
+noncomputable def mix (E E' : PseudoExpectation σ ℓ) (t : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ 1) :
+    PseudoExpectation σ ℓ where
+  toLinearMap := (1 - t) • E.toLinearMap + t • E'.toLinearMap
+  map_one' := by
+    simp only [LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
+    rw [E.map_one', E'.map_one']
+    ring
+  isPosSemidef :=
+    (E.isPosSemidef.smul (sub_nonneg.2 h1)).add (E'.isPosSemidef.smul h0)
+
+section Symmetrize
+variable {G : Type*} [Group G] [Fintype G]
+variable (E : PseudoExpectation σ ℓ)
+
+/-- **Symmetrization** over a finite group `G` that acts on the polynomials by algebra
+automorphisms `ρ g`, each mapping every indeterminate to a polynomial of degree at most `1`, such
+as the permutations and the sign changes of the indeterminates: `f ↦ |G|⁻¹ ∑_{g ∈ G} Ẽ (ρ g f)`,
+a pseudo-expectation of degree `ℓ`. -/
+noncomputable def symmetrize (ρ : G →* (MvPolynomial σ ℝ ≃ₐ[ℝ] MvPolynomial σ ℝ))
+    (hρ : ∀ g i, (ρ g (X i)).totalDegree ≤ 1) : PseudoExpectation σ ℓ where
+  toLinearMap := (Fintype.card G : ℝ)⁻¹ • ∑ g, E.toLinearMap ∘ₗ (ρ g).toLinearMap
+  map_one' := by
+    rw [LinearMap.smul_apply, LinearMap.sum_apply, smul_eq_mul]
+    simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply, _root_.map_one, E.map_one',
+      Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
+    exact inv_mul_cancel₀ (Nat.cast_ne_zero.2 Fintype.card_ne_zero)
+  isPosSemidef f hf := by
+    rw [LinearMap.smul_apply, LinearMap.sum_apply, smul_eq_mul]
+    refine mul_nonneg (by positivity) (Finset.sum_nonneg fun g _ ↦ ?_)
+    rw [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply, _root_.map_mul]
+    exact E.isPosSemidef _ ((Nat.mul_le_mul_left 2
+      ((totalDegree_algHom_apply_le (ρ g).toAlgHom (hρ g) f).trans_eq (mul_one _))).trans hf)
+
+end Symmetrize
+
+end SoS.PseudoExpectation
+
 /-! ### `SumOfSquares/Expectation.lean` -/
 
 run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
@@ -718,6 +932,114 @@ end PseudoExpectation
 end SoS
 
 end
+
+/-! ### `SumOfSquares/FlatExtension/Basic.lean` -/
+
+run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
+
+namespace SoS.PseudoExpectation
+open MvPolynomial Module
+variable {σ : Type*} {ℓ : ℕ} (E : PseudoExpectation σ ℓ)
+
+/-- The **kernel of the moment matrix** `Mₛ`: the polynomials `f` of degree at most `s` with
+`Ẽ (f g) = 0` for every `g` of degree at most `s`. -/
+def momentKernel (s : ℕ) : Submodule ℝ (restrictTotalDegree σ ℝ s) where
+  carrier := {f | ∀ g : restrictTotalDegree σ ℝ s, E ((f : MvPolynomial σ ℝ) * g) = 0}
+  add_mem' {f f'} hf hf' g := by
+    rw [Submodule.coe_add, add_mul, map_add, hf g, hf' g, add_zero]
+  zero_mem' g := by rw [ZeroMemClass.coe_zero, zero_mul, _root_.map_zero]
+  smul_mem' c f hf g := by
+    rw [Submodule.coe_smul, smul_mul_assoc, map_smul, hf g, smul_zero]
+
+/-- The **rank of the moment matrix** `Mₛ = (Ẽ (x^α x^β))_{|α|, |β| ≤ s}`: the dimension of the
+polynomials of degree at most `s` modulo the kernel of `Mₛ`. -/
+noncomputable def momentRank (s : ℕ) : ℕ :=
+  finrank ℝ (restrictTotalDegree σ ℝ s ⧸ E.momentKernel s)
+
+end SoS.PseudoExpectation
+
+/-! ### `SumOfSquares/PseudoProduct.lean` -/
+
+run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
+
+namespace SoS
+open MvPolynomial
+variable {σ τ : Type*} {ℓ : ℕ}
+
+/-- **Products of positive semidefinite functionals**: for functionals `Λ` on the polynomials in `x`
+and `Λ'` on those in `y`, both positive semidefinite in degree `D`, the functional
+`F ↦ Λ' (∑_β Λ x^β · F_β)` on the polynomials in `(x, y)` is nonnegative on the squares of degree
+at most `D`. -/
+theorem IsPosSemidef.apply_momentExpect_sumAlgEquiv_mul_self_nonneg
+    {Λ : MvPolynomial σ ℝ →ₗ[ℝ] ℝ} {Λ' : MvPolynomial τ ℝ →ₗ[ℝ] ℝ} {D : ℕ}
+    (hΛ : IsPosSemidef Λ D) (hΛ' : IsPosSemidef Λ' D) {f : MvPolynomial (σ ⊕ τ) ℝ}
+    (hf : 2 * f.totalDegree ≤ D) :
+    0 ≤ Λ' (momentExpect (fun β ↦ Λ (monomial β 1)) (sumAlgEquiv ℝ σ τ (f * f))) := by
+  sorry
+
+namespace PseudoExpectation
+
+/-- **The product** `Ẽ ⊗ Ẽ'` of pseudo-expectations of degree `ℓ` in `x` and in `y`: the
+pseudo-expectation of degree `ℓ` in `(x, y)` with `(Ẽ ⊗ Ẽ') (f(x) g(y)) = Ẽ f · Ẽ' g`. -/
+noncomputable def prod (E : PseudoExpectation σ ℓ) (E' : PseudoExpectation τ ℓ) :
+    PseudoExpectation (σ ⊕ τ) ℓ where
+  toFun f :=
+    E'.toLinearMap (momentExpect (fun β ↦ E.toLinearMap (monomial β 1)) (sumAlgEquiv ℝ σ τ f))
+  map_add' f g := by rw [_root_.map_add, momentExpect_add, _root_.map_add]
+  map_smul' c f := by
+    rw [_root_.map_smul, momentExpect_smul, _root_.map_smul, RingHom.id_apply]
+  map_one' := by
+    change E'.toLinearMap (momentExpect _ (sumAlgEquiv ℝ σ τ 1)) = 1
+    rw [_root_.map_one, momentExpect_one, monomial_zero', C_1, E.map_one', _root_.map_one,
+      E'.map_one']
+  isPosSemidef _ hf :=
+    E.isPosSemidef.apply_momentExpect_sumAlgEquiv_mul_self_nonneg E'.isPosSemidef hf
+
+end PseudoExpectation
+
+end SoS
+
+/-! ### `SumOfSquares/LocalDistributions.lean` -/
+
+run_cmd Lean.modifyEnv (Lean.Meta.auxLemmasExt.setState · {})
+
+namespace SoS
+open MvPolynomial Finset
+variable {ι : Type*}
+
+section Indicator
+variable [DecidableEq ι]
+
+/-- The indicator `1_T(x) = ∏_{i ∈ S} (1 + σᵢ xᵢ)/2` of the sign vector `σ ∈ {±1}^S` with
+`σᵢ = -1` for `i ∈ T` and `σᵢ = 1` for `i ∉ T`: on `{±1}^S` it is `1` at `σ` and `0` elsewhere
+(`SoS.eval_cubeIndicator`). -/
+noncomputable def cubeIndicator (S T : Finset ι) : MvPolynomial ι ℝ :=
+  ∏ i ∈ S, C 2⁻¹ * (1 + C (if i ∈ T then -1 else 1) * X i)
+
+/-- `1_T` has degree at most `|S|`. -/
+theorem totalDegree_cubeIndicator_le (S T : Finset ι) :
+    (cubeIndicator S T).totalDegree ≤ S.card := by
+  sorry
+
+end Indicator
+
+namespace PseudoExpectation
+variable {ℓ : ℕ} {E : PseudoExpectation ι ℓ} [DecidableEq ι]
+
+variable (E) in
+/-- **Conditioning** on the sign vector `σ_T` of `{±1}^S`: the reweighting of `Ẽ` by `1_T²`,
+`f ↦ Ẽ (1_T² f) / Ẽ (1_T²)`, a pseudo-expectation of degree `ℓ - 2 |S|`; on the hypercube, it is
+`f ↦ Ẽ (1_T f) / Ẽ (1_T)` (`SoS.PseudoExpectation.condition_apply`). When `Ẽ (1_T²) = 0`, it is
+`Ẽ` itself, as a pseudo-expectation of lower degree. -/
+noncomputable def condition (S T : Finset ι) (hS : 2 * S.card ≤ ℓ) :
+    PseudoExpectation ι (ℓ - 2 * S.card) :=
+  if h : E (cubeIndicator S T ^ 2) = 0 then E.mono (Nat.sub_le ℓ _) else
+    E.reweight (2 * S.card) (cubeIndicator S T ^ 2) (IsSumSq.sq _)
+      (totalDegree_pow_le_of_le 2 (totalDegree_cubeIndicator_le S T)) hS h
+
+end PseudoExpectation
+
+end SoS
 
 /-! ### `SumOfSquares/GaussianRounding.lean` -/
 
@@ -2608,6 +2930,800 @@ theorem ApproxSatisfies.neg_le_apply_of_mem (hE : E.ApproxSatisfies A η) {f : M
 
 end SoS.PseudoExpectation
 
+-- Fact 3.10 (Cauchy–Schwarz inequality for pseudo-expectations) `f:cauchy-schwarz-inequality-for-pseudo-expectations`
+namespace SoS.PseudoExpectation
+open MvPolynomial
+variable {σ : Type*} {ℓ : ℕ} (E : PseudoExpectation σ ℓ)
+
+/-- **The Cauchy–Schwarz inequality** for pseudo-expectations: `Ẽ[f g]² ≤ Ẽ[f f] Ẽ[g g]` for
+`f`, `g` of degree at most `ℓ / 2`.
+
+Known; for pseudo-expectations in [BBHKSZ12, Lemma 3.5]. -/
+theorem sq_apply_mul_le {f g : MvPolynomial σ ℝ} (hf : 2 * f.totalDegree ≤ ℓ)
+    (hg : 2 * g.totalDegree ≤ ℓ) : E (f * g) ^ 2 ≤ E (f * f) * E (g * g) := by
+  sorry
+
+/-- **The Cauchy–Schwarz inequality**, `|Ẽ[f g]| ≤ √Ẽ[f f] √Ẽ[g g]`, for `f`, `g` of degree at most
+`ℓ / 2`.
+
+Known; for pseudo-expectations in [BBHKSZ12, Lemma 3.5]. -/
+theorem abs_apply_mul_le {f g : MvPolynomial σ ℝ} (hf : 2 * f.totalDegree ≤ ℓ)
+    (hg : 2 * g.totalDegree ≤ ℓ) : |E (f * g)| ≤ √(E (f * f)) * √(E (g * g)) := by
+  sorry
+
+end SoS.PseudoExpectation
+
+-- Fact 3.10 (Cauchy–Schwarz inequality for pseudo-expectations) `f:cauchy-schwarz-inequality-for-pseudo-expectations`
+namespace SoS.IsPosSemidef
+open MvPolynomial
+variable {σ : Type*}
+variable {Λ Λ' : MvPolynomial σ ℝ →ₗ[ℝ] ℝ} {D : ℕ}
+
+/-- **The Cauchy–Schwarz inequality** `Λ (f g)² ≤ Λ (f f) Λ (g g)` for `f`, `g` of degree at most
+`D / 2`.
+
+Known; for pseudo-expectations in [BBHKSZ12, Lemma 3.5]. -/
+theorem sq_apply_mul_le (hΛ : IsPosSemidef Λ D) {f g : MvPolynomial σ ℝ}
+    (hf : 2 * f.totalDegree ≤ D) (hg : 2 * g.totalDegree ≤ D) :
+    Λ (f * g) ^ 2 ≤ Λ (f * f) * Λ (g * g) := by
+  sorry
+
+end SoS.IsPosSemidef
+
+-- Fact 3.11 (Zero factors) `f:zero-factors`
+namespace SoS.PseudoExpectation
+open MvPolynomial
+variable {σ : Type*} {ℓ : ℕ} (E : PseudoExpectation σ ℓ)
+
+/-- **Zero factors**: `Ẽ (g²) = 0` with `2 deg g ≤ ℓ` gives `Ẽ (g q) = 0` for
+`deg q + deg g < 2 ⌊ℓ/2⌋`.
+
+Known; [Lau09, Lemma 5.7(i)] (for a positive semidefinite moment matrix `M_t(y)`, if `f` is in its
+kernel and `deg(f g) ≤ t - 1`, then `f g` is in its kernel), which for a pseudo-expectation of
+degree `2t` gives `Ẽ (g q) = 0` when `deg g + deg q ≤ 2t - 1`; here also for odd degree. -/
+theorem apply_mul_eq_zero_of_apply_mul_self_eq_zero {g : MvPolynomial σ ℝ}
+    (hg : 2 * g.totalDegree ≤ ℓ) (h0 : E (g * g) = 0) {q : MvPolynomial σ ℝ}
+    (hq : q.totalDegree + g.totalDegree + 1 ≤ 2 * (ℓ / 2)) : E (g * q) = 0 := by
+  sorry
+
+end SoS.PseudoExpectation
+
+-- Fact 3.11 (Zero factors) `f:zero-factors`
+namespace SoS.PseudoExpectation
+open MvPolynomial Finset
+variable {ι : Type*}
+variable {ℓ : ℕ} {E : PseudoExpectation ι ℓ} [DecidableEq ι]
+
+omit [DecidableEq ι] in
+/-- **Zero factors on the hypercube**: `Ẽ (g²) = 0` with `2 deg g ≤ ℓ` gives `Ẽ (g q) = 0` for
+`deg q + deg g ≤ 2 ⌊ℓ/2⌋`.
+
+No SoS source found; on the hypercube and the sphere, the degree `2 ⌊ℓ/2⌋`: there `Ẽ ((g xᵢ)²) = 0`
+follows from `Ẽ (g²) = 0` in every degree, as `xᵢ² = 1`, respectively
+`∑ᵢ (g xᵢ)² = g² ‖x‖²`. -/
+theorem apply_mul_eq_zero_of_apply_mul_self_eq_zero_of_cube (hE : E.Satisfies (cubeSystem ι))
+    {g : MvPolynomial ι ℝ} (hg : 2 * g.totalDegree ≤ ℓ) (h0 : E (g * g) = 0)
+    {q : MvPolynomial ι ℝ} (hq : q.totalDegree + g.totalDegree ≤ 2 * (ℓ / 2)) :
+    E (g * q) = 0 := by
+  sorry
+
+end SoS.PseudoExpectation
+
+-- Fact 3.11 (Zero factors) `f:zero-factors`
+namespace SoS.PseudoExpectation
+open MvPolynomial Finset Matrix
+variable {ι : Type*} {ℓ : ℕ}
+variable (L : PseudoExpectation ι ℓ)
+variable [Fintype ι]
+
+/-- **Zero factors on the sphere**: `L (g²) = 0` with `2 deg g ≤ ℓ` gives `L (g q) = 0` for
+`deg q + deg g ≤ 2 ⌊ℓ/2⌋`.
+
+No SoS source found; on the hypercube and the sphere, the degree `2 ⌊ℓ/2⌋`: there `Ẽ ((g xᵢ)²) = 0`
+follows from `Ẽ (g²) = 0` in every degree, as `xᵢ² = 1`, respectively
+`∑ᵢ (g xᵢ)² = g² ‖x‖²`. -/
+theorem apply_mul_eq_zero_of_apply_mul_self_eq_zero_of_sphere
+    (hL : L.Satisfies (sphereSystem ι)) {g : MvPolynomial ι ℝ}
+    (hg : 2 * g.totalDegree ≤ ℓ) (h0 : L (g * g) = 0) {q : MvPolynomial ι ℝ}
+    (hq : q.totalDegree + g.totalDegree ≤ 2 * (ℓ / 2)) : L (g * q) = 0 := by
+  sorry
+
+end SoS.PseudoExpectation
+
+-- Fact 3.12 (Hölder's and Minkowski's inequalities for pseudo-expectations) `f:holders-and-minkowskis-inequalities-for-pseudo-expectations`
+namespace SoS.PseudoExpectation
+open MvPolynomial
+variable {σ : Type*} {ℓ : ℕ} (E : PseudoExpectation σ ℓ)
+
+/-- **Hölder's inequality**: `Ẽ[f^(2n-1) g] ≤ Ẽ[f^(2n)]^((2n-1)/(2n)) Ẽ[g^(2n)]^(1/(2n))` for
+`n ≠ 0`, when `deg f, deg g ≤ e` and `2 n e ≤ ℓ`.
+
+Extends [BK20, Fact 3.11] (stated without proof), [BBHKSZ12, Corollary A.5] (the exponent `4`, for
+sequences), and [BS14, Lemma 4.4] (exponents that are powers of `2`, for sequences, proof
+sketched): a proof for every even exponent. -/
+theorem apply_pow_mul_le_rpow {f g : MvPolynomial σ ℝ} {e n : ℕ} (hf : f.totalDegree ≤ e)
+    (hg : g.totalDegree ≤ e) (hℓ : 2 * n * e ≤ ℓ) (hn : n ≠ 0) :
+    E (f ^ (2 * n - 1) * g) ≤
+      E (f ^ (2 * n)) ^ ((2 * n - 1) / (2 * n) : ℝ) * E (g ^ (2 * n)) ^ (1 / (2 * n) : ℝ) := by
+  sorry
+
+/-- **Minkowski's inequality**:
+`Ẽ[(f + g)^(2n)]^(1/(2n)) ≤ Ẽ[f^(2n)]^(1/(2n)) + Ẽ[g^(2n)]^(1/(2n))` for `n ≠ 0`, when
+`deg f, deg g ≤ e` and `2 n e ≤ ℓ`. For `n = 2`, the triangle inequality for `f ↦ Ẽ[f⁴]^(1/4)`.
+
+Extends, for Minkowski's inequality, [BS14, Lemma 4.5] (the exponent `4`, for the `ℓ₄` norm of
+vectors, which contains the case of one polynomial): every even exponent. -/
+theorem rpow_apply_add_pow_le {f g : MvPolynomial σ ℝ} {e n : ℕ} (hf : f.totalDegree ≤ e)
+    (hg : g.totalDegree ≤ e) (hℓ : 2 * n * e ≤ ℓ) (hn : n ≠ 0) :
+    E ((f + g) ^ (2 * n)) ^ (1 / (2 * n) : ℝ) ≤
+      E (f ^ (2 * n)) ^ (1 / (2 * n) : ℝ) + E (g ^ (2 * n)) ^ (1 / (2 * n) : ℝ) := by
+  sorry
+
+/-- `2n s^(2n-1) Ẽ[f^(2n-1) g] ≤ Ẽ[g^(2n)] + (2n-1) s^(2n) Ẽ[f^(2n)]` for every real `s`, when
+`deg f, deg g ≤ e` and `2 n e ≤ ℓ`: `Ẽ` applied to the tangent line inequality
+`g^(2n) - 2n (s f)^(2n-1) g + (2n-1) (s f)^(2n) ≥ 0`.
+
+No SoS source found; for the tangent-line bound, `Ẽ` is nonnegative on the sum of squares `g^{2n} -
+2n (sf)^{2n-1} g + (2n - 1) (sf)^{2n}`. -/
+theorem two_mul_pow_mul_apply_pow_mul_le {f g : MvPolynomial σ ℝ} {e n : ℕ}
+    (hf : f.totalDegree ≤ e) (hg : g.totalDegree ≤ e) (hℓ : 2 * n * e ≤ ℓ) (s : ℝ) :
+    2 * n * s ^ (2 * n - 1) * E (f ^ (2 * n - 1) * g) ≤
+      E (g ^ (2 * n)) + (2 * n - 1) * s ^ (2 * n) * E (f ^ (2 * n)) := by
+  sorry
+
+end SoS.PseudoExpectation
+
+-- Fact 3.13 (Log-convexity of moments) `f:log-convexity-of-moments`
+namespace SoS.PseudoExpectation
+open MvPolynomial
+variable {σ : Type*} {ℓ : ℕ} (E : PseudoExpectation σ ℓ)
+
+/-- Log-convexity of the pseudo-moments of a sum of squares `X`:
+`Ẽ[X^r]² ≤ Ẽ[X^(r-1)] Ẽ[X^(r+1)]` for `1 ≤ r < s`, when `deg X ≤ e` and `s e ≤ ℓ`.
+
+Extends [BKS14, Lemma A.4] (`Ẽ P^{r'} ≥ (Ẽ P^r)^{r'/r}` for a sum of squares `P` of degree `d`, `r =
+ck` and `r' = (c + 1)k`, in degree at least `10dck`; for `k = 1`, chained, every `r ≤ s` in degree
+at least `10d(s - 1)`): the degree `s deg X`. -/
+theorem sq_apply_pow_le {X : MvPolynomial σ ℝ} (hX : IsSumSq X) {e s : ℕ}
+    (hXe : X.totalDegree ≤ e) (hℓ : s * e ≤ ℓ) {r : ℕ} (hr : 1 ≤ r) (hrs : r < s) :
+    E (X ^ r) ^ 2 ≤ E (X ^ (r - 1)) * E (X ^ (r + 1)) := by
+  sorry
+
+/-- **Comparing pseudo-moments**: `Ẽ[X^r]^s ≤ Ẽ[X^s]^r` for `r ≤ s`, when `X` is a sum of squares,
+`deg X ≤ e` and `s e ≤ ℓ`.
+
+Extends [BKS14, Lemma A.4] (`Ẽ P^{r'} ≥ (Ẽ P^r)^{r'/r}` for a sum of squares `P` of degree `d`, `r =
+ck` and `r' = (c + 1)k`, in degree at least `10dck`; for `k = 1`, chained, every `r ≤ s` in degree
+at least `10d(s - 1)`): the degree `s deg X`. -/
+theorem pow_apply_pow_le {X : MvPolynomial σ ℝ} (hX : IsSumSq X) {e s : ℕ}
+    (hXe : X.totalDegree ≤ e) (hℓ : s * e ≤ ℓ) {r : ℕ} (hrs : r ≤ s) :
+    E (X ^ r) ^ s ≤ E (X ^ s) ^ r := by
+  sorry
+
+/-- `Ẽ[X^r] ≤ Ẽ[X^s]^(r/s)` for `r ≤ s`, `s ≠ 0`, when `X` is a sum of squares, `deg X ≤ e` and
+`s e ≤ ℓ`.
+
+Extends [BKS14, Lemma A.4] (`Ẽ P^{r'} ≥ (Ẽ P^r)^{r'/r}` for a sum of squares `P` of degree `d`, `r =
+ck` and `r' = (c + 1)k`, in degree at least `10dck`; for `k = 1`, chained, every `r ≤ s` in degree
+at least `10d(s - 1)`): the degree `s deg X`. -/
+theorem apply_pow_le_rpow {X : MvPolynomial σ ℝ} (hX : IsSumSq X) {e s : ℕ}
+    (hXe : X.totalDegree ≤ e) (hℓ : s * e ≤ ℓ) (hs : s ≠ 0) {r : ℕ} (hrs : r ≤ s) :
+    E (X ^ r) ≤ E (X ^ s) ^ ((r : ℝ) / s) := by
+  sorry
+
+/-- `Ẽ[Y]^(2t) ≤ Ẽ[Y^(2t)]` when `deg Y ≤ e` and `2 t e ≤ ℓ`.
+
+Known; for `Ẽ[Y]^{2t} ≤ Ẽ[Y^{2t}]`, a case of [Las09, Theorem 2.6] (Jensen's inequality `L_y(f) ≥
+f(L_y(X))` for an SOS-convex `f` of degree `2d` and `y` with `y₀ = 1` and `M_d(y) ⪰ 0`), for `f(y) =
+y^{2t}` and the functional `q ↦ Ẽ q(Y)` on univariate polynomials of degree at most `2t`, which
+needs `2t deg Y ≤ ℓ`. -/
+theorem pow_apply_le {Y : MvPolynomial σ ℝ} {e t : ℕ} (hY : Y.totalDegree ≤ e)
+    (hℓ : 2 * t * e ≤ ℓ) : E Y ^ (2 * t) ≤ E (Y ^ (2 * t)) := by
+  sorry
+
+/-- `Ẽ[Y] ≤ Ẽ[Y^(2t)]^(1/(2t))` for `t ≠ 0`, when `deg Y ≤ e` and `2 t e ≤ ℓ`.
+
+Known; for `Ẽ[Y]^{2t} ≤ Ẽ[Y^{2t}]`, a case of [Las09, Theorem 2.6] (Jensen's inequality `L_y(f) ≥
+f(L_y(X))` for an SOS-convex `f` of degree `2d` and `y` with `y₀ = 1` and `M_d(y) ⪰ 0`), for `f(y) =
+y^{2t}` and the functional `q ↦ Ẽ q(Y)` on univariate polynomials of degree at most `2t`, which
+needs `2t deg Y ≤ ℓ`. -/
+theorem apply_le_rpow {Y : MvPolynomial σ ℝ} {e t : ℕ} (hY : Y.totalDegree ≤ e)
+    (hℓ : 2 * t * e ≤ ℓ) (ht : t ≠ 0) :
+    E Y ≤ E (Y ^ (2 * t)) ^ (1 / (2 * t : ℝ)) := by
+  sorry
+
+end SoS.PseudoExpectation
+
+-- Fact 3.14 (Moment bounds in a box) `f:moment-bounds-in-a-box`
+namespace SoS.PseudoExpectation
+open MvPolynomial
+variable {σ : Type*}
+variable {ℓ : ℕ}
+variable {E : PseudoExpectation σ ℓ} {A : System σ} {r : σ → ℝ}
+
+/-- **Bounded moments in a box.** If `Ẽ` satisfies a system `A` that proves `xᵢ² ≤ rᵢ²` in
+degree `2` for every `i`, with `rᵢ ≥ 0`, then every moment of degree at most `2 ⌊ℓ/2⌋` has
+`|Ẽ xᵐ| ≤ r^m = ∏ᵢ rᵢ^{mᵢ}`. Such systems are `xᵢ² = 1` (`r = 1`), `R² - ‖x‖² ≥ 0`
+(`rᵢ = R`), and `‖x‖² = R²`.
+
+Known; for the ball, the proof of [Lau09, Proposition 6.2(ii)] (for the moment relaxation of
+order `t` with the constraint `R² - ∑ xᵢ² ≥ 0`, every moment of order at most `2t` has
+`|y_γ| ≤ R^{|γ|}`), and, for `rᵢ = 1`, [Lau09, Corollary 7.7] (`|y_α| ≤ max(y_0, maxᵢ y_{2t eᵢ})`
+for `|α| ≤ 2t` when `M_t(y) ⪰ 0`); here for every system that proves `xᵢ² ≤ rᵢ²` in degree `2`,
+and for odd `ℓ`. -/
+theorem abs_apply_monomial_le_of_sq_le (hE : E.Satisfies A) (hr0 : ∀ i, 0 ≤ r i)
+    (hr : ∀ i, ∃ q Z, Derives A 2 q Z (C (r i ^ 2) - X i ^ 2)) {m : σ →₀ ℕ}
+    (hm : m.degree ≤ 2 * (ℓ / 2)) : |E (monomial m 1)| ≤ m.prod fun i k ↦ r i ^ k := by
+  sorry
+
+/-- **Bounded values in a box.** Under the hypotheses of
+`SoS.PseudoExpectation.abs_apply_monomial_le_of_sq_le`,
+`|Ẽ f| ≤ ∑ₘ |f_m| r^m` for every `f` of degree at most `2 ⌊ℓ/2⌋`; for `r = 1`, `|Ẽ f| ≤ ‖f‖₁`.
+
+Known; for the ball, the proof of [Lau09, Proposition 6.2(ii)] (for the moment relaxation of
+order `t` with the constraint `R² - ∑ xᵢ² ≥ 0`, every moment of order at most `2t` has
+`|y_γ| ≤ R^{|γ|}`), and, for `rᵢ = 1`, [Lau09, Corollary 7.7] (`|y_α| ≤ max(y_0, maxᵢ y_{2t eᵢ})`
+for `|α| ≤ 2t` when `M_t(y) ⪰ 0`); here for every system that proves `xᵢ² ≤ rᵢ²` in degree `2`,
+and for odd `ℓ`. -/
+theorem abs_apply_le_of_sq_le (hE : E.Satisfies A) (hr0 : ∀ i, 0 ≤ r i)
+    (hr : ∀ i, ∃ q Z, Derives A 2 q Z (C (r i ^ 2) - X i ^ 2)) {f : MvPolynomial σ ℝ}
+    (hf : f.totalDegree ≤ 2 * (ℓ / 2)) :
+    |E f| ≤ ∑ m ∈ f.support, |f.coeff m| * m.prod fun i k ↦ r i ^ k := by
+  sorry
+
+end SoS.PseudoExpectation
+
+-- Fact 3.15 (Moment bounds under approximate satisfaction) `f:moment-bounds-under-approximate-satisfaction`
+namespace SoS.PseudoExpectation
+open MvPolynomial
+variable {σ : Type*}
+variable {ℓ : ℕ}
+
+/-- **Bounded moments.** If `Ẽ` satisfies up to `η` a system containing the explicit bound
+`f = B - ∑ i, xᵢ² ≥ 0`, then every moment of degree at most `2 ⌊ℓ/2⌋` is at most `c^(ℓ / 2)` in
+absolute value, where `c = 1 + |B| + η ‖f‖₂`.
+
+No SoS source found; the proof of [Lau09, Proposition 6.2(ii)] bounds, for the moment relaxation
+with the constraint `R² - ∑ xᵢ² ≥ 0` satisfied exactly, every moment of order at most `2t` by `|y_γ|
+≤ R^{|γ|}`, which is sharper for exact satisfaction; here the constraint is satisfied up to `η`, and
+values are bounded too. -/
+theorem abs_apply_monomial_le [Fintype σ] (E : PseudoExpectation σ ℓ)
+    {A : System σ} {η : ℝ} (hη : 0 ≤ η) (hE : E.ApproxSatisfies A η) {B : ℝ}
+    (hB : (C B - ∑ i, X i ^ 2) ∈ A.ineq) {m : σ →₀ ℕ} (hm : m.degree ≤ 2 * (ℓ / 2)) :
+    |E (monomial m 1)| ≤ (1 + |B| +
+      η * coeffNorm ((C B - ∑ i, X i ^ 2 : MvPolynomial σ ℝ))) ^ (ℓ / 2) := by
+  sorry
+
+/-- **Bounded values.** If `Ẽ` satisfies up to `η` a system containing the explicit bound
+`B - ∑ i, xᵢ² ≥ 0`, then `|Ẽ f| ≤ ‖f‖₁ c^(ℓ / 2)` for every `f` of degree at most `2 ⌊ℓ/2⌋`, where
+`c = 1 + |B| + η ‖B - ∑ i, xᵢ²‖₂`.
+
+No SoS source found; the proof of [Lau09, Proposition 6.2(ii)] bounds, for the moment relaxation
+with the constraint `R² - ∑ xᵢ² ≥ 0` satisfied exactly, every moment of order at most `2t` by `|y_γ|
+≤ R^{|γ|}`, which is sharper for exact satisfaction; here the constraint is satisfied up to `η`, and
+values are bounded too. -/
+theorem abs_apply_le [Fintype σ] (E : PseudoExpectation σ ℓ)
+    {A : System σ} {η : ℝ} (hη : 0 ≤ η) (hE : E.ApproxSatisfies A η) {B : ℝ}
+    (hB : (C B - ∑ i, X i ^ 2) ∈ A.ineq) {f : MvPolynomial σ ℝ}
+    (hf : f.totalDegree ≤ 2 * (ℓ / 2)) :
+    |E f| ≤ coeffNorm1 f * (1 + |B| +
+      η * coeffNorm ((C B - ∑ i, X i ^ 2 : MvPolynomial σ ℝ))) ^ (ℓ / 2) := by
+  sorry
+
+end SoS.PseudoExpectation
+
+-- cited in the text of §3
+namespace SoS.PseudoExpectation
+open MvPolynomial
+variable {σ : Type*} {ℓ : ℕ} (E : PseudoExpectation σ ℓ)
+
+theorem reweight_apply (t : ℕ) (p : MvPolynomial σ ℝ) (hp : IsSumSq p)
+    (hdeg : p.totalDegree ≤ t) (htℓ : t ≤ ℓ) (hE : E p ≠ 0) (f : MvPolynomial σ ℝ) :
+    E.reweight t p hp hdeg htℓ hE f = E (p * f) / E p := by
+  sorry
+
+end SoS.PseudoExpectation
+
+-- cited in the text of §3
+namespace SoS.PseudoExpectation
+open MvPolynomial Finset Matrix
+variable {σ : Type*} {ℓ : ℕ}
+
+theorem mix_apply (E E' : PseudoExpectation σ ℓ) {t : ℝ} (h0 : 0 ≤ t) (h1 : t ≤ 1)
+    (f : MvPolynomial σ ℝ) : mix E E' t h0 h1 f = (1 - t) * E f + t * E' f := by
+  sorry
+
+end SoS.PseudoExpectation
+
+-- cited in the text of §3
+-- `SoS.IsPosSemidef.add` is stated above, before the definitions that use it.
+
+-- cited in the text of §3
+-- `SoS.IsPosSemidef.smul` is stated above, before the definitions that use it.
+
+-- Fact 3.17 (Reweighting) `f:reweighting`
+namespace SoS.PseudoExpectation
+open MvPolynomial
+variable {σ : Type*} {ℓ : ℕ} (E : PseudoExpectation σ ℓ)
+
+/-- The reweighting still satisfies every system that `Ẽ` satisfies.
+
+Extends [BKS15, Lemma 3.2] (the reweighting is a pseudo-expectation of degree `ℓ - deg p`, for
+`deg p < ℓ`), [BKS17, §3, after Definition 3.1], and [BK20, Fact 3.13] (both state without proof
+that it satisfies the systems that `Ẽ` satisfies, the first for single constraints): a proof
+that it does. -/
+theorem Satisfies.reweight {t : ℕ} {p : MvPolynomial σ ℝ} {hp : IsSumSq p}
+    {hdeg : p.totalDegree ≤ t} {htℓ : t ≤ ℓ} {hE : E p ≠ 0} {A : System σ}
+    (hA : E.Satisfies A) : (E.reweight t p hp hdeg htℓ hE).Satisfies A := by
+  sorry
+
+/-- If `Ẽ` satisfies a system up to `η ≥ 0`, then the reweighting by `p` satisfies it up to
+`η ‖p‖₁ / Ẽ p`.
+
+No SoS source found; for satisfaction up to an error, the error is rescaled by `‖p‖₁ / Ẽ p`, as
+`‖p s‖₂ ≤ ‖p‖₁ ‖s‖₂`. -/
+theorem ApproxSatisfies.reweight {t : ℕ} {p : MvPolynomial σ ℝ} {hp : IsSumSq p}
+    {hdeg : p.totalDegree ≤ t} {htℓ : t ≤ ℓ} {hE : E p ≠ 0} {A : System σ} {η : ℝ} (hη : 0 ≤ η)
+    (hA : E.ApproxSatisfies A η) :
+    (E.reweight t p hp hdeg htℓ hE).ApproxSatisfies A (η * coeffNorm1 p / E p) := by
+  sorry
+
+end SoS.PseudoExpectation
+
+-- `SoS.PseudoExpectation.pos_of_isSumSq` is stated above, before the definitions that use it.
+
+-- Fact 3.17 (Reweighting) `f:reweighting`
+-- `SoS.IsPosSemidef.comp_mulLeft` is stated above, before the definitions that use it.
+
+-- Fact 3.18 (Mixtures) `f:mixtures`
+namespace SoS.PseudoExpectation
+open MvPolynomial Finset Matrix
+variable {σ : Type*} {ℓ : ℕ}
+
+/-- A mixture of pseudo-expectations satisfying a system satisfies it.
+
+Known; the pseudo-expectations of a given degree form a convex set [BBHKSZ12, §3, after Definition
+3.2], and so do the pseudo-distributions that satisfy a system [HL18, §2.1]. -/
+theorem Satisfies.mix {A : System σ} {E E' : PseudoExpectation σ ℓ} (hE : E.Satisfies A)
+    (hE' : E'.Satisfies A) {t : ℝ} (h0 : 0 ≤ t) (h1 : t ≤ 1) : (mix E E' t h0 h1).Satisfies A := by
+  sorry
+
+/-- A mixture satisfies a system up to the mixture of the errors.
+
+No SoS source found; for satisfaction up to an error, the conditions are linear in `Ẽ` for a fixed
+error, so the mixture satisfies the system up to the weighted average of the two errors. -/
+theorem ApproxSatisfies.mix {A : System σ} {E E' : PseudoExpectation σ ℓ} {η η' : ℝ}
+    (hE : E.ApproxSatisfies A η) (hE' : E'.ApproxSatisfies A η') {t : ℝ} (h0 : 0 ≤ t)
+    (h1 : t ≤ 1) : (mix E E' t h0 h1).ApproxSatisfies A ((1 - t) * η + t * η') := by
+  sorry
+
+end SoS.PseudoExpectation
+
+-- Fact 3.19 (Substitution) `f:substitution`
+namespace SoS.PseudoExpectation
+open MvPolynomial
+variable {σ : Type*} {ℓ : ℕ} (E : PseudoExpectation σ ℓ)
+variable {τ : Type*}
+
+/-- If `Ẽ` satisfies the substituted system `A[φ]`, the substitution `f ↦ Ẽ f(φ)` satisfies
+`A`.
+
+Extends [BBHKSZ12, Fact A.2] (stated without proof: for polynomials `P_v` of degree at most `k`, one
+for each `v ∈ U`, and a pseudo-expectation of degree `d` over `ℝ^U`, `Q ↦ Ẽ Q((P_v)_{v ∈ U})` is a
+pseudo-expectation of degree `d/k` over `ℝ^U`): a proof, for polynomials in any other set of
+variables, and satisfaction: the substitution satisfies `𝒜` when `Ẽ` satisfies `𝒜[φ]`. -/
+theorem Satisfies.subst {A : System τ} {φ : τ → MvPolynomial σ ℝ} {e ℓ' : ℕ}
+    {hφ : ∀ j, (φ j).totalDegree ≤ e} {hℓ : e * ℓ' ≤ ℓ} (hE : E.Satisfies (A.map φ)) :
+    (E.subst φ hφ hℓ).Satisfies A := by
+  sorry
+
+end SoS.PseudoExpectation
+
+-- Fact 3.20 (Symmetrization) `f:symmetrization`
+namespace SoS.PseudoExpectation
+open MvPolynomial Finset Matrix
+variable {σ : Type*} {ℓ : ℕ}
+variable {G : Type*} [Group G] [Fintype G]
+variable (E : PseudoExpectation σ ℓ)
+variable {ρ : G →* (MvPolynomial σ ℝ ≃ₐ[ℝ] MvPolynomial σ ℝ)}
+  {hρ : ∀ g i, (ρ g (X i)).totalDegree ≤ 1}
+
+/-- **Symmetrization**: if `Ẽ` satisfies a system `A` that the substitutions `ρ g` map into itself,
+`A[ρ g] ⊆ A`, then so does its symmetrization.
+
+Known; for the permutations and the sign changes of the coordinates, as a case of [GP04, proof of
+Theorem 3.3] and [Lau09, §8.3] (the average, over a finite group of orthogonal maps that leaves a
+semidefinite program invariant, of a feasible solution is feasible, invariant, and of the same
+value); here for every finite group of changes of variables of degree at most `1`. -/
+theorem Satisfies.symmetrize {A : System σ} (hE : E.Satisfies A)
+    (hA : ∀ g, A.map (fun i ↦ ρ g (X i)) ⊆ A) : (E.symmetrize ρ hρ).Satisfies A := by
+  sorry
+
+end SoS.PseudoExpectation
+
+namespace SoS.PseudoExpectation
+open MvPolynomial Finset Matrix
+variable {σ : Type*} {ℓ : ℕ}
+variable {G : Type*} [Group G] [Fintype G]
+variable (E : PseudoExpectation σ ℓ)
+variable {ρ : G →* (MvPolynomial σ ℝ ≃ₐ[ℝ] MvPolynomial σ ℝ)}
+  {hρ : ∀ g i, (ρ g (X i)).totalDegree ≤ 1}
+
+/-- The symmetrization is invariant: `Ẽ_G (ρ h f) = Ẽ_G f`. -/
+theorem symmetrize_apply_map (h : G) (f : MvPolynomial σ ℝ) :
+    E.symmetrize ρ hρ (ρ h f) = E.symmetrize ρ hρ f := by
+  sorry
+
+/-- The symmetrization agrees with `Ẽ` on invariant polynomials. -/
+theorem symmetrize_apply_of_forall_map_eq {f : MvPolynomial σ ℝ} (hf : ∀ g, ρ g f = f) :
+    E.symmetrize ρ hρ f = E f := by
+  sorry
+
+end SoS.PseudoExpectation
+
+-- Fact 3.21 (Products) `f:products`
+namespace SoS.PseudoExpectation
+open MvPolynomial
+variable {σ τ : Type*} {ℓ : ℕ}
+variable {E : PseudoExpectation σ ℓ} {E' : PseudoExpectation τ ℓ}
+
+/-- **The product on products**: `(Ẽ ⊗ Ẽ') (f(x) g(y)) = Ẽ f · Ẽ' g`. -/
+theorem prod_apply_rename_mul (f : MvPolynomial σ ℝ) (g : MvPolynomial τ ℝ) :
+    E.prod E' (rename Sum.inl f * rename Sum.inr g) = E f * E' g := by
+  sorry
+
+/-- **Products**: if `Ẽ` satisfies a system `A` in `x` and `Ẽ'` a system `B` in `y`, then
+`Ẽ ⊗ Ẽ'` satisfies `A ∪ B` in `(x, y)`.
+
+Extends [BKS14, Lemma A.5] (two pseudo-distributions of level `ℓ` have a joint pseudo-expectation
+of level `ℓ` with `Ẽ P(X) Q(Y) = Ẽ P(X) · Ẽ Q(Y)` for `P`, `Q` of degree at most `ℓ/2`, with no
+constraints) and [BHK25, Fact 3.6] (stated without proof: the tensor powers of a pseudo-distribution
+keep the SoS inequalities it satisfies): a proof that the product satisfies `𝒜 ∪ ℬ`, with products
+of constraints of both. -/
+theorem Satisfies.prod {A : System σ} {B : System τ} (hE : E.Satisfies A) (hE' : E'.Satisfies B) :
+    (E.prod E').Satisfies
+      (A.map (fun i ↦ X (Sum.inl i)) ∪ B.map (fun j ↦ X (Sum.inr j))) := by
+  sorry
+
+end SoS.PseudoExpectation
+
+-- Fact 3.23 (Degree-two pseudo-expectations are Gaussian moments) `f:degree-two-pseudo-expectations-are-gaussian-moments`
+namespace SoS.PseudoExpectation
+open MvPolynomial MeasureTheory ProbabilityTheory
+variable {ι : Type*} [Fintype ι] [DecidableEq ι] {ℓ : ℕ}
+
+/-- **Degree-two pseudo-expectations are Gaussian moments**: a pseudo-expectation of degree at
+least `2` agrees on every polynomial of degree at most `2` with the expectation over the Gaussian
+distribution with its mean and covariance.
+
+Known; in [BKS15, Lemma 3.1] (for a pseudo-distribution over `ℝⁿ` of degree at least `2`, a Gaussian
+`ξ` with `𝔼 Q(ξ) = Ẽ Q` for every polynomial `Q` of degree at most `2`; its proof takes the Gaussian
+with the mean and the covariance of `Ẽ`) and, for degree-`2` pseudo-distributions over `{0, 1}ⁿ`, in
+[BS16, Lecture 1.2, Lemma 23]. -/
+theorem apply_eq_integral_multivariateGaussian (E : PseudoExpectation ι ℓ) (hℓ : 2 ≤ ℓ)
+    {f : MvPolynomial ι ℝ} (hf : f.totalDegree ≤ 2) :
+    E f = ∫ x, eval (fun i ↦ x i) f ∂(multivariateGaussian (WithLp.toLp 2 E.mean) E.cov) := by
+  sorry
+
+end SoS.PseudoExpectation
+
+-- Fact 3.23 (Degree-two pseudo-expectations are Gaussian moments) `f:degree-two-pseudo-expectations-are-gaussian-moments`
+namespace SoS.PseudoExpectation
+open MvPolynomial Finset Matrix
+variable {ι : Type*} {ℓ : ℕ}
+variable (L : PseudoExpectation ι ℓ)
+
+/-- `Σ ⪰ 0` for `ℓ ≥ 2`.
+
+Known; for the covariance, the covariance of a pseudo-expectation of degree at least `2` is positive
+semidefinite [BKS15, proof of Lemma 3.1], and over `{0, 1}ⁿ` [BS16, Lecture 1.2, proof of Lemma 23,
+(28)]. -/
+theorem posSemidef_cov (hℓ : 2 ≤ ℓ) : L.cov.PosSemidef := by
+  sorry
+
+end SoS.PseudoExpectation
+
+-- Fact 3.24 (Local distributions) `f:local-distributions`
+namespace SoS.PseudoExpectation
+open MvPolynomial Finset
+variable {ι : Type*}
+variable {ℓ : ℕ} {E : PseudoExpectation ι ℓ} [DecidableEq ι]
+
+/-- **Local distributions on the hypercube**: if `Ẽ` satisfies `xᵢ² = 1` and `2 |S| ≤ ℓ`, then
+there is a probability distribution `w` on `{±1}^S`, the sign vector `σ_T` of `T ⊆ S` having
+weight `w T`, with `Ẽ f = ∑_{T ⊆ S} w T f(σ_T)` for every polynomial `f` in the variables of `S`
+with `deg f ≤ ℓ`.
+
+Known; on `{0,1}ⁿ`, [Lau03, Lemma 2(ii) and the proof of Proposition 10] (a moment vector `y`
+with `M_s(y) ⪰ 0`, restricted to the subsets of a set `W` with `|W| ≤ s`, is a nonnegative
+combination of the moment vectors of the points of `{0,1}^W`) and [FKP19, Lemma 3.47] (for
+pseudo-expectations of degree `2d` and sets of size at most `d`); here on `{±1}ⁿ`, for every
+polynomial in the variables of `S` of degree at most `ℓ`, and for odd `ℓ`. -/
+theorem exists_local_distribution (hE : E.Satisfies (cubeSystem ι)) {S : Finset ι}
+    (hS : 2 * S.card ≤ ℓ) :
+    ∃ w : Finset ι → ℝ, (∀ T ⊆ S, 0 ≤ w T) ∧ ∑ T ∈ S.powerset, w T = 1 ∧
+      ∀ f : MvPolynomial ι ℝ, f.vars ⊆ S → f.totalDegree ≤ ℓ →
+        E f = ∑ T ∈ S.powerset, w T * eval (fun i ↦ if i ∈ T then -1 else 1) f := by
+  sorry
+
+/-- **The local distribution on `S`**: for every polynomial `f` in the variables of `S` with
+`deg f ≤ ℓ`, `Ẽ f = ∑_{T ⊆ S} Ẽ (1_T) f(σ_T)`, for the sign vectors `σ_T` of `{±1}^S`.
+
+Known; on `{0,1}ⁿ`, [Lau03, Lemma 2(ii) and the proof of Proposition 10] (a moment vector `y`
+with `M_s(y) ⪰ 0`, restricted to the subsets of a set `W` with `|W| ≤ s`, is a nonnegative
+combination of the moment vectors of the points of `{0,1}^W`) and [FKP19, Lemma 3.47] (for
+pseudo-expectations of degree `2d` and sets of size at most `d`); here on `{±1}ⁿ`, for every
+polynomial in the variables of `S` of degree at most `ℓ`, and for odd `ℓ`. -/
+theorem apply_eq_sum_apply_cubeIndicator_mul_eval (hE : E.Satisfies (cubeSystem ι))
+    {S : Finset ι} {f : MvPolynomial ι ℝ} (hfS : f.vars ⊆ S) (hf : f.totalDegree ≤ ℓ) :
+    E f = ∑ T ∈ S.powerset,
+      E (cubeIndicator S T) * eval (fun i ↦ if i ∈ T then -1 else 1) f := by
+  sorry
+
+/-- The weights `Ẽ (1_T)` of the local distribution on `S` add up to `1`.
+
+Known; on `{0,1}ⁿ`, [Lau03, Lemma 2(ii) and the proof of Proposition 10] (a moment vector `y`
+with `M_s(y) ⪰ 0`, restricted to the subsets of a set `W` with `|W| ≤ s`, is a nonnegative
+combination of the moment vectors of the points of `{0,1}^W`) and [FKP19, Lemma 3.47] (for
+pseudo-expectations of degree `2d` and sets of size at most `d`); here on `{±1}ⁿ`, for every
+polynomial in the variables of `S` of degree at most `ℓ`, and for odd `ℓ`. -/
+theorem sum_apply_cubeIndicator (E : PseudoExpectation ι ℓ) (S : Finset ι) :
+    ∑ T ∈ S.powerset, E (cubeIndicator S T) = 1 := by
+  sorry
+
+/-- The weights `Ẽ (1_T)` of the local distribution on `S` are nonnegative when `2 |S| ≤ ℓ`.
+
+Known; on `{0,1}ⁿ`, [Lau03, Lemma 2(ii) and the proof of Proposition 10] (a moment vector `y`
+with `M_s(y) ⪰ 0`, restricted to the subsets of a set `W` with `|W| ≤ s`, is a nonnegative
+combination of the moment vectors of the points of `{0,1}^W`) and [FKP19, Lemma 3.47] (for
+pseudo-expectations of degree `2d` and sets of size at most `d`); here on `{±1}ⁿ`, for every
+polynomial in the variables of `S` of degree at most `ℓ`, and for odd `ℓ`. -/
+theorem apply_cubeIndicator_nonneg (hE : E.Satisfies (cubeSystem ι)) {S T : Finset ι}
+    (hS : 2 * S.card ≤ ℓ) (hT : T ⊆ S) : 0 ≤ E (cubeIndicator S T) := by
+  sorry
+
+/-- **Consistency**: for `S' ⊆ S`, the weights on `S'` are the marginals of those on `S`, for every
+pseudo-expectation.
+
+Known; for consistency, [FKP19, Lemma 3.47] (the distributions on sets of size at most `d` form a
+family consistent under restriction, its Definition 2.20); here for every `S' ⊆ S` and every
+pseudo-expectation, with signed weights when `2 |S| > ℓ`, as `∑_{T ⊆ S, S' ∩ T = T'} 1_T = 1_{T'}`
+is an identity of polynomials. -/
+theorem sum_filter_apply_cubeIndicator (E : PseudoExpectation ι ℓ) {S S' T' : Finset ι}
+    (hS' : S' ⊆ S) (hT' : T' ⊆ S') :
+    ∑ T ∈ S.powerset with S' ∩ T = T', E (cubeIndicator S T) = E (cubeIndicator S' T') := by
+  sorry
+
+end SoS.PseudoExpectation
+
+-- Fact 3.25 (Conditioning on the hypercube) `f:conditioning-on-the-hypercube`
+namespace SoS.PseudoExpectation
+open MvPolynomial Finset
+variable {ι : Type*}
+variable {ℓ : ℕ} {E : PseudoExpectation ι ℓ} [DecidableEq ι]
+
+/-- On the hypercube, the conditioning on `σ_T` is `f ↦ Ẽ (1_T f) / Ẽ (1_T)` for
+`deg f + 2 |S| ≤ ℓ`, when `Ẽ (1_T) ≠ 0`. -/
+theorem condition_apply (hE : E.Satisfies (cubeSystem ι)) {S T : Finset ι} (hT : T ⊆ S)
+    (hS : 2 * S.card ≤ ℓ) (h0 : E (cubeIndicator S T) ≠ 0) {f : MvPolynomial ι ℝ}
+    (hf : f.totalDegree + 2 * S.card ≤ ℓ) :
+    E.condition S T hS f = E (cubeIndicator S T * f) / E (cubeIndicator S T) := by
+  sorry
+
+/-- **Conditioning on the hypercube**: if `Ẽ` satisfies a system `A` that contains `xᵢ² = 1`,
+`T ⊆ S`, `2 |S| ≤ ℓ`, and `Ẽ (1_T) ≠ 0`, then the conditioning on `σ_T`, a pseudo-expectation of
+degree `ℓ - 2 |S|`, satisfies `A` and `xᵢ = σᵢ` for `i ∈ S`, where `σᵢ = -1` for `i ∈ T` and
+`σᵢ = 1` otherwise.
+
+Known; on `{0,1}ⁿ`, for Lasserre solutions over a polytope, [Rot13, Lemma 2] (one variable: the
+two conditionings are solutions of one level less and average to the solution) and [Rot13,
+Corollary 3 and Lemma 4] (a set `S` of variables, `|S|` levels less), and, for one variable without
+the normalization, [Lau03, Lemma 5 and the proof of Theorem 14]; here on `{±1}ⁿ`, for every system
+that contains `xᵢ² = 1`. -/
+theorem Satisfies.condition {A : System ι} (hE : E.Satisfies A) (hA : cubeSystem ι ⊆ A)
+    {S T : Finset ι} (hT : T ⊆ S) (hS : 2 * S.card ≤ ℓ) (h0 : E (cubeIndicator S T) ≠ 0) :
+    (E.condition S T hS).Satisfies
+      (A ∪ System.eqs ((fun i ↦ X i - C (if i ∈ T then -1 else 1)) '' (S : Set ι))) := by
+  sorry
+
+/-- **Mixture of the conditionings**: on the hypercube, for `2 |S| ≤ ℓ`, `Ẽ` is the mixture of its
+conditionings on the sign vectors of `{±1}^S`, with the weights `Ẽ (1_T)` of its local
+distribution on `S`: `∑_{T ⊆ S} Ẽ (1_T) Ẽ_T f = Ẽ f` for `deg f + 2 |S| ≤ ℓ`.
+
+Known; on `{0,1}ⁿ`, for Lasserre solutions over a polytope, [Rot13, Lemma 2] (one variable: the
+two conditionings are solutions of one level less and average to the solution) and [Rot13,
+Corollary 3 and Lemma 4] (a set `S` of variables, `|S|` levels less), and, for one variable without
+the normalization, [Lau03, Lemma 5 and the proof of Theorem 14]; here on `{±1}ⁿ`, for every system
+that contains `xᵢ² = 1`. -/
+theorem sum_mul_condition (hE : E.Satisfies (cubeSystem ι)) {S : Finset ι} (hS : 2 * S.card ≤ ℓ)
+    {f : MvPolynomial ι ℝ} (hf : f.totalDegree + 2 * S.card ≤ ℓ) :
+    ∑ T ∈ S.powerset, E (cubeIndicator S T) * E.condition S T hS f = E f := by
+  sorry
+
+end SoS.PseudoExpectation
+
+-- Fact 3.26 (Moment problems) `f:moment-problems`
+namespace SoS.MomentProblem
+open MvPolynomial MeasureTheory Set
+variable {σ : Type*} {Λ : MvPolynomial σ ℝ →ₗ[ℝ] ℝ}
+
+/-- **Hamburger's moment problem**: a linear functional `Λ` on the polynomials in one
+indeterminate with `Λ (f²) ≥ 0` for every `f` is integration against a measure on `ℝ`, under which
+every polynomial is integrable.
+
+Known; for Hamburger's moment problem, [Ham20, Part I, p. 289] (the existence theorem, for
+positive definite Hankel forms, which give measures with infinitely many points of increase), see
+[Lau09, Theorem 4.10]. -/
+theorem hamburger {Λ : MvPolynomial (Fin 1) ℝ →ₗ[ℝ] ℝ} (hΛ : ∀ f, 0 ≤ Λ (f * f)) :
+    ∃ μ : Measure (Fin 1 → ℝ), ∀ p : MvPolynomial (Fin 1) ℝ,
+      Integrable (fun x ↦ eval x p) μ ∧ Λ p = ∫ x, eval x p ∂μ := by
+  sorry
+
+/-- **Stieltjes's moment problem**: a linear functional `Λ` on the polynomials in one
+indeterminate with `Λ (f²) ≥ 0` and `Λ (x f²) ≥ 0` for every `f` is integration against a measure
+on `[0, ∞)`, under which every polynomial is integrable.
+
+Known; for Stieltjes's moment problem, [Sti94, §24 and §48] (for positive Hankel determinants of
+the moments and of the shifted moments, by continued fractions), see [Lau09, Theorem 4.18]. -/
+theorem stieltjes {Λ : MvPolynomial (Fin 1) ℝ →ₗ[ℝ] ℝ} (h₀ : ∀ f, 0 ≤ Λ (f * f))
+    (h₁ : ∀ f, 0 ≤ Λ (X 0 * (f * f))) :
+    ∃ μ : Measure (Fin 1 → ℝ), μ {x | 0 ≤ x 0}ᶜ = 0 ∧ ∀ p : MvPolynomial (Fin 1) ℝ,
+      Integrable (fun x ↦ eval x p) μ ∧ Λ p = ∫ x, eval x p ∂μ := by
+  sorry
+
+/-- **Hausdorff's moment problem**: a linear functional `Λ` on the polynomials in one
+indeterminate with `Λ (x f²) ≥ 0` and `Λ ((1 - x) f²) ≥ 0` for every `f` is integration against a
+measure on `[0, 1]`, under which every polynomial is integrable.
+
+Known; for Hausdorff's moment problem, [Hau21, §11] and [Hau23, Satz I] (for totally monotone
+sequences, related to these conditions in [Hau23, footnote on p. 223]), see
+[Lau09, Theorem 4.19]. -/
+theorem hausdorff {Λ : MvPolynomial (Fin 1) ℝ →ₗ[ℝ] ℝ} (h₀ : ∀ f, 0 ≤ Λ (X 0 * (f * f)))
+    (h₁ : ∀ f, 0 ≤ Λ ((1 - X 0) * (f * f))) :
+    ∃ μ : Measure (Fin 1 → ℝ), μ {x | 0 ≤ x 0 ∧ x 0 ≤ 1}ᶜ = 0 ∧ ∀ p : MvPolynomial (Fin 1) ℝ,
+      Integrable (fun x ↦ eval x p) μ ∧ Λ p = ∫ x, eval x p ∂μ := by
+  sorry
+
+/-- **Schmüdgen's moment problem**: for a system `A` with finitely many inequality constraints
+whose set `K` of solutions is compact, a linear functional `Λ` with `Λ ((∏_{p ∈ S} p) f²) ≥ 0` for
+every set `S` of inequality constraints and every `f`, and `Λ (r h) = 0` for every equality
+constraint `h` and every `r`, is integration against a measure on `K`, under which every
+polynomial is integrable.
+
+Known; for Schmüdgen's moment problem, [Sch91, Theorem 1], see [Lau09, Theorem 4.16]. -/
+theorem schmudgen [Finite σ] {A : System σ} (hA : A.ineq.Finite)
+    (hK : IsCompact {y : σ → ℝ | (∀ p ∈ A.ineq, 0 ≤ eval y p) ∧ ∀ e ∈ A.eq, eval y e = 0})
+    (hΛ : ∀ S : Finset (MvPolynomial σ ℝ), (S : Set (MvPolynomial σ ℝ)) ⊆ A.ineq →
+      ∀ f, 0 ≤ Λ ((∏ p ∈ S, p) * (f * f)))
+    (hΛ' : ∀ h ∈ A.eq, ∀ r, Λ (r * h) = 0) :
+    ∃ μ : Measure (σ → ℝ),
+      μ {y | (∀ p ∈ A.ineq, 0 ≤ eval y p) ∧ ∀ e ∈ A.eq, eval y e = 0}ᶜ = 0 ∧
+      ∀ p : MvPolynomial σ ℝ, Integrable (fun x ↦ eval x p) μ ∧ Λ p = ∫ x, eval x p ∂μ := by
+  sorry
+
+/-- **Putinar's moment problem**: for a system `A` that proves `N - ‖x‖² ≥ 0` with at most one
+hypothesis in each term of the proof, a linear functional `Λ` with `Λ (f²) ≥ 0` and `Λ (p f²) ≥ 0`
+for every inequality constraint `p` and every `f`, and `Λ (r h) = 0` for every equality constraint
+`h` and every `r`, is integration against a measure on the set `K` of solutions of `A`, under which
+every polynomial is integrable.
+
+Known; for Putinar's moment problem, [Put93, proof of Lemma 4.1] (with a polynomial `P` of the
+quadratic module with `{P ≥ 0}` compact, an equivalent condition by [Lau09, Theorem 3.17]), see
+[Lau09, Theorem 4.17]. -/
+theorem putinar [Fintype σ] {A : System σ} {k₀ : ℕ} {Z₀ N₀ : ℝ}
+    (hN : Derives A k₀ 1 Z₀ (C N₀ - ∑ i, X i ^ 2)) (h₀ : ∀ f, 0 ≤ Λ (f * f))
+    (h₁ : ∀ p ∈ A.ineq, ∀ f, 0 ≤ Λ (p * (f * f))) (hΛ' : ∀ h ∈ A.eq, ∀ r, Λ (r * h) = 0) :
+    ∃ μ : Measure (σ → ℝ),
+      μ {y | (∀ p ∈ A.ineq, 0 ≤ eval y p) ∧ ∀ e ∈ A.eq, eval y e = 0}ᶜ = 0 ∧
+      ∀ p : MvPolynomial σ ℝ, Integrable (fun x ↦ eval x p) μ ∧ Λ p = ∫ x, eval x p ∂μ := by
+  sorry
+
+end SoS.MomentProblem
+
+-- Fact 3.28 (Flat extension theorem) `f:flat-extension-theorem`
+namespace SoS.PseudoExpectation
+open MvPolynomial MeasureTheory
+variable {σ : Type*} [Finite σ] {ℓ : ℕ}
+
+/-- **The flat extension theorem**: if `rank Mₜ₋₁ = rank Mₜ = r` for a pseudo-expectation `Ẽ` of
+degree at least `2t`, `t ≥ 1`, then there are `r` points `v` and positive weights `wᵥ` summing to
+`1` with `Ẽ f = ∑ᵥ wᵥ f(v)` for every `f` of degree at most `2t`. The points are the common real
+zeros of the polynomials `f` of degree at most `t` with `Ẽ (f²) = 0`, and every measure `ν` under
+which the polynomials of degree at most `2t` are integrable, with `Ẽ f = ∫ f dν`, is concentrated
+on the points, with `ν {v} = wᵥ`.
+
+Known; [CF05, Theorems 1.2 and 2.19] (a positive semidefinite `M(n)` with a flat extension
+`M(n + 1)` has a unique representing measure, whose atoms, as many as the rank of `M(n)`, are the
+common real zeros of the polynomials of degree at most `n + 1` in the kernel of `M(n + 1)`), after
+the complex case [CF96, Theorem 7.8], see [Lau09, Theorem 5.29]; the proof here diagonalizes the
+commuting multiplication operators of [LM09, Lemma 2.1]. -/
+theorem exists_atoms_of_momentRank_eq (E : PseudoExpectation σ ℓ) {t : ℕ} (ht : 1 ≤ t)
+    (hℓ : 2 * t ≤ ℓ) (hflat : E.momentRank (t - 1) = E.momentRank t) :
+    ∃ (S : Finset (σ → ℝ)) (w : (σ → ℝ) → ℝ), S.card = E.momentRank t ∧ (∀ v ∈ S, 0 < w v) ∧
+      ∑ v ∈ S, w v = 1 ∧
+      (∀ f : MvPolynomial σ ℝ, f.totalDegree ≤ 2 * t → E f = ∑ v ∈ S, w v * eval v f) ∧
+      (∀ x : σ → ℝ, x ∈ S ↔
+        ∀ f : MvPolynomial σ ℝ, f.totalDegree ≤ t → E (f * f) = 0 → eval x f = 0) ∧
+      ∀ ν : Measure (σ → ℝ), (∀ f : MvPolynomial σ ℝ, f.totalDegree ≤ 2 * t →
+        Integrable (fun x ↦ eval x f) ν ∧ E f = ∫ x, eval x f ∂ν) →
+        ν (↑S)ᶜ = 0 ∧ ∀ v ∈ S, ν.real {v} = w v := by
+  sorry
+
+omit [Finite σ] in
+/-- **Finitely atomic pseudo-expectations are flat**: if `Ẽ f = ∑ᵥ wᵥ f(v)` for every `f` of
+degree at most `2s`, over a set `S` of at most `s + 1` points with positive weights, then
+`rank Mₛ = |S|`. So a distribution on `r ≤ t` points has `rank Mₜ₋₁ = rank Mₜ = r`.
+
+Known; for the converse, [CF05, Theorem 2.19] (a measure with as many atoms as the rank of `M(n)`
+gives a flat extension `M(n + 1)`) and [Nie13, proof of Proposition 3.1] (a measure on `ℓ` points
+has `M_{ℓ-1}` and `M_s` of equal rank for `s ≥ ℓ`); here the rank of `M_s` is the number of points
+once it is at most `s + 1`. -/
+theorem momentRank_eq_card (E : PseudoExpectation σ ℓ) {s : ℕ} (hℓ : 2 * s ≤ ℓ)
+    {S : Finset (σ → ℝ)} {w : (σ → ℝ) → ℝ} (hw : ∀ v ∈ S, 0 < w v)
+    (hE : ∀ f : MvPolynomial σ ℝ, f.totalDegree ≤ 2 * s → E f = ∑ v ∈ S, w v * eval v f)
+    (hS : S.card ≤ s + 1) : E.momentRank s = S.card := by
+  sorry
+
+end SoS.PseudoExpectation
+
+-- Fact 3.29 (Flat extensions with constraints) `f:flat-extensions-with-constraints`
+namespace SoS.PseudoExpectation
+open MvPolynomial MeasureTheory
+variable {σ : Type*} [Finite σ] {ℓ : ℕ}
+
+/-- **Flat extension with constraints**: let `Ẽ` be a pseudo-expectation of degree at least `2s`,
+and `A` a system whose constraints have degree at most `2d`, `1 ≤ d ≤ s`, with `Ẽ (p f²) ≥ 0` for
+every inequality constraint `p` and `Ẽ (r h) = 0` for every equality constraint `h` in degree at
+most `2s` (for example if `Ẽ` satisfies `A`). If `rank Mₛ₋d = rank Mₛ = r`, there are `r` points
+`v`, solutions of `A`, and positive weights `wᵥ` summing to `1` with `Ẽ f = ∑ᵥ wᵥ f(v)` for every
+`f` of degree at most `2s`.
+
+Known; [CF05, Theorem 1.1] (a positive semidefinite `M(n)` with a flat extension `M(n + 1)` and
+positive semidefinite localizing matrices `M_{qᵢ}(n + kᵢ)` has a representing measure in `K` with
+as many atoms as the rank of `M(n)`), see [Lau09, Theorem 5.33], in the form with `M_{s-d}` and
+`M_s` of equal rank of [Lau09, proof of Theorem 6.18]. -/
+theorem exists_solutions_of_momentRank_eq (E : PseudoExpectation σ ℓ) {A : System σ} {s d : ℕ}
+    (hd : 1 ≤ d) (hds : d ≤ s) (hℓ : 2 * s ≤ ℓ) (hA : ∀ p ∈ A.ineq, p.totalDegree ≤ 2 * d)
+    (hA' : ∀ h ∈ A.eq, h.totalDegree ≤ 2 * d)
+    (hineq : ∀ p ∈ A.ineq, ∀ f : MvPolynomial σ ℝ, 2 * f.totalDegree + p.totalDegree ≤ 2 * s →
+      0 ≤ E (p * (f * f)))
+    (heq : ∀ h ∈ A.eq, ∀ r : MvPolynomial σ ℝ, r.totalDegree + h.totalDegree ≤ 2 * s →
+      E (r * h) = 0)
+    (hflat : E.momentRank (s - d) = E.momentRank s) :
+    ∃ (S : Finset (σ → ℝ)) (w : (σ → ℝ) → ℝ), S.card = E.momentRank s ∧ (∀ v ∈ S, 0 < w v) ∧
+      ∑ v ∈ S, w v = 1 ∧
+      (∀ f : MvPolynomial σ ℝ, f.totalDegree ≤ 2 * s → E f = ∑ v ∈ S, w v * eval v f) ∧
+      ∀ v ∈ S, (∀ p ∈ A.ineq, 0 ≤ eval v p) ∧ ∀ h ∈ A.eq, eval v h = 0 := by
+  sorry
+
+/-- **The optimality certificate**: under the hypotheses of
+`SoS.PseudoExpectation.exists_solutions_of_momentRank_eq`, if moreover `Ẽ g ≤ g(x)` for every
+solution `x` of `A`, as for `Ẽ` minimizing `Ẽ g` among the pseudo-expectations that satisfy `A`,
+then every point is a solution at which `g` attains its minimum `Ẽ g` over the solutions.
+
+Known; for the optimality certificate, [HL05, §2.1, condition (4)] (at an optimal solution of
+Lasserre's relaxation of order `k`, equal ranks of `M_k` and `M_{k-d}` certify that the relaxation
+is exact, and the atoms are global minimizers), see [Lau09, Theorem 6.18]; here under the weaker
+hypothesis `Ẽ g ≤ g(x)` for every solution `x`. -/
+theorem exists_minimizers_of_momentRank_eq (E : PseudoExpectation σ ℓ) {A : System σ} {s d : ℕ}
+    (hd : 1 ≤ d) (hds : d ≤ s) (hℓ : 2 * s ≤ ℓ) (hA : ∀ p ∈ A.ineq, p.totalDegree ≤ 2 * d)
+    (hA' : ∀ h ∈ A.eq, h.totalDegree ≤ 2 * d)
+    (hineq : ∀ p ∈ A.ineq, ∀ f : MvPolynomial σ ℝ, 2 * f.totalDegree + p.totalDegree ≤ 2 * s →
+      0 ≤ E (p * (f * f)))
+    (heq : ∀ h ∈ A.eq, ∀ r : MvPolynomial σ ℝ, r.totalDegree + h.totalDegree ≤ 2 * s →
+      E (r * h) = 0)
+    (hflat : E.momentRank (s - d) = E.momentRank s) {g : MvPolynomial σ ℝ}
+    (hg : g.totalDegree ≤ 2 * s)
+    (hopt : ∀ x : σ → ℝ, (∀ p ∈ A.ineq, 0 ≤ eval x p) → (∀ h ∈ A.eq, eval x h = 0) →
+      E g ≤ eval x g) :
+    ∃ (S : Finset (σ → ℝ)) (w : (σ → ℝ) → ℝ), S.card = E.momentRank s ∧ (∀ v ∈ S, 0 < w v) ∧
+      ∑ v ∈ S, w v = 1 ∧
+      (∀ f : MvPolynomial σ ℝ, f.totalDegree ≤ 2 * s → E f = ∑ v ∈ S, w v * eval v f) ∧
+      ∀ v ∈ S, ((∀ p ∈ A.ineq, 0 ≤ eval v p) ∧ ∀ h ∈ A.eq, eval v h = 0) ∧ eval v g = E g := by
+  sorry
+
+end SoS.PseudoExpectation
+
 /-! ### 4 Inequalities -/
 
 -- Fact 4.1 (Monotonicity of powers) `f:monotonicity-of-powers`
@@ -4002,7 +5118,77 @@ theorem of_forall_nonneg_pseudoExpectation_sphere_of_even [Nonempty ι] {t : ℕ
 
 end SoS.Derives
 
--- Fact 6.6 (Positivstellensatz) `f:positivstellensatz`
+-- Fact 6.6 (Duality under a ball constraint) `f:duality-under-a-ball-constraint`
+namespace SoS.Derives
+open MvPolynomial Finset
+variable {σ : Type*}
+variable [Fintype σ] {A : System σ} {t q q₀ : ℕ} {M Z₀ : ℝ} {g : MvPolynomial σ ℝ}
+
+/-- **Duality under a ball constraint**: let `A` prove `‖x‖² ≤ M` in degree `2`, and let every set
+`S` of inequality constraints with `∑_{p ∈ S} deg p ≤ 2t` have `|S| ≤ q`. If `deg g ≤ 2t` and
+`Ẽ g ≥ 0` for every degree-`2t` pseudo-expectation `Ẽ` satisfying `A`, then `g ≥ -ε` from `A`
+for every `ε > 0`, in degree `2t`, with at most `q` hypotheses in each term of the proof.
+
+Extends [BS16, Lecture 5.2, Theorem 8 and after it] (systems that contain a constraint
+`M - ‖x‖² ≥ 0`, in even degree): systems that prove `‖x‖² ≤ M` in degree `2`, such as the
+hypercube and the sphere. [JH16, Theorem 1] (no duality gap, for systems with a real solution and a
+constraint `M - ‖x‖² ≥ 0`) and [FKP19, Theorems 3.61, 3.62, and 3.70] (refutations and duality on
+the hypercube, and duality under such a constraint) are the versions with at most one constraint in
+each term, of the proofs and of the conditions on the pseudo-expectations; the supremum is a
+maximum in [FKP19, Theorems 3.62 and 3.70], which it need not be (see the Tightness appendix). -/
+theorem add_C_of_forall_nonneg_pseudoExpectation (hball : Derives A 2 q₀ Z₀ (C M - ∑ i, X i ^ 2))
+    (hq : ∀ S : Finset (MvPolynomial σ ℝ), (S : Set (MvPolynomial σ ℝ)) ⊆ A.ineq →
+      ∑ p ∈ S, p.totalDegree ≤ 2 * t → S.card ≤ q)
+    (hg : g.totalDegree ≤ 2 * t)
+    (h : ∀ E : PseudoExpectation σ (2 * t), E.Satisfies A → 0 ≤ E g) {ε : ℝ} (hε : 0 < ε) :
+    ∃ Z, Derives A (2 * t) q Z (g + C ε) := by
+  sorry
+
+/-- **Refutations under a ball constraint**: let `A` prove `‖x‖² ≤ M` in degree `2`, and let every
+set `S` of inequality constraints with `∑_{p ∈ S} deg p ≤ 2t` have `|S| ≤ q`. If no degree-`2t`
+pseudo-expectation satisfies `A`, then `-1 ≥ 0` from `A`, in degree `2t`, with at most `q`
+hypotheses in each term of the proof.
+
+Extends [BS16, Lecture 5.2, Theorem 8 and after it] (systems that contain a constraint
+`M - ‖x‖² ≥ 0`, in even degree): systems that prove `‖x‖² ≤ M` in degree `2`, such as the
+hypercube and the sphere. [JH16, Theorem 1] (no duality gap, for systems with a real solution and a
+constraint `M - ‖x‖² ≥ 0`) and [FKP19, Theorems 3.61, 3.62, and 3.70] (refutations and duality on
+the hypercube, and duality under such a constraint) are the versions with at most one constraint in
+each term, of the proofs and of the conditions on the pseudo-expectations; the supremum is a
+maximum in [FKP19, Theorems 3.62 and 3.70], which it need not be (see the Tightness appendix). -/
+theorem neg_one_of_forall_not_satisfies (hball : Derives A 2 q₀ Z₀ (C M - ∑ i, X i ^ 2))
+    (hq : ∀ S : Finset (MvPolynomial σ ℝ), (S : Set (MvPolynomial σ ℝ)) ⊆ A.ineq →
+      ∑ p ∈ S, p.totalDegree ≤ 2 * t → S.card ≤ q)
+    (h : ∀ E : PseudoExpectation σ (2 * t), ¬ E.Satisfies A) :
+    ∃ Z, Derives A (2 * t) q Z (-1) := by
+  sorry
+
+/-- **No duality gap under a ball constraint**: let `A` prove `‖x‖² ≤ M` in degree `2`, and let
+every set `S` of inequality constraints with `∑_{p ∈ S} deg p ≤ 2t` have `|S| ≤ q`. If some
+degree-`2t` pseudo-expectation satisfies `A` and `deg g ≤ 2t`, then one of them, `E₀`, minimizes
+`Ẽ g`, and `g ≥ E₀ g - ε` from `A` for every `ε > 0`, in degree `2t`, with at most `q`
+hypotheses in each term of the proof. With soundness, the supremum of the `c` with `A ⊢ g ≥ c` in
+degree `2t` is the minimum of `Ẽ g`.
+
+Extends [BS16, Lecture 5.2, Theorem 8 and after it] (systems that contain a constraint
+`M - ‖x‖² ≥ 0`, in even degree): systems that prove `‖x‖² ≤ M` in degree `2`, such as the
+hypercube and the sphere. [JH16, Theorem 1] (no duality gap, for systems with a real solution and a
+constraint `M - ‖x‖² ≥ 0`) and [FKP19, Theorems 3.61, 3.62, and 3.70] (refutations and duality on
+the hypercube, and duality under such a constraint) are the versions with at most one constraint in
+each term, of the proofs and of the conditions on the pseudo-expectations; the supremum is a
+maximum in [FKP19, Theorems 3.62 and 3.70], which it need not be (see the Tightness appendix). -/
+theorem exists_forall_le_pseudoExpectation (hball : Derives A 2 q₀ Z₀ (C M - ∑ i, X i ^ 2))
+    (hq : ∀ S : Finset (MvPolynomial σ ℝ), (S : Set (MvPolynomial σ ℝ)) ⊆ A.ineq →
+      ∑ p ∈ S, p.totalDegree ≤ 2 * t → S.card ≤ q)
+    (hg : g.totalDegree ≤ 2 * t) (hE : ∃ E : PseudoExpectation σ (2 * t), E.Satisfies A) :
+    ∃ E₀ : PseudoExpectation σ (2 * t), E₀.Satisfies A ∧
+      (∀ E : PseudoExpectation σ (2 * t), E.Satisfies A → E₀ g ≤ E g) ∧
+      ∀ ε > 0, ∃ Z, Derives A (2 * t) q Z (g - C (E₀ g) + C ε) := by
+  sorry
+
+end SoS.Derives
+
+-- Fact 6.7 (Positivstellensatz) `f:positivstellensatz`
 namespace SoS.Derives
 open MvPolynomial
 variable {σ : Type*} {A : System σ}
@@ -4020,7 +5206,7 @@ theorem exists_neg_one_of_forall_not [Finite σ] (hA : A.ineq.Finite)
 
 end SoS.Derives
 
--- Fact 6.7 (Real Nullstellensatz) `f:real-nullstellensatz`
+-- Fact 6.8 (Real Nullstellensatz) `f:real-nullstellensatz`
 namespace SoS.Derives
 open MvPolynomial
 variable {σ : Type*} [Finite σ] {A : System σ}
@@ -4040,7 +5226,7 @@ theorem exists_neg_pow_of_forall_eval_eq_zero (hA : A.ineq.Finite) {p : MvPolyno
 
 end SoS.Derives
 
--- Fact 6.8 (Artin's theorem) `f:artins-theorem`
+-- Fact 6.9 (Artin's theorem) `f:artins-theorem`
 namespace SoS
 open MvPolynomial
 variable {σ : Type*} [Finite σ]
@@ -4069,7 +5255,7 @@ theorem artin {f : MvPolynomial σ ℝ} (hf : ∀ x, 0 ≤ eval x f) :
 
 end SoS.Derives
 
--- Fact 6.9 (Schmüdgen's Positivstellensatz) `f:schmudgens-positivstellensatz`
+-- Fact 6.10 (Schmüdgen's Positivstellensatz) `f:schmudgens-positivstellensatz`
 namespace SoS.Derives
 open MvPolynomial
 variable {σ : Type*} [Finite σ] {A : System σ}
@@ -4091,7 +5277,7 @@ theorem schmudgen (hA : A.ineq.Finite)
 
 end SoS.Derives
 
--- Fact 6.10 (Putinar's Positivstellensatz) `f:putinars-positivstellensatz`
+-- Fact 6.11 (Putinar's Positivstellensatz) `f:putinars-positivstellensatz`
 namespace SoS.Derives
 open MvPolynomial
 variable {σ : Type*} [Fintype σ] {A : System σ}
@@ -4112,7 +5298,7 @@ theorem putinar {k₀ : ℕ} {Z₀ N₀ : ℝ} (hN : Derives A k₀ 1 Z₀ (C N�
 
 end SoS.Derives
 
--- Fact 6.11 (Parrilo's theorem) `f:parrilos-theorem`
+-- Fact 6.12 (Parrilo's theorem) `f:parrilos-theorem`
 namespace SoS.Derives
 open MvPolynomial
 variable {σ : Type*} {A : System σ}

@@ -287,24 +287,6 @@ private theorem sum_coeffNorm1_blockSum_le {Y : Matrix (Idx hA d B) (Idx hA d B)
 
 variable [Finite σ]
 
-/-- The coefficients at the monomials of degree at most `d`. -/
-private noncomputable def coeffsLE (d : ℕ) : MvPolynomial σ ℝ →ₗ[ℝ] (monomialsLE σ d → ℝ) :=
-  LinearMap.pi fun m ↦ lcoeff ℝ (m : σ →₀ ℕ)
-
-@[simp] private theorem coeffsLE_apply (p : MvPolynomial σ ℝ) (m : monomialsLE σ d) :
-    coeffsLE d p m = p.coeff m :=
-  rfl
-
-/-- Polynomials of degree at most `d` are determined by their coefficients of degree at most
-`d`. -/
-private theorem eq_of_coeffsLE_eq {p p' : MvPolynomial σ ℝ} (hp : p.totalDegree ≤ d)
-    (hp' : p'.totalDegree ≤ d) (h : coeffsLE d p = coeffsLE d p') : p = p' := by
-  ext m
-  by_cases hm : m ∈ monomialsLE σ d
-  · exact congrFun h ⟨m, hm⟩
-  · rw [notMem_support_iff.1 fun h' ↦ hm (support_subset_monomialsLE hp h'),
-      notMem_support_iff.1 fun h' ↦ hm (support_subset_monomialsLE hp' h')]
-
 /-- The functional `y ↦ ∑ₘ yₘ L(xᵐ)` on coefficient vectors. -/
 private noncomputable def onCoeffs (d : ℕ) (L : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) :
     (monomialsLE σ d → ℝ) →ₗ[ℝ] ℝ :=
@@ -312,13 +294,8 @@ private noncomputable def onCoeffs (d : ℕ) (L : MvPolynomial σ ℝ →ₗ[ℝ
 
 private theorem onCoeffs_coeffsLE (L : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) {p : MvPolynomial σ ℝ}
     (hp : p.totalDegree ≤ d) : onCoeffs d L (coeffsLE d p) = L p := by
-  rw [apply_eq_sum_coeff_mul L p]
-  simp only [onCoeffs, LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.proj_apply,
-    coeffsLE_apply, smul_eq_mul]
-  rw [sum_coe_sort (monomialsLE σ d) fun m ↦ L (monomial m 1) * p.coeff m]
-  refine (sum_subset (support_subset_monomialsLE hp) fun m _ hm ↦ ?_).symm.trans
-    (sum_congr rfl fun m _ ↦ mul_comm _ _)
-  rw [notMem_support_iff.1 hm, mul_zero]
+  simpa only [onCoeffs, LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.proj_apply,
+    smul_eq_mul] using sum_apply_monomial_mul_coeffsLE L hp
 
 private theorem sum_smul_coeffsLE_gen (M : Idx hA d B → Idx hA d B → ℝ) :
     ∑ a, ∑ c, M a c • coeffsLE d (gen a c) =

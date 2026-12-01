@@ -1,8 +1,8 @@
 # Sum of squares in Lean
 
 A Lean 4 library for the sum-of-squares (SoS) method as it is used in algorithm design: SoS proofs
-with explicit degrees and sizes, pseudo-expectations and soundness, a toolkit of 93 classical facts
-in SoS form, and the SoS algorithm on Turing machines. The reference,
+with explicit degrees and sizes, pseudo-expectations and their theory, a toolkit of 93 classical
+facts in SoS form, and the SoS algorithm on Turing machines. The reference,
 [*Sum of Squares in Lean: A Reference*](docs/reference.pdf), documents all of it: the framework
 (systems, proofs, the rules that combine them, and pseudo-expectations), the toolkit with the
 sources of each fact, the algorithm, an appendix on which parameters are optimal, and one on the
@@ -23,12 +23,17 @@ There are two packages:
 
 ## Contents
 
-**The framework.** Sums of squares, SoS proofs and their calculus, and pseudo-expectations as the
-objects that proofs apply to: exact and approximate soundness, the satisfaction of derived
-constraints, and the pseudo-expectations of points and distributions. The library also proves
-further results about pseudo-expectations as tools for the toolkit and the algorithm
-(Cauchy–Schwarz, reweighting, mixtures, conditioning on the sphere, and moment bounds under a ball);
-the reference does not state them.
+**SoS proofs.** Sums of squares, systems of polynomial constraints, SoS proofs with their degree,
+their number of hypotheses in each term, and their size, and the calculus that combines them.
+
+**Pseudo-expectations.** The linear functionals to which SoS proofs apply. Their connection to
+proofs: exact and approximate soundness, and the satisfaction of derived constraints; points and
+distributions give pseudo-expectations. Their theory: inequalities (Cauchy–Schwarz, zero factors,
+Hölder and Minkowski, log-convexity, and moment bounds), operations that give new ones (reweighting,
+mixtures, substitution, symmetrization, and products), Gaussian moments in degree two, local
+distributions and conditioning on the hypercube, and when they are expectations of measures: the
+moment problems of Hamburger, Stieltjes, Hausdorff, Schmüdgen, and Putinar, by Haviland's theorem,
+and the flat extension theorem with its optimality certificate.
 
 **The toolkit** ([SumOfSquares/Toolkit/](SumOfSquares/Toolkit/)). Facts in one canonical form,
 `SoS.Derives A k q Z g`: from the constraints `A`, in degree `k`, with at most `q` hypotheses in
@@ -45,9 +50,10 @@ approximate soundness for the algorithm's output. By area, as in the reference:
   and Hilbert's classification; nonnegative coefficients, Pólya's theorem, and Reznick's uniform
   denominators, also on the sphere.
 * **Duality and Positivstellensätze:** exact duality with explicit sizes for systems with a
-  strictly feasible pseudo-expectation (also with no constraints, on the cube, and on the sphere)
-  and duality at a strictly feasible point; the Positivstellensatz, the real Nullstellensatz,
-  Artin's theorem, Schmüdgen's and Putinar's Positivstellensätze, and Parrilo's theorem.
+  strictly feasible pseudo-expectation (also with no constraints, on the cube, and on the sphere),
+  duality at a strictly feasible point, and duality and refutations under a ball constraint; the
+  Positivstellensatz, the real Nullstellensatz, Artin's theorem, Schmüdgen's and Putinar's
+  Positivstellensätze, and Parrilo's theorem.
 * **The hypercube:** completeness, powers of sums of Boolean variables; Nesterov's `π/2` theorem,
   Goemans–Williamson, and Grothendieck's inequality (Krivine's constant) in degree 2; the Poincaré
   inequality, hypercontractivity, Bonami's lemma, reverse hypercontractivity, small-set expansion,
@@ -101,7 +107,7 @@ system has no degree-`ℓ` proof of `g ≥ 0` of size at most `Z`. For `g = -1` 
   [Challenge/README.md](Challenge/README.md).
 * **The solver** has its own challenge, for its nine theorems, in
   [solver/Challenge/](solver/Challenge/).
-* **Status:** both passed in full on 2026-11-29, kernel replay included, also with `--paranoid`
+* **Status:** both passed in full on 2026-12-01, kernel replay included, also with `--paranoid`
   (every external checker bundled with Lean).
 * **Axioms:** everything in both packages is proved with only `propext`, `Classical.choice`, and
   `Quot.sound`.

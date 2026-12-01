@@ -48,8 +48,10 @@ This is a reference for a Lean library of sum-of-squares (SoS) proofs: every rul
 theorem in it is a theorem of the library. Part~\ref{part:framework} is the framework: systems of
 polynomial constraints; SoS proofs with their degree, their number of hypotheses in each term, and
 their size; the rules that combine proofs; and pseudo-expectations, to which proofs apply by
-soundness. Of pseudo-expectations, the reference states only what connects them to proofs and to
-the algorithm; their broader theory and properties are outside its scope.
+soundness. Of pseudo-expectations, the reference states their connection to proofs and to the
+algorithm, and their theory: their inequalities, the operations that give new ones, their structure
+in degree two and on the hypercube, and when they are expectations of measures; their use in
+rounding is outside its scope.
 Part~\ref{part:toolkit} is the toolkit: SoS proofs of classical facts, from inequalities and
 certificates of nonnegativity to the analysis of Boolean functions, hypercontractivity,
 distributions, and graphs. Part~\ref{part:algorithm} is the algorithm: a Turing machine, shown to
@@ -164,8 +166,8 @@ leaves the size of a proof unchanged; the size bounds $\|g\|_1$ (Rule~\ref{r:bou
 submultiplicative (Rule~\ref{r:products}). Each rule of Section~\ref{sec:calculus} bounds the size
 of the proof it gives by the sizes of the proofs it uses. The facts of the toolkit leave their
 sizes out, to keep the statements short, but their Lean statements give explicit sizes, except for
-Fact~\ref{f:duality-at-a-strictly-feasible-point} and the Positivstellens\"atze
-(Section~\ref{sec:positivstellensatze}), which give none.
+Facts~\ref{f:duality-at-a-strictly-feasible-point} and~\ref{f:duality-under-a-ball-constraint} and
+the Positivstellens\"atze (Section~\ref{sec:positivstellensatze}), which give none.
 
 \paragraph{Norms.} For a polynomial $f = \sum_\alpha f_\alpha x^\alpha$, the norm
 $\|f\|_1 = \sum_\alpha |f_\alpha|$ is \texttt{SoS.coeffNorm1}, and the Euclidean norm
@@ -382,12 +384,16 @@ satisfies a system respects every proof from it of degree at most its own
 (Fact~\ref{f:soundness}), and the algorithm of Part~\ref{part:algorithm} computes one that
 satisfies a system up to a small error. This section defines them and states what connects them
 to proofs: soundness, the satisfaction of derived constraints, and the points and distributions
-that give pseudo-expectations. The converse of soundness,
-a proof of $g \ge 0$ from a system when every pseudo-expectation satisfying it has
-$\tilde{\mathbb{E}}\, g \ge 0$ in the same degree, holds under a margin condition; it is stated
-with the other criteria for the existence of proofs, in Section~\ref{sec:duality}
-(Facts~\ref{f:duality}--\ref{f:duality-on-the-sphere}). Polynomials are in indeterminates $x$, any
-number of them unless stated otherwise.
+that give pseudo-expectations. It then develops their theory: their inequalities, the operations
+that give new pseudo-expectations, their structure in degree two and on the hypercube, and when a
+functional on all polynomials, or a pseudo-expectation of bounded degree, is integration against a
+measure. The converse of soundness, a proof of $g \ge 0$ from a system when every pseudo-expectation satisfying it has
+$\tilde{\mathbb{E}}\, g \ge 0$ in the same degree, holds under a margin condition. Under a ball
+constraint, it holds with $g \ge -\varepsilon$, for every $\varepsilon > 0$, in place of
+$g \ge 0$, and a system that no pseudo-expectation of degree $d$ satisfies has a refutation of
+degree $d$. These are stated with the other criteria for the existence of proofs, in
+Section~\ref{sec:duality} (Facts~\ref{f:duality}--\ref{f:duality-under-a-ball-constraint}).
+Polynomials are in indeterminates $x$, any number of them unless stated otherwise.
 
 \subsection{Functionals and pseudo-expectations}
 
@@ -584,15 +590,475 @@ $\tilde{\mathbb{E}}\, p \ge -\eta \|p\|_2$ if it satisfies $\cA$ up to $\eta$.
   \texttt{SoS.PseudoExpectation.Satisfies.apply\_nonneg\_of\_mem},
   \texttt{SoS.PseudoExpectation.ApproxSatisfies.neg\_le\_apply\_of\_mem}}{PseudoExpectation}
 
-\paragraph{Further results in the library.} The library proves more about pseudo-expectations
-than this section states, as tools for the facts of Part~\ref{part:toolkit} and for the algorithm;
-the reference does not state them. The Cauchy--Schwarz inequality, reweighting by a sum of squares,
-and substitution are in \filepath{SumOfSquares/Facts.lean}; mixtures, and their construction from
-partitions by sums of squares, in \filepath{SumOfSquares/Mixture.lean}; the mean and the
-covariance in \filepath{SumOfSquares/Covariance.lean}; and conditioning on the sphere, which the
-anti-concentration facts (Section~\ref{sec:anti-concentration}) use, in
-\filepath{SumOfSquares/Conditioning/}. Bounds on the values under a ball constraint, which the
-algorithm uses, are in \filepath{SumOfSquares/PseudoBounds.lean}.
+\subsection{Inequalities}
+
+\begin{fact}[Cauchy--Schwarz inequality for pseudo-expectations]\label{f:cauchy-schwarz-inequality-for-pseudo-expectations}
+  Let $\tilde{\mathbb{E}}$ be a pseudo-expectation of degree $\ell$, and $f$, $g$ polynomials of
+  degree at most $\ell/2$. Then
+  \[
+    \tilde{\mathbb{E}}[f g]^2 \le \tilde{\mathbb{E}}[f^2]\, \tilde{\mathbb{E}}[g^2]
+    \qquad\text{and}\qquad
+    |\tilde{\mathbb{E}}[f g]| \le \tilde{\mathbb{E}}[f^2]^{1/2}\, \tilde{\mathbb{E}}[g^2]^{1/2}.
+  \]
+  The first inequality holds for every linear functional that is positive semidefinite in degree
+  $\ell$.
+  \leanmany{\leaninc{\texttt{SoS.PseudoExpectation.sq\_apply\_mul\_le},
+    \texttt{SoS.PseudoExpectation.abs\_apply\_mul\_le}}{Facts}; for positive semidefinite
+    functionals, \leaninc{\texttt{SoS.IsPosSemidef.sq\_apply\_mul\_le}}{Moments}}
+  \source{Known; for pseudo-expectations in \cite[Lemma~3.5]{BBHKSZ12}.}
+\end{fact}
+
+\begin{fact}[Zero factors]\label{f:zero-factors}
+  Let $\tilde{\mathbb{E}}$ be a pseudo-expectation of degree $\ell$, and $g$ a polynomial of degree
+  at most $\ell/2$ with $\tilde{\mathbb{E}}[g^2] = 0$. Then
+  \[
+    \tilde{\mathbb{E}}[g q] = 0
+  \]
+  for every polynomial $q$ with $\deg g + \deg q < 2 \lfloor \ell/2 \rfloor$, and for every $q$
+  with $\deg g + \deg q \le 2 \lfloor \ell/2 \rfloor$ if $\tilde{\mathbb{E}}$ satisfies
+  $\{x_i^2 = 1\}_{i \in [n]}$ or $\{\|x\|^2 = 1\}$, in $x = (x_1, \dots, x_n)$.
+  \leanmany{\leaninc{\texttt{SoS.PseudoExpectation.apply\_mul\_eq\_zero\_of\_apply\_mul\_self\_eq\_zero}}{Facts};
+    on the hypercube,
+    \leaninc{\texttt{SoS.PseudoExpectation.apply\_mul\_eq\_zero\_of\_apply\_mul\_self\_eq\_zero\_of\_cube}}{LocalDistributions};
+    on the sphere,
+    \leaninc{\texttt{SoS.PseudoExpectation.apply\_mul\_eq\_zero\_of\_apply\_mul\_self\_eq\_zero\_of\_sphere}}{Conditioning/Basic}}
+  \source{Known; \cite[Lemma~5.7(i)]{Lau09} (for a positive semidefinite moment matrix $M_t(y)$, if
+    $f$ is in its kernel and $\deg (f g) \le  t - 1$, then $f g$ is in its kernel), which for a
+    pseudo-expectation of degree $2t$ gives $\tilde{\mathbb{E}} (g q) = 0$ when $\deg  g + \deg  q
+    \le  2t - 1$; here also for odd degree. No SoS source found; on the hypercube and the sphere,
+    the degree $2 \lfloor \ell /2\rfloor$: there $\tilde{\mathbb{E}} ((g x_{i})^{2}) = 0$ follows
+    from $\tilde{\mathbb{E}} (g^{2}) = 0$ in every degree, as $x_{i}^{2} = 1$, respectively
+    $\sum_{i} (g x_{i})^{2} = g^{2} \|x\|^{2}$.}
+\end{fact}
+
+\begin{fact}[H\"older's and Minkowski's inequalities for pseudo-expectations]\label{f:holders-and-minkowskis-inequalities-for-pseudo-expectations}
+  Let $\tilde{\mathbb{E}}$ be a pseudo-expectation of degree $\ell$, $t \in \mathbb{N}$, and $f$,
+  $g$ polynomials of degree at most $e$ with $2te \le \ell$. If $t \ge 1$, then
+  \[
+    \tilde{\mathbb{E}}[f^{2t-1} g]
+      \le \tilde{\mathbb{E}}[f^{2t}]^{(2t-1)/(2t)}\, \tilde{\mathbb{E}}[g^{2t}]^{1/(2t)}
+  \]
+  and
+  \[
+    \tilde{\mathbb{E}}[(f + g)^{2t}]^{1/(2t)}
+      \le \tilde{\mathbb{E}}[f^{2t}]^{1/(2t)} + \tilde{\mathbb{E}}[g^{2t}]^{1/(2t)}.
+  \]
+  For $t = 2$, the second is the triangle inequality for $f \mapsto \tilde{\mathbb{E}}[f^4]^{1/4}$.
+  Also, for every $\lambda \in \R$ and every $t$, including $t = 0$,
+  \[
+    2t \lambda^{2t-1}\, \tilde{\mathbb{E}}[f^{2t-1} g]
+      \le \tilde{\mathbb{E}}[g^{2t}] + (2t - 1) \lambda^{2t}\, \tilde{\mathbb{E}}[f^{2t}].
+  \]
+  \leancore{\texttt{SoS.PseudoExpectation.apply\_pow\_mul\_le\_rpow},
+    \texttt{SoS.PseudoExpectation.rpow\_apply\_add\_pow\_le},
+    \texttt{SoS.PseudoExpectation.two\_mul\_pow\_mul\_apply\_pow\_mul\_le}}{PseudoHolder}
+  \source{Extends \cite[Fact~3.11]{BK20} (stated without proof), \cite[Corollary~A.5]{BBHKSZ12} (the
+    exponent $4$, for sequences), and \cite[Lemma~4.4]{BS14} (exponents that are powers of $2$, for
+    sequences, proof sketched): a proof for every even exponent. Also extends, for Minkowski's
+    inequality, \cite[Lemma~4.5]{BS14} (the exponent $4$, for the $\ell _{4}$ norm of vectors, which
+    contains the case of one polynomial): every even exponent. No SoS source found; for the
+    tangent-line bound, $\tilde{\mathbb{E}}$ is nonnegative on the sum of squares $g^{2n} - 2n
+    (sf)^{2n-1} g + (2n - 1) (sf)^{2n}$.}
+\end{fact}
+
+\begin{fact}[Log-convexity of moments]\label{f:log-convexity-of-moments}
+  Let $\tilde{\mathbb{E}}$ be a pseudo-expectation of degree $\ell$, $X$ a sum of squares of
+  degree at most $e$, and $s e \le \ell$. The moments of $X$ are log-convex:
+  $\tilde{\mathbb{E}}[X^r]^2 \le \tilde{\mathbb{E}}[X^{r-1}]\, \tilde{\mathbb{E}}[X^{r+1}]$ for
+  $1 \le r < s$. For $r \le s$, $\tilde{\mathbb{E}}[X^r]^s \le \tilde{\mathbb{E}}[X^s]^r$
+  and, if $s \ge 1$,
+  \[
+    \tilde{\mathbb{E}}[X^r] \le \tilde{\mathbb{E}}[X^s]^{r/s}.
+  \]
+  For every polynomial $Y$ of degree at most $e$ with $2te \le \ell$,
+  $\tilde{\mathbb{E}}[Y]^{2t} \le \tilde{\mathbb{E}}[Y^{2t}]$ and, if $t \ge 1$,
+  $\tilde{\mathbb{E}}[Y] \le \tilde{\mathbb{E}}[Y^{2t}]^{1/(2t)}$.
+  \leancore{\texttt{SoS.PseudoExpectation.sq\_apply\_pow\_le},
+    \texttt{SoS.PseudoExpectation.pow\_apply\_pow\_le},
+    \texttt{SoS.PseudoExpectation.apply\_pow\_le\_rpow},
+    \texttt{SoS.PseudoExpectation.pow\_apply\_le},
+    \texttt{SoS.PseudoExpectation.apply\_le\_rpow}}{LogConvexity}
+  \source{Extends \cite[Lemma~A.4]{BKS14} ($\tilde{\mathbb{E}} P^{r'} \ge  (\tilde{\mathbb{E}}
+    P^r)^{r'/r}$ for a sum of squares $P$ of degree $d$, $r = ck$ and $r' = (c + 1)k$, in degree at
+    least $10dck$; for $k = 1$, chained, every $r \le  s$ in degree at least $10d(s - 1)$): the
+    degree $s \deg  X$. Known; for $\tilde{\mathbb{E}}[Y]^{2t} \le  \tilde{\mathbb{E}}[Y^{2t}]$, a
+    case of \cite[Theorem~2.6]{Las09} (Jensen's inequality $L_y(f) \ge  f(L_y(X))$ for an SOS-convex
+    $f$ of degree $2d$ and $y$ with $y_{0} = 1$ and $M_d(y) \succeq  0$), for $f(y) = y^{2t}$ and
+    the functional $q \mapsto  \tilde{\mathbb{E}} q(Y)$ on univariate polynomials of degree at most
+    $2t$, which needs $2t \deg  Y \le  \ell$.}
+\end{fact}
+
+\begin{fact}[Moment bounds in a box]\label{f:moment-bounds-in-a-box}
+  Let $\tilde{\mathbb{E}}$ be a pseudo-expectation of degree $\ell$ in $x = (x_1, \dots, x_n)$ that
+  satisfies a system $\cA$ with $\cA \sos{2}{x} x_i^2 \le r_i^2$ for every $i \in [n]$, where
+  $r_1, \dots, r_n \ge 0$, such as $\{x_i^2 = 1\}_{i \in [n]}$ with $r_i = 1$, or
+  $\{\|x\|^2 \le R^2\}$ and $\{\|x\|^2 = R^2\}$ with $r_i = R$. Then
+  \[
+    |\tilde{\mathbb{E}}\, x^\alpha| \le r^\alpha
+    \qquad\text{and}\qquad
+    |\tilde{\mathbb{E}}\, f| \le \sum_\alpha |f_\alpha|\, r^\alpha
+  \]
+  for every monomial $x^\alpha$ and every polynomial $f = \sum_\alpha f_\alpha x^\alpha$ of degree
+  at most $2 \lfloor \ell/2 \rfloor$. For $r_i = 1$, the second bound is
+  $|\tilde{\mathbb{E}}\, f| \le \|f\|_1$.
+  \leancore{\texttt{SoS.PseudoExpectation.abs\_apply\_monomial\_le\_of\_sq\_le},
+    \texttt{SoS.PseudoExpectation.abs\_apply\_le\_of\_sq\_le}}{PseudoBounds}
+  \source{Known; for the ball, the proof of \cite[Proposition~6.2(ii)]{Lau09} (for the moment
+    relaxation of order $t$ with the constraint $R^{2} - \sum x_{i}^{2} \ge  0$, every moment of
+    order at most $2t$ has $|y_\gamma | \le  R^{|\gamma |}$), and, for $r_{i} = 1$,
+    \cite[Corollary~7.7]{Lau09} ($|y_\alpha | \le  \max (y_0, \max _{i} y_{2t e_{i}})$ for $|\alpha
+    | \le  2t$ when $M_t(y) \succeq  0$); here for every system that proves $x_{i}^{2} \le
+    r_{i}^{2}$ in degree $2$, and for odd $\ell$.}
+\end{fact}
+
+\begin{fact}[Moment bounds under approximate satisfaction]\label{f:moment-bounds-under-approximate-satisfaction}
+  Let $x = (x_1, \dots, x_n)$, $\eta \ge 0$, and $B \in \R$, and let $\tilde{\mathbb{E}}$ be a
+  pseudo-expectation of degree $\ell$ that satisfies up to $\eta$ a system $\cA$ with the inequality
+  constraint $B - \|x\|^2 \ge 0$. Let $c = 1 + |B| + \eta \|B - \|x\|^2\|_2$. Then
+  $|\tilde{\mathbb{E}}\, x^\alpha| \le c^{\lfloor \ell/2 \rfloor}$ for every monomial $x^\alpha$ of
+  degree at most $2 \lfloor \ell/2 \rfloor$, and
+  \[
+    |\tilde{\mathbb{E}}\, f| \le \|f\|_1\, c^{\lfloor \ell/2 \rfloor}
+  \]
+  for every polynomial $f$ of degree at most $2 \lfloor \ell/2 \rfloor$.
+  \leancore{\texttt{SoS.PseudoExpectation.abs\_apply\_monomial\_le},
+    \texttt{SoS.PseudoExpectation.abs\_apply\_le}}{PseudoBounds}
+  \source{No SoS source found; the proof of \cite[Proposition~6.2(ii)]{Lau09} bounds, for the moment
+    relaxation with the constraint $R^{2} - \sum x_{i}^{2} \ge  0$ satisfied exactly, every moment
+    of order at most $2t$ by $|y_\gamma | \le  R^{|\gamma |}$, which is sharper for exact
+    satisfaction; here the constraint is satisfied up to $\eta$, and values are bounded too.}
+\end{fact}
+
+\subsection{Operations}
+
+\begin{definition}[Reweighting and mixtures]\label{def:reweighting-and-mixtures}
+  Let $\tilde{\mathbb{E}}$ be a pseudo-expectation of degree $\ell$. For a sum of squares $p$ of
+  degree at most $e \le \ell$ with $\tilde{\mathbb{E}}\, p \ne 0$, the \emph{reweighting} of
+  $\tilde{\mathbb{E}}$ by $p$ is the pseudo-expectation $\tilde{\mathbb{E}}_p f =
+  \tilde{\mathbb{E}}[p f] / \tilde{\mathbb{E}}[p]$ of degree $\ell - e$
+  (Fact~\ref{f:reweighting}). For a pseudo-expectation $\tilde{\mathbb{E}}'$ of degree $\ell$ and
+  $0 \le \theta \le 1$, the \emph{mixture} $(1 - \theta) \tilde{\mathbb{E}} + \theta
+  \tilde{\mathbb{E}}'$ is a pseudo-expectation of degree $\ell$. Sums and nonnegative multiples of
+  functionals that are positive semidefinite in degree $D$ are positive semidefinite in degree $D$.
+  \leanmany{\leaninc{\texttt{SoS.PseudoExpectation.reweight},
+    \texttt{SoS.PseudoExpectation.reweight\_apply}}{Facts};
+    \leaninc{\texttt{SoS.PseudoExpectation.mix}, \texttt{SoS.PseudoExpectation.mix\_apply}}{Mixture};
+    \leaninc{\texttt{SoS.IsPosSemidef.add}, \texttt{SoS.IsPosSemidef.smul}}{Moments}}
+\end{definition}
+
+\begin{fact}[Reweighting]\label{f:reweighting}
+  Let $\tilde{\mathbb{E}}$ be a pseudo-expectation of degree $\ell$, and $p$ a sum of squares of
+  degree at most $e \le \ell$ with $\tilde{\mathbb{E}}\, p \ne 0$. Then
+  $\tilde{\mathbb{E}}\, p > 0$, the reweighting $\tilde{\mathbb{E}}_p f = \tilde{\mathbb{E}}[p
+  f]/\tilde{\mathbb{E}}[p]$ is a pseudo-expectation of degree $\ell - e$, and it satisfies every
+  system that $\tilde{\mathbb{E}}$ satisfies. If $\tilde{\mathbb{E}}$ satisfies a system up to
+  $\eta \ge 0$, the reweighting satisfies it up to $\eta \|p\|_1 / \tilde{\mathbb{E}}\, p$. More
+  generally, for every sum of squares $p$ of degree at most $e$ and every linear functional
+  $\Lambda$ that is positive semidefinite in degree $D \ge e + D'$, the functional
+  $f \mapsto \Lambda(p f)$ is positive semidefinite in degree $D'$.
+  \leanmany{\leaninc{\texttt{SoS.PseudoExpectation.Satisfies.reweight},
+    \texttt{SoS.PseudoExpectation.ApproxSatisfies.reweight},
+    \texttt{SoS.PseudoExpectation.pos\_of\_isSumSq}}{Facts}; for positive semidefinite
+    functionals, \leaninc{\texttt{SoS.IsPosSemidef.comp\_mulLeft}}{Moments}}
+  \source{Extends \cite[Lemma~3.2]{BKS15} (the reweighting is a pseudo-expectation of degree $\ell
+    - \deg  p$, for $\deg  p < \ell$), \cite[\S3, after Definition~3.1]{BKS17}, and
+    \cite[Fact~3.13]{BK20} (both state without proof that it satisfies the systems that
+    $\tilde{\mathbb{E}}$ satisfies, the first for single constraints): a proof that it does. No SoS
+    source found; for satisfaction up to an error, the error is rescaled by $\|p\|_{1} /
+    \tilde{\mathbb{E}} p$, as $\|p s\|_{2} \le  \|p\|_{1} \|s\|_{2}$. For $\tilde{\mathbb{E}} p >
+    0$, $\tilde{\mathbb{E}}$ is nonnegative on the sums of squares of degree at most $\ell$. For
+    positive semidefinite functionals, $\Lambda  (p g^{2}) \ge  0$ as $p g^{2}$ is a sum of squares
+    of degree at most $D$.}
+\end{fact}
+
+\begin{fact}[Mixtures]\label{f:mixtures}
+  Let $\tilde{\mathbb{E}}$ and $\tilde{\mathbb{E}}'$ be pseudo-expectations of degree $\ell$ and
+  $0 \le \theta \le 1$. The mixture $(1 - \theta) \tilde{\mathbb{E}} + \theta \tilde{\mathbb{E}}'$
+  satisfies every system that both satisfy, and, if $\tilde{\mathbb{E}}$ satisfies $\cA$ up to
+  $\eta$ and $\tilde{\mathbb{E}}'$ satisfies $\cA$ up to $\eta'$, it satisfies $\cA$ up to
+  $(1 - \theta) \eta + \theta \eta'$.
+  \leancore{\texttt{SoS.PseudoExpectation.Satisfies.mix},
+    \texttt{SoS.PseudoExpectation.ApproxSatisfies.mix}}{Mixture}
+  \source{Known; the pseudo-expectations of a given degree form a convex set \cite[\S3, after
+    Definition~3.2]{BBHKSZ12}, and so do the pseudo-distributions that satisfy a system
+    \cite[\S2.1]{HL18}. No SoS source found; for satisfaction up to an error, the conditions are
+    linear in $\tilde{\mathbb{E}}$ for a fixed error, so the mixture satisfies the system up to the
+    weighted average of the two errors.}
+\end{fact}
+
+\begin{fact}[Substitution]\label{f:substitution}
+  Let $\tilde{\mathbb{E}}$ be a pseudo-expectation of degree $\ell$ in $x$, let $\varphi_j(x)$ be
+  polynomials of degree at most $e$, one for each indeterminate $y_j$, and let $e \ell' \le \ell$.
+  Then $f \mapsto \tilde{\mathbb{E}}\, f(\varphi(x))$ is a pseudo-expectation of degree $\ell'$ in
+  $y$ (\texttt{SoS.PseudoExpectation.subst}), and it satisfies a system $\cA$ in $y$ if
+  $\tilde{\mathbb{E}}$ satisfies $\cA[\varphi]$.
+  \leancore{\texttt{SoS.PseudoExpectation.Satisfies.subst}}{Facts}
+  \source{Extends \cite[Fact~A.2]{BBHKSZ12} (stated without proof: for polynomials $P_v$ of degree
+    at most $k$, one for each $v \in  U$, and a pseudo-expectation of degree $d$ over
+    $\mathbb{R}^U$, $Q \mapsto  \tilde{\mathbb{E}} Q((P_v)_{v \in  U})$ is a pseudo-expectation of
+    degree $d/k$ over $\mathbb{R}^U$): a proof, for polynomials in any other set of variables, and
+    satisfaction: the substitution satisfies $\cA$ when $\tilde{\mathbb{E}}$ satisfies $\cA [\varphi
+    ]$.}
+\end{fact}
+
+\begin{fact}[Symmetrization]\label{f:symmetrization}
+  Let $\tilde{\mathbb{E}}$ be a pseudo-expectation of degree $\ell$ in $x = (x_1, \dots, x_n)$ that
+  satisfies a system $\cA$, and let $G$ be a finite group of changes of variables
+  $x \mapsto \varphi(x)$, each $\varphi_i$ of degree at most $1$, such as the permutations of the
+  coordinates and the changes of their signs, with $\cA[\varphi] \subseteq \cA$ for every
+  $\varphi \in G$. Then the symmetrization (\texttt{SoS.PseudoExpectation.symmetrize})
+  \[
+    \tilde{\mathbb{E}}_G f = \frac{1}{|G|} \sum_{\varphi \in G} \tilde{\mathbb{E}}\, f(\varphi(x))
+  \]
+  is a pseudo-expectation of degree $\ell$ that satisfies $\cA$, with
+  $\tilde{\mathbb{E}}_G f(\varphi(x)) = \tilde{\mathbb{E}}_G f$ for every $\varphi \in G$, and
+  $\tilde{\mathbb{E}}_G f = \tilde{\mathbb{E}} f$ for every $f$ with $f(\varphi(x)) = f(x)$ for
+  every $\varphi \in G$.
+  \leancore{\texttt{SoS.PseudoExpectation.Satisfies.symmetrize},
+    \texttt{SoS.PseudoExpectation.symmetrize\_apply\_map},
+    \texttt{SoS.PseudoExpectation.symmetrize\_apply\_of\_forall\_map\_eq}}{Mixture}
+  \source{Known; for the permutations and the sign changes of the coordinates, as a case of
+    \cite[proof of Theorem~3.3]{GP04} and \cite[\S8.3]{Lau09} (the average, over a finite group of
+    orthogonal maps that leaves a semidefinite program invariant, of a feasible solution is
+    feasible, invariant, and of the same value); here for every finite group of changes of variables
+    of degree at most $1$.}
+\end{fact}
+
+\begin{fact}[Products]\label{f:products}
+  Let $\tilde{\mathbb{E}}$ be a pseudo-expectation of degree $\ell$ in $x$ that satisfies a system
+  $\cA$ in $x$, and $\tilde{\mathbb{E}}'$ one of degree $\ell$ in other indeterminates $y$ that
+  satisfies a system $\cB$ in $y$. Then the product (\texttt{SoS.PseudoExpectation.prod}), the
+  linear functional on the polynomials in $(x, y)$ with
+  \[
+    (\tilde{\mathbb{E}} \otimes \tilde{\mathbb{E}}')[f(x)\, g(y)]
+      = \tilde{\mathbb{E}} f \cdot \tilde{\mathbb{E}}' g,
+  \]
+  is a pseudo-expectation of degree $\ell$ that satisfies $\cA \cup \cB$.
+  \leancore{\texttt{SoS.PseudoExpectation.prod\_apply\_rename\_mul},
+    \texttt{SoS.PseudoExpectation.Satisfies.prod}}{PseudoProduct}
+  \source{Extends \cite[Lemma~A.5]{BKS14} (two pseudo-distributions of level $\ell$ have a joint
+    pseudo-expectation of level $\ell$ with $\tilde{\mathbb{E}} P(X) Q(Y) = \tilde{\mathbb{E}} P(X)
+    \cdot  \tilde{\mathbb{E}} Q(Y)$ for $P$, $Q$ of degree at most $\ell /2$, with no constraints)
+    and \cite[Fact~3.6]{BHK25} (stated without proof: the tensor powers of a pseudo-distribution
+    keep the SoS inequalities it satisfies): a proof that the product satisfies $\cA  \cup  \cB$,
+    with products of constraints of both.}
+\end{fact}
+
+\subsection{Degree two}
+
+\begin{definition}[Mean and covariance]\label{def:mean-and-covariance}
+  Let $\tilde{\mathbb{E}}$ be a pseudo-expectation in $x = (x_1, \dots, x_n)$. Its \emph{mean}
+  $\mu \in \R^n$, \emph{second moment} $M$, and \emph{covariance} $\Sigma$ are
+  \[
+    \mu_i = \tilde{\mathbb{E}}\, x_i, \qquad M_{ij} = \tilde{\mathbb{E}}[x_i x_j], \qquad
+    \Sigma = M - \mu \mu^\top,
+  \]
+  and the \emph{variance} of a polynomial $f$ is
+  $\mathrm{Var}_{\tilde{\mathbb{E}}} f = \tilde{\mathbb{E}}[f^2] - (\tilde{\mathbb{E}} f)^2$.
+  \leancore{\texttt{SoS.PseudoExpectation.mean}, \texttt{SoS.PseudoExpectation.secondMoment},
+    \texttt{SoS.PseudoExpectation.cov}, \texttt{SoS.PseudoExpectation.var}}{Covariance}
+\end{definition}
+
+\begin{fact}[Degree-two pseudo-expectations are Gaussian moments]\label{f:degree-two-pseudo-expectations-are-gaussian-moments}
+  Let $\tilde{\mathbb{E}}$ be a pseudo-expectation of degree $\ell \ge 2$ in
+  $x = (x_1, \dots, x_n)$, with mean $\mu$ and covariance $\Sigma$. Then $\Sigma \succeq 0$, and
+  for $X \sim N(\mu, \Sigma)$,
+  \[
+    \tilde{\mathbb{E}}\, f = \mathbb{E}\, f(X)
+  \]
+  for every polynomial $f$ of degree at most $2$.
+  \leanmany{\leaninc{\texttt{SoS.PseudoExpectation.apply\_eq\_integral\_multivariateGaussian}}{GaussianMoments};
+    \leaninc{\texttt{SoS.PseudoExpectation.posSemidef\_cov}}{Covariance}}
+  \source{Known; in \cite[Lemma~3.1]{BKS15} (for a pseudo-distribution over $\mathbb{R}^{n}$ of
+    degree at least $2$, a Gaussian $\xi$ with $\mathbb{E} Q(\xi ) = \tilde{\mathbb{E}} Q$ for every
+    polynomial $Q$ of degree at most $2$; its proof takes the Gaussian with the mean and the
+    covariance of $\tilde{\mathbb{E}}$) and, for degree-$2$ pseudo-distributions over $\{0,
+    1\}^{n}$, in \cite[Lecture~1.2, Lemma~23]{BS16}. For the covariance, the covariance of a
+    pseudo-expectation of degree at least $2$ is positive semidefinite \cite[proof of
+    Lemma~3.1]{BKS15}, and over $\{0, 1\}^{n}$ \cite[Lecture~1.2, proof of Lemma~23, (28)]{BS16}.}
+\end{fact}
+
+\subsection{The hypercube}
+
+\begin{fact}[Local distributions]\label{f:local-distributions}
+  Let $\tilde{\mathbb{E}}$ be a pseudo-expectation of degree $\ell$ in $x = (x_1, \dots, x_n)$ that
+  satisfies $\{x_i^2 = 1\}_{i \in [n]}$, and let $S \subseteq [n]$. For a sign vector
+  $\sigma \in \{\pm 1\}^S$, let $1_\sigma(x) = \prod_{i \in S} (1 + \sigma_i x_i)/2$. Then
+  $\sum_\sigma \tilde{\mathbb{E}}\, 1_\sigma = 1$ and
+  \[
+    \tilde{\mathbb{E}}\, f = \sum_{\sigma \in \{\pm 1\}^S} \tilde{\mathbb{E}}[1_\sigma]\, f(\sigma)
+  \]
+  for every polynomial $f$ in $(x_i)_{i \in S}$ of degree at most $\ell$. If $2|S| \le \ell$, then
+  $\tilde{\mathbb{E}}\, 1_\sigma \ge 0$ for every $\sigma$, so $\tilde{\mathbb{E}}$ agrees on these
+  polynomials with the distribution of weights $\tilde{\mathbb{E}}\, 1_\sigma$ on $\{\pm 1\}^S$.
+  For every $S' \subseteq S$, the weights of $S'$ are the marginals of those of $S$. For $S = [n]$
+  and $2n \le \ell$, $\tilde{\mathbb{E}}$ is the expectation of a distribution on $\{\pm 1\}^n$, on
+  every polynomial of degree at most $\ell$.
+  \leancore{\texttt{SoS.PseudoExpectation.exists\_local\_distribution},
+    \texttt{SoS.PseudoExpectation.apply\_eq\_sum\_apply\_cubeIndicator\_mul\_eval},
+    \texttt{SoS.PseudoExpectation.sum\_apply\_cubeIndicator},
+    \texttt{SoS.PseudoExpectation.apply\_cubeIndicator\_nonneg},
+    \texttt{SoS.PseudoExpectation.sum\_filter\_apply\_cubeIndicator}}{LocalDistributions}
+  \source{Known; on $\{0,1\}^{n}$, \cite[Lemma~2(ii) and the proof of Proposition~10]{Lau03} (a
+    moment vector $y$ with $M_s(y) \succeq  0$, restricted to the subsets of a set $W$ with $|W| \le
+    s$, is a nonnegative combination of the moment vectors of the points of $\{0,1\}^W$) and
+    \cite[Lemma~3.47]{FKP19} (for pseudo-expectations of degree $2d$ and sets of size at most $d$);
+    here on $\{\pm 1\}^{n}$, for every polynomial in the variables of $S$ of degree at most $\ell$,
+    and for odd $\ell$. For consistency, \cite[Lemma~3.47]{FKP19} (the distributions on sets of size
+    at most $d$ form a family consistent under restriction, its Definition 2.20); here for every $S'
+    \subseteq  S$ and every pseudo-expectation, with signed weights when $2 |S| > \ell$, as $\sum_{T
+    \subseteq  S, S' \cap  T = T'} 1_T = 1_{T'}$ is an identity of polynomials.}
+\end{fact}
+
+\begin{fact}[Conditioning on the hypercube]\label{f:conditioning-on-the-hypercube}
+  Let $\tilde{\mathbb{E}}$ be a pseudo-expectation of degree $\ell$ in $x = (x_1, \dots, x_n)$ that
+  satisfies a system $\cA$ containing $\{x_i^2 = 1\}_{i \in [n]}$, let $S \subseteq [n]$ with
+  $2|S| \le \ell$, and let $1_\sigma$ be as in Fact~\ref{f:local-distributions}. For every
+  $\sigma \in \{\pm 1\}^S$ with $\tilde{\mathbb{E}}\, 1_\sigma \ne 0$, the \emph{conditioning} on
+  $\sigma$ (\texttt{SoS.PseudoExpectation.condition}), a pseudo-expectation
+  $\tilde{\mathbb{E}}_\sigma$ of degree $\ell - 2|S|$, has
+  \[
+    \tilde{\mathbb{E}}_\sigma f = \frac{\tilde{\mathbb{E}}[1_\sigma f]}{\tilde{\mathbb{E}}\, 1_\sigma}
+  \]
+  for every polynomial $f$ of degree at most $\ell - 2|S|$, and satisfies
+  $\cA \cup \{x_i = \sigma_i\}_{i \in S}$. For these $f$, $\tilde{\mathbb{E}} f = \sum_\sigma
+  \tilde{\mathbb{E}}[1_\sigma]\, \tilde{\mathbb{E}}_\sigma f$, over the $\sigma$ with
+  $\tilde{\mathbb{E}}\, 1_\sigma \ne 0$: $\tilde{\mathbb{E}}$ is a mixture of its conditionings,
+  with the weights of its local distribution on $S$.
+  \leancore{\texttt{SoS.PseudoExpectation.condition\_apply},
+    \texttt{SoS.PseudoExpectation.Satisfies.condition},
+    \texttt{SoS.PseudoExpectation.sum\_mul\_condition}}{LocalDistributions}
+  \source{Known; on $\{0,1\}^{n}$, for Lasserre solutions over a polytope, \cite[Lemma~2]{Rot13}
+    (one variable: the two conditionings are solutions of one level less and average to the
+    solution) and \cite[Corollary~3 and Lemma~4]{Rot13} (a set $S$ of variables, $|S|$ levels less),
+    and, for one variable without the normalization, \cite[Lemma~5 and the proof of
+    Theorem~14]{Lau03}; here on $\{\pm 1\}^{n}$, for every system that contains $x_{i}^{2} = 1$.}
+\end{fact}
+
+\subsection{Measures}
+
+The moment problems concern a linear functional $\Lambda$ on all polynomials, a pseudo-expectation
+of every degree when $\Lambda(1) = 1$ and $\Lambda(f^2) \ge 0$ for every $f$. The flat extensions
+concern the moment matrices of a pseudo-expectation of bounded degree.
+
+\begin{fact}[Moment problems]\label{f:moment-problems}
+  Let $\Lambda$ be a linear functional on the polynomials in $x$. In each of the following cases,
+  there is a measure $\mu$ with $\mu(K^c) = 0$, under which every polynomial is integrable, with
+  $\Lambda(p) = \int p \, d\mu$ for every polynomial $p$.
+  \begin{itemize}
+    \item \emph{Hamburger:} $x = x_1$, $K = \R$, and $\Lambda(f^2) \ge 0$ for every polynomial $f$.
+    \item \emph{Stieltjes:} $x = x_1$, $K = [0, \infty)$, and $\Lambda(f^2) \ge 0$ and
+      $\Lambda(x f^2) \ge 0$ for every $f$.
+    \item \emph{Hausdorff:} $x = x_1$, $K = [0, 1]$, and $\Lambda(x f^2) \ge 0$ and
+      $\Lambda((1 - x) f^2) \ge 0$ for every $f$.
+    \item \emph{Schm\"udgen:} $x = (x_1, \dots, x_n)$, $K$ is the set of real solutions of a system
+      $\cA$ with finitely many inequality constraints, and is compact,
+      $\Lambda(f^2 \prod_{p \in S} p) \ge 0$ for every set $S$ of inequality constraints
+      $p \ge 0$ of $\cA$ and every $f$, and $\Lambda(r h) = 0$ for every equality constraint
+      $h = 0$ of $\cA$ and every $r$.
+    \item \emph{Putinar:} $x = (x_1, \dots, x_n)$, $K$ is the set of real solutions of a system
+      $\cA$ with $\cA \sos{k}{x} \|x\|^2 \le N$ for some $k$ and $N$, with at most one hypothesis
+      in each term of the proof, $\Lambda(f^2) \ge 0$ and $\Lambda(p f^2) \ge 0$ for every
+      inequality constraint $p \ge 0$ of $\cA$ and every $f$, and $\Lambda(r h) = 0$ for every
+      equality constraint $h = 0$ of $\cA$ and every $r$.
+  \end{itemize}
+  These are the moment forms of
+  Facts~\ref{f:nonnegative-on-the-real-line}, \ref{f:nonnegative-on-a-half-line},
+  \ref{f:nonnegative-on-an-interval}, \ref{f:schmudgens-positivstellensatz},
+  and~\ref{f:putinars-positivstellensatz}.
+  \lean{\texttt{SoS.MomentProblem.hamburger}, \texttt{SoS.MomentProblem.stieltjes},
+    \texttt{SoS.MomentProblem.hausdorff}, \texttt{SoS.MomentProblem.schmudgen},
+    \texttt{SoS.MomentProblem.putinar}}{Nonnegativity/MomentProblems}
+  \source{Known; for Hamburger's moment problem, \cite[Part I, p.~289]{Ham20} (the existence
+    theorem, for positive definite Hankel forms, which give measures with infinitely many points of
+    increase), see \cite[Theorem~4.10]{Lau09}. For Stieltjes's moment problem, \cite[\S24 and
+    \S48]{Sti94} (for positive Hankel determinants of the moments and of the shifted moments, by
+    continued fractions), see \cite[Theorem~4.18]{Lau09}. For Hausdorff's moment problem,
+    \cite[\S11]{Hau21} and \cite[Satz I]{Hau23} (for totally monotone sequences, related to these
+    conditions in \cite[footnote on p.~223]{Hau23}), see \cite[Theorem~4.19]{Lau09}. For Schmüdgen's
+    moment problem, \cite[Theorem~1]{Sch91}, see \cite[Theorem~4.16]{Lau09}. For Putinar's moment
+    problem, \cite[proof of Lemma~4.1]{Put93} (with a polynomial $P$ of the quadratic module with
+    $\{P \ge  0\}$ compact, an equivalent condition by \cite[Theorem~3.17]{Lau09}), see
+    \cite[Theorem~4.17]{Lau09}.}
+\end{fact}
+
+\begin{definition}[Moment matrices]\label{def:moment-matrices}
+  Let $\tilde{\mathbb{E}}$ be a pseudo-expectation of degree $\ell$ in $x = (x_1, \dots, x_n)$, and
+  $2s \le \ell$. The \emph{moment matrix} of $\tilde{\mathbb{E}}$ in degree $s$ is
+  \[
+    M_s = \big(\tilde{\mathbb{E}}[x^\alpha x^\beta]\big)_{|\alpha|, |\beta| \le s},
+  \]
+  with rows and columns indexed by the monomials of degree at most $s$. It is positive
+  semidefinite, and $M_{s-1}$ is its submatrix on the monomials of degree at most $s - 1$. Its rank
+  is the dimension of the space of polynomials of degree at most $s$ modulo those $f$ with
+  $\tilde{\mathbb{E}}[f^2] = 0$. If $\operatorname{rank} M_{s-1} = \operatorname{rank} M_s$, the
+  monomials of degree $s$ add no rank, and $M_s$ is called \emph{flat}.
+  \leancore{\texttt{SoS.PseudoExpectation.momentKernel},
+    \texttt{SoS.PseudoExpectation.momentRank}}{FlatExtension/Basic}
+\end{definition}
+
+\begin{fact}[Flat extension theorem]\label{f:flat-extension-theorem}
+  Let $\tilde{\mathbb{E}}$ be a pseudo-expectation of degree $\ell$ in $x = (x_1, \dots, x_n)$, and
+  $t \ge 1$ with $2t \le \ell$. If $\operatorname{rank} M_{t-1} = \operatorname{rank} M_t = r$, then
+  there are $r$ points $v_1, \dots, v_r \in \R^n$ and weights $w_1, \dots, w_r > 0$ summing to $1$
+  with
+  \[
+    \tilde{\mathbb{E}} f = \sum_{k=1}^r w_k\, f(v_k)
+  \]
+  for every polynomial $f$ of degree at most $2t$. The points are the common real zeros of the
+  polynomials $f$ of degree at most $t$ with $\tilde{\mathbb{E}}[f^2] = 0$, and this is the only
+  measure that agrees with $\tilde{\mathbb{E}}$ on the polynomials of degree at most $2t$.
+  Conversely, the expectation over a distribution on $r \le t$ points has
+  $\operatorname{rank} M_{t-1} = \operatorname{rank} M_t = r$.
+  \leancore{\texttt{SoS.PseudoExpectation.exists\_atoms\_of\_momentRank\_eq},
+    \texttt{SoS.PseudoExpectation.momentRank\_eq\_card}}{FlatExtension}
+  \source{Known; \cite[Theorems~1.2 and~2.19]{CF05} (a positive semidefinite $M(n)$ with a flat
+    extension $M(n + 1)$ has a unique representing measure, whose atoms, as many as the rank of
+    $M(n)$, are the common real zeros of the polynomials of degree at most $n + 1$ in the kernel of
+    $M(n + 1)$), after the complex case \cite[Theorem~7.8]{CF96}, see \cite[Theorem~5.29]{Lau09};
+    the proof here diagonalizes the commuting multiplication operators of \cite[Lemma~2.1]{LM09}.
+    For the converse, \cite[Theorem~2.19]{CF05} (a measure with as many atoms as the rank of $M(n)$
+    gives a flat extension $M(n + 1)$) and \cite[proof of Proposition~3.1]{Nie13} (a measure on
+    $\ell$ points has $M_{\ell -1}$ and $M_s$ of equal rank for $s \ge  \ell$); here the rank of
+    $M_s$ is the number of points once it is at most $s + 1$.}
+\end{fact}
+
+\begin{fact}[Flat extensions with constraints]\label{f:flat-extensions-with-constraints}
+  Let $\tilde{\mathbb{E}}$ be a pseudo-expectation of degree $\ell$ in $x = (x_1, \dots, x_n)$, $\cA$
+  a system whose constraints have degree at most $2d$, and $1 \le d \le s$ with $2s \le \ell$.
+  Suppose that $\tilde{\mathbb{E}}[p f^2] \ge 0$ for every inequality constraint $p \ge 0$ of $\cA$,
+  and $\tilde{\mathbb{E}}[r h] = 0$ for every equality constraint $h = 0$ of $\cA$, in degree at
+  most $2s$, as when $\tilde{\mathbb{E}}$ satisfies $\cA$. If
+  $\operatorname{rank} M_{s-d} = \operatorname{rank} M_s = r$, then there are $r$ solutions
+  $v_1, \dots, v_r$ of $\cA$ and weights $w_1, \dots, w_r > 0$ summing to $1$ with
+  \[
+    \tilde{\mathbb{E}} f = \sum_{k=1}^r w_k\, f(v_k)
+  \]
+  for every polynomial $f$ of degree at most $2s$. If moreover $\tilde{\mathbb{E}}\, g \le g(x)$ for
+  every solution $x$ of $\cA$, for a polynomial $g$ of degree at most $2s$, as when
+  $\tilde{\mathbb{E}}$ minimizes $\tilde{\mathbb{E}}\, g$ among the pseudo-expectations of degree
+  $\ell$ that satisfy $\cA$, then $\tilde{\mathbb{E}}\, g$ is the minimum of $g$ over the solutions,
+  attained at every $v_k$.
+  \leancore{\texttt{SoS.PseudoExpectation.exists\_solutions\_of\_momentRank\_eq},
+    \texttt{SoS.PseudoExpectation.exists\_minimizers\_of\_momentRank\_eq}}{FlatExtension}
+  \source{Known; \cite[Theorem~1.1]{CF05} (a positive semidefinite $M(n)$ with a flat extension $M(n
+    + 1)$ and positive semidefinite localizing matrices $M_{q_{i}}(n + k_{i})$ has a representing
+    measure in $K$ with as many atoms as the rank of $M(n)$), see \cite[Theorem~5.33]{Lau09}, in the
+    form with $M_{s-d}$ and $M_s$ of equal rank of \cite[proof of Theorem~6.18]{Lau09}. For the
+    optimality certificate, \cite[\S2.1, condition~(4)]{HL05} (at an optimal solution of Lasserre's
+    relaxation of order $k$, equal ranks of $M_k$ and $M_{k-d}$ certify that the relaxation is
+    exact, and the atoms are global minimizers), see \cite[Theorem~6.18]{Lau09}; here under the
+    weaker hypothesis $\tilde{\mathbb{E}} g \le  g(x)$ for every solution $x$.}
+\end{fact}
+
+\paragraph{Further results in the library.} The anti-concentration facts
+(Section~\ref{sec:anti-concentration}) use more about pseudo-expectations, which the reference does
+not state: mixtures obtained from partitions by sums of squares, in
+\filepath{SumOfSquares/Mixture.lean}, and conditioning on the sphere, in
+\filepath{SumOfSquares/Conditioning/}. The moment problems (Fact~\ref{f:moment-problems}) follow from
+their Positivstellens\"atze and Haviland's theorem, in \filepath{SumOfSquares/Haviland.lean}: for a
+closed $K \subseteq \R^n$, a linear functional on the polynomials is nonnegative on every polynomial
+nonnegative on $K$ if and only if it is integration against a measure on $K$.
 
 \ifpaper\else\part{The toolkit}\label{part:toolkit}\fi
 
@@ -1233,8 +1699,9 @@ $\sum_i x_i^2$.
 \section{Duality and Positivstellens\"atze}\label{sec:duality}
 
 Criteria for the existence of proofs in general: duality with pseudo-expectations, which gives a
-proof in a fixed degree under a margin condition, and the Positivstellens\"atze, which give a proof
-in some degree (\texttt{Toolkit/Nonnegativity}).
+proof in a fixed degree under a margin condition, and up to any $\varepsilon > 0$ under a ball
+constraint, and the Positivstellens\"atze, which give a proof in some degree
+(\texttt{Toolkit/Nonnegativity}).
 
 \subsection{Duality}
 
@@ -1342,6 +1809,33 @@ $d_S = \sum_{p \in S} \deg p$.
     \cite[Theorem~1]{JH16} gives no duality gap for constraints that include a ball, and
     \cite[Lemma~13]{FF21} shows that a form with a proof on the sphere in its own degree is a sum of
     squares.}
+\end{fact}
+
+\begin{fact}[Duality under a ball constraint]\label{f:duality-under-a-ball-constraint}
+  Let $\cA$ be a system in $x = (x_1, \dots, x_n)$ with $\cA \sos{2}{x} \|x\|^2 \le M$ for some
+  $M \in \R$, let $d$ be even, and let $|S| \le q$ for every set $S$ of inequality constraints of
+  $\cA$ with $d_S \le d$. Let $g$ be a polynomial of degree at most $d$ with
+  $\tilde{\mathbb{E}} g \ge 0$ for every pseudo-expectation $\tilde{\mathbb{E}}$ of degree $d$
+  satisfying $\cA$. Then, for every $\varepsilon > 0$, with at most $q$ hypotheses in each term of
+  the proof,
+  \[
+    \cA \sos{d}{x} g(x) \ge -\varepsilon.
+  \]
+  If no pseudo-expectation of degree $d$ satisfies $\cA$, then $\cA \sos{d}{x} -1 \ge 0$; otherwise,
+  the supremum of the $c$ with $\cA \sos{d}{x} g(x) \ge c$ is the minimum of $\tilde{\mathbb{E}} g$
+  over these pseudo-expectations, which is attained. For example, $\cA$ may contain
+  $\|x\|^2 \le M$, $\{x_i^2 = x_i\}_{i \in [n]}$, $\{x_i^2 = 1\}_{i \in [n]}$, or $\|x\|^2 = 1$.
+  \lean{\nm{add\_C\_of\_forall\_nonneg\_pseudoExpectation},
+    \nm{neg\_one\_of\_forall\_not\_satisfies},
+    \nm{exists\_forall\_le\_pseudoExpectation}}{Nonnegativity/Duality/Ball}
+  \source{Extends \cite[Lecture~5.2, Theorem~8 and after it]{BS16} (systems that contain a
+    constraint $M - \|x\|^{2} \ge  0$, in even degree): systems that prove $\|x\|^{2} \le  M$ in
+    degree $2$, such as the hypercube and the sphere. \cite[Theorem~1]{JH16} (no duality gap, for
+    systems with a real solution and a constraint $M - \|x\|^{2} \ge  0$) and \cite[Theorems~3.61,
+    3.62, and~3.70]{FKP19} (refutations and duality on the hypercube, and duality under such a
+    constraint) are the versions with at most one constraint in each term, of the proofs and of the
+    conditions on the pseudo-expectations; the supremum is a maximum in \cite[Theorems~3.62
+    and~3.70]{FKP19}, which it need not be (see the Tightness appendix).}
 \end{fact}
 
 \subsection{Positivstellens\"atze}\label{sec:positivstellensatze}
@@ -2638,9 +3132,10 @@ solution from the pseudo-moments, is not formalized.
 \section{Tightness}\label{app:tightness}
 
 Nothing in this appendix is formalized. For each fact of the toolkit (Part~\ref{part:toolkit}),
-and for Fact~\ref{f:satisfying-derived-constraints}, the table below records whether its degree,
-its number $q$ of hypotheses in each term of the proof, the constants in its conclusion, and the
-conditions on its parameters can be improved; sizes are not considered. Entries concern
+and for Facts~\ref{f:satisfying-derived-constraints}, \ref{f:moment-bounds-in-a-box},
+and~\ref{f:local-distributions}, the table
+below records whether its degree, its number $q$ of hypotheses in each term of the proof, the
+constants in its conclusion, and the conditions on its parameters can be improved; sizes are not considered. Entries concern
 nondegenerate parameters, for which the conclusion is not identically $0$; for example, the
 tangent line (Fact~\ref{f:tangent-line-at-nonnegative-arguments}) is considered for $t \ge 1$.
 \emph{Tight} means that, for some choice of the fact's data, no proof does better, of any degree
@@ -2679,6 +3174,8 @@ without its hypotheses.
 \addlinespace
 \multicolumn{5}{@{}l}{\emph{Pseudo-expectations}} \\
 \ref{f:satisfying-derived-constraints} & Satisfying derived constraints & the loss of $d$ is needed [\ref{n:satisfying-derived-constraints}] & --- & --- \\
+\ref{f:moment-bounds-in-a-box} & Moment bounds in a box & $\deg f \le 2 \lfloor \ell/2 \rfloor$ needed [\ref{n:local-distributions}] & --- & sharp: the point $x = r$ \\
+\ref{f:local-distributions} & Local distributions & $\deg f \le \ell$ and $2|S| \le \ell$ needed [\ref{n:local-distributions}] & --- & --- \\
 \addlinespace
 \multicolumn{5}{@{}l}{\emph{Inequalities}} \\
 \ref{f:monotonicity-of-powers} & Monotonicity of powers & tight & tight [\ref{n:weighted-power-mean-inequality-for-nonnegative-variables}] & sharp: $a = b$ \\
@@ -2729,6 +3226,7 @@ without its hypotheses.
 \ref{f:duality-with-no-constraints} & Duality with no constraints & tight & --- & --- \\
 \ref{f:duality-on-the-cube} & Duality on the cube & tight & --- & --- \\
 \ref{f:duality-on-the-sphere} & Duality on the sphere & tight & --- & --- \\
+\ref{f:duality-under-a-ball-constraint} & Duality under a ball constraint & tight & tight [\ref{n:duality-under-a-ball-constraint}] & $\varepsilon > 0$ is needed, and so is the degree $2$ of the proof of $\|x\|^2 \le M$ [\ref{n:duality-under-a-ball-constraint}] \\
 \ref{f:positivstellensatz} & Positivstellensatz & no bound: some systems of quadratic equations in $n + 1$ indeterminates need degree $2^{n-1}$ [\ref{n:positivstellensatz}] & open & --- \\
 \ref{f:real-nullstellensatz} & Real Nullstellensatz & no bound [\ref{n:positivstellensatz}] & open & --- \\
 \ref{f:artins-theorem} & Artin's theorem & open & --- & --- \\
@@ -2802,6 +3300,15 @@ without its hypotheses.
     satisfies $\cA$ in degree $2$, as no product of both constraints has degree at most $2$, but
     $\mathbb{E}[y (1 - x)] = -1/4$, so in degree $2$ it does not satisfy $\cA \cup \{1 - x \ge 0\}$;
     in degree $1 = 2 - d$ it does. So the loss is needed in \cite[Fact~3.4 and Lemma~7.1]{HL18}, which state none.
+  \item\label{n:local-distributions} For an index $j$ and $c \ne 0$, the functional
+    $\tilde{\mathbb{E}}\, p = p(1, \dots, 1) + c \cdot [\text{coefficient of } x_j^{\ell + 1}
+    \text{ in } p]$ is a pseudo-expectation of degree $\ell$ that satisfies $\{x_i^2 = 1\}_i$, as
+    the polynomials it is applied to in these conditions have degree at most $\ell$; its weights on
+    $S = \{j\}$ are those of the point mass at $x_j = 1$, but $\tilde{\mathbb{E}}\, x_j^{\ell + 1} =
+    1 + c$. And for $\ell = 1$, $\tilde{\mathbb{E}}\, 1 = 1$, $\tilde{\mathbb{E}}\, x_j = 3$, and
+    $\tilde{\mathbb{E}}\, x^\alpha = 0$ for every other monomial $x^\alpha$ define a
+    pseudo-expectation of degree $1$ that satisfies $\{x_i^2 = 1\}_i$, with the weight
+    $\tilde{\mathbb{E}}(1 - x_j)/2 = -1$.
   \item\label{n:weighted-power-mean-inequality-for-nonnegative-variables} After a linear change of variables (for
     Monotonicity, $c = b - a$), the hypotheses are $x_i \ge 0$, one for each variable. Substituting
     $x_i = y_i^2$ turns a proof into a sum of squares in $y$, and the Newton polytope of each square
@@ -2880,6 +3387,24 @@ without its hypotheses.
     $\sigma_1(x) \ge 1/|x|$ for small $x < 0$, while each $x + \varepsilon \ge 0$,
     $\varepsilon > 0$, has one: $x + \varepsilon = \varepsilon (1 + x/(2\varepsilon))^2 +
     (-x^2)/(4\varepsilon)$.
+  \item\label{n:duality-under-a-ball-constraint} The error $\varepsilon$ cannot be dropped:
+    $\{-x^2 \ge 0\}$ proves $1 - x^2 \ge 0$ in degree $2$, and $x \ge 0$ has no proof
+    [\ref{n:duality}]. Nor on the cube: for $\cA = \{x_1^2 = x_1,\ x_2^2 = x_2,\ -x_1 \ge 0,\
+    2 - \|x\|^2 \ge 0\}$ and $g = -x_1 x_2$, every pseudo-expectation of degree $2$ satisfying $\cA$
+    has $\tilde{\mathbb{E}} x_1^2 = \tilde{\mathbb{E}} x_1 = 0$, hence $\tilde{\mathbb{E}} g = 0$,
+    but $g \ge 0$ has no proof of degree $2$: on $\{0, 1\}^2$, such a proof
+    $g = \sigma - c x_1 + c' (2 - \|x\|^2)$ has $c' = 0$ and $\sigma = \lambda x_1^2$ by its values
+    at $(0, 0)$ and $(0, 1)$, and then $\lambda - c = 0$ at $(1, 0)$ but $\lambda - c = -1$ at
+    $(1, 1)$. So the maximum in \cite[Theorems~3.62 and~3.70]{FKP19} need not be attained. The
+    degree $2$ is needed: $\{-x^2 \ge 0,\ xy = 1\}$ has the refutation
+    $-1 = (xy + 1)(xy - 1) + y^2 (-x^2)$ of degree $4$, but neither a pseudo-expectation nor a
+    refutation of degree $2$, as one would be $-1 = \sigma - c x^2 + r (xy - 1)$ with a constant
+    $r$ and a sum of squares $\sigma$ with no term $y^2$, hence none in $xy$. The number of
+    hypotheses is needed: $\{x \ge 0,\ y \ge 0,\ 1 - x^2 - y^2 \ge 0,\ -\frac{1}{4} - xy \ge 0\}$
+    has no pseudo-expectation of degree $2$, by the term $x \cdot y$, and no refutation of degree
+    $2$ with at most one hypothesis in each term of the proof, whose sum of squares
+    $-1 - a x - b y - c (1 - x^2 - y^2) - e (-\frac{1}{4} - xy)$ would need $e/4 \ge 1 + c$ and
+    $c \ge e/2$.
   \item\label{n:positivstellensatz} No bound on the degree is polynomial in the number of
     indeterminates, even for quadratic equations: the system $1 - x_0 x_1 = 0$,
     $x_1^2 - x_2 = 0$, \dots, $x_{n-1}^2 - x_n = 0$, $x_n = 0$ has no real solution, and every

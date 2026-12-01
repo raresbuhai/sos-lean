@@ -8,8 +8,9 @@ public import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
 # Conditioning pseudo-expectations on the sphere: basic notions
 
 Pseudo-expectations `L` in the indeterminates `v = (vᵢ)_{i ∈ ι}` on the sphere `s = ‖v‖² = 1`
-(`SoS.sphereSystem`). Their moments are in `SumOfSquares/Covariance.lean`, and mixtures, zero
-factors, and partitions for any system in `SumOfSquares/Mixture.lean`.
+(`SoS.sphereSystem`). Their moments are in `SumOfSquares/Covariance.lean`, mixtures and partitions
+for any system in `SumOfSquares/Mixture.lean`, and zero factors for any system in
+`SumOfSquares/Facts.lean`.
 
 * Polynomials of matrices and vectors: the quadratic form `SoS.Conditioning.quadForm B = vᵀ B v`,
   the linear form `SoS.Conditioning.linForm c = ⟨c, v⟩`, and the symmetric part
@@ -17,9 +18,11 @@ factors, and partitions for any system in `SumOfSquares/Mixture.lean`.
   `L (vᵀ B v) = Tr (B M)` and `Var_L ⟨c, v⟩ = cᵀ Σ c`.
 * Sphere reductions: `L ((s - 1) r) = 0` and `L (s^j f) = L f` within the degree; `Tr M = 1` and
   `Tr Σ = 1 - ‖μ‖² ≤ 1`.
-* **Zero factors** (`apply_mul_eq_zero_of_isSumSq`, `apply_mul_eq_zero_of_apply_sq_eq_zero`): a sum
-  of squares `r` of degree `≤ a` with `L r = 0` has `L (r f) = 0` for `a + deg f ≤ 2 ⌊ℓ/2⌋`; a
-  linear `h` with `L (h²) = 0` has `L (h f) = 0` for `deg f + 1 ≤ 2 ⌊ℓ/2⌋`.
+* **Zero factors** (`apply_mul_eq_zero_of_apply_mul_self_eq_zero_of_sphere`,
+  `apply_mul_eq_zero_of_isSumSq`, `apply_mul_eq_zero_of_apply_sq_eq_zero`): `L (g²) = 0` with
+  `2 deg g ≤ ℓ` has `L (g q) = 0` for `deg q + deg g ≤ 2 ⌊ℓ/2⌋`; a sum of squares `r` of degree
+  `≤ a` with `L r = 0` has `L (r f) = 0` for `a + deg f ≤ 2 ⌊ℓ/2⌋`; a linear `h` with `L (h²) = 0`
+  has `L (h f) = 0` for `deg f + 1 ≤ 2 ⌊ℓ/2⌋`.
 * **Range restriction** (`apply_aeval_eq_of_apply_sq_eq_zero`): if every coordinate of `v - A v`
   is a kernel direction of `L`, then `L (F (A v)) = L (F v)` for `deg F ≤ 2 ⌊ℓ/2⌋`.
 * **Partitions** (`exists_mixture_of_partition_of_sphere`): sums of squares `r_j` of degree `≤ a`
@@ -28,9 +31,10 @@ factors, and partitions for any system in `SumOfSquares/Mixture.lean`.
   `L r_j` and children `f ↦ L (r_j f) / L r_j`, over the `j` with `L r_j > 0`.
 
 **Proof sketch.** Write `T = ⌊ℓ/2⌋`. Zero factors: if `L (g²) = 0` and `deg g < T`, then
-`∑ᵢ L ((g vᵢ)²) = L (g² s) = L (g²) = 0`, so every `L ((g vᵢ)²)` vanishes, and the general zero
-factors (`SoS.PseudoExpectation.apply_mul_eq_zero_of_apply_mul_self_eq_zero`) apply. A sum of
-squares `r = ∑ qₖ²` of degree `≤ a` has `2 deg qₖ ≤ a` (no cancellation of leading terms), and
+`∑ᵢ L ((g vᵢ)²) = L (g² s) = L (g²) = 0`, so every `L ((g vᵢ)²)` vanishes, and the zero factors
+with full degree (`SoS.PseudoExpectation.apply_mul_eq_zero_of_apply_mul_self_eq_zero_of_mul_X`)
+apply. A sum of squares `r = ∑ qₖ²` of degree `≤ a` has `2 deg qₖ ≤ a` (no cancellation of
+leading terms), and
 `L r = 0` forces `L (qₖ²) = 0`. For odd `ℓ` the top degree is not controlled, whence `2T`. Range
 restriction: replacing the variables of a monomial one at a time by the coordinates of `A v`
 changes it by terms `(vₐ - (A v)ₐ) g` with `deg g < 2T`, which vanish by the linear case.
@@ -230,12 +234,17 @@ private theorem apply_mul_X_mul_self_eq_zero (hL : L.Satisfies (sphereSystem ι)
   exact (sum_eq_zero_iff_of_nonneg fun j _ ↦ L.map_mul_self_nonneg (hdeg j)).1 hsum i
     (mem_univ i)
 
-/-- Zero factors on the sphere: `L (g²) = 0` with `2 deg g ≤ ℓ` gives `L (g q) = 0` for
-`deg q + deg g ≤ 2 ⌊ℓ/2⌋`. -/
-private theorem apply_mul_eq_zero_aux (hL : L.Satisfies (sphereSystem ι)) {g : MvPolynomial ι ℝ}
+/-- **Zero factors on the sphere**: `L (g²) = 0` with `2 deg g ≤ ℓ` gives `L (g q) = 0` for
+`deg q + deg g ≤ 2 ⌊ℓ/2⌋`.
+
+No SoS source found; on the hypercube and the sphere, the degree `2 ⌊ℓ/2⌋`: there `Ẽ ((g xᵢ)²) = 0`
+follows from `Ẽ (g²) = 0` in every degree, as `xᵢ² = 1`, respectively
+`∑ᵢ (g xᵢ)² = g² ‖x‖²`. -/
+theorem apply_mul_eq_zero_of_apply_mul_self_eq_zero_of_sphere
+    (hL : L.Satisfies (sphereSystem ι)) {g : MvPolynomial ι ℝ}
     (hg : 2 * g.totalDegree ≤ ℓ) (h0 : L (g * g) = 0) {q : MvPolynomial ι ℝ}
     (hq : q.totalDegree + g.totalDegree ≤ 2 * (ℓ / 2)) : L (g * q) = 0 :=
-  apply_mul_eq_zero_of_apply_mul_self_eq_zero
+  apply_mul_eq_zero_of_apply_mul_self_eq_zero_of_mul_X
     (fun _ hg' h0' i ↦ apply_mul_X_mul_self_eq_zero hL hg' h0' i) hg h0 hq
 
 /-- **Zero factors**: a sum of squares `r` of degree at most `a` with `L r = 0` has `L (r f) = 0`
@@ -257,7 +266,7 @@ theorem apply_mul_eq_zero_of_isSumSq (hL : L.Satisfies (sphereSystem ι))
   have h1 := hl q hqm
   have h2 := totalDegree_mul q f
   simp only [Function.comp_apply, mul_assoc]
-  exact apply_mul_eq_zero_aux hL (by omega) (hq q hqm) (by omega)
+  exact apply_mul_eq_zero_of_apply_mul_self_eq_zero_of_sphere hL (by omega) (hq q hqm) (by omega)
 
 /-- **Zero factors, linear case**: a polynomial `h` of degree at most one with `L (h²) = 0` has
 `L (h f) = 0` for `deg f + 1 ≤ 2 ⌊ℓ/2⌋`. -/
@@ -265,7 +274,7 @@ theorem apply_mul_eq_zero_of_apply_sq_eq_zero (hL : L.Satisfies (sphereSystem ι
     {h : MvPolynomial ι ℝ} (hh : h.totalDegree ≤ 1) (h0 : L (h ^ 2) = 0)
     {f : MvPolynomial ι ℝ} (hf : f.totalDegree + 1 ≤ 2 * (ℓ / 2)) : L (h * f) = 0 := by
   rw [sq] at h0
-  exact apply_mul_eq_zero_aux hL (by omega) h0 (by omega)
+  exact apply_mul_eq_zero_of_apply_mul_self_eq_zero_of_sphere hL (by omega) h0 (by omega)
 
 /-- Range restriction at a monomial, by induction on its degree `n`. -/
 private theorem apply_mul_aeval_monomial (hL : L.Satisfies (sphereSystem ι)) (A : Matrix ι ι ℝ)

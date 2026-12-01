@@ -5,6 +5,17 @@ public import SumOfSquares.Covariance
 /-!
 # Mixtures of pseudo-expectations
 
+* **Mixtures of two** (`SoS.PseudoExpectation.mix`): `(1 - t) Ẽ + t Ẽ'` for `0 ≤ t ≤ 1`, which
+  satisfies every system both satisfy (`SoS.PseudoExpectation.Satisfies.mix`), and up to
+  `(1 - t) η + t η'` a system they satisfy up to `η` and `η'`
+  (`SoS.PseudoExpectation.ApproxSatisfies.mix`).
+* **Symmetrization** (`SoS.PseudoExpectation.symmetrize`): for a finite group `G` acting on the
+  polynomials by algebra automorphisms `ρ g` that map every indeterminate to a polynomial of degree
+  at most `1`, such as the permutations and the sign changes of the indeterminates, the average
+  `|G|⁻¹ ∑_{g ∈ G} Ẽ (ρ g f)`. It is invariant (`SoS.PseudoExpectation.symmetrize_apply_map`),
+  agrees with `Ẽ` on invariant polynomials
+  (`SoS.PseudoExpectation.symmetrize_apply_of_forall_map_eq`), and satisfies every system `A` that
+  `Ẽ` satisfies with `A[ρ g] ⊆ A` for every `g` (`SoS.PseudoExpectation.Satisfies.symmetrize`).
 * **Finite mixtures** (`SoS.PseudoExpectation.Mixture L A ℓ'`): weights `pᵢ ≥ 0` with `∑ pᵢ = 1`
   and pseudo-expectations `Lᵢ` of degree `ℓ'` that satisfy the system `A`, with
   `∑ pᵢ Lᵢ f = L f` for `deg f ≤ ℓ'`. They restrict to lower degrees (`Mixture.mono`), compose
@@ -12,21 +23,26 @@ public import SumOfSquares.Covariance
   (`Mixture.mean_eq`, `Mixture.secondMoment_eq`), split the covariance into within and between
   parts (`Mixture.cov_eq`), and do not increase the variance on average
   (`Mixture.sum_mul_var_le`).
-* **Zero factors** (`SoS.PseudoExpectation.apply_mul_eq_zero_of_apply_mul_self_eq_zero`): if
-  `L (g²) = 0` gives `L ((g xᵢ)²) = 0` for every `i` below the top degree, as on the sphere and on
-  the hypercube, then `L (g²) = 0` with `2 deg g ≤ ℓ` gives `L (g f) = 0` for
-  `deg f + deg g ≤ 2 ⌊ℓ/2⌋`.
 * **Partitions** (`SoS.PseudoExpectation.exists_mixture_of_partition`): sums of squares `r_j` of
   degree `≤ a` with `∑ⱼ L (r_j g) = L g` for `deg g ≤ ℓ'`, whose zero weights `L r_j = 0` have
   `L (r_j g) = 0`, give a mixture of degree `ℓ'` for `a + ℓ' ≤ ℓ`, with weights `L r_j` and
   children `f ↦ L (r_j f) / L r_j`, over the `j` with `L r_j > 0`.
 
-**Proof sketch.** Zero factors: write `T = ⌊ℓ/2⌋`. If `L (g²) = 0` and `deg g < T`, then
-`L ((g xᵢ)²) = 0` by hypothesis. Hence, peeling off one variable at a time, `L (g xᵐ) = 0` for every
-monomial `xᵐ` with `|m| + deg g ≤ 2T`, by Cauchy–Schwarz once `|m| ≤ T`. Partitions: the children
+**Proof sketch.** Symmetrization: each `f ↦ Ẽ (ρ g f)` is a substitution of degree `1`
+(`SoS.PseudoExpectation.subst`), which satisfies `A` as `Ẽ` satisfies `A[ρ g] ⊆ A`, and the
+conditions of satisfaction are kept by averages. Partitions: the children
 are reweightings (`SoS.PseudoExpectation.reweight`), which satisfy the systems `L` satisfies, and
 the zero weights drop out. The moment identities are linearity, and
 `∑ pᵢ yᵢ² - (∑ pᵢ yᵢ)² = ∑ pᵢ (yᵢ - ȳ)² ≥ 0`.
+
+## References
+
+* [B. Barak, F. G. S. L. Brandão, A. W. Harrow, J. A. Kelner, D. Steurer, and Y. Zhou,
+  *Hypercontractivity, sum-of-squares proofs, and their applications*][BBHKSZ12]
+* [K. Gatermann and P. A. Parrilo, *Symmetry groups, semidefinite programs, and sums of
+  squares*][GP04]
+* [S. B. Hopkins and J. Li, *Mixture models, robustness, and sum of squares proofs*][HL18]
+* [M. Laurent, *Sums of squares, moment matrices and optimization over polynomials*][Lau09]
 -/
 
 @[expose] public section
@@ -36,6 +52,135 @@ namespace SoS.PseudoExpectation
 open MvPolynomial Finset Matrix
 
 variable {σ : Type*} {ℓ : ℕ}
+
+/-! ### Two pseudo-expectations -/
+
+/-- The mixture `(1 - t) Ẽ + t Ẽ'`, for `0 ≤ t ≤ 1`. -/
+noncomputable def mix (E E' : PseudoExpectation σ ℓ) (t : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ 1) :
+    PseudoExpectation σ ℓ where
+  toLinearMap := (1 - t) • E.toLinearMap + t • E'.toLinearMap
+  map_one' := by
+    simp only [LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
+    rw [E.map_one', E'.map_one']
+    ring
+  isPosSemidef :=
+    (E.isPosSemidef.smul (sub_nonneg.2 h1)).add (E'.isPosSemidef.smul h0)
+
+@[simp] theorem mix_apply (E E' : PseudoExpectation σ ℓ) {t : ℝ} (h0 : 0 ≤ t) (h1 : t ≤ 1)
+    (f : MvPolynomial σ ℝ) : mix E E' t h0 h1 f = (1 - t) * E f + t * E' f := rfl
+
+/-- A mixture of pseudo-expectations satisfying a system satisfies it.
+
+Known; the pseudo-expectations of a given degree form a convex set [BBHKSZ12, §3, after Definition
+3.2], and so do the pseudo-distributions that satisfy a system [HL18, §2.1]. -/
+theorem Satisfies.mix {A : System σ} {E E' : PseudoExpectation σ ℓ} (hE : E.Satisfies A)
+    (hE' : E'.Satisfies A) {t : ℝ} (h0 : 0 ≤ t) (h1 : t ≤ 1) : (mix E E' t h0 h1).Satisfies A := by
+  have h1t : 0 ≤ 1 - t := by linarith
+  refine ⟨fun S hS s hs hd ↦ ?_, fun h hh r hd ↦ ?_⟩
+  · rw [mix_apply]
+    exact add_nonneg (mul_nonneg h1t (hE.1 S hS s hs hd)) (mul_nonneg h0 (hE'.1 S hS s hs hd))
+  · rw [mix_apply, hE.2 h hh r hd, hE'.2 h hh r hd]
+    ring
+
+/-- A mixture satisfies a system up to the mixture of the errors.
+
+No SoS source found; for satisfaction up to an error, the conditions are linear in `Ẽ` for a fixed
+error, so the mixture satisfies the system up to the weighted average of the two errors. -/
+theorem ApproxSatisfies.mix {A : System σ} {E E' : PseudoExpectation σ ℓ} {η η' : ℝ}
+    (hE : E.ApproxSatisfies A η) (hE' : E'.ApproxSatisfies A η') {t : ℝ} (h0 : 0 ≤ t)
+    (h1 : t ≤ 1) : (mix E E' t h0 h1).ApproxSatisfies A ((1 - t) * η + t * η') := by
+  have h1t : 0 ≤ 1 - t := by linarith
+  refine ⟨fun S hS s hs hd ↦ ?_, fun h hh r hd ↦ ?_⟩
+  · rw [mix_apply]
+    have e1 := mul_le_mul_of_nonneg_left (hE.1 S hS s hs hd) h1t
+    have e2 := mul_le_mul_of_nonneg_left (hE'.1 S hS s hs hd) h0
+    nlinarith
+  · rw [mix_apply]
+    have e1 := mul_le_mul_of_nonneg_left (hE.2 h hh r hd) h1t
+    have e2 := mul_le_mul_of_nonneg_left (hE'.2 h hh r hd) h0
+    calc |(1 - t) * E (r * h) + t * E' (r * h)|
+        ≤ (1 - t) * |E (r * h)| + t * |E' (r * h)| := by
+          refine (abs_add_le _ _).trans (le_of_eq ?_)
+          rw [abs_mul, abs_mul, abs_of_nonneg h1t, abs_of_nonneg h0]
+      _ ≤ (1 - t) * (η * coeffNorm r * coeffNorm h) + t * (η' * coeffNorm r * coeffNorm h) :=
+          add_le_add e1 e2
+      _ = ((1 - t) * η + t * η') * coeffNorm r * coeffNorm h := by ring
+
+/-! ### Symmetrization -/
+
+section Symmetrize
+
+variable {G : Type*} [Group G] [Fintype G]
+
+variable (E : PseudoExpectation σ ℓ)
+
+/-- **Symmetrization** over a finite group `G` that acts on the polynomials by algebra
+automorphisms `ρ g`, each mapping every indeterminate to a polynomial of degree at most `1`, such
+as the permutations and the sign changes of the indeterminates: `f ↦ |G|⁻¹ ∑_{g ∈ G} Ẽ (ρ g f)`,
+a pseudo-expectation of degree `ℓ`. -/
+noncomputable def symmetrize (ρ : G →* (MvPolynomial σ ℝ ≃ₐ[ℝ] MvPolynomial σ ℝ))
+    (hρ : ∀ g i, (ρ g (X i)).totalDegree ≤ 1) : PseudoExpectation σ ℓ where
+  toLinearMap := (Fintype.card G : ℝ)⁻¹ • ∑ g, E.toLinearMap ∘ₗ (ρ g).toLinearMap
+  map_one' := by
+    rw [LinearMap.smul_apply, LinearMap.sum_apply, smul_eq_mul]
+    simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply, _root_.map_one, E.map_one',
+      Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
+    exact inv_mul_cancel₀ (Nat.cast_ne_zero.2 Fintype.card_ne_zero)
+  isPosSemidef f hf := by
+    rw [LinearMap.smul_apply, LinearMap.sum_apply, smul_eq_mul]
+    refine mul_nonneg (by positivity) (Finset.sum_nonneg fun g _ ↦ ?_)
+    rw [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply, _root_.map_mul]
+    exact E.isPosSemidef _ ((Nat.mul_le_mul_left 2
+      ((totalDegree_algHom_apply_le (ρ g).toAlgHom (hρ g) f).trans_eq (mul_one _))).trans hf)
+
+variable {ρ : G →* (MvPolynomial σ ℝ ≃ₐ[ℝ] MvPolynomial σ ℝ)}
+  {hρ : ∀ g i, (ρ g (X i)).totalDegree ≤ 1}
+
+/-- The symmetrization is the average `|G|⁻¹ ∑_{g ∈ G} Ẽ (ρ g f)`. -/
+theorem symmetrize_apply (f : MvPolynomial σ ℝ) :
+    E.symmetrize ρ hρ f = (Fintype.card G : ℝ)⁻¹ * ∑ g, E (ρ g f) := by
+  change ((Fintype.card G : ℝ)⁻¹ • ∑ g, E.toLinearMap ∘ₗ (ρ g).toLinearMap) f = _
+  rw [LinearMap.smul_apply, LinearMap.sum_apply, smul_eq_mul]
+  rfl
+
+/-- The symmetrization is invariant: `Ẽ_G (ρ h f) = Ẽ_G f`. -/
+theorem symmetrize_apply_map (h : G) (f : MvPolynomial σ ℝ) :
+    E.symmetrize ρ hρ (ρ h f) = E.symmetrize ρ hρ f := by
+  rw [symmetrize_apply, symmetrize_apply]
+  congr 1
+  exact Fintype.sum_equiv (Equiv.mulRight h) _ _ fun g ↦ by
+    rw [Equiv.coe_mulRight, map_mul, AlgEquiv.mul_apply]
+
+/-- The symmetrization agrees with `Ẽ` on invariant polynomials. -/
+theorem symmetrize_apply_of_forall_map_eq {f : MvPolynomial σ ℝ} (hf : ∀ g, ρ g f = f) :
+    E.symmetrize ρ hρ f = E f := by
+  simp [symmetrize_apply, hf, Finset.card_univ]
+
+variable {E}
+
+/-- **Symmetrization**: if `Ẽ` satisfies a system `A` that the substitutions `ρ g` map into itself,
+`A[ρ g] ⊆ A`, then so does its symmetrization.
+
+Known; for the permutations and the sign changes of the coordinates, as a case of [GP04, proof of
+Theorem 3.3] and [Lau09, §8.3] (the average, over a finite group of orthogonal maps that leaves a
+semidefinite program invariant, of a feasible solution is feasible, invariant, and of the same
+value); here for every finite group of changes of variables of degree at most `1`. -/
+theorem Satisfies.symmetrize {A : System σ} (hE : E.Satisfies A)
+    (hA : ∀ g, A.map (fun i ↦ ρ g (X i)) ⊆ A) : (E.symmetrize ρ hρ).Satisfies A := by
+  have hsub : ∀ g, (E.subst (fun i ↦ ρ g (X i)) (hρ g) (one_mul ℓ).le).Satisfies A := fun g ↦
+    (hE.of_subset (hA g)).subst
+  have happ : ∀ g f, E (ρ g f) =
+      E.subst (fun i ↦ ρ g (X i)) (hρ g) (one_mul ℓ).le f := fun g f ↦ by
+    rw [subst_apply]
+    exact congrArg E (DFunLike.congr_fun (aeval_unique (ρ g).toAlgHom) f)
+  refine ⟨fun S hS s hs hd ↦ ?_, fun h hh r hd ↦ ?_⟩
+  · rw [symmetrize_apply]
+    exact mul_nonneg (by positivity) (Finset.sum_nonneg fun g _ ↦ by
+      rw [happ]; exact (hsub g).1 S hS s hs hd)
+  · rw [symmetrize_apply, Finset.sum_eq_zero fun g _ ↦ by rw [happ]; exact (hsub g).2 h hh r hd,
+      mul_zero]
+
+end Symmetrize
 
 /-! ### Finite mixtures -/
 
@@ -175,59 +320,7 @@ theorem sum_mul_var_le (Q : L.Mixture A ℓ') {f : MvPolynomial σ ℝ}
 
 end Mixture
 
-/-! ### Zero factors -/
-
-/-- Cauchy–Schwarz: `L (g²) = 0` gives `L (g q) = 0` for `2 deg g ≤ ℓ` and `2 deg q ≤ ℓ`. -/
-private theorem apply_mul_eq_zero_of_mul_self {g q : MvPolynomial σ ℝ}
-    (hg : 2 * g.totalDegree ≤ ℓ) (hq : 2 * q.totalDegree ≤ ℓ) (h0 : L (g * g) = 0) :
-    L (g * q) = 0 := by
-  have h := L.sq_apply_mul_le hg hq
-  rw [h0, zero_mul] at h
-  exact (pow_eq_zero_iff two_ne_zero).1 (le_antisymm h (sq_nonneg _))
-
 variable {L}
-
-/-- Zero factors at a monomial, by induction on `⌊ℓ/2⌋ - d`: `L (g²) = 0` with `deg g ≤ d`
-gives `L (g xᵐ) = 0` for `|m| + d ≤ 2 ⌊ℓ/2⌋`. -/
-private theorem apply_mul_monomial_eq_zero
-    (hX : ∀ g : MvPolynomial σ ℝ, 2 * g.totalDegree + 2 ≤ ℓ → L (g * g) = 0 →
-      ∀ i, L (g * X i * (g * X i)) = 0) (k : ℕ) :
-    ∀ d, d + k = ℓ / 2 → ∀ g : MvPolynomial σ ℝ, g.totalDegree ≤ d → L (g * g) = 0 →
-      ∀ m : σ →₀ ℕ, m.degree + d ≤ 2 * (ℓ / 2) → L (g * monomial m 1) = 0 := by
-  have hℓ : 2 * (ℓ / 2) ≤ ℓ := Nat.mul_div_le ℓ 2
-  induction k with
-  | zero =>
-    intro d hd g hg h0 m hm
-    refine apply_mul_eq_zero_of_mul_self L (by omega) ?_ h0
-    rw [totalDegree_monomial_one]
-    omega
-  | succ k ih =>
-    intro d hd g hg h0 m hm
-    by_cases hmT : m.degree ≤ ℓ / 2
-    · refine apply_mul_eq_zero_of_mul_self L (by omega) ?_ h0
-      rw [totalDegree_monomial_one]
-      omega
-    · obtain ⟨i, m', rfl, hdeg⟩ :=
-        Finsupp.exists_eq_single_add_of_ne_zero (m := m) (by rintro rfl; simp at hmT)
-      rw [monomial_single_add, pow_one, ← mul_assoc]
-      exact ih (d + 1) (by omega) (g * X i) (totalDegree_mul_le_of_le hg (totalDegree_X i).le)
-        (hX g (by omega) h0 i) m' (by omega)
-
-/-- **Zero factors**: suppose that `L (g²) = 0` gives `L ((g xᵢ)²) = 0` for every `i` when
-`2 deg g + 2 ≤ ℓ`, as on the sphere and on the hypercube. Then `L (g²) = 0` with `2 deg g ≤ ℓ`
-gives `L (g f) = 0` for `deg f + deg g ≤ 2 ⌊ℓ/2⌋`. -/
-theorem apply_mul_eq_zero_of_apply_mul_self_eq_zero
-    (hX : ∀ g : MvPolynomial σ ℝ, 2 * g.totalDegree + 2 ≤ ℓ → L (g * g) = 0 →
-      ∀ i, L (g * X i * (g * X i)) = 0)
-    {g : MvPolynomial σ ℝ} (hg : 2 * g.totalDegree ≤ ℓ) (h0 : L (g * g) = 0)
-    {f : MvPolynomial σ ℝ} (hf : f.totalDegree + g.totalDegree ≤ 2 * (ℓ / 2)) :
-    L (g * f) = 0 := by
-  conv_lhs => rw [f.as_sum, mul_sum, map_sum]
-  refine sum_eq_zero fun m hm ↦ ?_
-  have hmf : m.degree ≤ f.totalDegree := le_totalDegree hm
-  rw [show monomial m (f.coeff m) = C (f.coeff m) * monomial m 1 by rw [C_mul_monomial, mul_one],
-    mul_left_comm, map_C_mul, apply_mul_monomial_eq_zero hX (ℓ / 2 - g.totalDegree)
-      g.totalDegree (by omega) g le_rfl h0 m (by omega), mul_zero]
 
 /-! ### Partitions -/
 

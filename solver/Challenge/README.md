@@ -94,12 +94,12 @@ library, the solver, and cslib-frontier are checked by the comparator.
 
 ## Status
 
-As of 2026-11-29, for the current statement file (the nine theorems of the solver and the
+As of 2026-12-01, for the current statement file (the nine theorems of the solver and the
 prover): **passed in full.** `lake comparator` (macOS, unsandboxed, from the built files:
 `run-comparator.sh solver --from-oleans --paranoid`) accepted the solver, with the statements, the
 axioms, and the kernel replay, and printed `Your solution is okay!`. With `--paranoid`, every
 external checker bundled with Lean also accepted the exported closure of 47,809 declarations. The
-run took 3.9 minutes. The comparator workflow on GitHub Actions
+run took 3.8 minutes. The comparator workflow on GitHub Actions
 (`.github/workflows/comparator.yml`) also passed, on 2026-11-30, from the built files; it does not
 run this challenge in the sandbox (see below). On 2026-11-17 an earlier version, with the two
 theorems of the algorithm, had also passed on its own build and export. The quick check below

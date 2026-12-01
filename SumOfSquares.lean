@@ -57,7 +57,15 @@ public import SumOfSquares.Facts
 public import SumOfSquares.Covariance
 public import SumOfSquares.Mixture
 public import SumOfSquares.Expectation
+public import SumOfSquares.Haviland
+public import SumOfSquares.FlatExtension.Basic
+public import SumOfSquares.FlatExtension.Atoms
+public import SumOfSquares.FlatExtension
 public import SumOfSquares.PseudoBounds
+public import SumOfSquares.PseudoHolder
+public import SumOfSquares.LogConvexity
+public import SumOfSquares.PseudoProduct
+public import SumOfSquares.LocalDistributions
 public import SumOfSquares.Conditioning.Basic
 public import SumOfSquares.Conditioning.GramLift
 public import SumOfSquares.Conditioning.Tensor
@@ -66,6 +74,7 @@ public import SumOfSquares.Conditioning.Sylvester
 public import SumOfSquares.Conditioning.Spectral
 public import SumOfSquares.Conditioning
 public import SumOfSquares.GaussianRounding
+public import SumOfSquares.GaussianMoments
 public import SumOfSquares.GoemansWilliamson
 public import SumOfSquares.Krivine
 public import SumOfSquares.Toolkit.Basic
@@ -109,11 +118,13 @@ public import SumOfSquares.Toolkit.Nonnegativity.Duality.Gaussian
 public import SumOfSquares.Toolkit.Nonnegativity.Duality.Sphere
 public import SumOfSquares.Toolkit.Nonnegativity.Duality
 public import SumOfSquares.Toolkit.Nonnegativity.Duality.Interior
+public import SumOfSquares.Toolkit.Nonnegativity.Duality.Ball
 public import SumOfSquares.Toolkit.Nonnegativity.Positivstellensatz
 public import SumOfSquares.Toolkit.Nonnegativity.RealNullstellensatz
 public import SumOfSquares.Toolkit.Nonnegativity.Putinar
 public import SumOfSquares.Toolkit.Nonnegativity.Schmudgen
 public import SumOfSquares.Toolkit.Nonnegativity.Parrilo
+public import SumOfSquares.Toolkit.Nonnegativity.MomentProblems
 public import SumOfSquares.Toolkit.Nonnegativity.Artin
 public import SumOfSquares.Toolkit.Nonnegativity.Duality.Boolean
 public import SumOfSquares.Toolkit.Nonnegativity.Duality.Cube

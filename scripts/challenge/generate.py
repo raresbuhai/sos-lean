@@ -86,7 +86,8 @@ CONFIGS = {
             "(`SoSSolution.lean`, which imports `SumOfSquares`) proves these statements, with these\n"
             "definitions, using only the standard axioms."
         ),
-        src_dirs=[REPO],
+        # A theorem of a dependency used by a definition is restated from its source, as ours are.
+        src_dirs=[REPO, REPO / ".lake/packages/TauCeti"],
         erased_instances={
             # It imports Bochner integration but not inner product spaces: the integral's
             # `NormedSpace ℝ ℝ` is `NormedField.toNormedSpace` there.
@@ -523,7 +524,7 @@ def has_decl(sc: Scope) -> bool:
 
 
 def strip_proof(text: str) -> str:
-    """The statement of a theorem: its text up to the `:=` that starts the proof."""
+    """The statement of a theorem: its text up to the `:=` or the `where` that starts the proof."""
     depth, i = 0, 0
     in_comment = 0
     while i < len(text):
@@ -552,10 +553,17 @@ def strip_proof(text: str) -> str:
             depth += 1
         elif c in ")]}⟩⦄":
             depth -= 1
-        elif two == ":=" and depth == 0:
+        elif depth == 0 and (two == ":=" or is_where(text, i)):
             return text[:i].rstrip()
         i += 1
     raise ValueError("no `:=` in theorem:\n" + text)
+
+
+def is_where(text: str, i: int) -> bool:
+    """Whether the keyword `where` starts at `i`: a Prop-valued instance written with `where`, such
+    as `instance : LinearMapClass … where`, has its statement before it."""
+    return (text.startswith("where", i) and (i == 0 or text[i - 1].isspace())
+            and (i + 5 == len(text) or text[i + 5].isspace()))
 
 
 def strip_attributes(text: str) -> str:

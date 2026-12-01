@@ -19,11 +19,15 @@ public import Mathlib.RingTheory.MvPolynomial.Basic
   of degree at most `D`, and satisfies the Cauchy–Schwarz inequality `Λ (f g)² ≤ Λ (f f) Λ (g g)`
   (`SoS.IsPosSemidef.sq_apply_mul_le`). A degree-`ℓ` pseudo-expectation is a positive
   semidefinite functional of degree `ℓ` with `Ẽ 1 = 1`.
-* `SoS.monomialsLE σ D`: the monomials of degree at most `D`, in finitely many variables.
+* `SoS.monomialsLE σ D`: the monomials of degree at most `D`, in finitely many variables, and
+  `SoS.coeffsLE D`: the coefficients of a polynomial at them, a vector that determines the
+  polynomials of degree at most `D` (`SoS.eq_of_coeffsLE_eq`) and their values under every linear
+  functional (`SoS.sum_apply_monomial_mul_coeffsLE`).
 * **Expectations from moments.** `SoS.momentExpect M F` replaces each monomial `x^β` of `F` by
   `M β`, for polynomials `F` with coefficients in any `ℝ`-algebra; it is additive, linear over the
-  coefficients (`SoS.momentExpect_C_mul`), and commutes with `ℝ`-algebra maps of the coefficients
-  (`SoS.momentExpect_map_algHom`).
+  coefficients (`SoS.momentExpect_C_mul`), commutes with `ℝ`-algebra maps of the coefficients
+  (`SoS.momentExpect_map_algHom`), localizes at real polynomials (`SoS.momentExpect_map_mul`), and
+  has degree at most that of the coefficients (`SoS.totalDegree_momentExpect_le`).
 
 ## References
 
@@ -120,6 +124,38 @@ theorem abs_riesz_le {y : (σ →₀ ℕ) → ℝ} {h : MvPolynomial σ ℝ} {B 
     (hy : ∀ m ∈ h.support, |y m| ≤ B) : |riesz y h| ≤ B * coeffNorm1 h := by
   have := abs_riesz_sub_le (y' := 0) (h := h) (ρ := B) fun m hm ↦ by simpa using hy m hm
   simpa [riesz_apply] using this
+
+/-! ### Coefficient vectors -/
+
+/-- The coefficients of a polynomial at the monomials of degree at most `D`, as a vector. -/
+noncomputable def coeffsLE [Finite σ] (D : ℕ) : MvPolynomial σ ℝ →ₗ[ℝ] (monomialsLE σ D → ℝ) :=
+  LinearMap.pi fun m ↦ lcoeff ℝ (m : σ →₀ ℕ)
+
+@[simp] theorem coeffsLE_apply [Finite σ] {D : ℕ} (p : MvPolynomial σ ℝ) (m : monomialsLE σ D) :
+    coeffsLE D p m = p.coeff m :=
+  rfl
+
+/-- Polynomials of degree at most `D` are determined by their coefficients of degree at most
+`D`. -/
+theorem eq_of_coeffsLE_eq [Finite σ] {D : ℕ} {p p' : MvPolynomial σ ℝ} (hp : p.totalDegree ≤ D)
+    (hp' : p'.totalDegree ≤ D) (h : coeffsLE D p = coeffsLE D p') : p = p' := by
+  ext m
+  by_cases hm : m ∈ monomialsLE σ D
+  · exact congrFun h ⟨m, hm⟩
+  · rw [notMem_support_iff.1 fun h' ↦ hm (support_subset_monomialsLE hp h'),
+      notMem_support_iff.1 fun h' ↦ hm (support_subset_monomialsLE hp' h')]
+
+/-- On the polynomials of degree at most `D`, a linear functional is the sum of its moments of
+degree at most `D` times the coefficients. -/
+theorem sum_apply_monomial_mul_coeffsLE [Finite σ] {D : ℕ} (Λ : MvPolynomial σ ℝ →ₗ[ℝ] ℝ)
+    {p : MvPolynomial σ ℝ} (hp : p.totalDegree ≤ D) :
+    ∑ m : monomialsLE σ D, Λ (monomial (m : σ →₀ ℕ) 1) * coeffsLE D p m = Λ p := by
+  rw [apply_eq_sum_coeff_mul Λ p]
+  simp only [coeffsLE_apply]
+  rw [Finset.sum_coe_sort (monomialsLE σ D) fun m ↦ Λ (monomial m 1) * p.coeff m]
+  refine (Finset.sum_subset (support_subset_monomialsLE hp) fun m _ hm ↦ ?_).symm.trans
+    (Finset.sum_congr rfl fun m _ ↦ mul_comm _ _)
+  rw [notMem_support_iff.1 hm, mul_zero]
 
 /-! ### Positive semidefinite functionals -/
 
@@ -298,6 +334,31 @@ theorem momentExpect_eq_riesz (M : (ι →₀ ℕ) → ℝ) (f : MvPolynomial ι
     momentExpect M f = riesz M f := by
   rw [momentExpect, riesz_apply]
   exact Finset.sum_congr rfl fun m _ ↦ by rw [smul_eq_mul, mul_comm]
+
+/-- **Localizing at a real polynomial `P`**: for the moments of a functional `Λ`,
+`E[P F] = E_P[F]`, where `E_P` has the moments `Λ (P x^β)` of `f ↦ Λ (P f)`. -/
+theorem momentExpect_map_mul (Λ : MvPolynomial ι ℝ →ₗ[ℝ] ℝ) (P : MvPolynomial ι ℝ)
+    (F : MvPolynomial ι R) :
+    momentExpect (fun β ↦ Λ (monomial β 1)) (P.map (algebraMap ℝ R) * F) =
+      momentExpect (fun β ↦ Λ (P * monomial β 1)) F := by
+  induction P using MvPolynomial.induction_on' with
+  | monomial b c =>
+    induction F using MvPolynomial.induction_on' with
+    | monomial a r =>
+      rw [map_monomial, monomial_mul_monomial, momentExpect_monomial, momentExpect_monomial,
+        monomial_mul_monomial, mul_one, ← Algebra.smul_def, smul_smul,
+        show monomial (b + a) c = c • monomial (b + a) (1 : ℝ) by
+          rw [smul_monomial, smul_eq_mul, mul_one], map_smul, smul_eq_mul, mul_comm]
+    | add F G hF hG => rw [mul_add, momentExpect_add, momentExpect_add, hF, hG]
+  | add P Q hP hQ =>
+    rw [map_add, add_mul, momentExpect_add, hP, hQ]
+    simp only [momentExpect, add_mul, map_add, add_smul, Finset.sum_add_distrib]
+
+variable {M} in
+/-- `E[F]` has degree at most a bound on the degrees of the coefficients of `F`. -/
+theorem totalDegree_momentExpect_le {F : MvPolynomial ι (MvPolynomial σ ℝ)} {a : ℕ}
+    (hF : ∀ α, (F.coeff α).totalDegree ≤ a) : (momentExpect M F).totalDegree ≤ a :=
+  totalDegree_finsetSum_le fun β _ ↦ (totalDegree_smul_le _ _).trans (hF β)
 
 end MomentExpect
 

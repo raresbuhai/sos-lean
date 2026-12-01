@@ -51,6 +51,8 @@ General facts about multivariate polynomials that the library uses and Mathlib l
   `MvPolynomial.le_one_of_mem_support_pderiv`).
 * Coefficients in an `R`-algebra `A`: a polynomial over `A` is the combination of the monomials
   over `R` with its coefficients (`MvPolynomial.eq_sum_C_coeff_mul_map_monomial`).
+* Lagrange interpolation: on a finite set `S` of points over a field, the indicator of each point
+  is a polynomial of degree at most `|S| - 1` (`MvPolynomial.exists_eval_eq_ite`).
 * Homogeneous components: the top component of `q²` is the square of that of `q`, also for
   integer weights (`MvPolynomial.weightedHomogeneousComponent_mul_self`); a form of degree `d`
   scales by `t^d` (`MvPolynomial.IsHomogeneous.eval_smul`).
@@ -67,7 +69,9 @@ General facts about multivariate polynomials that the library uses and Mathlib l
 * Polynomials with polynomial coefficients: degree bounds on the coefficients of products, powers,
   and partial derivatives (`MvPolynomial.totalDegree_coeff_mul_le`,
   `MvPolynomial.totalDegree_coeff_prod_le`, `MvPolynomial.totalDegree_coeff_pow_le`,
-  `MvPolynomial.totalDegree_coeff_pderiv_le`).
+  `MvPolynomial.totalDegree_coeff_pderiv_le`), and of polynomials in `x` and `y` seen as
+  polynomials in `x` with coefficients in `R[y]` (`MvPolynomial.sumAlgEquiv_monomial`,
+  `MvPolynomial.totalDegree_sumAlgEquiv_le`, `MvPolynomial.totalDegree_coeff_sumAlgEquiv_le`).
 * Nonnegative coefficients, over an ordered semiring, are kept by sums, products, powers, and
   renamings (`MvPolynomial.coeff_mul_nonneg`, `MvPolynomial.coeff_rename_nonneg`, …).
 * Polynomials over a formally real domain, such as `ℝ`, form a formally real ring.
@@ -323,6 +327,14 @@ theorem totalDegree_sum_C_mul_prod_X_le {L : Finset (Finset σ)} {d : ℕ}
     (∑ S ∈ L, C (f S) * ∏ i ∈ S, X i).totalDegree ≤ d :=
   totalDegree_finsetSum_le fun S hS ↦ (totalDegree_C_mul_le _ _).trans
     ((totalDegree_prod_X_le S fun i ↦ i).trans (hL S hS))
+
+/-- An algebra map that sends every indeterminate to a polynomial of degree at most `e` multiplies
+degrees by at most `e`. -/
+theorem totalDegree_algHom_apply_le {τ : Type*} (φ : MvPolynomial σ R →ₐ[R] MvPolynomial τ R)
+    {e : ℕ} (hφ : ∀ i, (φ (X i)).totalDegree ≤ e) (f : MvPolynomial σ R) :
+    (φ f).totalDegree ≤ f.totalDegree * e := by
+  rw [aeval_unique φ]
+  exact totalDegree_aeval_le f fun i _ ↦ hφ i
 
 end Bounds
 
@@ -650,7 +662,68 @@ theorem totalDegree_coeff_prod_le {κ : Type*} (t : Finset κ)
     exact totalDegree_coeff_mul_le (hF k (Finset.mem_insert_self k t))
       (ih fun l hl ↦ hF l (Finset.mem_insert_of_mem hl)) β
 
+/-- `sumAlgEquiv` on monomials: `x^β y^γ r ↦ x^β (y^γ r)`, for the parts `β`, `γ` of an exponent
+on `σ ⊕ τ`. -/
+theorem sumAlgEquiv_monomial {τ : Type*} (m : σ ⊕ τ →₀ ℕ) (r : R) :
+    sumAlgEquiv R σ τ (monomial m r) = monomial (Finsupp.sumFinsuppEquivProdFinsupp m).1
+      (monomial (Finsupp.sumFinsuppEquivProdFinsupp m).2 r) := by
+  simp [sumAlgEquiv, monomial]
+
+/-- `sumAlgEquiv` does not raise the degree in `x`. -/
+theorem totalDegree_sumAlgEquiv_le {τ : Type*} (p : MvPolynomial (σ ⊕ τ) R) :
+    (sumAlgEquiv R σ τ p).totalDegree ≤ p.totalDegree := by
+  conv_lhs => rw [p.as_sum, map_sum]
+  exact totalDegree_finsetSum_le fun m hm ↦ by
+    rw [sumAlgEquiv_monomial]
+    exact (totalDegree_monomial_le _ _).trans
+      ((Finsupp.degree_comapDomain_le_of_canonicallyOrderedAdd _).trans (le_totalDegree hm))
+
+/-- The coefficients of `sumAlgEquiv p` have degree in `y` at most `deg p`. -/
+theorem totalDegree_coeff_sumAlgEquiv_le {τ : Type*} (p : MvPolynomial (σ ⊕ τ) R)
+    (α : σ →₀ ℕ) : ((sumAlgEquiv R σ τ p).coeff α).totalDegree ≤ p.totalDegree := by
+  classical
+  conv_lhs => rw [p.as_sum, map_sum, coeff_sum]
+  refine totalDegree_finsetSum_le fun m hm ↦ ?_
+  rw [sumAlgEquiv_monomial, coeff_monomial]
+  split_ifs
+  · exact (totalDegree_monomial_le _ _).trans
+      ((Finsupp.degree_comapDomain_le_of_canonicallyOrderedAdd _).trans (le_totalDegree hm))
+  · rw [totalDegree_zero]
+    exact Nat.zero_le _
+
 end Coeff
+
+/-! ### Interpolation -/
+
+section Interpolation
+
+variable {K : Type*} [Field K]
+
+/-- **Lagrange interpolation**: for a finite set `S` of points and `v ∈ S`, the indicator of `v` on
+`S` is a polynomial of degree at most `|S| - 1`: the product, over `u ∈ S ∖ {v}`, of a polynomial
+of degree `1` that is `0` at `u` and `1` at `v`. -/
+theorem exists_eval_eq_ite [DecidableEq (σ → K)] (S : Finset (σ → K)) {v : σ → K} (hv : v ∈ S) :
+    ∃ g : MvPolynomial σ K, g.totalDegree ≤ S.card - 1 ∧
+      ∀ w ∈ S, eval w g = if w = v then 1 else 0 := by
+  classical
+  have hsep : ∀ u ∈ S.erase v, ∃ l : MvPolynomial σ K, l.totalDegree ≤ 1 ∧ eval u l = 0 ∧
+      eval v l = 1 := fun u hu ↦ by
+    obtain ⟨i, hi⟩ := Function.ne_iff.1 (Finset.ne_of_mem_erase hu)
+    refine ⟨C (v i - u i)⁻¹ * (X i - C (u i)), ?_, by simp, ?_⟩
+    · exact (totalDegree_C_mul_le _ _).trans ((totalDegree_sub_le_of_le
+        (totalDegree_X i).le ((totalDegree_C _).le.trans zero_le_one)).trans (max_self 1).le)
+    · simp [inv_mul_cancel₀ (sub_ne_zero.2 hi.symm)]
+  choose! l hl using hsep
+  refine ⟨∏ u ∈ S.erase v, l u, ?_, fun w hw ↦ ?_⟩
+  · have := totalDegree_prod_le_of_le (S.erase v) (d := 1) fun u hu ↦ (hl u hu).1
+    rwa [Finset.card_erase_of_mem hv, mul_one] at this
+  · rw [map_prod]
+    split_ifs with h
+    · subst h
+      exact Finset.prod_eq_one fun u hu ↦ (hl u hu).2.2
+    · exact Finset.prod_eq_zero (Finset.mem_erase.2 ⟨h, hw⟩) (hl w (Finset.mem_erase.2 ⟨h, hw⟩)).2.1
+
+end Interpolation
 
 /-! ### Polynomials with nonnegative coefficients -/
 

@@ -11,8 +11,6 @@ polynomials in indeterminates (the ring `MvPolynomial σ ℝ`).
 
 * `SoS.isSumSq_young_of_isSumSq`: `(q - 1) a^q + b^q - q a^{q-1} b` is a sum of squares when `a`
   and `b` are.
-* `SoS.totalDegree_momentExpect_le`: `E[F]` has degree at most a bound on the degrees of the
-  coefficients of `F`.
 * `SoS.copyMoment`: the moments of two independent copies `(x, y)` of `X`, with
   `E[F(x) G(y)] = E[F] E[G]` (`SoS.momentExpect_copy_rename_mul`) and positivity
   (`SoS.copyMoment_pos`).
@@ -90,12 +88,6 @@ theorem momentExpect_copy_rename_mul {R : Type*} [CommRing R] [Algebra ℝ R]
     | add G₁ G₂ h₁ h₂ => rw [map_add, mul_add, momentExpect_add, h₁, h₂, momentExpect_add, mul_add]
   | add F₁ F₂ h₁ h₂ => rw [map_add, add_mul, momentExpect_add, h₁, h₂, momentExpect_add, add_mul]
 
-/-- `sumAlgEquiv` on monomials: `x^β y^γ r ↦ x^β (y^γ r)`. -/
-private theorem sumAlgEquiv_monomial (β : ι ⊕ ι →₀ ℕ) (r : ℝ) :
-    sumAlgEquiv ℝ ι ι (monomial β r) = monomial (Finsupp.sumFinsuppEquivProdFinsupp β).1
-      (monomial (Finsupp.sumFinsuppEquivProdFinsupp β).2 r) := by
-  simp [sumAlgEquiv, monomial]
-
 /-- The expectation over two independent copies is the iterated expectation, over `x` with
 coefficients in `ℝ[y]` and then over `y`. -/
 private theorem momentExpect_copyMoment (P : MvPolynomial (ι ⊕ ι) ℝ) :
@@ -107,44 +99,15 @@ private theorem momentExpect_copyMoment (P : MvPolynomial (ι ⊕ ι) ℝ) :
     ring
   | add P Q hP hQ => rw [map_add, momentExpect_add, momentExpect_add, momentExpect_add, hP, hQ]
 
-/-- `sumAlgEquiv` does not raise the degree in `x`. -/
-private theorem totalDegree_sumAlgEquiv_le {D : ℕ} {p : MvPolynomial (ι ⊕ ι) ℝ}
-    (hp : p.totalDegree ≤ D) : (sumAlgEquiv ℝ ι ι p).totalDegree ≤ D := by
-  rw [p.as_sum, map_sum]
-  exact totalDegree_finsetSum_le fun β hβ ↦ by
-    rw [sumAlgEquiv_monomial]
-    exact (totalDegree_monomial_le _ _).trans
-      ((Finsupp.degree_comapDomain_le_of_canonicallyOrderedAdd _).trans
-        ((le_totalDegree hβ).trans hp))
-
-/-- The coefficients of `sumAlgEquiv p` have degree in `y` at most `deg p`. -/
-private theorem totalDegree_coeff_sumAlgEquiv_le {D : ℕ} {p : MvPolynomial (ι ⊕ ι) ℝ}
-    (hp : p.totalDegree ≤ D) (α : ι →₀ ℕ) : ((sumAlgEquiv ℝ ι ι p).coeff α).totalDegree ≤ D := by
-  classical
-  rw [p.as_sum, map_sum, coeff_sum]
-  refine totalDegree_finsetSum_le fun β hβ ↦ ?_
-  rw [sumAlgEquiv_monomial, coeff_monomial]
-  split_ifs
-  · exact (totalDegree_monomial_le _ _).trans
-      ((Finsupp.degree_comapDomain_le_of_canonicallyOrderedAdd _).trans
-        ((le_totalDegree hβ).trans hp))
-  · rw [totalDegree_zero]
-    exact Nat.zero_le _
-
-/-- `E[F]` has degree at most a bound on the degrees of the coefficients of `F`. -/
-theorem totalDegree_momentExpect_le {F : MvPolynomial ι (MvPolynomial σ ℝ)} {a : ℕ}
-    (hF : ∀ α, (F.coeff α).totalDegree ≤ a) : (momentExpect M F).totalDegree ≤ a :=
-  totalDegree_finsetSum_le fun β _ ↦ (totalDegree_smul_le _ _).trans (hF β)
-
 /-- **Positivity of two independent copies**: if `E` is positive on squares of degree at most `D`,
 so is the expectation over two independent copies. -/
 theorem copyMoment_pos {D : ℕ}
     (hpos : ∀ p : MvPolynomial ι ℝ, p.totalDegree ≤ D → 0 ≤ momentExpect M (p ^ 2)) :
     ∀ p : MvPolynomial (ι ⊕ ι) ℝ, p.totalDegree ≤ D → 0 ≤ momentExpect (copyMoment M) (p ^ 2) := by
   intro p hp
-  have h1 : (sumAlgEquiv ℝ ι ι p).totalDegree ≤ D := totalDegree_sumAlgEquiv_le hp
-  have h2 : ∀ α, ((sumAlgEquiv ℝ ι ι p).coeff α).totalDegree ≤ D :=
-    totalDegree_coeff_sumAlgEquiv_le hp
+  have h1 : (sumAlgEquiv ℝ ι ι p).totalDegree ≤ D := (totalDegree_sumAlgEquiv_le p).trans hp
+  have h2 : ∀ α, ((sumAlgEquiv ℝ ι ι p).coeff α).totalDegree ≤ D := fun α ↦
+    (totalDegree_coeff_sumAlgEquiv_le p α).trans hp
   rw [momentExpect_copyMoment, map_pow]
   refine momentExpect_nonneg_of_isSumSq hpos (isSumSq_momentExpect_sq hpos h1) ?_
   rw [two_mul]
