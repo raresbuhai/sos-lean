@@ -371,7 +371,7 @@ private theorem sum_bcoef_mul_le {n : ℕ} {d : ℝ} (hd : 0 ≤ d) (hn : 8 * n 
 theorem totalDegree_sum_C_mul_X_pow_two_mul_le (n : ℕ) (c : ℕ → ℝ) :
     (∑ j ∈ range (n + 1), C (c j) * X 0 ^ (2 * j) : MvPolynomial (Fin 1) ℝ).totalDegree ≤
       2 * n := by
-  refine totalDegree_finsetSum_le fun j hj ↦ (totalDegree_C_mul_le _ _).trans ?_
+  refine totalDegree_finsetSum_le fun j hj ↦ (totalDegree_C_mul_le' _ _).trans ?_
   rw [totalDegree_X_pow]
   simp only [mem_range] at hj
   omega
@@ -396,7 +396,7 @@ theorem totalDegree_boxPoly_le (n : ℕ) : (boxPoly n).totalDegree ≤ 2 * n := 
 
 /-- The box majorant has degree at most `4n`. -/
 theorem totalDegree_boxMajorant_le (δ : ℝ) : (boxMajorant δ).totalDegree ≤ 4 * boxIndex δ := by
-  refine (totalDegree_C_mul_le _ _).trans ?_
+  refine (totalDegree_C_mul_le' _ _).trans ?_
   refine (totalDegree_pow_le_of_le 2 (totalDegree_boxPoly_le _)).trans ?_
   omega
 
@@ -450,7 +450,7 @@ theorem derives_C_pow_sub_X_pow {d : ℝ} (hd0 : 0 ≤ d) (hd1 : d ≤ 1) (m : �
   have hGsos : IsSumSq G := IsSumSq.sum fun i _ ↦
     isSumSq_C_mul (pow_nonneg hd0 i) (by rw [pow_mul']; exact IsSumSq.sq _)
   have hGdeg : G.totalDegree ≤ 2 * m := totalDegree_finsetSum_le fun i _ ↦
-    (totalDegree_C_mul_le _ _).trans (by rw [totalDegree_X_pow]; omega)
+    (totalDegree_C_mul_le' _ _).trans (by rw [totalDegree_X_pow]; omega)
   have hGsize : coeffNorm1 G ≤ m + 1 := by
     refine (coeffNorm1_sum_le_card_mul _ _ (b := 1) fun i _ ↦ ?_).trans (by simp)
     rw [coeffNorm1_C_mul, coeffNorm1_X_pow, mul_one, abs_of_nonneg (pow_nonneg hd0 i)]
@@ -514,7 +514,7 @@ theorem derives_nine_fourths_mul_sq_sub_one {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ
       (by norm_num)
   have h1 := Derives.of_isSumSq (System.ineqs {C (δ ^ 2) - X 0 ^ 2} : System (Fin 1))
     (k := 4 * n) (q := 1) (IsSumSq.sq (C (3 / 2) * P - 1))
-    ((totalDegree_pow_le_of_le 2 (totalDegree_sub_le_of_le ((totalDegree_C_mul_le _ _).trans
+    ((totalDegree_pow_le_of_le 2 (totalDegree_sub_le_of_le ((totalDegree_C_mul_le' _ _).trans
       (totalDegree_sum_C_mul_X_pow_two_mul_le n _)) totalDegree_one.le)).trans (by omega))
     (coeffNorm1_pow_le_of_le hsq 2)
   -- the constant `3 (1/3 - T)`
@@ -685,7 +685,7 @@ private theorem sphere_ideal {ι : Type*} [Fintype ι] {δ : ℝ} (hδ : 0 < δ)
         C (qcoef n i j * Gaussian.moment1 (2 * (i + j))) *
           ∑ ℓ ∈ range (i + j), s ^ ℓ).totalDegree ≤ 4 * n - 2 := by
       refine totalDegree_finsetSum_le fun i hi ↦ totalDegree_finsetSum_le fun j hj ↦
-        (totalDegree_C_mul_le _ _).trans (totalDegree_finsetSum_le fun ℓ hℓ ↦
+        (totalDegree_C_mul_le' _ _).trans (totalDegree_finsetSum_le fun ℓ hℓ ↦
           (totalDegree_pow_le_of_le ℓ hsd).trans ?_)
       simp only [mem_range] at hi hj hℓ
       omega

@@ -193,9 +193,9 @@ private theorem totalDegree_pow_mean_aux {ι : Type*} (s : Finset ι) (w : ι �
     (C a * ∑ i ∈ s, C (w i) * f i ^ (2 * t) - (∑ i ∈ s, C (w i) * f i) ^ (2 * t)).totalDegree ≤
       2 * t * e := by
   have hterm : ∀ n, ∀ i ∈ s, (C (w i) * f i ^ n).totalDegree ≤ n * e := fun n i hi ↦
-    (totalDegree_C_mul_le _ _).trans (totalDegree_pow_le_of_le n (hf i hi))
+    (totalDegree_C_mul_le' _ _).trans (totalDegree_pow_le_of_le n (hf i hi))
   refine (totalDegree_sub _ _).trans (max_le ?_ ?_)
-  · exact (totalDegree_C_mul_le _ _).trans (totalDegree_finsetSum_le (hterm _))
+  · exact (totalDegree_C_mul_le' _ _).trans (totalDegree_finsetSum_le (hterm _))
   · exact totalDegree_pow_le_of_le _
       (totalDegree_finsetSum_le fun i hi ↦ by simpa using hterm 1 i hi)
 
@@ -269,8 +269,8 @@ theorem pow_mean_sq (s : Finset ι) {w : ι → ℝ} (hw : ∀ i ∈ s, 0 ≤ w 
   have hW : 0 ≤ W := sum_nonneg hw
   refine of_isSumSq ∅ (isSumSq_pow_mean_sq s hw X hp) ?_ ?_
   · have hterm : ∀ n, ∀ i ∈ s, (C (w i) * X i ^ n : MvPolynomial ι ℝ).totalDegree ≤ n :=
-      fun n i _ ↦ (totalDegree_C_mul_le _ _).trans (totalDegree_X_pow i n).le
-    refine (totalDegree_sub _ _).trans (max_le ((totalDegree_C_mul_le _ _).trans
+      fun n i _ ↦ (totalDegree_C_mul_le' _ _).trans (totalDegree_X_pow i n).le
+    refine (totalDegree_sub _ _).trans (max_le ((totalDegree_C_mul_le' _ _).trans
       (totalDegree_finsetSum_le (hterm _))) ?_)
     exact (totalDegree_pow_le_of_le p (totalDegree_finsetSum_le (hterm 2))).trans_eq
       (mul_comm p 2)
@@ -318,7 +318,7 @@ theorem almost_triangle_weighted (s : Finset ι) {w : ι → ℝ} (hw : ∀ i �
   have hsos := isSumSq_almost_triangle_weighted s hw hw1 X ht
   refine of_isSumSq ∅ hsos ?_ ?_
   · refine (totalDegree_sub _ _).trans (max_le (totalDegree_finsetSum_le fun i _ ↦
-      (totalDegree_C_mul_le _ _).trans (totalDegree_X_pow i _).le) ?_)
+      (totalDegree_C_mul_le' _ _).trans (totalDegree_X_pow i _).le) ?_)
     exact (totalDegree_pow_le_of_le _ (totalDegree_finsetSum_le fun i _ ↦
       (totalDegree_X i).le)).trans_eq (mul_one _)
   · have hc : ∀ i ∈ s, 0 ≤ (w i)⁻¹ ^ (2 * t - 1) := fun i hi ↦

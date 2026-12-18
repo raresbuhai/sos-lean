@@ -308,8 +308,7 @@ private theorem ofMoments_monomial (y : monomialsLE σ d → ℝ) (m : monomials
   classical
   rw [ofMoments_apply, Fintype.sum_eq_single m fun m' hm' ↦ ?_]
   · simp
-  · have : (m : σ →₀ ℕ) ≠ m' := fun h ↦ hm' (Subtype.ext h.symm)
-    simp [coeff_monomial, this]
+  · simp [coeff_monomial, hm']
 
 private theorem continuous_ofMoments (p : MvPolynomial σ ℝ) :
     Continuous fun y : monomialsLE σ d → ℝ ↦ ofMoments y p := by

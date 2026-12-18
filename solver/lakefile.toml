@@ -24,17 +24,25 @@ path = ".."
 [[require]]
 name = "cslib-frontier"
 git = "https://github.com/cslib-community/cslib-frontier"
-rev = "419e4b1f11502d02c38493d17e5b72c254f5b9da"
+rev = "e686a9db410e054503d895aa4d7f3cfbf2e3a387"
 
 # Remote caches of build outputs: cslib-frontier's, which keeps the library's former name,
 # complexitylib, and Tau Ceti's, which the root package also declares. `scripts/get-cache.sh`
 # downloads their mappings, and `lake build` reads the entries of the workspace it builds when it
-# downloads the outputs it needs, so the solver declares both.
+# downloads the outputs it needs, so the solver declares both. cslib-frontier publishes to two
+# origins, Google Cloud Storage and a mirror at MIT; the script tries them in that order, as
+# cslib-frontier's own reader does, since a budget kill switch can close the first.
 [[cache_service]]
 name = "complexitylib"
 kind = "s3"
 artifactEndpoint = "https://storage.googleapis.com/complexitylib-lake-cache/a0"
 revisionEndpoint = "https://storage.googleapis.com/complexitylib-lake-cache/r0"
+
+[[cache_service]]
+name = "complexitylib-mit"
+kind = "s3"
+artifactEndpoint = "https://complexitycache.csail.mit.edu/a0"
+revisionEndpoint = "https://complexitycache.csail.mit.edu/r0"
 
 [[cache_service]]
 name = "tauceti"

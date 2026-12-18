@@ -68,7 +68,7 @@ theorem coeff_polyOf {ms : Fin N → σ →₀ ℕ} (hms : Function.Injective ms
   rw [polyOf, coeff_sum, Finset.sum_eq_single i]
   · simp
   · intro j _ hj
-    rw [coeff_monomial, ite_eq_right fun h ↦ absurd (hms h) hj]
+    rw [coeff_monomial, ite_eq_right fun h ↦ absurd (hms h.symm) hj]
   · simp
 
 theorem coeffNorm_polyOf_sq {ms : Fin N → σ →₀ ℕ} (hms : Function.Injective ms)
@@ -80,7 +80,7 @@ theorem coeffNorm_polyOf_sq {ms : Fin N → σ →₀ ℕ} (hms : Function.Injec
     apply mem_support_iff.1 hm
     rw [polyOf, coeff_sum]
     refine Finset.sum_eq_zero fun j _ ↦ ?_
-    rw [coeff_monomial, ite_eq_right fun hj ↦ absurd (Finset.mem_image.2 ⟨j, by simp, hj⟩) h]
+    rw [coeff_monomial, ite_eq_right fun hj ↦ absurd (Finset.mem_image.2 ⟨j, by simp, hj.symm⟩) h]
   rw [coeffNorm_eq_of_support_subset hsupp, Real.sq_sqrt (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _),
     Finset.sum_image fun i _ j _ h ↦ hms h]
   simp [coeff_polyOf hms]
@@ -130,7 +130,7 @@ theorem minEigGE_iff_momentMatrix {y : (σ →₀ ℕ) → ℝ} {τ : ℝ} {D : 
       · obtain ⟨i, rfl⟩ := hm
         rw [coeff_polyOf hms]
       · rw [polyOf, coeff_sum, Finset.sum_eq_zero fun j _ ↦ by
-          rw [coeff_monomial, ite_eq_right fun hj ↦ absurd ⟨j, hj⟩ hm]]
+          rw [coeff_monomial, ite_eq_right fun hj ↦ absurd ⟨j, hj.symm⟩ hm]]
         by_contra hne
         exact hm ((hrange m).2 ((le_totalDegree (mem_support_iff.2 (Ne.symm hne))).trans
           (by omega)))

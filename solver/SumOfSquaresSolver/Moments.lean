@@ -144,7 +144,7 @@ theorem coeff_polyLE_of_mem (D : ℕ) (y : (σ →₀ ℕ) → ℝ) {m : σ →�
   rw [polyLE, coeff_sum, Finset.sum_eq_single m]
   · simp
   · intro m' _ hm'
-    simp [coeff_monomial, hm']
+    simp [coeff_monomial, hm'.symm]
   · intro h
     exact absurd hm h
 
@@ -228,7 +228,7 @@ theorem approxNonneg_iff [Finite σ] (Λ : MvPolynomial σ ℝ →ₗ[ℝ] ℝ) 
           refine ⟨(c : ℝ) • h, ⟨?_, (totalDegree_smul_le _ _).trans hd⟩,
             by ext; simp [cv]⟩
           rw [smul_eq_C_mul, show C (c : ℝ) = C (Real.sqrt c) * C (Real.sqrt c) by
-            rw [← map_mul, Real.mul_self_sqrt c.property]]
+            rw [← map_mul, Real.mul_self_sqrt c.val_nonneg]]
           exact (IsSumSq.mul_self _).mul hh }
     -- The hypothesis extends to the closure of `K`.
     have Hc : ∀ v ∈ (Submodule.closure K : ProperCone ℝ _), -(t * ‖v‖) ≤ ⟪z, v⟫ := by

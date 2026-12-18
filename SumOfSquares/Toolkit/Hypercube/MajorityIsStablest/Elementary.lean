@@ -178,9 +178,9 @@ private theorem derives_sum_erase_sq (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) :
   refine Derives.of_isSumSq _ (IsSumSq.sum fun T hT ↦ ?_) ?_ ?_
   · exact (isSumSq_C_mul (by positivity) (IsSumSq.sq _)).add (isSumSq_C_mul
       (by linarith [hpow T hT]) ((IsSumSq.sq _).add (IsSumSq.sq _)))
-  · refine totalDegree_finsetSum_le fun T _ ↦ (totalDegree_add_le_of_le ((totalDegree_C_mul_le _
+  · refine totalDegree_finsetSum_le fun T _ ↦ (totalDegree_add_le_of_le ((totalDegree_C_mul_le' _
       _).trans (totalDegree_pow_le_of_le 2 (totalDegree_sub_le_of_le (hd _ T) (hd _ T))))
-      ((totalDegree_C_mul_le _ _).trans (totalDegree_add_le_of_le (totalDegree_pow_le_of_le 2
+      ((totalDegree_C_mul_le' _ _).trans (totalDegree_add_le_of_le (totalDegree_pow_le_of_le 2
         (hd _ T)) (totalDegree_pow_le_of_le 2 (hd _ T))))).trans (by simp)
   · refine (coeffNorm1_sum_le_card_mul _ _ (b := 3) fun T hT ↦ ?_).trans ?_
     · have h1 := pow_le_one₀ (n := T.card) hρ0 hρ1
@@ -267,7 +267,7 @@ private theorem derives_lowInf_sq (A : System ((ι → Bool) ⊕ (ι → Bool)))
         ∑ i, rename Sum.inr (Cube.lowInf d i) ^ 2)) := by
   refine Derives.of_isSumSq A (isSumSq_C_mul (by positivity)
     ((IsSumSq.sum_sq _ _).add (IsSumSq.sum_sq _ _))) ?_ ?_
-  · exact (totalDegree_C_mul_le _ _).trans (totalDegree_add_le_of_le
+  · exact (totalDegree_C_mul_le' _ _).trans (totalDegree_add_le_of_le
       (totalDegree_finsetSum_le fun i _ ↦ (rename_lowInf_sq_bounds _ d i).1)
       (totalDegree_finsetSum_le fun i _ ↦ (rename_lowInf_sq_bounds _ d i).1) |>.trans (by simp))
   · rw [coeffNorm1_C_mul, abs_of_nonneg (by positivity)]

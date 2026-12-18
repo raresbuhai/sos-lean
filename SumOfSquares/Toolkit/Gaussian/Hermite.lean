@@ -326,9 +326,10 @@ theorem derivative_hermite (k : ℕ) :
       rw [inv_sqrt_factorial_eq n, Nat.cast_succ, ← mul_assoc,
         Real.mul_self_sqrt (by positivity), mul_comm]
     rw [hermite, hermite, Polynomial.derivative_C_mul, Polynomial.derivative_map,
-      Polynomial.derivative_hermite_succ, add_tsub_cancel_right, ← Polynomial.coe_mapRingHom,
-      map_nsmul, Polynomial.coe_mapRingHom, nsmul_eq_mul, ← mul_assoc, ← mul_assoc,
-      ← Polynomial.C_mul, ← Polynomial.C_eq_natCast, ← Polynomial.C_mul, h]
+      Polynomial.derivative_hermite_add_one, ← Nat.cast_succ (R := Polynomial ℤ),
+      ← nsmul_eq_mul, add_tsub_cancel_right, ← Polynomial.coe_mapRingHom, map_nsmul,
+      Polynomial.coe_mapRingHom, nsmul_eq_mul, ← mul_assoc, ← mul_assoc, ← Polynomial.C_mul,
+      ← Polynomial.C_eq_natCast, ← Polynomial.C_mul, h]
 
 /-- The factors of `H_α` other than `h_{α_c}(x_c)` do not depend on `x_c`. -/
 private theorem pderiv_prod_erase (α : ι →₀ ℕ) (c : ι) :
@@ -362,8 +363,9 @@ private theorem he_zero : he 0 = 1 := by simp [he]
 private theorem derivative_he (k : ℕ) : Polynomial.derivative (he k) = k • he (k - 1) := by
   rcases k with _ | k
   · simp [he]
-  · rw [he, Polynomial.derivative_map, Polynomial.derivative_hermite_succ,
-      ← Polynomial.coe_mapRingHom, map_nsmul, add_tsub_cancel_right, Polynomial.coe_mapRingHom, he]
+  · rw [he, Polynomial.derivative_map, Polynomial.derivative_hermite_add_one,
+      ← Nat.cast_succ (R := Polynomial ℤ), ← nsmul_eq_mul, ← Polynomial.coe_mapRingHom,
+      map_nsmul, add_tsub_cancel_right, Polynomial.coe_mapRingHom, he]
 
 /-- The three-term recurrence `He_{k+1} = X He_k - k He_{k-1}`. -/
 theorem he_succ (k : ℕ) : he (k + 1) = Polynomial.X * he k - k • he (k - 1) := by
@@ -395,7 +397,7 @@ theorem X_mul_sub_pderiv_hermiteMv_tsub {α : ι →₀ ℕ} {c : ι} (hc : α c
     X c * hermiteMv (α - Finsupp.single c 1) - pderiv c (hermiteMv (α - Finsupp.single c 1)) =
       C √(α c : ℝ) * hermiteMv α := by
   obtain ⟨β, rfl⟩ := exists_eq_add_single_one hc
-  rw [add_tsub_cancel_right, X_mul_sub_pderiv_hermiteMv, Finsupp.add_apply,
+  rw [add_tsub_cancel_right, X_mul_sub_pderiv_hermiteMv, add_apply,
     Finsupp.single_eq_same, Nat.cast_succ]
 
 /-- The product `∏_i He_{ν_i}(X_{π i})` of unnormalized Hermite polynomials. -/
@@ -455,7 +457,7 @@ private theorem coeffNorm1_aeval_he_le (c : ι) (m : ℕ) :
 /-- `deg H_α ≤ |α|`. -/
 theorem totalDegree_hermiteMv_le (α : ι →₀ ℕ) : (hermiteMv α).totalDegree ≤ α.degree := by
   rw [hermiteMv_eq, heProd, Finsupp.prod, Finsupp.degree_apply]
-  exact (totalDegree_C_mul_le _ _).trans ((totalDegree_finsetProd _ _).trans
+  exact (totalDegree_C_mul_le' _ _).trans ((totalDegree_finsetProd _ _).trans
     (sum_le_sum fun c _ ↦ totalDegree_aeval_he_le c _))
 
 /-- `‖H_α‖₁ ≤ √(α!)`. -/
@@ -665,7 +667,7 @@ private theorem expect_heProd_mul [DecidableEq ι] (n : ℕ) :
     obtain ⟨c, hc⟩ := Finsupp.ne_iff.mp hβ
     obtain ⟨μ, rfl⟩ := exists_eq_add_single_one hc
     rw [← mul_one (heProd id _), ← heProd_zero id, expect_heProd_add_single_one_mul,
-      ite_eq_right (Ne.symm hβ), Finsupp.coe_zero, Pi.zero_apply, Nat.cast_zero, zero_mul]
+      ite_eq_right (Ne.symm hβ), FunLike.coe_zero, Pi.zero_apply, Nat.cast_zero, zero_mul]
   | succ n ih =>
     intro α β hα
     have hα0 : α ≠ 0 := by
@@ -682,7 +684,7 @@ private theorem expect_heProd_mul [DecidableEq ι] (n : ℕ) :
       rintro rfl
       simp at hβc
     obtain ⟨β, rfl⟩ := exists_eq_add_single_one hβc
-    simp only [add_tsub_cancel_right, add_left_inj, Finsupp.add_apply, Finsupp.single_eq_same]
+    simp only [add_tsub_cancel_right, add_left_inj, add_apply, Finsupp.single_eq_same]
     split_ifs with h
     · rw [h, fact_add_single_one, Nat.cast_succ]
     · rw [mul_zero]

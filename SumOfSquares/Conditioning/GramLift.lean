@@ -964,7 +964,7 @@ theorem exists_isSumSq_eq {J : Matrix κ κ ℝ} (hJs : J.IsSymm)
   refine ⟨∑ t, ∑ t', C (liftKer O t t') * (mono t * mono t'),
     isSumSq_kernel (liftKer_symm hO) (sum_liftKer_nonneg hpos) mono,
     totalDegree_finsetSum_le fun t _ ↦ totalDegree_finsetSum_le fun t' _ ↦
-      (totalDegree_C_mul_le _ _).trans (totalDegree_mul_le_of_le (hmono t) (hmono t')), ?_⟩
+      (totalDegree_C_mul_le' _ _).trans (totalDegree_mul_le_of_le (hmono t) (hmono t')), ?_⟩
   rw [sum_liftKer C]
   simp only [sum_symKer_mono]
   exact sum_opO_mono _ _
@@ -1100,7 +1100,7 @@ theorem apply_quadForm_le_two_mul_gPoly (hB : IsSqIntegrableSymm B P) {J : Matri
   have h1 : 0 ≤ L σ := L.nonneg_of_isSumSq hσ (hdeg.trans hℓ)
   have hR : (C 2 * quartMean B P - (∑ a, X a ^ 2 + 1) *
       quadForm ((2 : ℝ) • sqMean B P - J)).totalDegree + 2 ≤ ℓ := by
-    have h := (totalDegree_sub_le_of_le ((totalDegree_C_mul_le (2 : ℝ) _).trans
+    have h := (totalDegree_sub_le_of_le ((totalDegree_C_mul_le' (2 : ℝ) _).trans
       (totalDegree_quartMean_le B P)) (totalDegree_mul_le_of_le
         (totalDegree_add_le_of_le totalDegree_sum_X_sq_le (totalDegree_one.le))
         (totalDegree_quadForm_le ((2 : ℝ) • sqMean B P - J)))).trans

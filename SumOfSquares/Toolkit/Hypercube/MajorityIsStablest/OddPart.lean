@@ -52,7 +52,7 @@ theorem one_sub_oddPart (x : ι → Bool) : 1 - oddPart x = oddPart fun i ↦ !x
   linear_combination (-1 : MvPolynomial (ι → Bool) ℝ) * C_half_mul_two
 
 theorem totalDegree_oddPart_le (x : ι → Bool) : (oddPart x).totalDegree ≤ 1 :=
-  (totalDegree_C_mul_le _ _).trans ((totalDegree_sub_le_of_le
+  (totalDegree_C_mul_le' _ _).trans ((totalDegree_sub_le_of_le
     (totalDegree_add_le_of_le totalDegree_one.le (totalDegree_X x).le) (totalDegree_X _).le).trans
       (by simp))
 
@@ -198,26 +198,27 @@ theorem derives_oddPart (x : ι → Bool) :
     rw [h]
     exact Derives.of_isSumSq _ (isSumSq_C (by norm_num)) le_rfl le_rfl
   classical
-  have hx0 : (0 : (ι → Bool) →₀ ℕ) ≠ Finsupp.single x 1 :=
-    (Finsupp.single_ne_zero.2 one_ne_zero).symm
-  have hy0 : (0 : (ι → Bool) →₀ ℕ) ≠ Finsupp.single y 1 :=
-    (Finsupp.single_ne_zero.2 one_ne_zero).symm
+  have hx0 : Finsupp.single x 1 ≠ 0 := Finsupp.single_ne_zero.2 one_ne_zero
+  have hy0 : Finsupp.single y 1 ≠ 0 := Finsupp.single_ne_zero.2 one_ne_zero
   have hxy : Finsupp.single x 1 ≠ Finsupp.single y 1 :=
     fun h ↦ hx ((Finsupp.single_left_inj one_ne_zero).1 h).symm
-  have h0 : (Cube.oddPart x).coeff 0 = 1 / 2 := by simp [Cube.oddPart, coeff_X]
+  have h0 : (Cube.oddPart x).coeff 0 = 1 / 2 := by
+    simp only [Cube.oddPart, show (fun i ↦ !x i) = y from rfl]
+    simp [coeff_X, hx0.symm, hy0.symm]
   have hx1 : (Cube.oddPart x).coeff (Finsupp.single x 1) = 1 / 2 := by
     simp only [Cube.oddPart, show (fun i ↦ !x i) = y from rfl]
-    simp [coeff_X, coeff_one, hx0, hxy.symm]
+    simp [coeff_X, coeff_one, hx0, hxy]
   have hy1 : (Cube.oddPart x).coeff (Finsupp.single y 1) = -(1 / 2) := by
-    simp [Cube.oddPart, coeff_X, coeff_one, hy0, hxy, y]
+    simp only [Cube.oddPart, show (fun i ↦ !x i) = y from rfl]
+    simp [coeff_X, coeff_one, hy0, hxy.symm]
   have hdeg : 1 ≤ (Cube.oddPart x).totalDegree := by
     simpa using le_totalDegree (s := Finsupp.single x 1) (p := Cube.oddPart x)
       (by rw [mem_support_iff, hx1]; norm_num)
   have hnorm : 3 / 2 ≤ coeffNorm1 (Cube.oddPart x) := by
     have h := sum_abs_coeff_le_coeffNorm1 (Cube.oddPart x)
       {0, Finsupp.single x 1, Finsupp.single y 1}
-    rw [sum_insert (by simp [hx0, hy0]), sum_insert (by simp [hxy]), sum_singleton, h0, hx1,
-      hy1] at h
+    rw [sum_insert (by simp [hx0.symm, hy0.symm]), sum_insert (by simp [hxy]), sum_singleton, h0,
+      hx1, hy1] at h
     norm_num at h
     linarith
   have hd := ((derives_X x).C_mul (c := 1 / 2) (by norm_num)).add
@@ -258,7 +259,7 @@ theorem derives_sum_corrWeight_add_oddPart {ρ : ℝ} (hρ : |ρ| ≤ 1) :
       · norm_num
   have hsq := Derives.of_isSumSq (∅ : System (ι → Bool)) (k := 2) (q := 0) (Z := 9 / 2)
     (isSumSq_C_mul (c := 2) (by norm_num) (IsSumSq.sq (Cube.coeff ∅ - C (1 / 2))))
-    ((totalDegree_C_mul_le _ _).trans ((totalDegree_pow_le_of_le 2 (totalDegree_sub_le_of_le
+    ((totalDegree_C_mul_le' _ _).trans ((totalDegree_pow_le_of_le 2 (totalDegree_sub_le_of_le
       (Cube.totalDegree_coeff_le ∅) (totalDegree_C (1 / 2 : ℝ)).le)).trans (by simp)))
     (by
       rw [coeffNorm1_C_mul, abs_of_pos (by norm_num)]

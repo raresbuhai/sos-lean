@@ -37,7 +37,7 @@ theorem pderiv_pairing (i : ι) :
 
 /-- `⟨a, x⟩` has degree at most `1` in `x`. -/
 theorem totalDegree_pairing_le : (pairing : MvPolynomial ι (MvPolynomial ι ℝ)).totalDegree ≤ 1 :=
-  totalDegree_finsetSum_le fun _ _ ↦ (totalDegree_C_mul_le _ _).trans (totalDegree_X _).le
+  totalDegree_finsetSum_le fun _ _ ↦ (totalDegree_C_mul_le' _ _).trans (totalDegree_X _).le
 
 /-- `⟨a, x⟩^s` has degree at most `s` in `x`. -/
 theorem totalDegree_pairing_pow_le (s : ℕ) :

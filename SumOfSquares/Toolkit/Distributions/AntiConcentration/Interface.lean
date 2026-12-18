@@ -177,7 +177,7 @@ private theorem totalDegree_momentExpect_aeval_pairing_le (M : (ι →₀ ℕ) �
     (momentExpect M (aeval (fun _ : Fin 1 ↦ (pairing : MvPolynomial ι (MvPolynomial ι ℝ)))
       q)).totalDegree ≤ m := by
   rw [momentExpect_aeval_pairing M hq]
-  exact totalDegree_finsetSum_le fun n hn ↦ (totalDegree_C_mul_le _ _).trans
+  exact totalDegree_finsetSum_le fun n hn ↦ (totalDegree_C_mul_le' _ _).trans
     ((totalDegree_momentExpect_pairing_pow_le M n).trans (by simp only [mem_range] at hn; omega))
 
 /-! ### The certificate -/
@@ -190,7 +190,7 @@ private theorem even_degree_of_mem_support (M : (ι →₀ ℕ) → ℝ) {q : Mv
     Even d.degree := by
   classical
   by_contra hodd
-  have h0 : (0 : ι →₀ ℕ) ≠ d := by
+  have h0 : d ≠ 0 := by
     rintro rfl
     simp at hodd
   refine mem_support_iff.1 hd ?_

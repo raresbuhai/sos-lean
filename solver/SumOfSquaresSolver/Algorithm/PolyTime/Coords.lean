@@ -31,7 +31,7 @@ abbrev encE : List ℕ ↪ List Bool := encList encNat
 abbrev encV : List ℕ ↪ List Bool := encList encUnary
 
 /-- Coordinates. -/
-abbrev encCrd : Crd ↪ List Bool := encPair (encOption encV) encE
+abbrev encCrd : Crd ↪ List Bool := encProd (encOption encV) encE
 
 /-- Points and cuts. -/
 abbrev encPt : List ℚ ↪ List Bool := encList encRat
@@ -51,26 +51,26 @@ theorem idxOf_eq_dec {β : Type} [BEq β] [LawfulBEq β] [DecidableEq β] (a : �
   exact lawful_beq_subsingleton _ _
 
 theorem val_polytime : ComputableInPolyTime (fun x : List Crd × List ℚ × Crd => val x.1 x.2.1 x.2.2)
-    (encPair (encList encCrd) (encPair encPt encCrd)) encRat := by
+    (encProd (encList encCrd) (encProd encPt encCrd)) encRat := by
   unfold val
   have hl : ComputableInPolyTime (fun x : List Crd × List ℚ × Crd => x.1)
-      (encPair (encList encCrd) (encPair encPt encCrd)) (encList encCrd) :=
+      (encProd (encList encCrd) (encProd encPt encCrd)) (encList encCrd) :=
     ComputableInPolyTime.fst _ _
   have hx : ComputableInPolyTime (fun x : List Crd × List ℚ × Crd => x.2.1)
-      (encPair (encList encCrd) (encPair encPt encCrd)) encPt :=
+      (encProd (encList encCrd) (encProd encPt encCrd)) encPt :=
     (ComputableInPolyTime.snd _ _).fst'
   have hc : ComputableInPolyTime (fun x : List Crd × List ℚ × Crd => x.2.2)
-      (encPair (encList encCrd) (encPair encPt encCrd)) encCrd :=
+      (encProd (encList encCrd) (encProd encPt encCrd)) encCrd :=
     (ComputableInPolyTime.snd _ _).snd'
   have hidx : ComputableInPolyTime (fun x : List Crd × List ℚ × Crd => x.1.idxOf x.2.2)
-      (encPair (encList encCrd) (encPair encPt encCrd)) encUnary := by
+      (encProd (encList encCrd) (encProd encPt encCrd)) encUnary := by
     have heq : (fun x : List Crd × List ℚ × Crd => x.1.idxOf x.2.2) =
         fun x => @List.idxOf Crd instBEqOfDecidableEq x.2.2 x.1 :=
       funext fun x => idxOf_eq_dec _ _
     rw [heq]
     exact ComputableInPolyTime.idxOfWithInput (encA := encCrd) hl hc
   have hget : ComputableInPolyTime (fun x : List Crd × List ℚ × Crd =>
-      x.2.1.getD (x.1.idxOf x.2.2) 0) (encPair (encList encCrd) (encPair encPt encCrd)) encRat :=
+      x.2.1.getD (x.1.idxOf x.2.2) 0) (encProd (encList encCrd) (encProd encPt encCrd)) encRat :=
     (ComputableInPolyTime.listGetD (encA := encRat) (encL := encList encRat) 0).comp
       (g := fun x : List Crd × List ℚ × Crd => (x.2.1, x.1.idxOf x.2.2)) (hx.prod hidx)
   exact ite_prop (decide_mem (encA := encCrd) hl hc) hget (const 0)
@@ -84,14 +84,14 @@ theorem val' {f : α → List Crd} {g : α → List ℚ} {h : α → Crd}
 
 theorem yv_polytime : ComputableInPolyTime
     (fun x : List Crd × List ℚ × List ℕ => yv x.1 x.2.1 x.2.2)
-    (encPair (encList encCrd) (encPair encPt encE)) encRat := by
+    (encProd (encList encCrd) (encProd encPt encE)) encRat := by
   unfold yv
   have hs : ComputableInPolyTime (fun x : List Crd × List ℚ × List ℕ => x.2.2.sum)
-      (encPair (encList encCrd) (encPair encPt encE)) encNat :=
+      (encProd (encList encCrd) (encProd encPt encE)) encNat :=
     ComputableInPolyTime.binary_sum.comp (g := fun x : List Crd × List ℚ × List ℕ =>
       x.2.2) ((ComputableInPolyTime.snd _ _).snd')
   have hv : ComputableInPolyTime (fun x : List Crd × List ℚ × List ℕ =>
-      val x.1 x.2.1 (none, x.2.2)) (encPair (encList encCrd) (encPair encPt encE)) encRat :=
+      val x.1 x.2.1 (none, x.2.2)) (encProd (encList encCrd) (encProd encPt encE)) encRat :=
     val' (fst _ _) ((snd _ _).fst') ((const none).prod ((snd _ _).snd'))
   exact ite_prop (by fun_prop) (const 1) hv
 
@@ -104,7 +104,7 @@ theorem yv' {f : α → List Crd} {g : α → List ℚ} {h : α → List ℕ}
 
 theorem wv_polytime : ComputableInPolyTime
     (fun x : List Crd × List ℚ × List ℕ × List ℕ => wv x.1 x.2.1 x.2.2.1 x.2.2.2)
-    (encPair (encList encCrd) (encPair encPt (encPair encV encE))) encRat := by
+    (encProd (encList encCrd) (encProd encPt (encProd encV encE))) encRat := by
   unfold wv
   exact val' (fst _ _) ((snd _ _).fst') ((optionSome _ |>.comp (g := fun x : List Crd × List ℚ ×
     List ℕ × List ℕ => x.2.2.1) ((snd _ _).snd'.fst')).prod ((snd _ _).snd'.snd'))
@@ -117,13 +117,13 @@ theorem wv' {f : α → List Crd} {g : α → List ℚ} {h k : α → List ℕ}
   wv_polytime.comp (g := fun a => (f a, g a, h a, k a)) (hf.prod (hg.prod (hh.prod hk)))
 
 /-- Sparse vectors. -/
-abbrev encSp : Sp ↪ List Bool := encList (encPair encCrd encRat)
+abbrev encSp : Sp ↪ List Bool := encList (encProd encCrd encRat)
 
 theorem spAt_polytime : ComputableInPolyTime (fun x : Sp × Crd => spAt x.1 x.2)
-    (encPair encSp encCrd) encRat := by
+    (encProd encSp encCrd) encRat := by
   unfold spAt
   have h : ComputableInPolyTime (fun x : Sp × Crd => x.1.filter fun q => decide (q.1 = x.2))
-      (encPair encSp encCrd) encSp :=
+      (encProd encSp encCrd) encSp :=
     filterWithInput (by fun_prop) (by fun_prop)
   fun_prop
 
@@ -134,7 +134,7 @@ theorem spAt' {f : α → Sp} {g : α → Crd} (hf : ComputableInPolyTime f inpu
   spAt_polytime.comp (g := fun a => (f a, g a)) (hf.prod hg)
 
 theorem dense_polytime : ComputableInPolyTime (fun x : List Crd × Sp => dense x.1 x.2)
-    (encPair (encList encCrd) encSp) encPt := by
+    (encProd (encList encCrd) encSp) encPt := by
   unfold dense
   exact mapWithInput (by fun_prop) (by fun_prop)
 
@@ -145,7 +145,7 @@ theorem dense' {f : α → List Crd} {g : α → Sp} (hf : ComputableInPolyTime 
   dense_polytime.comp (g := fun a => (f a, g a)) (hf.prod hg)
 
 theorem scale_polytime : ComputableInPolyTime (fun x : ℚ × Sp => scale x.1 x.2)
-    (encPair encRat encSp) encSp := by
+    (encProd encRat encSp) encSp := by
   unfold scale
   exact mapWithInput (by fun_prop) (by fun_prop)
 
@@ -156,7 +156,7 @@ theorem scale' {f : α → ℚ} {g : α → Sp} (hf : ComputableInPolyTime f inp
   scale_polytime.comp (g := fun a => (f a, g a)) (hf.prod hg)
 
 theorem spY_polytime : ComputableInPolyTime (fun x : ℕ × RawPoly => spY x.1 x.2)
-    (encPair encUnary encRaw) encSp := by
+    (encProd encUnary encRaw) encSp := by
   unfold spY
   exact mapWithInput (by fun_prop) (by fun_prop)
 
@@ -167,7 +167,7 @@ theorem spY' {f : α → ℕ} {g : α → RawPoly} (hf : ComputableInPolyTime f 
   spY_polytime.comp (g := fun a => (f a, g a)) (hf.prod hg)
 
 theorem spW_polytime : ComputableInPolyTime (fun x : ℕ × List ℕ × RawPoly => spW x.1 x.2.1 x.2.2)
-    (encPair encUnary (encPair encV encRaw)) encSp := by
+    (encProd encUnary (encProd encV encRaw)) encSp := by
   unfold spW
   exact mapWithInput (by fun_prop) (by fun_prop)
 
@@ -180,11 +180,11 @@ theorem spW' {f : α → ℕ} {g : α → List ℕ} {h : α → RawPoly}
 
 theorem evalY_polytime : ComputableInPolyTime
     (fun x : ℕ × List Crd × List ℚ × RawPoly => evalY x.1 x.2.1 x.2.2.1 x.2.2.2)
-    (encPair encUnary (encPair (encList encCrd) (encPair encPt encRaw))) encRat := by
+    (encProd encUnary (encProd (encList encCrd) (encProd encPt encRaw))) encRat := by
   unfold evalY
   have h : ComputableInPolyTime (fun x : ℕ × List Crd × List ℚ × RawPoly =>
       x.2.2.2.map fun t => t.2 * yv x.2.1 x.2.2.1 (expo x.1 t.1))
-      (encPair encUnary (encPair (encList encCrd) (encPair encPt encRaw))) encPt :=
+      (encProd encUnary (encProd (encList encCrd) (encProd encPt encRaw))) encPt :=
     mapWithInput (by fun_prop) (by fun_prop)
   fun_prop
 
@@ -197,7 +197,7 @@ theorem evalY' {f : α → ℕ} {g : α → List Crd} {h : α → List ℚ} {k :
   evalY_polytime.comp (g := fun a => (f a, g a, h a, k a)) (hf.prod (hg.prod (hh.prod hk)))
 
 theorem polyRaw_polytime : ComputableInPolyTime (fun x : List (List ℕ) × List ℚ => polyRaw x.1 x.2)
-    (encPair (encList encE) encPt) encRaw := by
+    (encProd (encList encE) encPt) encRaw := by
   unfold polyRaw
   fun_prop
 
@@ -209,7 +209,7 @@ theorem polyRaw' {f : α → List (List ℕ)} {g : α → List ℚ}
 
 theorem mulRaw_polytime :
     ComputableInPolyTime (fun x : ℕ × RawPoly × RawPoly => mulRaw x.1 x.2.1 x.2.2)
-    (encPair encUnary (encPair encRaw encRaw)) encRaw := by
+    (encProd encUnary (encProd encRaw encRaw)) encRaw := by
   unfold mulRaw
   exact flatMapWithInput (by fun_prop) (mapWithInput (by fun_prop) (by fun_prop))
 

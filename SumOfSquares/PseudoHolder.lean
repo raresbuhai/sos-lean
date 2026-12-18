@@ -97,13 +97,13 @@ theorem two_mul_pow_mul_apply_pow_mul_le {f g : MvPolynomial σ ℝ} {e n : ℕ}
       E (g ^ (2 * n)) + (2 * n - 1) * s ^ (2 * n) * E (f ^ (2 * n)) := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp
-  have hc : (C s * f).totalDegree ≤ e := (totalDegree_C_mul_le s f).trans hf
+  have hc : (C s * f).totalDegree ≤ e := (totalDegree_C_mul_le' s f).trans hf
   have hdeg : (g ^ (2 * n) - C (2 * n : ℝ) * (C s * f) ^ (2 * n - 1) * g +
       C (2 * n - 1 : ℝ) * (C s * f) ^ (2 * n)).totalDegree ≤ ℓ := by
     refine (totalDegree_add_le_of_le (totalDegree_sub_le_of_le (totalDegree_pow_le_of_le _ hg)
-      (totalDegree_mul_le_of_le ((totalDegree_C_mul_le _ _).trans
+      (totalDegree_mul_le_of_le ((totalDegree_C_mul_le' _ _).trans
         (totalDegree_pow_le_of_le _ hc)) hg))
-      ((totalDegree_C_mul_le _ _).trans (totalDegree_pow_le_of_le _ hc))).trans ?_
+      ((totalDegree_C_mul_le' _ _).trans (totalDegree_pow_le_of_le _ hc))).trans ?_
     rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel (by omega), max_self, max_self]
     exact hℓ
   have h := E.nonneg_of_isSumSq (isSumSq_pow_tangent g (C s * f) hn) hdeg

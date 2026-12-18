@@ -274,8 +274,8 @@ theorem eval_coeff (g : (ι → Bool) → ℝ) (S : Finset ι) : eval g (coeff S
   exact Finset.sum_congr rfl fun x _ ↦ mul_comm _ _
 
 theorem totalDegree_coeff_le (S : Finset ι) : (coeff S).totalDegree ≤ 1 :=
-  (totalDegree_C_mul_le _ _).trans (totalDegree_finsetSum_le fun x _ ↦
-    (totalDegree_C_mul_le _ _).trans (totalDegree_X x).le)
+  (totalDegree_C_mul_le' _ _).trans (totalDegree_finsetSum_le fun x _ ↦
+    (totalDegree_C_mul_le' _ _).trans (totalDegree_X x).le)
 
 theorem coeffNorm1_coeff_le (S : Finset ι) : coeffNorm1 (coeff S) ≤ 1 := by
   rw [coeff, coeffNorm1_C_mul, abs_of_nonneg (by positivity)]

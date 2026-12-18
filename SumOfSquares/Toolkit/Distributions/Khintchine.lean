@@ -252,7 +252,7 @@ theorem khintchine_of_moment_le {m : ι → ℕ → ℝ} {s : ι → ℝ} (t : �
   refine of_isSumSq _ (IsSumSq.sum fun β hβ ↦ isSumSq_C_mul (hc β hβ)
     (IsSumSq.prod fun i _ ↦ by rw [pow_mul]; exact (IsSumSq.sq _).pow _)) ?_ ?_
   · refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun β hβ ↦ ?_)
-    refine (totalDegree_C_mul_le _ _).trans ((totalDegree_finsetProd _ _).trans_eq ?_)
+    refine (totalDegree_C_mul_le' _ _).trans ((totalDegree_finsetProd _ _).trans_eq ?_)
     simp_rw [totalDegree_X_pow, ← mul_sum, (mem_piAntidiag.1 hβ).1]
   · refine (coeffNorm1_sum_le _ _).trans ?_
     calc _ ≤ ∑ β ∈ piAntidiag univ t,

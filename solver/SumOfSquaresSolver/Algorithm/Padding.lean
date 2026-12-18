@@ -52,7 +52,7 @@ theorem degree_succ_le_padMeasure (P : Problem) : P.degree + 1 ≤ padMeasure P 
 /-- The certificate for `(N + 2)^(ℓ + 1)` with `N` in binary and `ℓ` in unary. -/
 theorem budgetPow_polytime :
     ComputableInPolyTime (fun p : ℕ × ℕ => (p.1 + 2) ^ (p.2 + 1))
-      (encPair encNat encUnary) encNat :=
+      (encProd encNat encUnary) encNat :=
   ComputableInPolyTime.binary_pow'
     (ComputableInPolyTime.binary_add' (ComputableInPolyTime.fst encNat encUnary)
       (ComputableInPolyTime.const 2))
@@ -61,23 +61,23 @@ theorem budgetPow_polytime :
 
 /-- **Writing the budget**: `P ↦ (|P| + 2)^(ℓ + 1)` in unary, within time and space polynomial in
 `(|P| + 2)^(ℓ + 2)`. -/
-theorem exists_budget_inO : ∃ K D : ℕ, ComputableInO
+theorem exists_budget_inO : ∃ K D : ℕ, ComputableInOWithOutput
     (fun P : Problem => ((encProblem P).length + 2) ^ (P.degree + 1)) encProblem encUnary
     (fun P => K * padMeasure P ^ D) (fun P => K * padMeasure P ^ D) := by
   -- The length of the encoded problem, in binary.
-  have hlen : ComputableInO (fun P : Problem => (encProblem P).length) encProblem encNat
+  have hlen : ComputableInOWithOutput (fun P : Problem => (encProblem P).length) encProblem encNat
       (fun P => (encProblem P).length) (fun P => (encProblem P).length) :=
-    ComputableInO.lengthNat.of_encIn_eq (fun P : Problem => encProblem P)
+    ComputableInOWithOutput.lengthNat.of_encIn_eq (fun P : Problem => encProblem P)
       fun _ => rfl
   -- The degree, in unary.
-  have hdeg : ComputableInO (fun P : Problem => P.degree) encProblem encNat
+  have hdeg : ComputableInOWithOutput (fun P : Problem => P.degree) encProblem encNat
       (fun P => (encProblem P).length) (fun P => (encProblem P).length) :=
-    (ComputableInO.snd encNat _).fst'
-  have hdegU := ComputableInO.natToUnary.comp hdeg
+    (ComputableInOWithOutput.snd encNat _).fst'
+  have hdegU := ComputableInOWithOutput.natToUnary.comp hdeg
   have hpair := hlen.prod hdegU
   obtain ⟨d, e, hpow⟩ := budgetPow_polytime.exists_degree
   have hL := hpow.inO.comp hpair
-  have hLU := ComputableInO.natToUnary.comp hL
+  have hLU := ComputableInOWithOutput.natToUnary.comp hL
   -- Every bound is at most a constant times a power of the measure.
   refine ⟨8 * 4 ^ d + 12, d + 2, ?_⟩
   refine hLU.mono_le (fun P => ?_) (fun P => ?_)
@@ -89,9 +89,9 @@ theorem exists_budget_inO : ∃ K D : ℕ, ComputableInO
     have hdegP : P.degree + 1 ≤ m := degree_succ_le_padMeasure P
     have hbud : ((encProblem P).length + 2) ^ (P.degree + 1) ≤ m :=
       Nat.pow_le_pow_right (by omega) (by omega)
-    have hpenc : (encPair encNat encUnary ((encProblem P).length, P.degree)).length + 1 ≤
+    have hpenc : (encProd encNat encUnary ((encProblem P).length, P.degree)).length + 1 ≤
         4 * m := by
-      rw [length_encPair]
+      rw [length_encProd]
       simp only [encNat_apply, encUnary_apply, List.length_replicate]
       have := Nat.size_le_self ((encProblem P).length)
       rw [Nat.size_eq_bits_len]
@@ -103,7 +103,7 @@ theorem exists_budget_inO : ∃ K D : ℕ, ComputableInO
       (Nat.pow_le_pow_left (by omega) 2).trans hmd
     have h2 : (P.degree + 1) ^ 2 ≤ m ^ (d + 2) := (Nat.pow_le_pow_left hdegP 2).trans hmd
     have h3 : (encProblem P).length + 1 ≤ m ^ (d + 2) := by omega
-    have h4 : ((encPair encNat encUnary ((encProblem P).length, P.degree)).length + 1) ^ d ≤
+    have h4 : ((encProd encNat encUnary ((encProblem P).length, P.degree)).length + 1) ^ d ≤
         4 ^ d * m ^ (d + 2) := by
       calc _ ≤ (4 * m) ^ d := Nat.pow_le_pow_left hpenc d
         _ = 4 ^ d * m ^ d := mul_pow _ _ _
@@ -119,9 +119,9 @@ theorem exists_budget_inO : ∃ K D : ℕ, ComputableInO
 
 /-- `size (x, budget x) ≤ 3 (budget x) (|x| + 2)`, the measure of the padded input. -/
 theorem length_encPair_budget_le (x : Input) :
-    (encPair encInput encUnary (x, budget x)).length + 1 ≤
+    (encProd encInput encUnary (x, budget x)).length + 1 ≤
       3 * (budget x * ((encInput x).length + 2)) := by
-  rw [length_encPair]
+  rw [length_encProd]
   simp only [encUnary_apply, List.length_replicate]
   have hb : 1 ≤ budget x := Nat.one_le_pow _ _ (by omega)
   nlinarith
@@ -131,12 +131,12 @@ theorem exists_le_timeBound (K D : ℕ) : ∃ C, ∀ x : Input,
     K * (budget x * ((encInput x).length + 2)) ^ D ≤ timeBound C x := by
   refine ⟨K + 2 * D, fun x => ?_⟩
   set a := (encProblem x.1).length
-  set b := (encPair Encoding.encRat Encoding.encRat x.2).length
+  set b := (encProd Encoding.encRat Encoding.encRat x.2).length
   set l := x.1.degree
   have ha : 2 ≤ a + 2 := by omega
   have hlen : (encInput x).length = 2 * a + 1 + b :=
-    length_encPair (enc₁ := encProblem)
-      (enc₂ := Turing.MultiTapeTM.encPair Encoding.encRat Encoding.encRat) x
+    length_encProd (enc₁ := encProblem)
+      (enc₂ := Turing.MultiTapeTM.encProd Encoding.encRat Encoding.encRat) x
   have hM : budget x * ((encInput x).length + 2) ≤ (a + 2) ^ (l + 2) * (b + 2) := by
     rw [hlen, budget, pow_succ _ (l + 1), mul_assoc]
     exact Nat.mul_le_mul_left _ (by nlinarith)
@@ -159,18 +159,18 @@ computable within the time bound `SoS.Solver.timeBound C`. The outputs may be of
 by `encOut`: the solver's (`SoS.Solver.encOutput`) or the prover's
 (`SoS.Solver.encProverOutput`). -/
 theorem exists_computableInTimeAndSpace_of_budget {β : Type} {encOut : β ↪ List Bool}
-    {core : Input × ℕ → β} (hcore : ComputableInPolyTime core (encPair encInput encUnary) encOut) :
+    {core : Input × ℕ → β} (hcore : ComputableInPolyTime core (encProd encInput encUnary) encOut) :
     ∃ C, ComputableInTimeAndSpace (fun x => core (x, budget x)) encInput encOut
       (timeBound C) (fun x => timeBound C x + (encInput x).length) := by
   obtain ⟨K, D, hbud⟩ := exists_budget_inO
   -- Pad: the input, and the budget written in unary.
-  have hP : ComputableInO (fun x : Input => x.1) encInput encProblem
+  have hP : ComputableInOWithOutput (fun x : Input => x.1) encInput encProblem
       (fun x => (encInput x).length) (fun x => (encInput x).length) :=
-    ComputableInO.fst encProblem (encPair Encoding.encRat Encoding.encRat)
+    ComputableInOWithOutput.fst encProblem (encProd Encoding.encRat Encoding.encRat)
   have hLx := hbud.comp hP
-  have hid : ComputableInO (fun x : Input => x) encInput encInput
+  have hid : ComputableInOWithOutput (fun x : Input => x) encInput encInput
       (fun x => (encInput x).length) (fun x => (encInput x).length) :=
-    ComputableInO.of_linear (.of_eq fun _ => rfl)
+    ComputableInOWithOutput.of_linear (.of_eq fun _ => rfl)
   have hpad := hid.prod hLx
   -- Run the core.
   obtain ⟨dc, ec, hc⟩ := hcore.exists_degree
@@ -182,9 +182,9 @@ theorem exists_computableInTimeAndSpace_of_budget {β : Type} {encOut : β ↪ L
     have hb : 1 ≤ budget x := Nat.one_le_pow _ _ (by omega)
     have hlen : (encProblem x.1).length + 2 ≤ (encInput x).length + 2 := by
       have : (encInput x).length = 2 * (encProblem x.1).length + 1 +
-          (encPair Encoding.encRat Encoding.encRat x.2).length :=
-        length_encPair (enc₁ := encProblem)
-          (enc₂ := Turing.MultiTapeTM.encPair Encoding.encRat Encoding.encRat) x
+          (encProd Encoding.encRat Encoding.encRat x.2).length :=
+        length_encProd (enc₁ := encProblem)
+          (enc₂ := Turing.MultiTapeTM.encProd Encoding.encRat Encoding.encRat) x
       omega
     refine ⟨by simp only [M]; nlinarith, ?_, by simp only [M]; nlinarith⟩
     calc padMeasure x.1 = budget x * ((encProblem x.1).length + 2) := by
@@ -192,16 +192,16 @@ theorem exists_computableInTimeAndSpace_of_budget {β : Type} {encOut : β ↪ L
       _ ≤ M x := Nat.mul_le_mul_left _ hlen
   have hbound : ∀ x : Input,
       ((encInput x).length + K * padMeasure x.1 ^ D +
-        ((encPair encInput encUnary (x, budget x)).length + 1) ^ dc) ≤
+        ((encProd encInput encUnary (x, budget x)).length + 1) ^ dc) ≤
         (2 + K + 3 ^ dc) * M x ^ (D + dc + 1) := by
     intro x
     obtain ⟨h1, h2, h3⟩ := hMbound x
     have hp1 : M x ≤ M x ^ (D + dc + 1) := Nat.le_self_pow (by omega) _
     have hp2 : padMeasure x.1 ^ D ≤ M x ^ (D + dc + 1) :=
       (Nat.pow_le_pow_left h2 D).trans (Nat.pow_le_pow_right h3 (by omega))
-    have hp3 : ((encPair encInput encUnary (x, budget x)).length + 1) ^ dc ≤
+    have hp3 : ((encProd encInput encUnary (x, budget x)).length + 1) ^ dc ≤
         3 ^ dc * M x ^ (D + dc + 1) := by
-      calc ((encPair encInput encUnary (x, budget x)).length + 1) ^ dc ≤ (3 * M x) ^ dc :=
+      calc ((encProd encInput encUnary (x, budget x)).length + 1) ^ dc ≤ (3 * M x) ^ dc :=
             Nat.pow_le_pow_left (length_encPair_budget_le x) dc
         _ = 3 ^ dc * M x ^ dc := mul_pow _ _ _
         _ ≤ 3 ^ dc * M x ^ (D + dc + 1) :=
@@ -211,7 +211,7 @@ theorem exists_computableInTimeAndSpace_of_budget {β : Type} {encOut : β ↪ L
   obtain ⟨C, hC⟩ := exists_le_timeBound (c * (3 + K + 3 ^ dc)) (D + dc + 1)
   have hfinal : ∀ x : Input, c * ((encInput x).length +
       ((encInput x).length + K * padMeasure x.1 ^ D) +
-      ((encPair encInput encUnary (x, budget x)).length + 1) ^ dc + 1) ≤ timeBound C x := by
+      ((encProd encInput encUnary (x, budget x)).length + 1) ^ dc + 1) ≤ timeBound C x := by
     intro x
     have hb := hbound x
     obtain ⟨h1, -, h3⟩ := hMbound x

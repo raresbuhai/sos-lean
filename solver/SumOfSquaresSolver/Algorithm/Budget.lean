@@ -37,7 +37,7 @@ theorem length_encProblem (P : Problem) : (encProblem P).length =
           (2 * (encRaw P.linearTerm).length + 1 +
             (Turing.MultiTapeTM.encList encRaw P.squaredTerms).length))) := by
   rw [encProblem_apply]
-  simp only [SoS.Solver.PolyTime.encProblemM, Turing.MultiTapeTM.length_encPair]
+  simp only [SoS.Solver.PolyTime.encProblemM, Turing.MultiTapeTM.length_encProd]
 
 theorem length_encList_le_of_mem {α : Type} (e : α ↪ List Bool) {l : List α} {a : α}
     (ha : a ∈ l) : (e a).length ≤ (Turing.MultiTapeTM.encList e l).length :=
@@ -97,9 +97,9 @@ theorem le_card_support_ball (n : ℕ) (B : ℝ) :
       · intro j _ hj
         rw [X_pow_eq_monomial, coeff_monomial, ite_eq_right]
         intro h
-        exact hj (Finsupp.single_left_injective (by norm_num) h)
+        exact hj (Finsupp.single_left_injective (by norm_num) h).symm
       · simp
-    rw [this, ite_eq_right (fun h => absurd (Finsupp.single_eq_zero.1 h.symm) (by norm_num))]
+    rw [this, ite_eq_right (fun h => absurd (Finsupp.single_eq_zero.1 h) (by norm_num))]
     norm_num
   have hinj : Function.Injective fun i : Fin n => Finsupp.single i 2 :=
     Finsupp.single_left_injective (by norm_num)

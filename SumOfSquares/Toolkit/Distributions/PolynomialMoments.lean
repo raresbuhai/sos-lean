@@ -151,7 +151,7 @@ private theorem isSumSq_polyMoment_succ [Fintype ι] {c K : ℝ} (hc : 0 ≤ c) 
     exact LpPoincare.totalDegree_sum_sq_le hJ
   have hCdeg : (C (2 * meanDerivSq M Q 1) + C 2 * centeredSqNorm M (jac Q)).totalDegree ≤
       2 * n :=
-    (totalDegree_add_le_of_le (totalDegree_C _).le ((totalDegree_C_mul_le _ _).trans
+    (totalDegree_add_le_of_le (totalDegree_C _).le ((totalDegree_C_mul_le' _ _).trans
       (LpPoincare.totalDegree_sum_sq_le (F := fun ji ↦ jac Q ji - C (momentExpect M (jac Q ji)))
         fun ji ↦ (totalDegree_sub_C_le _ _).trans (hJ ji)))).trans_eq (by simp)
   have hdeg : ∀ F : MvPolynomial ι (MvPolynomial σ ℝ), F.totalDegree ≤ 2 * n →
@@ -282,7 +282,7 @@ theorem isSumSq_polyMoment {c : ℝ} (hc : 0 ≤ c) (hone : M 0 = 1) {d t : ℕ}
 private theorem totalDegree_sum_meanDerivSq_genericPoly_le (A : Finset (ι →₀ ℕ)) (d : ℕ)
     (K : ℝ) : (∑ k ∈ Icc 1 d, C (K ^ k) *
       ∑ I : Fin k → ι, momentExpect M (iterPderiv I (genericPoly A)) ^ 2).totalDegree ≤ 2 :=
-  totalDegree_finsetSum_le fun _ _ ↦ (totalDegree_C_mul_le _ _).trans
+  totalDegree_finsetSum_le fun _ _ ↦ (totalDegree_C_mul_le' _ _).trans
     (totalDegree_finsetSum_le fun I _ ↦ (totalDegree_pow_le_of_le 2 (totalDegree_momentExpect_le
       (totalDegree_coeff_iterPderiv_le I (totalDegree_coeff_genericPoly_le A)))).trans_eq
       (mul_one 2))

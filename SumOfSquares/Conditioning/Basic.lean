@@ -123,7 +123,7 @@ theorem totalDegree_quadForm_le (B : Matrix ι ι ℝ) : (quadForm B).totalDegre
 
 /-- A linear form has degree at most `1`. -/
 theorem totalDegree_linForm_le (c : ι → ℝ) : (linForm c).totalDegree ≤ 1 :=
-  totalDegree_finsetSum_le fun a _ ↦ (totalDegree_C_mul_le _ _).trans (totalDegree_X a).le
+  totalDegree_finsetSum_le fun a _ ↦ (totalDegree_C_mul_le' _ _).trans (totalDegree_X a).le
 
 /-- The quadratic form of a positive semidefinite matrix is a sum of squares. -/
 theorem isSumSq_quadForm {B : Matrix ι ι ℝ} (hB : B.PosSemidef) : IsSumSq (quadForm B) :=

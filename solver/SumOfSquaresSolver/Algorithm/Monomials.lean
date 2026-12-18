@@ -223,30 +223,30 @@ section PolyTime
 open Turing.MultiTapeTM ComputableInPolyTime
 
 /-- Lists of pairs `(r, e)`, with unary entries. -/
-abbrev encPairs : List (ℕ × List ℕ) ↪ List Bool := encList (encPair encUnary (encList encUnary))
+abbrev encPairs : List (ℕ × List ℕ) ↪ List Bool := encList (encProd encUnary (encList encUnary))
 
 theorem extendB_polytime : ComputableInPolyTime (fun p : ℕ × List (ℕ × List ℕ) => extendB p.1 p.2)
-    (encPair encUnary encPairs) encPairs := by
+    (encProd encUnary encPairs) encPairs := by
   unfold extendB extend
   have h : ComputableInPolyTime (fun p : ℕ × List (ℕ × List ℕ) =>
       p.2.flatMap fun q => (List.range (q.1 + 1)).map fun a => (q.1 - a, a :: q.2))
-      (encPair encUnary encPairs) encPairs :=
+      (encProd encUnary encPairs) encPairs :=
     flatMapWithInput (by fun_prop) (mapWithInput (by fun_prop) (by fun_prop))
   fun_prop
 
 /-- **The budgeted enumeration runs in polynomial time**, in the budget, the number of variables,
 and the degree, all in unary. -/
 theorem pairsB_polytime : ComputableInPolyTime (fun x : ℕ × ℕ × ℕ => pairsB x.1 x.2.1 x.2.2)
-    (encPair encUnary (encPair encUnary encUnary)) encPairs := by
+    (encProd encUnary (encProd encUnary encUnary)) encPairs := by
   unfold pairsB
   refine iterateWith (par := fun x : ℕ × ℕ × ℕ => x.1) (count := fun x => x.2.1)
     (init := fun x => [(min x.2.2 x.1, [])]) (step := extendB) (by fun_prop) (by fun_prop)
     (by fun_prop) extendB_polytime
     (bound := fun x => (x.1 + 1) * (2 * ((x.2.1 + 1) * (2 * x.1 + 1)) + 1)) ?_ ?_
   · refine PolyBounded.of_forall_le 7 3 fun x => ?_
-    set s := (encPair encUnary (encPair encUnary encUnary) x).length
+    set s := (encProd encUnary (encProd encUnary encUnary) x).length
     have hs : x.1 + x.2.1 ≤ s := by
-      simp only [s, length_encPair, encUnary_apply, List.length_replicate]
+      simp only [s, length_encProd, encUnary_apply, List.length_replicate]
       omega
     have h1 : x.1 + 1 ≤ s + 1 := by omega
     have h2 : x.2.1 + 1 ≤ s + 1 := by omega
@@ -260,12 +260,12 @@ theorem pairsB_polytime : ComputableInPolyTime (fun x : ℕ × ℕ × ℕ => pai
   · intro x i hi
     obtain ⟨hsmall, hlen⟩ := pairsB_iter_small x.1 x.2.2 i
     have helem : ∀ q ∈ (extendB x.1)^[i] [(min x.2.2 x.1, [])],
-        (encPair encUnary (encList encUnary) q).length ≤ (x.2.1 + 1) * (2 * x.1 + 1) := by
+        (encProd encUnary (encList encUnary) q).length ≤ (x.2.1 + 1) * (2 * x.1 + 1) := by
       intro q hq
       obtain ⟨h1, h2, h3⟩ := hsmall q hq
       have hl := length_encList_le encUnary q.2 (b := x.1) fun a ha => by
         simpa [encUnary_apply] using h3 a ha
-      rw [length_encPair, encUnary_apply, List.length_replicate]
+      rw [length_encProd, encUnary_apply, List.length_replicate]
       have : q.2.length * (2 * x.1 + 1) ≤ x.2.1 * (2 * x.1 + 1) :=
         Nat.mul_le_mul_right _ (h2.trans hi)
       nlinarith
@@ -275,7 +275,7 @@ theorem pairsB_polytime : ComputableInPolyTime (fun x : ℕ × ℕ × ℕ => pai
       _ ≤ (x.1 + 1) * (2 * ((x.2.1 + 1) * (2 * x.1 + 1)) + 1) := Nat.mul_le_mul_right _ hlen
 
 theorem allB_polytime : ComputableInPolyTime (fun x : ℕ × ℕ × ℕ => allB x.1 x.2.1 x.2.2)
-    (encPair encUnary (encPair encUnary encUnary)) (encList (encList encUnary)) := by
+    (encProd encUnary (encProd encUnary encUnary)) (encList (encList encUnary)) := by
   unfold allB
   have := pairsB_polytime
   fun_prop

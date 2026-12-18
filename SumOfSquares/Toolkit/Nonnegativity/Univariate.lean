@@ -1,7 +1,7 @@
 module
 
 public import SumOfSquares.Toolkit.Nonnegativity.OneVariable
-public import SumOfSquares.Polynomial
+public import TauCeti.Algebra.Polynomial.Degree.Operations
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic

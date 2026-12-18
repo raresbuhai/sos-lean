@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 public import SumOfSquares.Toolkit.Hypercube.Cube
 public import SumOfSquares.Toolkit.Hypercube.ReverseHypercontractivity.Forms
 
@@ -329,11 +330,11 @@ theorem reverse_hypercontractive {ι : Type*} [Fintype ι] [DecidableEq ι] {k l
   · -- The degree.
     have hX : ∀ v : (ι → Bool) → (ι → Bool) ⊕ (ι → Bool),
         (C ((2 ^ Fintype.card ι : ℝ)⁻¹) * ∑ x, X (v x) : R).totalDegree ≤ 1 := fun v ↦
-      (totalDegree_C_mul_le _ _).trans (totalDegree_finsetSum_le fun x _ ↦ (totalDegree_X _).le)
+      (totalDegree_C_mul_le' _ _).trans (totalDegree_finsetSum_le fun x _ ↦ (totalDegree_X _).le)
     refine (totalDegree_sub _ _).trans (max_le ?_ ?_)
     · refine totalDegree_finsetSum_le fun x _ ↦ totalDegree_finsetSum_le fun y _ ↦ ?_
       rw [mul_assoc]
-      exact (totalDegree_C_mul_le _ _).trans ((totalDegree_mul_le_of_le
+      exact (totalDegree_C_mul_le' _ _).trans ((totalDegree_mul_le_of_le
         (totalDegree_X_pow _ _).le (totalDegree_X_pow _ _).le).trans le_rfl)
     · exact (totalDegree_mul_le_of_le (totalDegree_pow_le_of_le (2 * k) (hX Sum.inl))
         (totalDegree_pow_le_of_le (2 * l) (hX Sum.inr))).trans (by omega)

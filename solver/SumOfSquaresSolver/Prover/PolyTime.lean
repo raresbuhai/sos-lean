@@ -243,7 +243,7 @@ theorem wCoef' {e : α → List ℕ} {j i : α → ℕ} (hf : ComputableInPolyTi
 
 /-- The equality `h_α`. -/
 theorem hEq_polytime : ComputableInPolyTime (fun p : (Input × ℕ) × List ℕ => hEq p.1 p.2)
-    (encPair encCore encE) encRaw := by
+    (encProd encCore encE) encRaw := by
   unfold hEq
   refine listAppend' (listAppend' ?_ ?_) (cons' ((const []).prod (rat_neg' (coeff' (nV' (fst _ _))
     (tgt' (fst _ _)) (snd _ _)))) (const []))
@@ -322,7 +322,7 @@ theorem readR' {j i : α → ℕ} (hf : ComputableInPolyTime f input encCore)
 
 /-- The residual. -/
 theorem resid_polytime : ComputableInPolyTime (fun p : (Input × ℕ) × RawPoly => resid p.1 p.2)
-    (encPair encCore encRaw) encRaw := by
+    (encProd encCore encRaw) encRaw := by
   unfold resid
   refine listAppend' (listAppend' (tgt' (fst _ _)) ?_) ?_
   · refine flatMapWithInput (unary_range' ((length_list encV).comp (blocks' (fst _ _)))) ?_
@@ -394,12 +394,12 @@ theorem multRaw' {j : α → ℕ} (hf : ComputableInPolyTime f input encCore)
 
 /-- Proof data, with cslib-frontier's encodings (the same as `SoS.Solver.encProofData`). -/
 abbrev encProofDataM : ProofData ↪ List Bool :=
-  encPair (encList (encPair encE (encPair (encList encE) (encList encPt)))) (encList encRaw)
+  encProd (encList (encProd encE (encProd (encList encE) (encList encPt)))) (encList encRaw)
 
 /-- The output, with cslib-frontier's encodings. -/
 theorem extract_polytimeM :
     ComputableInPolyTime (fun p : (Input × ℕ) × RawPoly => extract p.1 p.2)
-      (encPair encCore encRaw) encProofDataM := by
+      (encProd encCore encRaw) encProofDataM := by
   unfold extract
   refine (mapWithInput (unary_range' ((length_list encV).comp (blocks' (fst _ _)))) ?_).prod
     (mapWithInput (unary_range' ((length_list encRaw).comp (eqs' (fst _ _))))
@@ -412,16 +412,16 @@ end ProverTime
 
 /-- The reduced problem runs in polynomial time. -/
 theorem reduced_polytime :
-    ComputableInPolyTime reduced (encPair encInput encUnary) encProblem :=
+    ComputableInPolyTime reduced (encProd encInput encUnary) encProblem :=
   ProverTime.reduced_polytimeM.comp (g := id) (of_eq fun _ => rfl)
 
 /-- The accuracy `η` of the solver on the reduced problem. -/
-theorem eta_polytime : ComputableInPolyTime eta (encPair encInput encUnary) encRat :=
+theorem eta_polytime : ComputableInPolyTime eta (encProd encInput encUnary) encRat :=
   ProverTime.eta_polytimeM.comp (g := id) (of_eq fun _ => rfl)
 
 /-- The budget `L' = (|P'| + 4)³`, in unary. -/
 theorem budgetR_polytime :
-    ComputableInPolyTime budgetR (encPair encInput encUnary) encUnary := by
+    ComputableInPolyTime budgetR (encProd encInput encUnary) encUnary := by
   have h := (encoding_length encProblem).comp reduced_polytime
   change ComputableInPolyTime (fun x => ((encProblem (reduced x)).length + 4) ^ 3) _ _
   exact (unary_pow 3).comp (unary_add' h (const 4))
@@ -429,14 +429,14 @@ theorem budgetR_polytime :
 /-- The output, from the input, the budget, and the pseudo-moments. -/
 theorem extract_polytime :
     ComputableInPolyTime (fun p : (Input × ℕ) × RawPoly => extract p.1 p.2)
-      (encPair (encPair encInput encUnary) encRawPoly) encProofData :=
+      (encProd (encProd encInput encUnary) encRawPoly) encProofData :=
   ProverTime.extract_polytimeM.comp (g := id) (of_eq fun _ => rfl)
 
 /-- **The prover runs in polynomial time**, in the input and the budget. -/
 theorem proverCore_polytime :
-    ComputableInPolyTime proverCore (encPair encInput encUnary) encProverOutput := by
+    ComputableInPolyTime proverCore (encProd encInput encUnary) encProverOutput := by
   have hin : ComputableInPolyTime (fun x : Input × ℕ => ((reduced x, eta x, eta x), budgetR x))
-      (encPair encInput encUnary) (encPair encInput encUnary) :=
+      (encProd encInput encUnary) (encProd encInput encUnary) :=
     (reduced_polytime.prod (eta_polytime.prod eta_polytime)).prod budgetR_polytime
   have hcore := core_polytime.comp hin
   rw [Function.comp_def] at hcore

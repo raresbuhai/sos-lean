@@ -415,11 +415,11 @@ private theorem coeffNorm1_halfY_le : coeffNorm1 halfY ≤ 1 := by
   linarith
 
 private theorem totalDegree_halfX_le : halfX.totalDegree ≤ 1 :=
-  (totalDegree_C_mul_le _ _).trans ((totalDegree_sub_le_of_le (totalDegree_X _).le
+  (totalDegree_C_mul_le' _ _).trans ((totalDegree_sub_le_of_le (totalDegree_X _).le
     (totalDegree_X _).le).trans (by simp))
 
 private theorem totalDegree_halfY_le : halfY.totalDegree ≤ 1 :=
-  (totalDegree_C_mul_le _ _).trans ((totalDegree_sub_le_of_le (totalDegree_X _).le
+  (totalDegree_C_mul_le' _ _).trans ((totalDegree_sub_le_of_le (totalDegree_X _).le
     (totalDegree_X _).le).trans (by simp))
 
 /-- `j u⁴ + (4 - j) v⁴ ± 4 uʲ v⁴⁻ʲ` are sums of squares. -/
@@ -499,11 +499,11 @@ private theorem totalDegree_quartic_sub_le {j : ℕ} (hj : j ≤ 4) (M γ : ℝ)
   have hu := fun n ↦ totalDegree_pow_le_of_le n totalDegree_halfX_le
   have hv := fun n ↦ totalDegree_pow_le_of_le n totalDegree_halfY_le
   have h₁ : (C (M / 4) * quartic j).totalDegree ≤ 4 :=
-    (totalDegree_C_mul_le _ _).trans ((totalDegree_add_le_of_le
-      ((totalDegree_C_mul_le _ _).trans (hu 4)) ((totalDegree_C_mul_le _ _).trans (hv 4))).trans
+    (totalDegree_C_mul_le' _ _).trans ((totalDegree_add_le_of_le
+      ((totalDegree_C_mul_le' _ _).trans (hu 4)) ((totalDegree_C_mul_le' _ _).trans (hv 4))).trans
         (by simp))
   have h₂ : (C γ * mono j).totalDegree ≤ 4 :=
-    (totalDegree_C_mul_le _ _).trans ((totalDegree_mul_le_of_le (hu j) (hv (4 - j))).trans
+    (totalDegree_C_mul_le' _ _).trans ((totalDegree_mul_le_of_le (hu j) (hv (4 - j))).trans
       (by omega))
   exact (totalDegree_sub_le_of_le h₁ h₂).trans (by simp)
 
@@ -536,9 +536,9 @@ private theorem totalDegree_hessQ_le (N : ℕ) (c : ℕ → ℕ → ℝ) (L q : 
   have hu := totalDegree_pow_le_of_le 2 totalDegree_halfX_le
   have hv := totalDegree_pow_le_of_le 2 totalDegree_halfY_le
   have huv := totalDegree_mul_le_of_le totalDegree_halfX_le totalDegree_halfY_le
-  refine (totalDegree_C_mul_le _ _).trans ((totalDegree_add_le_of_le
-    (totalDegree_sub_le_of_le ((totalDegree_C_mul_le _ _).trans hu)
-      ((totalDegree_C_mul_le _ _).trans huv)) ((totalDegree_C_mul_le _ _).trans hv)).trans ?_)
+  refine (totalDegree_C_mul_le' _ _).trans ((totalDegree_add_le_of_le
+    (totalDegree_sub_le_of_le ((totalDegree_C_mul_le' _ _).trans hu)
+      ((totalDegree_C_mul_le' _ _).trans huv)) ((totalDegree_C_mul_le' _ _).trans hv)).trans ?_)
   simp
 
 private theorem coeffNorm1_hessQ_le {N : ℕ} {c : ℕ → ℕ → ℝ} {L q : ℝ} {k l : ℕ}

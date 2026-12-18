@@ -497,11 +497,11 @@ include hd in
 private theorem deg_Q : (Q z).totalDegree ≤ 4 := by
   rw [Q_eq_C]
   refine (totalDegree_add_le_of_le (totalDegree_add_le_of_le (totalDegree_add_le_of_le
-    (totalDegree_add_le_of_le ((totalDegree_C_mul_le _ _).trans (deg_K hd))
+    (totalDegree_add_le_of_le ((totalDegree_C_mul_le' _ _).trans (deg_K hd))
       (totalDegree_mul_le_of_le (deg_s hd) (deg_h hd)))
     (totalDegree_finsetSum_le fun S _ ↦ totalDegree_pow_le_of_le 2 (deg_X hd S)))
-    ((totalDegree_C_mul_le _ _).trans (deg_E3 hd)))
-    ((totalDegree_C_mul_le _ _).trans (totalDegree_pow_le_of_le 2 (deg_h hd)))).trans ?_
+    ((totalDegree_C_mul_le' _ _).trans (deg_E3 hd)))
+    ((totalDegree_C_mul_le' _ _).trans (totalDegree_pow_le_of_le 2 (deg_h hd)))).trans ?_
   norm_num
 
 include hz in
@@ -541,7 +541,7 @@ private theorem d_sq : Derives (cubeSystem (ι → Bool)) 4 0
     (coeffNorm1_sum_le_card_mul _ _ (b := 1) fun S _ ↦
       (coeffNorm1_pow_le_of_le (coeffNorm1_coeff_le S) 2).trans (by norm_num)).trans (by simp)
   refine Derives.of_isSumSq _ (isSumSq_C_mul (by norm_num) (IsSumSq.sq _))
-    ((totalDegree_C_mul_le _ _).trans ((totalDegree_pow_le_of_le 2 (totalDegree_sub_le_of_le
+    ((totalDegree_C_mul_le' _ _).trans ((totalDegree_pow_le_of_le 2 (totalDegree_sub_le_of_le
       (totalDegree_finsetSum_le fun S _ ↦ totalDegree_pow_le_of_le 2 (totalDegree_coeff_le S))
       totalDegree_one.le)).trans (by norm_num))) ?_
   refine (coeffNorm1_C_mul_le_of_le (by norm_num)
@@ -571,10 +571,10 @@ private theorem d_ideal : DerivesEq (cubeSystem (ι → Bool)) 4
     unfold lin
     refine (totalDegree_add_le_of_le (totalDegree_add_le_of_le
       (totalDegree_pow_le_of_le 2 (m := 1) (totalDegree_finsetSum_le fun i _ ↦ ?_))
-      ((totalDegree_C_mul_le _ _).trans (deg_h totalDegree_coeff_le))) totalDegree_one.le).trans
+      ((totalDegree_C_mul_le' _ _).trans (deg_h totalDegree_coeff_le))) totalDegree_one.le).trans
       (by norm_num)
     rw [a, mul_comm]
-    exact (totalDegree_C_mul_le _ _).trans (totalDegree_coeff_le {i})
+    exact (totalDegree_C_mul_le' _ _).trans (totalDegree_coeff_le {i})
   have hx : ∀ x ∈ (univ : Finset (ι → Bool)),
       DerivesEq (cubeSystem (ι → Bool)) 4 (14 * (2 ^ Fintype.card ι) ^ 2)
         ((lin coeff x ^ 2 + C 5 * h coeff + 1) * (X x ^ 2 - 1)) := by
@@ -648,7 +648,7 @@ private noncomputable def F (v : Option ι → Bool) : MvPolynomial (ι → Bool
   C (sgn (v none)) * X (fun i ↦ xor (v (some i)) (v none))
 
 private theorem totalDegree_F (v : Option ι → Bool) : (F v).totalDegree ≤ 1 :=
-  (totalDegree_C_mul_le _ _).trans (totalDegree_X _).le
+  (totalDegree_C_mul_le' _ _).trans (totalDegree_X _).le
 
 private theorem coeffNorm1_F (v : Option ι → Bool) : coeffNorm1 (F v) ≤ 1 := by
   unfold F

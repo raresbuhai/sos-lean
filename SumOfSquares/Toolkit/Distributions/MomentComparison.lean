@@ -223,7 +223,7 @@ theorem indepExpect_X_pow_mul {m : ι → ℕ → ℝ} {e : ι} (h0 : m e 0 = 1)
       ∏ i, m i ((Finsupp.single e j + β) i) = m e j * ∏ i, m i (β i) := fun β hβ ↦ by
     rw [← mul_prod_erase univ (fun i ↦ m i ((Finsupp.single e j + β) i)) (mem_univ e),
       ← mul_prod_erase univ (fun i ↦ m i (β i)) (mem_univ e)]
-    simp only [Finsupp.add_apply, Finsupp.single_eq_same, hV β hβ, add_zero, h0, one_mul]
+    simp only [add_apply, Finsupp.single_eq_same, hV β hβ, add_zero, h0, one_mul]
     congr 1
     refine prod_congr rfl fun i hi ↦ ?_
     rw [Finsupp.single_eq_of_ne (ne_of_mem_erase hi), zero_add]
@@ -338,7 +338,7 @@ theorem isSumSq_indepExpect_sq {μ : ι → ℕ → ℝ} {t : ℕ} (hpos : ∀ i
   rw [← eq_sum_C_coeff_mul_map_monomial (R := ℝ) subset_rfl, algebraMap_eq] at e
   rw [indepExpect_eq_momentExpect, sq, e]
   simp only [monomial_mul_monomial, mul_one, momentExpect_monomial, smul_eq_mul,
-    Finsupp.coe_add, Pi.add_apply]
+    FunLike.coe_add, Pi.add_apply]
   exact isSumSq_kernel (fun a b ↦ prod_congr rfl fun i _ ↦ by rw [add_comm])
     (MomentComparison.sum_prod_moment_nonneg hpos (a := fun β : W.support ↦ ⇑(β : ι →₀ ℕ))
       fun β i ↦ hW β β.property i) _
@@ -355,7 +355,7 @@ theorem momentExpect_prod_sq_nonneg {μ : ι → ℕ → ℝ} {t : ℕ} (hpos : 
   rw [← eq_sum_C_coeff_mul_map_monomial (R := ℝ) subset_rfl] at e
   rw [sq, e]
   simp only [monomial_mul_monomial, mul_one, momentExpect_monomial, smul_eq_mul,
-    Finsupp.coe_add, Pi.add_apply, Algebra.algebraMap_self, RingHom.id_apply]
+    FunLike.coe_add, Pi.add_apply, Algebra.algebraMap_self, RingHom.id_apply]
   exact MomentComparison.sum_prod_moment_nonneg hpos (a := fun β : p.support ↦ ⇑(β : ι →₀ ℕ))
     (fun β i ↦ ((Finsupp.le_degree i _).trans (le_totalDegree β.property)).trans hp) _
 
@@ -510,7 +510,7 @@ theorem indepExpect_fourier_pow_le (μ : ι → ℕ → ℝ) (L : Finset (Finset
       mul_smul_comm, mul_one]
   have hβ : ∀ (p : Fin N → Finset ι) i,
       (∑ l, ∑ j ∈ p l, Finsupp.single j 1 : ι →₀ ℕ) i ≤ N := fun p i ↦ by
-    rw [Finset.sum_apply']
+    rw [_root_.sum_apply]
     simp only [Finsupp.finset_sum_single_one_apply]
     calc ∑ l, (if i ∈ p l then 1 else 0) ≤ ∑ _l : Fin N, 1 :=
           sum_le_sum fun l _ ↦ by split_ifs <;> simp
@@ -519,7 +519,7 @@ theorem indepExpect_fourier_pow_le (μ : ι → ℕ → ℝ) (L : Finset (Finset
   constructor
   · refine totalDegree_finsetSum_le fun p _ ↦ ?_
     rw [smul_eq_C_mul]
-    exact (totalDegree_C_mul_le _ _).trans ((totalDegree_prod_X _ _).trans (card_fin N)).le
+    exact (totalDegree_C_mul_le' _ _).trans ((totalDegree_prod_X _ _).trans (card_fin N)).le
   · refine (coeffNorm1_sum_le_card_mul _ _ (b := ∏ i, b i) fun p _ ↦ ?_).trans_eq ?_
     · rw [coeffNorm1_smul, coeffNorm1_prod_X, mul_one, abs_prod]
       exact prod_le_prod₀ (fun i _ ↦ abs_nonneg _) fun i _ ↦ hb i _ (hβ p i)

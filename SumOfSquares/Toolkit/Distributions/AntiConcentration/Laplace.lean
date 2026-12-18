@@ -125,7 +125,7 @@ theorem totalDegree_laplacePoly_le (a δ : ℝ) :
 /-- The Laplace box majorant has degree at most `4n`. -/
 theorem totalDegree_laplaceMajorant_le (a δ : ℝ) :
     (laplaceMajorant a δ).totalDegree ≤ 4 * laplaceIndex a δ := by
-  refine (totalDegree_C_mul_le _ _).trans ?_
+  refine (totalDegree_C_mul_le' _ _).trans ?_
   refine (totalDegree_pow_le_of_le 2 (totalDegree_laplacePoly_le a δ)).trans ?_
   omega
 

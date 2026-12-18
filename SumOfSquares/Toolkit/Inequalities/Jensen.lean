@@ -340,9 +340,9 @@ theorem jensen_of_isSoSConvex {J : Type*} [Fintype J] {f : MvPolynomial ι ℝ}
   have hx : (aeval (fun a ↦ ∑ j, C (w j) * (X (j, a) : MvPolynomial (J × ι) ℝ)) f).totalDegree ≤
       f.totalDegree :=
     (totalDegree_aeval_le f fun a _ ↦ totalDegree_finsetSum_le fun j _ ↦
-      (totalDegree_C_mul_le _ _).trans (totalDegree_X _).le).trans_eq (mul_one _)
+      (totalDegree_C_mul_le' _ _).trans (totalDegree_X _).le).trans_eq (mul_one _)
   exact (totalDegree_sub_le_of_le (totalDegree_finsetSum_le fun j _ ↦
-    (totalDegree_C_mul_le _ _).trans (hy j)) hx).trans (by simp)
+    (totalDegree_C_mul_le' _ _).trans (hy j)) hx).trans (by simp)
 
 /-- **The vector power mean inequality** `‖∑ⱼ wⱼ vⱼ‖^{2t} ≤ W^{2t-1} ∑ⱼ wⱼ ‖vⱼ‖^{2t}`, for weights
 `wⱼ ≥ 0`, `W = ∑ⱼ wⱼ`, `t ≥ 1`, and the points `vⱼ = (X (j, a))ₐ`: from no hypotheses, in degree
@@ -361,7 +361,7 @@ theorem pow_mean_sum_sq {J : Type*} [Fintype J] {w : J → ℝ} (hw : ∀ j, 0 �
   have hN : ∀ j, (∑ a, X (j, a) ^ 2 : MvPolynomial (J × ι) ℝ).totalDegree ≤ 2 := fun j ↦
     totalDegree_finsetSum_le fun a _ ↦ (totalDegree_X_pow _ 2).le
   have hs : ∀ a, (∑ j, C (w j) * X (j, a) : MvPolynomial (J × ι) ℝ).totalDegree ≤ 1 := fun a ↦
-    totalDegree_finsetSum_le fun j _ ↦ (totalDegree_C_mul_le _ _).trans (totalDegree_X _).le
+    totalDegree_finsetSum_le fun j _ ↦ (totalDegree_C_mul_le' _ _).trans (totalDegree_X _).le
   have hN₁ : ∀ j, coeffNorm1 (∑ a, X (j, a) ^ 2 : MvPolynomial (J × ι) ℝ) ≤ Fintype.card ι :=
     fun j ↦ by
       simpa using coeffNorm1_sum_le_card_mul univ
@@ -370,8 +370,8 @@ theorem pow_mean_sum_sq {J : Type*} [Fintype J] {w : J → ℝ} (hw : ∀ j, 0 �
     refine (coeffNorm1_sum_le _ _).trans (le_of_eq (sum_congr rfl fun j _ ↦ ?_))
     rw [coeffNorm1_C_mul, coeffNorm1_X, mul_one, abs_of_nonneg (hw j)]
   refine of_isSumSq ∅ (isSumSq_pow_mean_sum_sq hw ht) ?_ ?_
-  · refine (totalDegree_sub_le_of_le ((totalDegree_C_mul_le _ _).trans
-      (totalDegree_finsetSum_le fun j _ ↦ (totalDegree_C_mul_le _ _).trans
+  · refine (totalDegree_sub_le_of_le ((totalDegree_C_mul_le' _ _).trans
+      (totalDegree_finsetSum_le fun j _ ↦ (totalDegree_C_mul_le' _ _).trans
         (totalDegree_pow_le_of_le t (hN j)))) (totalDegree_pow_le_of_le t
           (totalDegree_finsetSum_le fun a _ ↦ totalDegree_pow_le_of_le 2 (hs a)))).trans ?_
     omega

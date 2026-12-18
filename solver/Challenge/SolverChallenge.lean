@@ -2,21 +2,26 @@ module
 
 public import Cslib.Computability.Machines.Turing.MultiTape.Deterministic
 public import Mathlib.Algebra.CharZero.Infinite
-public import Mathlib.Algebra.Module.Torsion.Basic
+public import Mathlib.Algebra.MonoidAlgebra.Grading
+public import Mathlib.Algebra.MvPolynomial.Expand
 public import Mathlib.Algebra.MvPolynomial.Funext
 public import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
 public import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
 public import Mathlib.Algebra.Order.Chebyshev
+public import Mathlib.Algebra.Order.Ring.IsNonarchimedean
 public import Mathlib.Algebra.Ring.IsFormallyReal
 public import Mathlib.Algebra.Ring.Semireal.Defs
 public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Data.Finsupp.Pointwise
 public import Mathlib.Data.Nat.Bitwise
+public import Mathlib.Data.Nat.Factorial.NatCast
+public import Mathlib.Data.Pi.Interval
+public import Mathlib.RingTheory.GradedAlgebra.RingHom
+public import Mathlib.RingTheory.MvPolynomial.EulerIdentity
 public import Mathlib.RingTheory.MvPolynomial.Ideal
 public import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
 public import Mathlib.RingTheory.MvPowerSeries.Derivative
-public import Mathlib.RingTheory.RootsOfUnity.CyclotomicUnits
 public import Mathlib.RingTheory.RootsOfUnity.EnoughRootsOfUnity
-public import Mathlib.RingTheory.RootsOfUnity.Minpoly
 
 /-!
 # The specification of the sum-of-squares algorithm
@@ -196,6 +201,85 @@ end PseudoExpectation
 
 end SoS
 
+/-! ### `SumOfSquares/Proof.lean` -/
+
+namespace SoS
+open MvPolynomial Finset
+variable {σ : Type*}
+
+/-- A certificate of an equality from the system `A`: the terms `r h`, for equality constraints
+`h` and any polynomials `r`. -/
+structure IdealCertificate (A : System σ) where
+  /-- The terms `r h`, as pairs `(h, r)`. -/
+  terms : List (MvPolynomial σ ℝ × MvPolynomial σ ℝ)
+  /-- The terms are multiples of equality constraints. -/
+  mem_eq : ∀ t ∈ terms, t.1 ∈ A.eq
+
+namespace IdealCertificate
+variable {A B : System σ} (c c' : IdealCertificate A)
+
+/-- The value `∑ r h` of the certificate. -/
+noncomputable def value : MvPolynomial σ ℝ := (c.terms.map fun t ↦ t.2 * t.1).sum
+
+/-- Every term has degree at most `k`: `deg r + deg h ≤ k`. -/
+def DegreeLE (k : ℕ) : Prop := ∀ t ∈ c.terms, t.2.totalDegree + t.1.totalDegree ≤ k
+
+/-- The size `∑ ‖r‖₁ ‖h‖₁`. -/
+noncomputable def size : ℝ := (c.terms.map fun t ↦ coeffNorm1 t.2 * coeffNorm1 t.1).sum
+
+end IdealCertificate
+
+/-- A sum-of-squares certificate from the system `A`: the terms `s ∏_{p ∈ S} p`, for sums of
+squares `s` and finite sets `S` of inequality constraints, and the terms `r h` of a certificate of
+an equality. -/
+structure Certificate (A : System σ) where
+  /-- The terms `s ∏_{p ∈ S} p`, as pairs `(S, s)`. -/
+  pos : List (Finset (MvPolynomial σ ℝ) × MvPolynomial σ ℝ)
+  /-- The terms `r h`. -/
+  ideal : IdealCertificate A
+  /-- The products are of inequality constraints. -/
+  subset_ineq : ∀ t ∈ pos, (t.1 : Set (MvPolynomial σ ℝ)) ⊆ A.ineq
+  /-- The multipliers of the products are sums of squares. -/
+  isSumSq_pos : ∀ t ∈ pos, IsSumSq t.2
+
+namespace Certificate
+variable {A B : System σ} (c c' : Certificate A)
+
+/-- The value of the terms `s ∏_{p ∈ S} p`. -/
+noncomputable def posValue : MvPolynomial σ ℝ := (c.pos.map fun t ↦ t.2 * ∏ p ∈ t.1, p).sum
+
+/-- The value `∑ s ∏_{p ∈ S} p + ∑ r h` of the certificate. -/
+noncomputable def value : MvPolynomial σ ℝ := c.posValue + c.ideal.value
+
+/-- Every term has degree at most `k`: `deg s + ∑_{p ∈ S} deg p ≤ k` and `deg r + deg h ≤ k`. -/
+def DegreeLE (k : ℕ) : Prop :=
+  (∀ t ∈ c.pos, t.2.totalDegree + ∑ p ∈ t.1, p.totalDegree ≤ k) ∧ c.ideal.DegreeLE k
+
+/-- Every product has at most `q` inequality constraints. -/
+def WidthLE (q : ℕ) : Prop := ∀ t ∈ c.pos, t.1.card ≤ q
+
+/-- The size of the terms `s ∏_{p ∈ S} p`: `∑ ‖s‖₁ ∏_{p ∈ S} ‖p‖₁`. -/
+noncomputable def posSize : ℝ := (c.pos.map fun t ↦ coeffNorm1 t.2 * ∏ p ∈ t.1, coeffNorm1 p).sum
+
+/-- The size `∑ ‖s‖₁ ∏_{p ∈ S} ‖p‖₁ + ∑ ‖r‖₁ ‖h‖₁`. -/
+noncomputable def size : ℝ := c.posSize + c.ideal.size
+
+end Certificate
+
+/-- `A` proves `g ≥ 0` in degree `k`, with at most `q` inequality hypotheses in each term of the
+proof, and size at most `Z`: `g = ∑ s ∏_{p ∈ S} p + ∑ r h` for sums of squares `s`, finite sets
+`S` of at most `q` inequality constraints, equality constraints `h`, and polynomials `r`, with
+every term of degree at most `k` and `∑ ‖s‖₁ ∏_{p ∈ S} ‖p‖₁ + ∑ ‖r‖₁ ‖h‖₁ ≤ Z`. -/
+def Derives (A : System σ) (k q : ℕ) (Z : ℝ) (g : MvPolynomial σ ℝ) : Prop :=
+  ∃ c : Certificate A, c.value = g ∧ c.DegreeLE k ∧ c.WidthLE q ∧ c.size ≤ Z
+
+/-- `A` proves `b = 0` in degree `k` with size at most `Z`: `b = ∑ r h` for equality
+constraints `h` and polynomials `r` with `deg r + deg h ≤ k` and `∑ ‖r‖₁ ‖h‖₁ ≤ Z`. -/
+def DerivesEq (A : System σ) (k : ℕ) (Z : ℝ) (b : MvPolynomial σ ℝ) : Prop :=
+  ∃ c : IdealCertificate A, c.value = b ∧ c.DegreeLE k ∧ c.size ≤ Z
+
+end SoS
+
 /-! ### `solver/SumOfSquaresSolver/Spec.lean` -/
 
 namespace SoS.Solver
@@ -348,85 +432,6 @@ def SolverExists : Prop :=
       Correct P η γ (solve (P, η, γ))
 
 end SoS.Solver
-
-/-! ### `SumOfSquares/Proof.lean` -/
-
-namespace SoS
-open MvPolynomial Finset
-variable {σ : Type*}
-
-/-- A certificate of an equality from the system `A`: the terms `r h`, for equality constraints
-`h` and any polynomials `r`. -/
-structure IdealCertificate (A : System σ) where
-  /-- The terms `r h`, as pairs `(h, r)`. -/
-  terms : List (MvPolynomial σ ℝ × MvPolynomial σ ℝ)
-  /-- The terms are multiples of equality constraints. -/
-  mem_eq : ∀ t ∈ terms, t.1 ∈ A.eq
-
-namespace IdealCertificate
-variable {A B : System σ} (c c' : IdealCertificate A)
-
-/-- The value `∑ r h` of the certificate. -/
-noncomputable def value : MvPolynomial σ ℝ := (c.terms.map fun t ↦ t.2 * t.1).sum
-
-/-- Every term has degree at most `k`: `deg r + deg h ≤ k`. -/
-def DegreeLE (k : ℕ) : Prop := ∀ t ∈ c.terms, t.2.totalDegree + t.1.totalDegree ≤ k
-
-/-- The size `∑ ‖r‖₁ ‖h‖₁`. -/
-noncomputable def size : ℝ := (c.terms.map fun t ↦ coeffNorm1 t.2 * coeffNorm1 t.1).sum
-
-end IdealCertificate
-
-/-- A sum-of-squares certificate from the system `A`: the terms `s ∏_{p ∈ S} p`, for sums of
-squares `s` and finite sets `S` of inequality constraints, and the terms `r h` of a certificate of
-an equality. -/
-structure Certificate (A : System σ) where
-  /-- The terms `s ∏_{p ∈ S} p`, as pairs `(S, s)`. -/
-  pos : List (Finset (MvPolynomial σ ℝ) × MvPolynomial σ ℝ)
-  /-- The terms `r h`. -/
-  ideal : IdealCertificate A
-  /-- The products are of inequality constraints. -/
-  subset_ineq : ∀ t ∈ pos, (t.1 : Set (MvPolynomial σ ℝ)) ⊆ A.ineq
-  /-- The multipliers of the products are sums of squares. -/
-  isSumSq_pos : ∀ t ∈ pos, IsSumSq t.2
-
-namespace Certificate
-variable {A B : System σ} (c c' : Certificate A)
-
-/-- The value of the terms `s ∏_{p ∈ S} p`. -/
-noncomputable def posValue : MvPolynomial σ ℝ := (c.pos.map fun t ↦ t.2 * ∏ p ∈ t.1, p).sum
-
-/-- The value `∑ s ∏_{p ∈ S} p + ∑ r h` of the certificate. -/
-noncomputable def value : MvPolynomial σ ℝ := c.posValue + c.ideal.value
-
-/-- Every term has degree at most `k`: `deg s + ∑_{p ∈ S} deg p ≤ k` and `deg r + deg h ≤ k`. -/
-def DegreeLE (k : ℕ) : Prop :=
-  (∀ t ∈ c.pos, t.2.totalDegree + ∑ p ∈ t.1, p.totalDegree ≤ k) ∧ c.ideal.DegreeLE k
-
-/-- Every product has at most `q` inequality constraints. -/
-def WidthLE (q : ℕ) : Prop := ∀ t ∈ c.pos, t.1.card ≤ q
-
-/-- The size of the terms `s ∏_{p ∈ S} p`: `∑ ‖s‖₁ ∏_{p ∈ S} ‖p‖₁`. -/
-noncomputable def posSize : ℝ := (c.pos.map fun t ↦ coeffNorm1 t.2 * ∏ p ∈ t.1, coeffNorm1 p).sum
-
-/-- The size `∑ ‖s‖₁ ∏_{p ∈ S} ‖p‖₁ + ∑ ‖r‖₁ ‖h‖₁`. -/
-noncomputable def size : ℝ := c.posSize + c.ideal.size
-
-end Certificate
-
-/-- `A` proves `g ≥ 0` in degree `k`, with at most `q` inequality hypotheses in each term of the
-proof, and size at most `Z`: `g = ∑ s ∏_{p ∈ S} p + ∑ r h` for sums of squares `s`, finite sets
-`S` of at most `q` inequality constraints, equality constraints `h`, and polynomials `r`, with
-every term of degree at most `k` and `∑ ‖s‖₁ ∏_{p ∈ S} ‖p‖₁ + ∑ ‖r‖₁ ‖h‖₁ ≤ Z`. -/
-def Derives (A : System σ) (k q : ℕ) (Z : ℝ) (g : MvPolynomial σ ℝ) : Prop :=
-  ∃ c : Certificate A, c.value = g ∧ c.DegreeLE k ∧ c.WidthLE q ∧ c.size ≤ Z
-
-/-- `A` proves `b = 0` in degree `k` with size at most `Z`: `b = ∑ r h` for equality
-constraints `h` and polynomials `r` with `deg r + deg h ≤ k` and `∑ ‖r‖₁ ‖h‖₁ ≤ Z`. -/
-def DerivesEq (A : System σ) (k : ℕ) (Z : ℝ) (b : MvPolynomial σ ℝ) : Prop :=
-  ∃ c : IdealCertificate A, c.value = b ∧ c.DegreeLE k ∧ c.size ≤ Z
-
-end SoS
 
 /-! ### `solver/SumOfSquaresSolver/ProverSpec.lean` -/
 

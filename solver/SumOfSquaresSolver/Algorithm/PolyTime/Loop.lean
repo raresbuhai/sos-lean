@@ -23,7 +23,7 @@ variable {α : Type} {input : α ↪ List Bool}
 /-! ### The loop -/
 
 theorem roundP_polytime : ComputableInPolyTime (fun x : ℕ × ℚ => roundP x.1 x.2)
-    (encPair encUnary encRat) encRat := by
+    (encProd encUnary encRat) encRat := by
   unfold roundP
   fun_prop
 
@@ -41,20 +41,20 @@ theorem clamp' {f g : α → ℚ} (hf : ComputableInPolyTime f input encRat)
   fun_prop
 
 theorem sqrtP_polytime : ComputableInPolyTime (fun x : ℕ × ℚ => sqrtP x.1 x.2)
-    (encPair encUnary encRat) encRat := by
+    (encProd encUnary encRat) encRat := by
   have h4 : ∀ p : ℕ, (4 : ℚ) ^ p = 2 ^ p * 2 ^ p := fun p => by
     rw [← mul_pow]; norm_num
   have hfl : ComputableInPolyTime (fun x : ℕ × ℚ => ⌊x.2 * (2 ^ x.1 * 2 ^ x.1)⌋)
-      (encPair encUnary encRat) encIntBin := by fun_prop
+      (encProd encUnary encRat) encIntBin := by fun_prop
   have habs : ComputableInPolyTime (fun x : ℕ × ℚ => ⌊x.2 * (2 ^ x.1 * 2 ^ x.1)⌋.natAbs)
-      (encPair encUnary encRat) encNat :=
+      (encProd encUnary encRat) encNat :=
     ComputableInPolyTime.intBin_natAbs.comp (g := fun x : ℕ × ℚ =>
       ⌊x.2 * (2 ^ x.1 * 2 ^ x.1)⌋) hfl
   have hsq : ComputableInPolyTime (fun x : ℕ × ℚ => (⌊x.2 * (2 ^ x.1 * 2 ^ x.1)⌋.natAbs).sqrt)
-      (encPair encUnary encRat) encNat := binary_sqrt' habs
+      (encProd encUnary encRat) encNat := binary_sqrt' habs
   have h : ComputableInPolyTime (fun x : ℕ × ℚ =>
       ((⌊x.2 * (2 ^ x.1 * 2 ^ x.1)⌋.natAbs).sqrt : ℚ) / 2 ^ x.1)
-      (encPair encUnary encRat) encRat := by fun_prop
+      (encProd encUnary encRat) encRat := by fun_prop
   simpa only [sqrtP, h4] using h
 
 @[fun_prop]
@@ -64,14 +64,14 @@ theorem sqrtP' {f : α → ℕ} {g : α → ℚ} (hf : ComputableInPolyTime f in
   sqrtP_polytime.comp (g := fun a => (f a, g a)) (hf.prod hg)
 
 theorem dotL_polytime : ComputableInPolyTime (fun x : List ℚ × List ℚ => dotL x.1 x.2)
-    (encPair encPt encPt) encRat := by
+    (encProd encPt encPt) encRat := by
   have h : ComputableInPolyTime (fun x : List ℚ × List ℚ => ((x.1.zip x.2).map fun q =>
-      q.1 * q.2).sum) (encPair encPt encPt) encRat := by
-    have hz : ComputableInPolyTime (fun x : List ℚ × List ℚ => x.1.zip x.2) (encPair encPt encPt)
-        (encList (encPair encRat encRat)) :=
+      q.1 * q.2).sum) (encProd encPt encPt) encRat := by
+    have hz : ComputableInPolyTime (fun x : List ℚ × List ℚ => x.1.zip x.2) (encProd encPt encPt)
+        (encList (encProd encRat encRat)) :=
       ComputableInPolyTime.zip encRat encRat
     have hm : ComputableInPolyTime (fun x : List ℚ × List ℚ => (x.1.zip x.2).map fun q =>
-        q.1 * q.2) (encPair encPt encPt) encPt := mapWithInput hz (by fun_prop)
+        q.1 * q.2) (encProd encPt encPt) encPt := mapWithInput hz (by fun_prop)
     fun_prop
   have heq : ∀ x : List ℚ × List ℚ, dotL x.1 x.2 = ((x.1.zip x.2).map fun q => q.1 * q.2).sum :=
     fun x => by rw [dotL, List.map_zip_eq_zipWith]; rfl
@@ -98,19 +98,19 @@ theorem sgn' {f : α → ℚ} (hf : ComputableInPolyTime f input encRat) :
 
 /-- The input of a step: `(N, p, B, c, a, P)`. -/
 abbrev encStepIn : ℕ × ℕ × ℚ × List ℚ × List ℚ × List (List ℚ) ↪ List Bool :=
-  encPair encUnary (encPair encUnary (encPair encRat (encPair encPt (encPair encPt
+  encProd encUnary (encProd encUnary (encProd encRat (encProd encPt (encProd encPt
     (encList encPt)))))
 
 theorem stepL_polytime : ComputableInPolyTime
     (fun x : ℕ × ℕ × ℚ × List ℚ × List ℚ × List (List ℚ) =>
       stepL x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2.1 x.2.2.2.2.2)
-    encStepIn (encPair encPt (encList encPt)) := by
+    encStepIn (encProd encPt (encList encPt)) := by
   unfold stepL
   have hPa : ComputableInPolyTime (fun x : ℕ × ℕ × ℚ × List ℚ × List ℚ × List (List ℚ) =>
       mulVecL x.2.2.2.2.2 x.2.2.2.2.1) encStepIn encPt := by fun_prop
   have hz1 : ComputableInPolyTime (fun x : ℕ × ℕ × ℚ × List ℚ × List ℚ × List (List ℚ) =>
       x.2.2.2.1.zip (mulVecL x.2.2.2.2.2 x.2.2.2.2.1)) encStepIn
-      (encList (encPair encRat encRat)) :=
+      (encList (encProd encRat encRat)) :=
     (ComputableInPolyTime.zip encRat encRat).comp
       (g := fun x : ℕ × ℕ × ℚ × List ℚ × List ℚ × List (List ℚ) =>
         (x.2.2.2.1, mulVecL x.2.2.2.2.2 x.2.2.2.2.1)) ((by fun_prop : ComputableInPolyTime
@@ -118,7 +118,7 @@ theorem stepL_polytime : ComputableInPolyTime
             encPt).prod hPa)
   have hz2 : ComputableInPolyTime (fun x : ℕ × ℕ × ℚ × List ℚ × List ℚ × List (List ℚ) =>
       x.2.2.2.2.2.zip (mulVecL x.2.2.2.2.2 x.2.2.2.2.1)) encStepIn
-      (encList (encPair encPt encRat)) :=
+      (encList (encProd encPt encRat)) :=
     (ComputableInPolyTime.zip encPt encRat).comp
       (g := fun x : ℕ × ℕ × ℚ × List ℚ × List ℚ × List (List ℚ) =>
         (x.2.2.2.2.2, mulVecL x.2.2.2.2.2 x.2.2.2.2.1)) ((by fun_prop : ComputableInPolyTime
@@ -127,11 +127,11 @@ theorem stepL_polytime : ComputableInPolyTime
   refine (mapWithInput hz1 (by fun_prop)).prod (mapWithInput hz2 ?_)
   have hz3 : ComputableInPolyTime (fun p : (ℕ × ℕ × ℚ × List ℚ × List ℚ × List (List ℚ)) ×
       (List ℚ × ℚ) => p.2.1.zip (mulVecL p.1.2.2.2.2.2 p.1.2.2.2.2.1))
-      (encPair encStepIn (encPair encPt encRat)) (encList (encPair encRat encRat)) :=
+      (encProd encStepIn (encProd encPt encRat)) (encList (encProd encRat encRat)) :=
     (ComputableInPolyTime.zip encRat encRat).comp
       (g := fun p : (ℕ × ℕ × ℚ × List ℚ × List ℚ × List (List ℚ)) × (List ℚ × ℚ) =>
         (p.2.1, mulVecL p.1.2.2.2.2.2 p.1.2.2.2.2.1)) (by fun_prop : ComputableInPolyTime _ _
-          (encPair encPt encPt))
+          (encProd encPt encPt))
   exact mapWithInput hz3 (by fun_prop)
 
 @[fun_prop]
@@ -140,46 +140,46 @@ theorem stepL' {f g : α → ℕ} {h : α → ℚ} {k l : α → List ℚ} {m : 
     (hh : ComputableInPolyTime h input encRat) (hk : ComputableInPolyTime k input encPt)
     (hl : ComputableInPolyTime l input encPt) (hm : ComputableInPolyTime m input (encList encPt)) :
     ComputableInPolyTime (fun a => stepL (f a) (g a) (h a) (k a) (l a) (m a)) input
-      (encPair encPt (encList encPt)) :=
+      (encProd encPt (encList encPt)) :=
   stepL_polytime.comp (g := fun a => (f a, g a, h a, k a, l a, m a))
     (hf.prod (hg.prod (hh.prod (hk.prod (hl.prod hm)))))
 
 /-- The parameters of the loop: the context, `N`, `p`, and `B`. -/
 abbrev encLoopPar : Ctx × ℕ × ℕ × ℚ ↪ List Bool :=
-  encPair encCtx (encPair encUnary (encPair encUnary encRat))
+  encProd encCtx (encProd encUnary (encProd encUnary encRat))
 
 /-- The states of the loop. -/
 abbrev encState : State ↪ List Bool :=
-  encPair encPt (encPair (encList encPt) (encPair encBool encPt))
+  encProd encPt (encProd (encList encPt) (encProd encBool encPt))
 
 theorem loopStep_polytime : ComputableInPolyTime
     (fun x : (Ctx × ℕ × ℕ × ℚ) × State =>
       loopStep x.1.2.1 x.1.2.2.1 x.1.2.2.2 (ctxOracle x.1.1) (ctxObj x.1.1) x.2)
-    (encPair encLoopPar encState) encState := by
+    (encProd encLoopPar encState) encState := by
   unfold loopStep better
   have ho : ComputableInPolyTime (fun x : (Ctx × ℕ × ℕ × ℚ) × State => ctxOracle x.1.1 x.2.1)
-      (encPair encLoopPar encState) (encPair encBool encPt) :=
+      (encProd encLoopPar encState) (encProd encBool encPt) :=
     oracle_polytime.comp (g := fun x : (Ctx × ℕ × ℕ × ℚ) × State => (x.1.1, x.2.1)) (by fun_prop)
   have hf1 : ComputableInPolyTime (fun x : (Ctx × ℕ × ℕ × ℚ) × State => ctxObj x.1.1 x.2.1)
-      (encPair encLoopPar encState) encRat :=
+      (encProd encLoopPar encState) encRat :=
     objVal_polytime.comp (g := fun x : (Ctx × ℕ × ℕ × ℚ) × State => (x.1.1, x.2.1)) (by fun_prop)
   have hf2 : ComputableInPolyTime (fun x : (Ctx × ℕ × ℕ × ℚ) × State => ctxObj x.1.1 x.2.2.2.2)
-      (encPair encLoopPar encState) encRat :=
+      (encProd encLoopPar encState) encRat :=
     objVal_polytime.comp (g := fun x : (Ctx × ℕ × ℕ × ℚ) × State => (x.1.1, x.2.2.2.2))
       (by fun_prop)
   have hst : ComputableInPolyTime (fun x : (Ctx × ℕ × ℕ × ℚ) × State =>
       stepL x.1.2.1 x.1.2.2.1 x.1.2.2.2 x.2.1 (ctxOracle x.1.1 x.2.1).2 x.2.2.1)
-      (encPair encLoopPar encState) (encPair encPt (encList encPt)) := by fun_prop
+      (encProd encLoopPar encState) (encProd encPt (encList encPt)) := by fun_prop
   have hb : ComputableInPolyTime (fun x : (Ctx × ℕ × ℕ × ℚ) × State =>
       ((ctxOracle x.1.1 x.2.1).1 && (!x.2.2.2.1 ||
         decide (ctxObj x.1.1 x.2.1 < ctxObj x.1.1 x.2.2.2.2))))
-      (encPair encLoopPar encState) encBool := by fun_prop
+      (encProd encLoopPar encState) encBool := by fun_prop
   have hor : ComputableInPolyTime (fun x : (Ctx × ℕ × ℕ × ℚ) × State =>
-      (x.2.2.2.1 || (ctxOracle x.1.1 x.2.1).1)) (encPair encLoopPar encState) encBool := by fun_prop
+      (x.2.2.2.1 || (ctxOracle x.1.1 x.2.1).1)) (encProd encLoopPar encState) encBool := by fun_prop
   have hbest : ComputableInPolyTime (fun x : (Ctx × ℕ × ℕ × ℚ) × State =>
       if ((ctxOracle x.1.1 x.2.1).1 && (!x.2.2.2.1 ||
         decide (ctxObj x.1.1 x.2.1 < ctxObj x.1.1 x.2.2.2.2))) then x.2.1 else x.2.2.2.2)
-      (encPair encLoopPar encState) encPt := ite' hb (by fun_prop) (by fun_prop)
+      (encProd encLoopPar encState) encPt := ite' hb (by fun_prop) (by fun_prop)
   exact hst.fst'.prod (hst.snd'.prod (hor.prod hbest))
 
 /-! ### Sizes of the loop's states -/
@@ -214,8 +214,8 @@ theorem Small.lt {p b : ℕ} {q : ℚ} (h : Small p b q) :
 theorem length_encRat_le_of_small {p b : ℕ} {q : ℚ} (h : Small p b q) :
     (encRat q).length ≤ 3 * (b + p) + 6 := by
   obtain ⟨h1, h2⟩ := h.lt
-  have : (encRat q).length = (encPair encIntBin encNat (q.num, q.den)).length := rfl
-  rw [this, length_encPair, length_encIntBin]
+  have : (encRat q).length = (encProd encIntBin encNat (q.num, q.den)).length := rfl
+  rw [this, length_encProd, length_encIntBin]
   have h3 := length_encNat_le_of_lt_two_pow h2
   have h4 : q.num.natAbs.size ≤ b + p + 1 := Nat.size_le.2 h1
   simp only at h3 h4 ⊢
@@ -295,7 +295,7 @@ theorem length_encState_le {N p b : ℕ} {s : State} (h : Inv N p b s) :
   have h3 : (encList encPt s.2.1).length ≤ N * (2 * (N * (6 * (b + p) + 13)) + 1) :=
     (length_encList_le encPt s.2.1 fun row hrow =>
       length_encPt_le (hPs row hrow).1 (hPs row hrow).2).trans (Nat.mul_le_mul_right _ hP)
-  simp only [encState, length_encPair, encBool_apply, List.length_singleton]
+  simp only [encState, length_encProd, encBool_apply, List.length_singleton]
   set e := 6 * (b + p) + 13
   have he : 1 ≤ e := by omega
   nlinarith

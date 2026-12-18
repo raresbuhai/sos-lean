@@ -345,14 +345,14 @@ private theorem expect_sum_pow_le [Fintype ι] {κ : Type*} (K : Finset κ)
   have hβ : ∀ (p : Fin (2 * t) → κ) (c' : ι),
       (∑ l, ∑ i ∈ m (p l), Finsupp.single i 1 : ι →₀ ℕ) c' ≤ 2 * t := fun p c' ↦ by
     classical
-    simp only [Finset.sum_apply', Finsupp.single_apply, sum_ite_eq']
+    simp only [_root_.sum_apply, Finsupp.single_apply, sum_ite_eq]
     calc ∑ l, (if c' ∈ m (p l) then 1 else 0) ≤ ∑ _l : Fin (2 * t), 1 :=
           sum_le_sum fun l _ ↦ by split_ifs <;> simp
       _ = 2 * t := by simp
   constructor
   · refine totalDegree_finsetSum_le fun p hp' ↦ ?_
     rw [smul_eq_C_mul]
-    exact (totalDegree_C_mul_le _ _).trans ((totalDegree_prod_le_of_le _ fun l _ ↦
+    exact (totalDegree_C_mul_le' _ _).trans ((totalDegree_prod_le_of_le _ fun l _ ↦
       hd _ (hp p hp' l)).trans_eq (by rw [card_univ, Fintype.card_fin, mul_one]))
   · refine (coeffNorm1_sum_le_card_mul _ _ (b := ((2 * t - 1)‼ : ℝ) ^ Fintype.card ι)
       fun p hp' ↦ ?_).trans_eq ?_
@@ -374,9 +374,9 @@ private theorem cube_sum_pow_le [Fintype ι] [DecidableEq ι] (K : Finset (Finse
     refine (coeffNorm1_sum_le_card_mul _ _ (b := 1) fun S _ ↦ ?_).trans_eq (mul_one _)
     rw [coeffNorm1_C_mul, coeffNorm1_X, mul_one, Cube.abs_chi]
   constructor
-  · exact (totalDegree_C_mul_le _ _).trans (totalDegree_finsetSum_le fun x _ ↦
+  · exact (totalDegree_C_mul_le' _ _).trans (totalDegree_finsetSum_le fun x _ ↦
       (totalDegree_pow_le_of_le _ (totalDegree_finsetSum_le fun S _ ↦
-        (totalDegree_C_mul_le _ _).trans (totalDegree_X _).le)).trans_eq (mul_one _))
+        (totalDegree_C_mul_le' _ _).trans (totalDegree_X _).le)).trans_eq (mul_one _))
   · rw [coeffNorm1_C_mul, abs_of_nonneg (by positivity)]
     refine (mul_le_mul_of_nonneg_left (coeffNorm1_sum_le_card_mul _ _
       fun x _ ↦ coeffNorm1_pow_le_of_le (hL x) N) (by positivity)).trans_eq ?_
@@ -551,7 +551,7 @@ private theorem fourth_moment_le_add_pderiv :
         ((∑ S with i ∈ S ∧ S.card ≤ d, MvPolynomial.C (X S) * ∏ j ∈ S.erase i, X j) ^ 4)) ≤
         2 * (Fintype.card ι * 48 ^ Fintype.card ι) := by
     rw [← map_ofNat C 2]
-    refine ⟨(totalDegree_C_mul_le _ _).trans (totalDegree_finsetSum_le fun i _ ↦ (hE i).1), ?_⟩
+    refine ⟨(totalDegree_C_mul_le' _ _).trans (totalDegree_finsetSum_le fun i _ ↦ (hE i).1), ?_⟩
     rw [coeffNorm1_C_mul, abs_two]
     refine mul_le_mul_of_nonneg_left ((coeffNorm1_sum_le_card_mul _ _ fun i _ ↦ (hE i).2).trans_eq
       (by rw [card_univ])) zero_le_two

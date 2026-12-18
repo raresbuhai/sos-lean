@@ -133,7 +133,7 @@ private theorem derives_hypercontractive_noise {s : ℕ} (hs : 2 ≤ s) (r : ℝ
   rw [e17] at h17
   refine Derives.of_isSumSq _ h17 ?_ ?_
   · refine (totalDegree_sub_le_of_le (totalDegree_finsetSum_le fun S _ ↦
-      (totalDegree_C_mul_le _ _).trans (P.totalDegree_expect_le fun z ↦ ?_))
+      (totalDegree_C_mul_le' _ _).trans (P.totalDegree_expect_le fun z ↦ ?_))
       (P.totalDegree_expect_le fun x ↦ ?_)).trans_eq (max_self _)
     · exact (totalDegree_pow_le_of_le s (P.totalDegree_derivSq_noise_le η S z)).trans_eq
         (mul_comm _ _)
@@ -157,7 +157,7 @@ private theorem derives_spectral (A : System (ι → Ω)) {s : ℕ} (hs : 1 ≤ 
     (isSumSq_C (sub_nonneg.2 (pow_le_one₀ ht0 ht1))).mul (P.isSumSq_esSq E))) ?_ ?_
   · refine (totalDegree_mul_le_of_le (totalDegree_pow_le_of_le (s - 1) P.totalDegree_normSq_le)
       (totalDegree_finsetSum_le fun E _ ↦
-        (totalDegree_C_mul_le _ _).trans (P.totalDegree_esSq_le E))).trans ?_
+        (totalDegree_C_mul_le' _ _).trans (P.totalDegree_esSq_le E))).trans ?_
     omega
   · refine (coeffNorm1_mul_le_of_le ((coeffNorm1_pow_le_of_le P.coeffNorm1_normSq_le _).trans_eq
       (one_pow _)) ?_).trans_eq (one_mul _)
@@ -189,7 +189,7 @@ private theorem derives_globalness_terms {s : ℕ} (hs : 2 ≤ s) {r η w : ℝ}
     have h1 := (Derives.derivSq_le_normSq P hr S z).C_mul (c := η ^ (2 * S.card)) (by positivity)
     have hd2 : (C (η ^ (2 * S.card)) * P.derivSq S z -
         aeval (fun w ↦ P.noise η w) (P.derivSq S z)).totalDegree ≤ 2 :=
-      (totalDegree_sub_le_of_le ((totalDegree_C_mul_le _ _).trans (P.totalDegree_derivSq_le S z))
+      (totalDegree_sub_le_of_le ((totalDegree_C_mul_le' _ _).trans (P.totalDegree_derivSq_le S z))
         (P.totalDegree_derivSq_noise_le η S z)).trans_eq (max_self 2)
     have h2 := Derives.of_isSumSq (k := 2) (q := 1) (Z := 2 * (4 * η ^ 2) ^ S.card)
       (P.globalSystem (ι := ι) r) (P.isSumSq_derivSq_noise hη0 hη1 S z) hd2 (by

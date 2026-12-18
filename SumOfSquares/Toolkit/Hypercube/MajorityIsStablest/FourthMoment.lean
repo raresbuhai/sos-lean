@@ -88,8 +88,8 @@ private theorem coeffNorm1_C_mul_le {σ : Type*} {c B : ℝ} (hc : 0 ≤ c) {p :
 
 private theorem totalDegree_sum_term_le (L r : ℝ) (i : Fin (Fintype.card ι)) (x : ι → Bool)
     (s : Finset (Finset ι)) : (∑ S ∈ s, term L r i x S).totalDegree ≤ 1 :=
-  totalDegree_finsetSum_le fun _ _ ↦ (totalDegree_C_mul_le _ _).trans
-    ((totalDegree_C_mul_le _ _).trans (Cube.totalDegree_coeff_le _))
+  totalDegree_finsetSum_le fun _ _ ↦ (totalDegree_C_mul_le' _ _).trans
+    ((totalDegree_C_mul_le' _ _).trans (Cube.totalDegree_coeff_le _))
 
 /-- A sum of terms of `δᵢ(x)` has `‖·‖₁ ≤ 2ⁿ L`. -/
 private theorem coeffNorm1_sum_term_le {L r : ℝ} (hL : 0 ≤ L) (hr0 : 0 ≤ r) (hr1 : r ≤ 1)
@@ -151,18 +151,18 @@ private theorem derives_pointwise {d : ℕ} {a L r : ℝ} (hL : 0 < L) (hr0 : 0 
     (le_mul_of_one_le_left hL.le (one_le_pow₀ one_le_two))
   have d₁ : (l ^ 2 - C (1 / 4) * δ ^ 2).totalDegree ≤ 2 :=
     (totalDegree_sub_le_of_le (totalDegree_pow_le_of_le 2 hld)
-      ((totalDegree_C_mul_le _ _).trans (totalDegree_pow_le_of_le 2 hδd))).trans (by norm_num)
+      ((totalDegree_C_mul_le' _ _).trans (totalDegree_pow_le_of_le 2 hδd))).trans (by norm_num)
   have d₂ : (δ * (l - C (1 / 2) * δ)).totalDegree ≤ 2 :=
     (totalDegree_mul_le_of_le hδd ((totalDegree_sub_le_of_le hld
-      ((totalDegree_C_mul_le _ _).trans hδd)).trans_eq (max_self 1))).trans_eq rfl
+      ((totalDegree_C_mul_le' _ _).trans hδd)).trans_eq (max_self 1))).trans_eq rfl
   -- The sum of squares `A (ℓ² - δ²/4)² + A (δ (ℓ - δ/2))²`.
   have hS := Derives.of_isSumSq (boxSystem (ι → Bool)) (k := 4) (q := 2)
     ((isSumSq_C_mul (by norm_num : (0 : ℝ) ≤ 16 / 3) (IsSumSq.sq
       (l ^ 2 - C (1 / 4) * δ ^ 2))).add
       (isSumSq_C_mul (by norm_num : (0 : ℝ) ≤ 16 / 3) (IsSumSq.sq (δ * (l - C (1 / 2) * δ)))))
     ((totalDegree_add_le_of_le
-      ((totalDegree_C_mul_le _ _).trans (totalDegree_pow_le_of_le 2 d₁))
-      ((totalDegree_C_mul_le _ _).trans (totalDegree_pow_le_of_le 2 d₂))).trans (by norm_num))
+      ((totalDegree_C_mul_le' _ _).trans (totalDegree_pow_le_of_le 2 d₁))
+      ((totalDegree_C_mul_le' _ _).trans (totalDegree_pow_le_of_le 2 d₂))).trans (by norm_num))
     (coeffNorm1_add_le_of_le (coeffNorm1_C_mul_le (by norm_num) (coeffNorm1_pow_le_of_le
       (coeffNorm1_sub_le_of_le (coeffNorm1_pow_le_of_le hl 2)
         (coeffNorm1_C_mul_le (by norm_num) (coeffNorm1_pow_le_of_le hδ 2))) 2))
@@ -176,7 +176,7 @@ private theorem derives_pointwise {d : ℕ} {a L r : ℝ} (hL : 0 < L) (hr0 : 0 
     coeffNorm1_C_mul_le (by norm_num) (coeffNorm1_pow_le_of_le hh 2)
   refine ((hS.add (hbox.mono_degree ?_)).mono_size ?_).congr
     (pointwise_identity (martDiff_eq i x) _).symm
-  · have := (totalDegree_C_mul_le (8 / 3 : ℝ) (h ^ 2)).trans (totalDegree_pow_le_of_le 2 hhd)
+  · have := (totalDegree_C_mul_le' (8 / 3 : ℝ) (h ^ 2)).trans (totalDegree_pow_le_of_le 2 hhd)
     omega
   · have hb : coeffNorm1 (C (8 / 3) * h ^ 2) * (2 * L * r * (2 * L * r)) ≤
         8 / 3 * M ^ 2 * (4 * M ^ 2) := by
@@ -224,9 +224,9 @@ private theorem derives_sum_sub_sum {α : Type*} (A : System (ι → Bool)) {k :
   have hsq : ∀ T : Finset ι, coeffNorm1 (Cube.coeff T ^ 2) ≤ 1 := fun T ↦
     (coeffNorm1_pow_le_of_le (Cube.coeffNorm1_coeff_le T) 2).trans_eq (one_pow 2)
   refine Derives.of_isSumSq A (isSumSq_sum_sub_sum hg hst _ hu fun a ha ↦ (hv a ha).2) ?_ ?_
-  · refine (totalDegree_sub_le_of_le ((totalDegree_C_mul_le _ _).trans
+  · refine (totalDegree_sub_le_of_le ((totalDegree_C_mul_le' _ _).trans
       (totalDegree_finsetSum_le fun T _ ↦ totalDegree_pow_le_of_le 2 (Cube.totalDegree_coeff_le T)))
-      (totalDegree_finsetSum_le fun a _ ↦ (totalDegree_C_mul_le _ _).trans
+      (totalDegree_finsetSum_le fun a _ ↦ (totalDegree_C_mul_le' _ _).trans
         (totalDegree_pow_le_of_le 2 (Cube.totalDegree_coeff_le _)))).trans ?_
     simpa using hk
   · refine (coeffNorm1_sub_le_of_le (coeffNorm1_C_mul_le hu
@@ -364,7 +364,7 @@ private theorem derives_lowPart_pow_four {d : ℕ} {L r : ℝ} (hL : 0 < L) (hr0
   have hφd : ∀ j, (φ j).totalDegree ≤ 1 := fun j ↦ by
     simp only [φ, ψ]
     split_ifs
-    · exact (totalDegree_C_mul_le _ _).trans (Cube.totalDegree_coeff_le _)
+    · exact (totalDegree_C_mul_le' _ _).trans (Cube.totalDegree_coeff_le _)
     · simp
   have hM : 1 ≤ (1 + L) * q ^ (d - 1) :=
     one_le_mul_of_one_le_of_one_le (by linarith) (one_le_pow₀ hq1)
@@ -468,9 +468,9 @@ private theorem derives_lowInf_sq_sub {d : ℕ} (hd : 1 ≤ d) {L r : ℝ} (hL :
     rw [mul_comm]
     exact mul_le_mul huL hls (by positivity) (by positivity)
   have hUd : U.totalDegree ≤ 2 :=
-    (totalDegree_C_mul_le _ _).trans (Cube.totalDegree_sum_coeff_sq_le _)
+    (totalDegree_C_mul_le' _ _).trans (Cube.totalDegree_sum_coeff_sq_le _)
   have hVd : V.totalDegree ≤ 2 := totalDegree_finsetSum_le fun S _ ↦
-    (totalDegree_C_mul_le _ _).trans (totalDegree_pow_le_of_le 2 (Cube.totalDegree_coeff_le _))
+    (totalDegree_C_mul_le' _ _).trans (totalDegree_pow_le_of_le 2 (Cube.totalDegree_coeff_le _))
   refine (Derives.of_isSumSq _ (isSumSq_pow_sub_pow hVs hUV 2) ?_ ?_).congr ?_
   · exact (totalDegree_sub_le_of_le (totalDegree_pow_le_of_le 2 hUd)
       (totalDegree_pow_le_of_le 2 hVd)).trans (by norm_num)

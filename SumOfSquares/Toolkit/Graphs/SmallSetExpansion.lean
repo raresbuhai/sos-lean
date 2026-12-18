@@ -69,7 +69,7 @@ theorem young_of_mem {σ : Type*} {A : System σ} {a : σ} (ha : (X a ^ 3 - X a)
   have hyn : coeffNorm1 (C ε * X a : MvPolynomial σ ℝ) = ε := by
     rw [coeffNorm1_C_mul, coeffNorm1_X, mul_one, abs_of_nonneg hε]
   have hεyd : (C ε * X a : MvPolynomial σ ℝ).totalDegree ≤ 1 :=
-    (totalDegree_C_mul_le _ _).trans (totalDegree_X a).le
+    (totalDegree_C_mul_le' _ _).trans (totalDegree_X a).le
   set u : MvPolynomial σ ℝ := C ε * X a - z
   set v : MvPolynomial σ ℝ := C (2 * ε ^ 2) * X a ^ 2 + (C ε * X a + z) ^ 2
   set r : MvPolynomial σ ℝ := C (4 * ε ^ 3) * z - C (3 * ε ^ 4) * X a
@@ -78,7 +78,7 @@ theorem young_of_mem {σ : Type*} {A : System σ} {a : σ} (ha : (X a ^ 3 - X a)
   have hud : u.totalDegree ≤ 1 := (totalDegree_sub_le_of_le hεyd hz).trans_eq (max_self 1)
   have hun : coeffNorm1 u ≤ ε + B := coeffNorm1_sub_le_of_le hyn.le hB
   have hvd : v.totalDegree ≤ 2 := (totalDegree_add_le_of_le
-    ((totalDegree_C_mul_le _ _).trans (totalDegree_X_pow _ _).le)
+    ((totalDegree_C_mul_le' _ _).trans (totalDegree_X_pow _ _).le)
     (totalDegree_pow_le_of_le 2 ((totalDegree_add_le_of_le hεyd hz).trans_eq (max_self 1)))).trans
     (by norm_num)
   have hvn : coeffNorm1 v ≤ 3 * (ε + B) ^ 2 := by
@@ -97,8 +97,8 @@ theorem young_of_mem {σ : Type*} {A : System σ} {a : σ} (ha : (X a ^ 3 - X a)
         (pow_nonneg (by linarith) 3)
     have h2 : ε ^ 4 ≤ (ε + B) ^ 4 := pow_le_pow_left₀ hε (by linarith) 4
     linarith [mul_le_mul_of_nonneg_left hB (by positivity : (0 : ℝ) ≤ 4 * ε ^ 3)]
-  have hrd : r.totalDegree ≤ 1 := (totalDegree_sub_le_of_le ((totalDegree_C_mul_le _ _).trans hz)
-    ((totalDegree_C_mul_le _ _).trans (totalDegree_X a).le)).trans_eq (max_self 1)
+  have hrd : r.totalDegree ≤ 1 := (totalDegree_sub_le_of_le ((totalDegree_C_mul_le' _ _).trans hz)
+    ((totalDegree_C_mul_le' _ _).trans (totalDegree_X a).le)).trans_eq (max_self 1)
   have hhd : (X a ^ 3 - X a : MvPolynomial σ ℝ).totalDegree ≤ 3 :=
     (totalDegree_sub_le_of_le (totalDegree_X_pow _ _).le (totalDegree_X a).le).trans
       (by norm_num)
@@ -124,7 +124,7 @@ variable {V : Type*} [Fintype V]
 /-- `(My)(v) = ∑_w M_{vw} y(w)` is linear. -/
 private theorem totalDegree_mulVec_le (M : Matrix V V ℝ) (v : V) :
     (∑ w, C (M v w) * X w : MvPolynomial V ℝ).totalDegree ≤ 1 :=
-  totalDegree_finsetSum_le fun w _ ↦ (totalDegree_C_mul_le _ _).trans (totalDegree_X w).le
+  totalDegree_finsetSum_le fun w _ ↦ (totalDegree_C_mul_le' _ _).trans (totalDegree_X w).le
 
 /-- `‖(My)(v)‖₁ ≤ ∑_{v,w} |M_{vw}|`. -/
 private theorem coeffNorm1_mulVec_le (M : Matrix V V ℝ) (v : V) :
@@ -138,7 +138,7 @@ private theorem coeffNorm1_mulVec_le (M : Matrix V V ℝ) (v : V) :
 /-- `E_p y² = ∑_v p_v y(v)²` has degree at most `2`. -/
 private theorem totalDegree_expect_sq_le (p : V → ℝ) :
     (∑ v, C (p v) * X v ^ 2 : MvPolynomial V ℝ).totalDegree ≤ 2 :=
-  totalDegree_finsetSum_le fun v _ ↦ (totalDegree_C_mul_le _ _).trans (totalDegree_X_pow v 2).le
+  totalDegree_finsetSum_le fun v _ ↦ (totalDegree_C_mul_le' _ _).trans (totalDegree_X_pow v 2).le
 
 /-- `‖E_p y²‖₁ = ∑_v p_v`. -/
 private theorem coeffNorm1_expect_sq_le {p : V → ℝ} (hp : ∀ v, 0 ≤ p v) :
@@ -150,7 +150,7 @@ private theorem coeffNorm1_expect_sq_le {p : V → ℝ} (hp : ∀ v, 0 ≤ p v) 
 private theorem totalDegree_inner_mulVec_le (p : V → ℝ) (M : Matrix V V ℝ) :
     (∑ v, C (p v) * X v * ∑ w, C (M v w) * X w : MvPolynomial V ℝ).totalDegree ≤ 2 :=
   totalDegree_finsetSum_le fun v _ ↦ totalDegree_mul_le_of_le
-    ((totalDegree_C_mul_le _ _).trans (totalDegree_X v).le) (totalDegree_mulVec_le M v)
+    ((totalDegree_C_mul_le' _ _).trans (totalDegree_X v).le) (totalDegree_mulVec_le M v)
 
 /-- `‖⟨y, My⟩_p‖₁ ≤ (∑_v p_v) ∑_{v,w} |M_{vw}|`. -/
 private theorem coeffNorm1_inner_mulVec_le {p : V → ℝ} (hp : ∀ v, 0 ≤ p v) (M : Matrix V V ℝ) :
@@ -165,9 +165,9 @@ private theorem coeffNorm1_inner_mulVec_le {p : V → ℝ} (hp : ∀ v, 0 ≤ p 
 private theorem totalDegree_hyp_le (p : V → ℝ) (M : Matrix V V ℝ) (K : ℝ) :
     (C K * (∑ v, C (p v) * X v ^ 2) ^ 2 - ∑ v, C (p v) * (∑ w, C (M v w) * X w) ^ 4 :
       MvPolynomial V ℝ).totalDegree ≤ 4 :=
-  (totalDegree_sub_le_of_le ((totalDegree_C_mul_le _ _).trans
+  (totalDegree_sub_le_of_le ((totalDegree_C_mul_le' _ _).trans
     (totalDegree_pow_le_of_le 2 (totalDegree_expect_sq_le p)))
-    (totalDegree_finsetSum_le fun v _ ↦ (totalDegree_C_mul_le _ _).trans
+    (totalDegree_finsetSum_le fun v _ ↦ (totalDegree_C_mul_le' _ _).trans
       (totalDegree_pow_le_of_le 4 (totalDegree_mulVec_le M v)))).trans (by norm_num)
 
 /-- `‖K (E_p y²)² - E_p (My)⁴‖₁ ≤ |K| P² + P m⁴`, `P = ∑_v p_v`, `m = ∑_{v,w} |M_{vw}|`. -/
@@ -215,7 +215,7 @@ private theorem spectral {p : V → ℝ} (hp : ∀ v, 0 ≤ p v) {G M : Matrix V
   have hdeg : (C lam * ∑ v, C (p v) * X v ^ 2 + ∑ v, C (p v) * X v * ∑ w, C (M v w) * X w -
       ∑ v, C (p v) * X v * ∑ w, C (G v w) * X w : MvPolynomial V ℝ).totalDegree ≤ 2 :=
     (totalDegree_sub_le_of_le (totalDegree_add_le_of_le
-      ((totalDegree_C_mul_le _ _).trans (totalDegree_expect_sq_le p))
+      ((totalDegree_C_mul_le' _ _).trans (totalDegree_expect_sq_le p))
       (totalDegree_inner_mulVec_le p M)) (totalDegree_inner_mulVec_le p G)).trans (by simp)
   have hnn : ∀ y : V → ℝ, 0 ≤ eval y (C lam * ∑ v, C (p v) * X v ^ 2 +
       ∑ v, C (p v) * X v * ∑ w, C (M v w) * X w - ∑ v, C (p v) * X v * ∑ w, C (G v w) * X w) :=

@@ -114,8 +114,8 @@ theorem totalDegree_cubeIndicator_le (S T : Finset ι) :
     (cubeIndicator S T).totalDegree ≤ S.card := by
   have h : ∀ i ∈ S, (C 2⁻¹ * (1 + C (if i ∈ T then -1 else 1) * X i) :
       MvPolynomial ι ℝ).totalDegree ≤ 1 := fun i _ ↦
-    (totalDegree_C_mul_le _ _).trans <| (totalDegree_add_le_of_le (m := 0) (by simp)
-      ((totalDegree_C_mul_le _ _).trans (totalDegree_X i).le)).trans (by simp)
+    (totalDegree_C_mul_le' _ _).trans <| (totalDegree_add_le_of_le (m := 0) (by simp)
+      ((totalDegree_C_mul_le' _ _).trans (totalDegree_X i).le)).trans (by simp)
   simpa [cubeIndicator] using totalDegree_prod_le_of_le S h
 
 /-- `1_T` is a polynomial in the variables of `S`. -/
@@ -402,15 +402,15 @@ private theorem cubeIndicator_mul_X_sub_C {S T : Finset ι} {i : ι} (hi : i ∈
   have hR : R.totalDegree ≤ (S.erase i).card := by
     have h : ∀ j ∈ S.erase i, (C 2⁻¹ * (1 + C (if j ∈ T then -1 else 1) * X j) :
         MvPolynomial ι ℝ).totalDegree ≤ 1 := fun j _ ↦
-      (totalDegree_C_mul_le _ _).trans <| (totalDegree_add_le_of_le (m := 0) (by simp)
-        ((totalDegree_C_mul_le _ _).trans (totalDegree_X j).le)).trans (by simp)
+      (totalDegree_C_mul_le' _ _).trans <| (totalDegree_add_le_of_le (m := 0) (by simp)
+        ((totalDegree_C_mul_le' _ _).trans (totalDegree_X j).le)).trans (by simp)
     simpa using totalDegree_prod_le_of_le (S.erase i) h
   have hsplit : cubeIndicator S T = C 2⁻¹ * (1 + C s * X i) * R := by
     rw [cubeIndicator]
     exact (mul_prod_erase S (fun j ↦ (C 2⁻¹ * (1 + C (if j ∈ T then -1 else 1) * X j) :
       MvPolynomial ι ℝ)) hi).symm
   refine ⟨C (s * 2⁻¹) * R, ?_, ?_⟩
-  · have := (totalDegree_C_mul_le (s * 2⁻¹) R).trans hR
+  · have := (totalDegree_C_mul_le' (s * 2⁻¹) R).trans hR
     have := card_erase_of_mem hi
     have := card_pos.2 ⟨i, hi⟩
     omega
@@ -445,8 +445,7 @@ theorem Satisfies.condition {A : System ι} (hE : E.Satisfies A) (hA : cubeSyste
   have hX : 1 ≤ (X i - C (if i ∈ T then -1 else 1) : MvPolynomial ι ℝ).totalDegree := by
     refine (le_of_eq ?_).trans (le_totalDegree (s := Finsupp.single i 1) ?_)
     · simp
-    · have h0i : (0 : ι →₀ ℕ) ≠ Finsupp.single i 1 := (Finsupp.single_ne_zero.2 one_ne_zero).symm
-      simp [mem_support_iff, coeff_X, coeff_C, h0i]
+    · simp [mem_support_iff, coeff_X, coeff_C]
   have hX2 : (X i ^ 2 - 1 : MvPolynomial ι ℝ).totalDegree ≤ 2 :=
     (totalDegree_sub_le_of_le (totalDegree_pow_le_of_le 2 (totalDegree_X (R := ℝ) i).le)
       totalDegree_one.le).trans (by simp)

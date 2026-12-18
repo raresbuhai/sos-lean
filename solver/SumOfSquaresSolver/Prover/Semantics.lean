@@ -128,7 +128,7 @@ theorem toFinsupp_addE_of_length {n N : ℕ} {a b : List ℕ} (ha : a.length = N
     (hb : b.length = N) :
     Mono.toFinsupp n (addE N a b) = Mono.toFinsupp n a + Mono.toFinsupp n b := by
   ext i
-  rw [Finsupp.add_apply, Mono.toFinsupp_apply, Mono.toFinsupp_apply, Mono.toFinsupp_apply,
+  rw [add_apply, Mono.toFinsupp_apply, Mono.toFinsupp_apply, Mono.toFinsupp_apply,
     getD_addE]
   split_ifs with h
   · rfl
@@ -172,7 +172,7 @@ theorem totalDegree_sum_le {ι : Type*} {n D : ℕ} (s : Finset ι)
     (∑ i ∈ s, f i).totalDegree ≤ D :=
   (totalDegree_finsetSum _ _).trans (Finset.sup_le h)
 
-theorem totalDegree_C_mul_le {n : ℕ} (c : ℝ) (p : MvPolynomial (Fin n) ℝ) :
+theorem totalDegree_C_mul_le' {n : ℕ} (c : ℝ) (p : MvPolynomial (Fin n) ℝ) :
     (C c * p).totalDegree ≤ p.totalDegree :=
   (totalDegree_mul _ _).trans (by rw [totalDegree_C, zero_add])
 
@@ -206,14 +206,14 @@ theorem toFinsupp_unitV {N p : ℕ} (hp : p < N) :
   rw [Mono.toFinsupp_apply, getD_unitV, Finsupp.single_apply]
   split_ifs with h1 h2 h2
   · rfl
-  · exact absurd (Fin.ext h1.symm) h2
-  · exact absurd (congrArg Fin.val h2).symm h1
+  · exact absurd (Fin.ext h1) h2
+  · exact absurd (congrArg Fin.val h2) h1
   · rfl
 
 theorem toFinsupp_pairV (N p q : ℕ) : Mono.toFinsupp N (pairV N p q) =
     Mono.toFinsupp N (unitV N p) + Mono.toFinsupp N (unitV N q) := by
   ext i
-  rw [Finsupp.add_apply, Mono.toFinsupp_apply, Mono.toFinsupp_apply, Mono.toFinsupp_apply,
+  rw [add_apply, Mono.toFinsupp_apply, Mono.toFinsupp_apply, Mono.toFinsupp_apply,
     getD_pairV, getD_unitV, getD_unitV]
 
 theorem degree_toFinsupp_unitV_le (N p : ℕ) : (Mono.toFinsupp N (unitV N p)).degree ≤ 1 := by
@@ -222,7 +222,7 @@ theorem degree_toFinsupp_unitV_le (N p : ℕ) : (Mono.toFinsupp N (unitV N p)).d
   · have h0 : Mono.toFinsupp N (unitV N p) = 0 := by
       ext i
       have := i.isLt
-      rw [Mono.toFinsupp_apply, getD_unitV, Finsupp.coe_zero, Pi.zero_apply]
+      rw [Mono.toFinsupp_apply, getD_unitV, FunLike.coe_zero, Pi.zero_apply]
       split_ifs
       · omega
       · rfl
@@ -531,7 +531,7 @@ theorem apply_hEq (Λ : MvPolynomial (Fin (nVars x)) ℝ →ₗ[ℝ] ℝ) (hΛ :
     exact coeff_toPoly p hlen
   dsimp only [hEq, gramValue]
   rw [toPoly_append, toPoly_append, map_add, map_add, AddMonoidAlgebra.coeff_sub_apply,
-    AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hc (tgt x), sub_eq_add_neg, toPoly_const,
+    AddMonoidAlgebra.coeff_add, add_apply, hc (tgt x), sub_eq_add_neg, toPoly_const,
     ← mul_one (C _), C_mul', map_smul, hΛ, smul_eq_mul, mul_one, Rat.cast_neg]
   refine congrArg₂ _ (congrArg₂ _ ?_ ?_) rfl
   · rw [toPoly_flatMap_range, map_sum, coeff_sum]
@@ -614,10 +614,10 @@ theorem totalDegree_gramValue_sub_tgt_le (Q : ℕ → ℕ → ℕ → ℝ) (r : 
   rw [gramValue]
   refine (totalDegree_sub _ _).trans (max_le ((totalDegree_add _ _).trans (max_le ?_ ?_)) ?_)
   · refine totalDegree_sum_le _ _ fun k _ => totalDegree_sum_le _ _ fun a ha =>
-      totalDegree_sum_le _ _ fun b hb => (totalDegree_C_mul_le _ _).trans ?_
+      totalDegree_sum_le _ _ fun b hb => (totalDegree_C_mul_le' _ _).trans ?_
     exact totalDegree_zTerm_le hP hL (Finset.mem_range.1 ha) (Finset.mem_range.1 hb)
   · refine totalDegree_sum_le _ _ fun j _ => totalDegree_sum_le _ _ fun b hb =>
-      (totalDegree_C_mul_le _ _).trans ?_
+      (totalDegree_C_mul_le' _ _).trans ?_
     exact totalDegree_wTerm_le hP hL (Finset.mem_range.1 hb)
   · rw [tgt, toPoly_append, toPoly_append]
     refine (totalDegree_add _ _).trans (max_le ((totalDegree_add _ _).trans (max_le ?_ ?_)) ?_)

@@ -74,7 +74,7 @@ theorem sum_C_mul_esSq (A : System (ι → Ω)) {k : ℕ} (hk : 2 ≤ k) (q : �
     {c : Finset ι → ℝ} {B : ℝ} (hc : ∀ E, 0 ≤ c E ∧ c E ≤ B) :
     Derives A k q (5 ^ Fintype.card ι * B) (∑ E, C (c E) * P.esSq E) := by
   refine of_isSumSq A (IsSumSq.sum fun E _ ↦ isSumSq_C_mul (hc E).1 (P.isSumSq_esSq E)) ?_ ?_
-  · exact totalDegree_finsetSum_le fun E _ ↦ (totalDegree_C_mul_le _ _).trans
+  · exact totalDegree_finsetSum_le fun E _ ↦ (totalDegree_C_mul_le' _ _).trans
       ((P.totalDegree_esSq_le E).trans hk)
   · refine (coeffNorm1_sum_le _ _).trans ?_
     calc ∑ E, coeffNorm1 (C (c E) * P.esSq E) ≤ ∑ E : Finset ι, B * 4 ^ E.card :=

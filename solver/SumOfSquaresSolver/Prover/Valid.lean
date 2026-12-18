@@ -76,7 +76,7 @@ theorem reduced_valid : (reduced x).Valid where
     have : (0 : ℝ) ≤ bigB x := by
       unfold bigB
       positivity
-    simpa [coeff_X_pow] using this
+    simpa [coeff_X_pow, @eq_comm _ (0 : Fin (nVars x) →₀ ℕ)] using this
   numVars_pos := nVars_pos hP hL
 
 /-- **The budget of the solver on the reduced problem suffices.** -/

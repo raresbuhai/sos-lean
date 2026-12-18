@@ -110,7 +110,7 @@ theorem monomial_pairV {N p q : ℕ} (hp : p < N) (hq : q < N) :
   ext i
   simp only [pairV, eq_comm, Mono.toFinsupp_apply, List.getD_eq_getElem?_getD, List.length_map,
     List.length_range, Fin.is_lt, getElem?_pos, List.getElem_map, List.getElem_range,
-    Option.getD_some, Finsupp.coe_add, Pi.add_apply, Finsupp.single_apply, Fin.ext_iff]
+    Option.getD_some, FunLike.coe_add, Pi.add_apply, Finsupp.single_apply, Fin.ext_iff]
 
 theorem rawAbs1_nonneg (p : RawPoly) : 0 ≤ rawAbs1 p :=
   List.sum_nonneg fun c hc => by

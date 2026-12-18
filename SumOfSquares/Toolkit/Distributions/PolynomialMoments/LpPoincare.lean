@@ -139,7 +139,7 @@ private theorem isSumSq_leibniz_prod {c : ℝ} (hc : 0 ≤ c) {r n : ℕ}
           ∑ a, ((∏ b ∈ univ.erase a, U (J b)) * pderiv i (U (J a))) ^ 2 -
         (∑ a, (∏ b ∈ univ.erase a, U (J b)) * pderiv i (U (J a))) ^ 2)) := fun J i ↦
     isSumSq_momentExpect_of_isSumSq hpos (isSumSq_natCast_mul_sum_sq_sub _)
-      ((totalDegree_sub_le_of_le ((totalDegree_C_mul_le _ _).trans
+      ((totalDegree_sub_le_of_le ((totalDegree_C_mul_le' _ _).trans
         (totalDegree_finsetSum_le fun a _ ↦ totalDegree_pow_le_of_le 2 (hd J i a)))
         (totalDegree_pow_le_of_le 2 (totalDegree_finsetSum_le fun a _ ↦ hd J i a))).trans_eq
         (max_self _))
@@ -263,9 +263,9 @@ private theorem isSumSq_momentExpect_young {ι' : Type*} {M' : (ι' →₀ ℕ) 
   have h3 : (A ^ n * B).totalDegree ≤ 2 * (r * (n + 1)) :=
     (totalDegree_mul_le_of_le (totalDegree_pow_le_of_le n hAd) hBd).trans_eq (by ring)
   have := hE _ hy' ((totalDegree_sub_le_of_le
-    ((totalDegree_add_le_of_le ((totalDegree_C_mul_le _ _).trans h1)
-      ((totalDegree_C_mul_le _ _).trans h2)).trans_eq (max_self _))
-    ((totalDegree_C_mul_le _ _).trans h3)).trans_eq (max_self _))
+    ((totalDegree_add_le_of_le ((totalDegree_C_mul_le' _ _).trans h1)
+      ((totalDegree_C_mul_le' _ _).trans h2)).trans_eq (max_self _))
+    ((totalDegree_C_mul_le' _ _).trans h3)).trans_eq (max_self _))
   rwa [momentExpect_sub, momentExpect_add, momentExpect_C_mul, momentExpect_C_mul,
     momentExpect_C_mul] at this
 
@@ -442,7 +442,7 @@ theorem lp_poincare {c : ℝ} (hc : 0 ≤ c) (hone : M 0 = 1) {d t : ℕ}
     fun _ ↦ totalDegree_genericPoly_le hA
   simp only [gradSqNorm, centeredSqNorm, Fintype.sum_unique, ← pow_mul] at hsos
   have hK : 0 ≤ (c * (1 + (t : ℝ) ^ 2)) ^ t := by positivity
-  refine of_isSumSq ∅ hsos ((totalDegree_sub_le_of_le ((totalDegree_C_mul_le _ _).trans
+  refine of_isSumSq ∅ hsos ((totalDegree_sub_le_of_le ((totalDegree_C_mul_le' _ _).trans
     (LpPoincare.totalDegree_momentExpect_gradSq_genericPoly_pow_le A t))
     (totalDegree_momentExpect_genericPoly_sub_pow_le A (2 * t))).trans_eq (max_self _)) ?_
   refine (coeffNorm1_sub_le_of_le (coeffNorm1_mul_le_of_le (coeffNorm1_C _).le

@@ -57,8 +57,8 @@ private theorem totalDegree_pow_tangent_le {x c : MvPolynomial σ ℝ} (hx : x.t
       C (2 * n - 1 : ℝ) * c ^ (2 * n)).totalDegree ≤ 2 * n := by
   have h₁ := totalDegree_pow_le_of_le (2 * n) hx
   have h₂ := totalDegree_mul_le_of_le
-    ((totalDegree_C_mul_le (2 * n : ℝ) _).trans (totalDegree_pow_le_of_le (2 * n - 1) hc)) hx
-  have h₃ := (totalDegree_C_mul_le (2 * n - 1 : ℝ) _).trans (totalDegree_pow_le_of_le (2 * n) hc)
+    ((totalDegree_C_mul_le' (2 * n : ℝ) _).trans (totalDegree_pow_le_of_le (2 * n - 1) hc)) hx
+  have h₃ := (totalDegree_C_mul_le' (2 * n - 1 : ℝ) _).trans (totalDegree_pow_le_of_le (2 * n) hc)
   refine (totalDegree_add_le_of_le (totalDegree_sub_le_of_le h₁ h₂) h₃).trans ?_
   omega
 

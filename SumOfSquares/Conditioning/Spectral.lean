@@ -149,8 +149,8 @@ private theorem isSumSq_splitWeight {b : ι → ℝ} (hb : ∑ i, b i ^ 2 = 1) {
 private theorem totalDegree_splitWeight_le (b : ι → ℝ) (c : ℝ) :
     (splitWeight b c).totalDegree ≤ 2 := by
   refine (totalDegree_add_le_of_le (totalDegree_add_le_of_le
-    ((totalDegree_C_mul_le _ _).trans totalDegree_sum_X_sq_le)
-    ((totalDegree_C_mul_le _ _).trans ((totalDegree_linForm_le b).trans one_le_two)))
+    ((totalDegree_C_mul_le' _ _).trans totalDegree_sum_X_sq_le)
+    ((totalDegree_C_mul_le' _ _).trans ((totalDegree_linForm_le b).trans one_le_two)))
     (totalDegree_C _).le).trans ?_
   simp
 

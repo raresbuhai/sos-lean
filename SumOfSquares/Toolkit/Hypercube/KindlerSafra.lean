@@ -220,11 +220,11 @@ private theorem certQ (K : Finset ι) (z : ι → Bool) (d : ℕ) (i : ι) :
   -- `e = a + 2c` and `g = c (2a - c)`.
   set e : R := a + C 2 * c with hedef
   have hed : e.totalDegree ≤ 1 :=
-    (totalDegree_add_le_of_le had ((totalDegree_C_mul_le _ _).trans hcd)).trans_eq (max_self 1)
+    (totalDegree_add_le_of_le had ((totalDegree_C_mul_le' _ _).trans hcd)).trans_eq (max_self 1)
   have hen : coeffNorm1 e ≤ 3 * N := (coeffNorm1_add_le_of_le han h2c).trans_eq (by ring)
   set g : R := c * (C 2 * a - c) with hgdef
   have hgd : g.totalDegree ≤ 2 := (totalDegree_mul_le_of_le hcd
-    ((totalDegree_sub_le_of_le ((totalDegree_C_mul_le _ _).trans had) hcd).trans_eq
+    ((totalDegree_sub_le_of_le ((totalDegree_C_mul_le' _ _).trans had) hcd).trans_eq
       (max_self 1))).trans (by norm_num)
   have hgn : coeffNorm1 g ≤ 3 * N ^ 2 :=
     (coeffNorm1_mul_le_of_le hcn (coeffNorm1_sub_le_of_le h2a hcn)).trans_eq (by ring)
@@ -236,7 +236,7 @@ private theorem certQ (K : Finset ι) (z : ι → Bool) (d : ℕ) (i : ι) :
   have h₂ := Derives.of_isSumSq (k := 4) (q := 0) (Z := 6 * N ^ 4)
     (cubeSystem (ι → Bool))
     (isSumSq_C_mul (by norm_num : (0 : ℝ) ≤ 6) (IsSumSq.sq (a * c)))
-    ((totalDegree_C_mul_le _ _).trans
+    ((totalDegree_C_mul_le' _ _).trans
       ((totalDegree_pow_le_of_le 2 (totalDegree_mul_le_of_le had hcd)).trans (by norm_num)))
     (by
       rw [coeffNorm1_C_mul, abs_of_pos (by norm_num : (0 : ℝ) < 6)]
@@ -354,7 +354,7 @@ private theorem certL {Sys : System (ι → Bool)} {K : Finset ι} {d : ℕ} {i 
   have hβv : coeffNorm1 (C β * v) ≤ β * N := by
     rw [coeffNorm1_C_mul, abs_of_nonneg hβ0]
     exact mul_le_mul_of_nonneg_left hvn hβ0
-  have hβvd : (C β * v).totalDegree ≤ 2 := (totalDegree_C_mul_le _ _).trans hvd
+  have hβvd : (C β * v).totalDegree ≤ 2 := (totalDegree_C_mul_le' _ _).trans hvd
   have hId : (C τ - Cube.lowInf d i).totalDegree ≤ 2 :=
     (totalDegree_sub _ _).trans (max_le (by rw [totalDegree_C]; norm_num) hibd)
   have hIn : coeffNorm1 (C τ - Cube.lowInf d i) ≤ 2 * N := by

@@ -318,7 +318,7 @@ private theorem totalDegree_sum_sum_C_mul_le {σ : Type*} (D : V → V → ℝ)
     {p : V → V → MvPolynomial σ ℝ} {n : ℕ} (hp : ∀ i j, (p i j).totalDegree ≤ n) :
     (∑ i, ∑ j, C (D i j) * p i j).totalDegree ≤ n :=
   totalDegree_finsetSum_le fun i _ ↦ totalDegree_finsetSum_le fun j _ ↦
-    (totalDegree_C_mul_le _ _).trans (hp i j)
+    (totalDegree_C_mul_le' _ _).trans (hp i j)
 
 omit [DecidableEq V] in
 open Matrix in
@@ -424,21 +424,21 @@ private theorem lovasz_theta_pos (G : SimpleGraph V) {c : V → ℝ}
       rw [coeffNorm1_C_mul, coeffNorm1_X_mul, coeffNorm1_X, mul_one, ← Real.sqrt_mul (hc i),
         abs_mul, abs_of_nonneg (Real.sqrt_nonneg _)]))
   have hd1 : (C θ - s).totalDegree ≤ 1 := totalDegree_sub_le_of_le (totalDegree_C θ).le
-    (totalDegree_finsetSum_le fun i _ ↦ (totalDegree_C_mul_le _ _).trans (totalDegree_X i).le)
+    (totalDegree_finsetSum_le fun i _ ↦ (totalDegree_C_mul_le' _ _).trans (totalDegree_X i).le)
     |>.trans (by simp)
   have hAd : A.totalDegree ≤ 2 := totalDegree_finsetSum_le fun i _ ↦
-    (totalDegree_C_mul_le _ _).trans (totalDegree_X_pow i 2).le
+    (totalDegree_C_mul_le' _ _).trans (totalDegree_X_pow i 2).le
   have hXX : ∀ i j : V, (X i * X j : MvPolynomial V ℝ).totalDegree ≤ 2 := fun i j ↦
     totalDegree_mul_le_of_le (totalDegree_X i).le (totalDegree_X j).le
   have hPd : P.totalDegree ≤ 2 := totalDegree_finsetSum_le fun i _ ↦
-    totalDegree_finsetSum_le fun j _ ↦ (totalDegree_C_mul_le _ _).trans (hXX i j)
+    totalDegree_finsetSum_le fun j _ ↦ (totalDegree_C_mul_le' _ _).trans (hXX i j)
   -- The sum of squares `((θ - s)² + vᵀ (θ I - B) v) / θ`.
   have hS : Derives (indepSetSystem G) 2 0 (((θ + W) ^ 2 + (θ * W + M)) / θ)
       (C θ⁻¹ * ((C θ - s) ^ 2 + (C θ * A - P))) := by
     refine of_isSumSq _ (isSumSq_C_mul (inv_nonneg.2 hθ0.le) ((IsSumSq.sq _).add hQ))
-      ((totalDegree_C_mul_le _ _).trans ((totalDegree_add _ _).trans (max_le
+      ((totalDegree_C_mul_le' _ _).trans ((totalDegree_add _ _).trans (max_le
         ((totalDegree_pow_le_of_le 2 hd1).trans (by omega))
-        (totalDegree_sub_le_of_le ((totalDegree_C_mul_le _ _).trans hAd) hPd |>.trans
+        (totalDegree_sub_le_of_le ((totalDegree_C_mul_le' _ _).trans hAd) hPd |>.trans
           (by omega))))) ?_
     rw [coeffNorm1_C_mul, abs_of_pos (inv_pos.2 hθ0), div_eq_inv_mul]
     refine mul_le_mul_of_nonneg_left (coeffNorm1_add_le_of_le (coeffNorm1_pow_le_of_le
@@ -600,7 +600,7 @@ private theorem coloring_sos (G : SimpleGraph V) (k : ℕ) {D : Matrix V V ℝ}
         ∑ i, ∑ j, C (D i j) * (∑ c, X (i, c) + ∑ c, X (j, c)) + C (∑ i, ∑ j, D i j)) := by
   have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k
   refine of_isSumSq _ (isSumSq_coloring hD) ?_ ?_
-  · refine (totalDegree_add_le_of_le (totalDegree_sub_le_of_le ((totalDegree_C_mul_le _ _).trans
+  · refine (totalDegree_add_le_of_le (totalDegree_sub_le_of_le ((totalDegree_C_mul_le' _ _).trans
       (totalDegree_sum_sum_C_mul_le D fun i j ↦ totalDegree_sum_X_mul_X_le i j))
       (totalDegree_sum_sum_C_mul_le (n := 1) D fun i j ↦ (totalDegree_add_le_of_le
         (totalDegree_sum_X_le i) (totalDegree_sum_X_le j)).trans (by norm_num)))

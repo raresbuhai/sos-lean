@@ -94,7 +94,7 @@ theorem apply_sum_C_mul_X (S : Finset ι) (c : ι → ℝ) :
 
 private theorem totalDegree_sum_C_mul_X_le (S : Finset ι) (c : ι → ℝ) :
     (∑ i ∈ S, C (c i) * X i : MvPolynomial ι ℝ).totalDegree ≤ 1 :=
-  totalDegree_finsetSum_le fun i _ ↦ (totalDegree_C_mul_le _ _).trans (totalDegree_X i).le
+  totalDegree_finsetSum_le fun i _ ↦ (totalDegree_C_mul_le' _ _).trans (totalDegree_X i).le
 
 /-- `M ⪰ 0` for `ℓ ≥ 2`. -/
 theorem posSemidef_secondMoment (hℓ : 2 ≤ ℓ) : L.secondMoment.PosSemidef := by

@@ -138,8 +138,8 @@ rev = "main"
 subDir = "solver"
 ```
 
-The project needs the same Lean toolchain, [lean-toolchain](lean-toolchain) (currently the release
-candidate `leanprover/lean4:v4.37.0-rc1`), and the same Mathlib commit. Mathlib is pinned to the
+The project needs the same Lean toolchain, [lean-toolchain](lean-toolchain) (currently
+`leanprover/lean4:v4.37.0`), and the same Mathlib commit. Mathlib is pinned to the
 commit that cslib-frontier uses, so both packages build against one Mathlib, and Tau Ceti to a
 commit on the same Lean version (currently one that pins the same Mathlib);
 [lakefile.toml](lakefile.toml) describes how to upgrade them together. If a project requires both packages, the core comes from its own requirement, so give

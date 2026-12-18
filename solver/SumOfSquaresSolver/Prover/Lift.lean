@@ -92,7 +92,7 @@ theorem eval_add_eval_neg {f : MvPolynomial σ ℝ} (hf : f.totalDegree ≤ 1) (
       exact prod_congr rfl fun i _ => neg_pow (v i) (m i)
     rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hd with h | h
     · rw [(Finsupp.degree_eq_zero_iff m).1 h]
-      simp only [Finsupp.coe_zero, Pi.zero_apply, pow_zero, prod_const_one]
+      simp only [FunLike.coe_zero, Pi.zero_apply, pow_zero, prod_const_one]
       norm_num
     · obtain ⟨i, hi⟩ : ∃ i, m i ≠ 0 := by
         by_contra! h0
@@ -434,10 +434,8 @@ theorem two_le_totalDegree_ball {N : ℕ} (hN : 0 < N) (b : ℝ) :
     2 ≤ (C b - ∑ i : Fin N, X i ^ 2 : MvPolynomial (Fin N) ℝ).totalDegree := by
   have hm : Finsupp.single (⟨0, hN⟩ : Fin N) 2 ∈
       (C b - ∑ i : Fin N, X i ^ 2 : MvPolynomial (Fin N) ℝ).support := by
-    have h0 : (0 : Fin N →₀ ℕ) ≠ Finsupp.single ⟨0, hN⟩ 2 :=
-      (Finsupp.single_ne_zero.2 two_ne_zero).symm
     rw [mem_support_iff, AddMonoidAlgebra.coeff_sub_apply, coeff_sum]
-    simp [X_pow_eq_monomial, coeff_monomial, coeff_C, Finsupp.single_eq_single_iff, h0]
+    simp [X_pow_eq_monomial, coeff_monomial, coeff_C, Finsupp.single_eq_single_iff]
   simpa using le_totalDegree hm
 
 /-- **The inequality**: in degree `2`, the products with one inequality `b` of degree at least

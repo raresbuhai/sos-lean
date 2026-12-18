@@ -73,7 +73,7 @@ theorem isSumSq_scaledBoxMajorant (u δ : ℝ) : IsSumSq (scaledBoxMajorant u δ
 /-- The rescaled box majorant has degree at most `4 ⌊u²/(8δ²)⌋`. -/
 theorem totalDegree_scaledBoxMajorant_le (u δ : ℝ) :
     (scaledBoxMajorant u δ).totalDegree ≤ 4 * boxIndex (δ / u) := by
-  refine (totalDegree_aeval_le (D := 1) _ fun _ _ ↦ (totalDegree_C_mul_le _ _).trans
+  refine (totalDegree_aeval_le (D := 1) _ fun _ _ ↦ (totalDegree_C_mul_le' _ _).trans
     (totalDegree_X _).le).trans ?_
   rw [mul_one]
   exact totalDegree_boxMajorant_le _
@@ -104,11 +104,11 @@ private theorem coeff_aeval_C_mul_X (a : ℝ) (p : MvPolynomial (Fin 1) ℝ) (n 
     · subst hmn
       simp only [ite_true]
       ring
-    · have h : Finsupp.single (0 : Fin 1) m ≠ Finsupp.single 0 n := fun h ↦
-        hmn (Finsupp.single_injective 0 h)
+    · have h : Finsupp.single (0 : Fin 1) n ≠ Finsupp.single 0 m := fun h ↦
+        hmn (Finsupp.single_injective 0 h).symm
       simp only [h, ↓reduceIte, mul_zero]
   | add p q hp hq =>
-    simp only [map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hp, hq, mul_add]
+    simp only [map_add, AddMonoidAlgebra.coeff_add, add_apply, hp, hq, mul_add]
 
 private theorem aeval_neg_boxPoly (n : ℕ) :
     aeval (fun _ ↦ C (-1) * X 0 : Fin 1 → MvPolynomial (Fin 1) ℝ) (boxPoly n) = boxPoly n := by
@@ -470,14 +470,14 @@ theorem one_le_scaledBoxMajorant {u δ : ℝ} (hδ : 0 < δ) (hδu : δ ≤ u) :
         div_eq_mul_inv]
       ring
     have hd : p.totalDegree ≤ (C (u⁻¹ ^ 2) * p).totalDegree := by
-      have h := totalDegree_C_mul_le (u ^ 2) (C (u⁻¹ ^ 2) * p)
+      have h := totalDegree_C_mul_le' (u ^ 2) (C (u⁻¹ ^ 2) * p)
       rwa [← mul_assoc, ← map_mul, ← mul_pow, mul_inv_cancel₀ hu.ne', one_pow, map_one,
         one_mul] at h
     rw [e, one_mul, coeffNorm1_C_mul, abs_of_nonneg (by positivity), add_zero]
     exact (Derives.of_mem (A := A) (Set.mem_singleton _) hd le_rfl).C_mul (by positivity)
   have h := (one_le_boxMajorant (div_pos hδ hu) ((div_le_one hu).2 hδu)).apply (A := A) φ
     (e := 1) (L := max 1 u⁻¹) (c := 1) (d := 0) (q' := 1)
-    (fun _ ↦ (totalDegree_C_mul_le _ _).trans (totalDegree_X _).le) (le_max_left _ _)
+    (fun _ ↦ (totalDegree_C_mul_le' _ _).trans (totalDegree_X _).le) (le_max_left _ _)
     (fun _ ↦ by
       rw [coeffNorm1_C_mul, coeffNorm1_X, mul_one, abs_of_pos (inv_pos.2 hu)]
       exact le_max_right _ _)

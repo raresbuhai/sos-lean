@@ -69,14 +69,14 @@ theorem coeff_toPoly {n : ℕ} (p : RawPoly) {m : List ℕ} (hm : m.length = n) 
   | nil => simp
   | cons t p ih =>
     rw [List.map_cons, List.sum_cons]
-    simp only [AddMonoidAlgebra.coeff_add, Finsupp.add_apply]
+    simp only [AddMonoidAlgebra.coeff_add, add_apply]
     rw [ih, coeff_monomial, List.filter_cons]
     by_cases h : expo n t.1 = m
     · subst h
       simp
     · have : Mono.toFinsupp n (expo n t.1) ≠ Mono.toFinsupp n m :=
         fun h' => h (Mono.toFinsupp_inj (length_expo _ _) hm h')
-      simp [h, this]
+      simp [h, this.symm]
 
 theorem toFinsupp_ofFn {n : ℕ} (s : Fin n →₀ ℕ) : Mono.toFinsupp n (List.ofFn s) = s := by
   ext i
@@ -200,7 +200,7 @@ theorem sum_coeff_sq (n : ℕ) (p : RawPoly) :
     intro s c
     rw [hΦ]
     simp only [coeff_monomial]
-    rw [Finset.sum_eq_single s (fun b _ hb => by simp [Ne.symm hb])]
+    rw [Finset.sum_eq_single s (fun b _ hb => by simp [hb])]
     · simp [mul_comm]
     · intro hs
       rw [notMem_support_iff.1 hs]
@@ -384,13 +384,13 @@ open SoS.Solver.Encoding (encRat)
 variable {α : Type} {input : α ↪ List Bool}
 
 /-- Terms, with binary exponents. -/
-abbrev encTerm : List ℕ × ℚ ↪ List Bool := encPair (encList encNat) encRat
+abbrev encTerm : List ℕ × ℚ ↪ List Bool := encProd (encList encNat) encRat
 
 /-- Raw polynomials, as in the input (`SoS.Solver.encRawPoly`). -/
 abbrev encRaw : RawPoly ↪ List Bool := encList encTerm
 
 theorem expo_polytime : ComputableInPolyTime (fun x : ℕ × List ℕ => expo x.1 x.2)
-    (encPair encUnary (encList encNat)) (encList encNat) := by
+    (encProd encUnary (encList encNat)) (encList encNat) := by
   unfold expo
   exact mapWithInput (by fun_prop) (by fun_prop)
 
@@ -402,11 +402,11 @@ theorem expo' {f : α → ℕ} {g : α → List ℕ} (hf : ComputableInPolyTime 
 
 theorem coeff_polytime :
     ComputableInPolyTime (fun x : ℕ × RawPoly × List ℕ => coeff x.1 x.2.1 x.2.2)
-    (encPair encUnary (encPair encRaw (encList encNat))) encRat := by
+    (encProd encUnary (encProd encRaw (encList encNat))) encRat := by
   unfold coeff
   have h : ComputableInPolyTime (fun x : ℕ × RawPoly × List ℕ =>
       x.2.1.filter fun t => decide (expo x.1 t.1 = x.2.2))
-      (encPair encUnary (encPair encRaw (encList encNat))) encRaw :=
+      (encProd encUnary (encProd encRaw (encList encNat))) encRaw :=
     filterWithInput (by fun_prop) (by fun_prop)
   fun_prop
 
@@ -418,11 +418,11 @@ theorem coeff' {f : α → ℕ} {g : α → RawPoly} {h : α → List ℕ}
   coeff_polytime.comp (g := fun a => (f a, g a, h a)) (hf.prod (hg.prod hh))
 
 theorem normSq_polytime : ComputableInPolyTime (fun x : ℕ × RawPoly => normSq x.1 x.2)
-    (encPair encUnary encRaw) encRat := by
+    (encProd encUnary encRaw) encRat := by
   unfold normSq
   have h : ComputableInPolyTime (fun x : ℕ × RawPoly =>
       x.2.map fun t => t.2 * coeff x.1 x.2 (expo x.1 t.1))
-      (encPair encUnary encRaw) (encList encRat) :=
+      (encProd encUnary encRaw) (encList encRat) :=
     mapWithInput (by fun_prop) (by fun_prop)
   fun_prop
 
@@ -433,7 +433,7 @@ theorem normSq' {f : α → ℕ} {g : α → RawPoly}
   normSq_polytime.comp (g := fun a => (f a, g a)) (hf.prod hg)
 
 theorem addE_polytime : ComputableInPolyTime (fun x : ℕ × List ℕ × List ℕ => addE x.1 x.2.1 x.2.2)
-    (encPair encUnary (encPair (encList encNat) (encList encNat))) (encList encNat) := by
+    (encProd encUnary (encProd (encList encNat) (encList encNat))) (encList encNat) := by
   unfold addE
   exact mapWithInput (by fun_prop) (by fun_prop)
 
@@ -447,7 +447,7 @@ theorem addE' {f : α → ℕ} {g h : α → List ℕ}
 
 theorem shift_polytime :
     ComputableInPolyTime (fun x : ℕ × List ℕ × RawPoly => shift x.1 x.2.1 x.2.2)
-    (encPair encUnary (encPair (encList encNat) encRaw)) encRaw := by
+    (encProd encUnary (encProd (encList encNat) encRaw)) encRaw := by
   unfold shift
   exact mapWithInput (by fun_prop) (by fun_prop)
 
@@ -460,28 +460,28 @@ theorem shift' {f : α → ℕ} {g : α → List ℕ} {h : α → RawPoly}
   shift_polytime.comp (g := fun a => (f a, g a, h a)) (hf.prod (hg.prod hh))
 
 theorem prodTerm_polytime : ComputableInPolyTime (fun x : ℕ × List (List ℕ × ℚ) => prodTerm x.1 x.2)
-    (encPair encUnary encRaw) encTerm := by
+    (encProd encUnary encRaw) encTerm := by
   unfold prodTerm sumE
   have h1 : ComputableInPolyTime (fun x : ℕ × List (List ℕ × ℚ) =>
       (List.range x.1).map fun i => (x.2.map fun t => t.1.getD i 0).sum)
-      (encPair encUnary encRaw) (encList encNat) := by
+      (encProd encUnary encRaw) (encList encNat) := by
     refine mapWithInput (by fun_prop) ?_
     have : ComputableInPolyTime (fun p : (ℕ × List (List ℕ × ℚ)) × ℕ =>
-        p.1.2.map fun t => t.1.getD p.2 0) (encPair (encPair encUnary encRaw) encUnary)
+        p.1.2.map fun t => t.1.getD p.2 0) (encProd (encProd encUnary encRaw) encUnary)
         (encList encNat) :=
       mapWithInput (by fun_prop) (by fun_prop)
     exact ComputableInPolyTime.binary_sum.comp this
   have h2 : ComputableInPolyTime (fun x : ℕ × List (List ℕ × ℚ) => (x.2.map Prod.snd).prod)
-      (encPair encUnary encRaw) encRat := by fun_prop
+      (encProd encUnary encRaw) encRat := by fun_prop
   exact h1.prod h2
 
 theorem sectStep_polytime (e : α ↪ List Bool) :
     ComputableInPolyTime (fun p : (ℕ × List (List α)) × List α => sectStep p.1.1 p.1.2 p.2)
-      (encPair (encPair encUnary (encList (encList e))) (encList e)) (encList (encList e)) := by
+      (encProd (encProd encUnary (encList (encList e))) (encList e)) (encList (encList e)) := by
   unfold sectStep
   have h : ComputableInPolyTime (fun p : (ℕ × List (List α)) × List α =>
       p.1.2.flatMap fun s => p.2.map fun a => s ++ [a])
-      (encPair (encPair encUnary (encList (encList e))) (encList e)) (encList (encList e)) :=
+      (encProd (encProd encUnary (encList (encList e))) (encList e)) (encList (encList e)) :=
     flatMapWithInput (by fun_prop) (mapWithInput (by fun_prop) (by fun_prop))
   fun_prop
 
@@ -489,9 +489,9 @@ theorem sectStep_polytime (e : α ↪ List Bool) :
 as many elements of the input as there are lists. -/
 theorem sectB_polytime (e : α ↪ List Bool) :
     ComputableInPolyTime (fun x : ℕ × List (List α) => sectB x.1 x.2)
-      (encPair encUnary (encList (encList e))) (encList (encList e)) := by
+      (encProd encUnary (encList (encList e))) (encList (encList e)) := by
   unfold sectB
-  set enc := encPair encUnary (encList (encList e))
+  set enc := encProd encUnary (encList (encList e))
   -- Every tuple has at most as many elements as lists consumed, each from a consumed list.
   refine (foldlWith_spec (par := fun x : ℕ × List (List α) => x.1) (list := fun x => x.2)
     (init := fun _ => [[]]) (step := sectStep) (by fun_prop) (by fun_prop) (by fun_prop)
@@ -520,10 +520,10 @@ theorem sectB_polytime (e : α ↪ List Bool) :
       h).add (.const 1))) |>.add (.const 1))
   · intro x consumed state hpre ⟨hlen, hs⟩
     have hx1 : x.1 ≤ (enc x).length := by
-      simp only [enc, length_encPair, encUnary_apply, List.length_replicate]
+      simp only [enc, length_encProd, encUnary_apply, List.length_replicate]
       omega
     have hls : (encList (encList e) x.2).length ≤ (enc x).length := by
-      simp only [enc, length_encPair]
+      simp only [enc, length_encProd]
       omega
     have helem : ∀ a, (∃ l ∈ consumed, a ∈ l) → (e a).length ≤ (enc x).length := by
       rintro a ⟨l, hl, ha⟩
@@ -549,10 +549,10 @@ theorem sectB' (e : α ↪ List Bool) {β : Type} {encIn : β ↪ List Bool} {f 
 
 theorem prodRaw_polytime :
     ComputableInPolyTime (fun x : ℕ × ℕ × List RawPoly => prodRaw x.1 x.2.1 x.2.2)
-      (encPair encUnary (encPair encUnary (encList encRaw))) encRaw := by
+      (encProd encUnary (encProd encUnary (encList encRaw))) encRaw := by
   unfold prodRaw
   have h : ComputableInPolyTime (fun x : ℕ × ℕ × List RawPoly => sectB x.2.1 x.2.2)
-      (encPair encUnary (encPair encUnary (encList encRaw))) (encList encRaw) :=
+      (encProd encUnary (encProd encUnary (encList encRaw))) (encList encRaw) :=
     sectB' encTerm (by fun_prop) (by fun_prop)
   exact mapWithInput h (prodTerm_polytime.comp (g := fun p : (ℕ × ℕ × List RawPoly) ×
     List (List ℕ × ℚ) => (p.1.1, p.2)) (by fun_prop))
@@ -566,19 +566,19 @@ theorem prodRaw' {f g : α → ℕ} {h : α → List RawPoly}
 
 theorem degCap_polytime :
     ComputableInPolyTime (fun x : ℕ × ℕ × RawPoly => degCap x.1 x.2.1 x.2.2)
-      (encPair encUnary (encPair encUnary encRaw)) encUnary := by
+      (encProd encUnary (encProd encUnary encRaw)) encUnary := by
   unfold degCap
   have hf : ComputableInPolyTime (fun x : ℕ × ℕ × RawPoly =>
       x.2.2.filter fun t => decide (coeff x.1 x.2.2 (expo x.1 t.1) ≠ 0))
-      (encPair encUnary (encPair encUnary encRaw)) encRaw :=
+      (encProd encUnary (encProd encUnary encRaw)) encRaw :=
     filterWithInput (by fun_prop) (by fun_prop)
   have hl : ComputableInPolyTime (fun x : ℕ × ℕ × RawPoly =>
       (x.2.2.filter fun t => decide (coeff x.1 x.2.2 (expo x.1 t.1) ≠ 0)).map fun t =>
-        min x.2.1 (expo x.1 t.1).sum) (encPair encUnary (encPair encUnary encRaw))
+        min x.2.1 (expo x.1 t.1).sum) (encProd encUnary (encProd encUnary encRaw))
         (encList encUnary) := by
     refine mapWithInput hf ?_
     have : ComputableInPolyTime (fun p : (ℕ × ℕ × RawPoly) × (List ℕ × ℚ) =>
-        (expo p.1.1 p.2.1).sum) (encPair (encPair encUnary (encPair encUnary encRaw)) encTerm)
+        (expo p.1.1 p.2.1).sum) (encProd (encProd encUnary (encProd encUnary encRaw)) encTerm)
         encNat :=
       ComputableInPolyTime.binary_sum.comp (by fun_prop : ComputableInPolyTime
         (fun p : (ℕ × ℕ × RawPoly) × (List ℕ × ℚ) => expo p.1.1 p.2.1) _ _)
@@ -586,14 +586,14 @@ theorem degCap_polytime :
   refine (foldl_spec (init := fun _ => 0) (step := max) hl (by fun_prop)
     ComputableInPolyTime.unary_max
     (fun x _ state => state ≤ x.2.1) (fun x => Nat.zero_le _) ?_
-    (size := fun x => (encPair encUnary (encPair encUnary encRaw) x).length) PolyBounded.self ?_).1
+    (size := fun x => (encProd encUnary (encProd encUnary encRaw) x).length) PolyBounded.self ?_).1
   · intro x consumed state value hpre hs
     have hv : value ∈ (x.2.2.filter fun t => decide (coeff x.1 x.2.2 (expo x.1 t.1) ≠ 0)).map
         fun t => min x.2.1 (expo x.1 t.1).sum := hpre.subset (by simp)
     obtain ⟨t, -, rfl⟩ := List.mem_map.1 hv
     exact max_le hs (min_le_left _ _)
   · intro x consumed state _ hs
-    simp only [encUnary_apply, List.length_replicate, length_encPair]
+    simp only [encUnary_apply, List.length_replicate, length_encProd]
     omega
 
 end PolyTime

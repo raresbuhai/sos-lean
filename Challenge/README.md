@@ -39,9 +39,9 @@ last generation found; a cited name that does not resolve fails the check.
 
 ## What a reader must trust
 
-* Lean (toolchain `leanprover/lean4:v4.37.0-rc1`), with its kernel and its `lake comparator`.
+* Lean (toolchain `leanprover/lean4:v4.37.0`), with its kernel and its `lake comparator`.
 * Mathlib, at the commit in [`lake-manifest.json`](../lake-manifest.json)
-  (`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`). `SoSChallenge.lean` imports some of its modules (see
+  (`b19a33db3379b26e9dd8e640ee93c4f0548fca0a`). `SoSChallenge.lean` imports some of its modules (see
   below).
 * `SoSChallenge.lean`: that its definitions mean what their docstrings say, and that its statements
   are the ones the reference states.

@@ -381,7 +381,7 @@ private theorem coeff_mean_nonneg (j : ℕ) (m : ι →₀ ℕ) : 0 ≤ (mean (�
 
 omit [DecidableEq ι] in
 private theorem totalDegree_mean_le (j : ℕ) : (mean (ι := ι) j).totalDegree ≤ j :=
-  (totalDegree_C_mul_le _ _).trans (totalDegree_esymm_le j)
+  (totalDegree_C_mul_le' _ _).trans (totalDegree_esymm_le j)
 
 omit [DecidableEq ι] in
 private theorem coeffNorm1_mean_le (j : ℕ) : coeffNorm1 (mean (ι := ι) j) ≤ 1 :=

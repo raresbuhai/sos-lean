@@ -73,9 +73,9 @@ private theorem young_point {σ : Type*} {A : System σ} {a : σ} (ha : (X a ^ 2
   have hRd : R.totalDegree ≤ 4 * m + 4 := by
     rw [hRdef]
     refine (totalDegree_add_le_of_le (totalDegree_sub_le_of_le (totalDegree_pow_le_of_le _ hud)
-      (totalDegree_mul_le_of_le ((totalDegree_C_mul_le _ _).trans
+      (totalDegree_mul_le_of_le ((totalDegree_C_mul_le' _ _).trans
         (totalDegree_pow_le_of_le _ hWd)) hud))
-      ((totalDegree_C_mul_le _ _).trans (totalDegree_pow_le_of_le _ hWd))).trans ?_
+      ((totalDegree_C_mul_le' _ _).trans (totalDegree_pow_le_of_le _ hWd))).trans ?_
     simp only [max_le_iff]
     omega
   have hRn : coeffNorm1 R ≤ (4 * m + 4) * N ^ (2 * m + 2) := by
@@ -142,7 +142,8 @@ private theorem level_bonami (A : System (ι → Bool)) (k m : ℕ) :
       Fintype.card_fun, Fintype.card_bool, Nat.cast_pow, Nat.cast_ofNat,
       inv_mul_cancel₀ hNpos.ne']
   have hsumX2d : (C N⁻¹ * ∑ x : ι → Bool, (X x : MvPolynomial (ι → Bool) ℝ) ^ 2).totalDegree ≤ 2 :=
-    (totalDegree_C_mul_le _ _).trans (totalDegree_finsetSum_le fun x _ ↦ (totalDegree_X_pow _ _).le)
+    (totalDegree_C_mul_le' _ _).trans
+      (totalDegree_finsetSum_le fun x _ ↦ (totalDegree_X_pow _ _).le)
   exact (hB.mul_left ((isSumSq_C (inv_nonneg.2 hNpos.le)).mul
     (IsSumSq.sum_sq _ _))).mono (by omega)
     (mul_le_of_le_one_left (mul_nonneg (mul_nonneg (by norm_num)
@@ -211,7 +212,7 @@ private theorem level_ideal (k m : ℕ) {M : ℝ} (hM0 : 0 ≤ M) :
   have h := sum (univ : Finset (ι → Bool)) fun x _ ↦
     ideal (k := 4 * m + 6) (q := 0) (hA x) (-(C (M * N⁻¹) * W ^ (2 * m + 2))) (by
       rw [totalDegree_neg]
-      have := (totalDegree_C_mul_le (M * N⁻¹) _).trans (totalDegree_pow_le_of_le (2 * m + 2) hWd)
+      have := (totalDegree_C_mul_le' (M * N⁻¹) _).trans (totalDegree_pow_le_of_le (2 * m + 2) hWd)
       have := totalDegree_X_sq_sub_X_le x
       omega)
   refine h.mono_size ((sum_le_card_nsmul _ _ (M * N⁻¹ * N ^ (2 * m + 2) * 2)
@@ -243,10 +244,10 @@ private theorem level_square (A : System (ι → Bool)) (k m : ℕ) {M : ℝ} (h
     C M * Cube.coeff ∅ ^ (2 * m + 2) with hBdef
   have hBd : B.totalDegree ≤ 2 * m + 3 := by
     rw [hBdef]
-    refine (totalDegree_sub_le_of_le ((totalDegree_C_mul_le _ _).trans
+    refine (totalDegree_sub_le_of_le ((totalDegree_C_mul_le' _ _).trans
       (totalDegree_finsetSum_le fun x _ ↦ (totalDegree_mul_le_of_le (totalDegree_X x).le
         (totalDegree_pow_le_of_le _ (hgd x))).trans (by omega)))
-      ((totalDegree_C_mul_le _ _).trans ((totalDegree_pow_le_of_le _
+      ((totalDegree_C_mul_le' _ _).trans ((totalDegree_pow_le_of_le _
         (Cube.totalDegree_coeff_le ∅)).trans (by omega)))).trans_eq (max_self _)
   have hBn : coeffNorm1 B ≤ 2 * M * N ^ (2 * m + 2) := by
     have h1 : coeffNorm1 (C N⁻¹ * ∑ x : ι → Bool, X x * Cube.low k x ^ (2 * m + 2)) ≤
@@ -269,7 +270,7 @@ private theorem level_square (A : System (ι → Bool)) (k m : ℕ) {M : ℝ} (h
     linarith [mul_le_mul_of_nonneg_left hNp hM0.le,
       mul_le_mul_of_nonneg_right hM1 (zero_le_one.trans hNp)]
   refine of_isSumSq A ((isSumSq_C (inv_nonneg.2 hM0.le)).mul (IsSumSq.sq B)) ?_ ?_
-  · exact (totalDegree_C_mul_le _ _).trans ((totalDegree_pow_le_of_le 2 hBd).trans (by omega))
+  · exact (totalDegree_C_mul_le' _ _).trans ((totalDegree_pow_le_of_le 2 hBd).trans (by omega))
   · rw [coeffNorm1_C_mul, abs_of_nonneg (inv_nonneg.2 hM0.le)]
     calc M⁻¹ * coeffNorm1 (B ^ 2) ≤ M⁻¹ * (2 * M * N ^ (2 * m + 2)) ^ 2 :=
           mul_le_mul_of_nonneg_left (coeffNorm1_pow_le_of_le hBn 2) (inv_nonneg.2 hM0.le)

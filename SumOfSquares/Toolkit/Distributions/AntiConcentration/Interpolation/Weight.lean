@@ -442,7 +442,7 @@ theorem sqrt_integral_weight_sq_le (hY : SteinPair P Y H r m) (hm : 2 ≤ m)
   have d₁ : ∀ ω, (D₁ ω).totalDegree ≤ 2 := fun ω ↦ (totalDegree_sub_le_of_le
     (totalDegree_quadForm_le _) (totalDegree_C _).le).trans (by simp)
   have d₂ : ∀ ω, (D₂ ω).totalDegree ≤ 2 := fun ω ↦
-    ((totalDegree_C_mul_le _ _).trans (totalDegree_centerSubst_linForm_le _ _)).trans (by simp)
+    ((totalDegree_C_mul_le' _ _).trans (totalDegree_centerSubst_linForm_le _ _)).trans (by simp)
   have d₃ : ∀ ω, (D₃ ω).totalDegree ≤ 2 := fun ω ↦ by
     simp only [D₃, totalDegree_C, zero_le]
   have d₃' : ∀ ω, (D₃' ω).totalDegree ≤ 2 := fun ω ↦ by simp [D₃']
@@ -453,7 +453,7 @@ theorem sqrt_integral_weight_sq_le (hY : SteinPair P Y H r m) (hm : 2 ≤ m)
   have d₃₃ : ∀ ω, (D₃ ω + D₃' ω).totalDegree ≤ 2 := fun ω ↦
     (totalDegree_add_le_of_le (d₃ ω) (d₃' ω)).trans (max_self 2).le
   have dX : ∀ ω, (C c * ((D₁ ω + D₂ ω) + (D₃ ω + D₃' ω))).totalDegree ≤ 2 := fun ω ↦
-    (totalDegree_C_mul_le _ _).trans ((totalDegree_add_le_of_le (d₁₂ ω) (d₃₃ ω)).trans
+    (totalDegree_C_mul_le' _ _).trans ((totalDegree_add_le_of_le (d₁₂ ω) (d₃₃ ω)).trans
       (max_self 2).le)
   have iX : IsL2 P fun ω ↦ C c * ((D₁ ω + D₂ ω) + (D₃ ω + D₃' ω)) :=
     ((i₁.add i₂).add (i₃.add i₃')).C_mul c
@@ -518,7 +518,7 @@ omit [DecidableEq ι] in
 theorem totalDegree_weight_le (μ : ι → ℝ) (c : ℝ) (B : Matrix ι ι ℝ) :
     (C c * (centerSubst μ (quadForm B) - C (1 - ∑ i, μ i ^ 2)) +
       centerSubst μ (linForm (B *ᵥ μ))).totalDegree ≤ 2 :=
-  (totalDegree_add_le_of_le ((totalDegree_C_mul_le _ _).trans (totalDegree_sub_le_of_le
+  (totalDegree_add_le_of_le ((totalDegree_C_mul_le' _ _).trans (totalDegree_sub_le_of_le
     (totalDegree_centerSubst_quadForm_le μ B) (totalDegree_C _).le))
     ((totalDegree_centerSubst_linForm_le _ _).trans one_le_two)).trans (by simp)
 

@@ -250,7 +250,7 @@ theorem derives_eps_sub_mu_sqSum (hP : x.1.1.Valid) (hL : BudgetOK x.1.1 x.2)
       (two_pow_le ((length_encRaw_le_of_mem hf).trans hZ)))
   have hBb : |B| ≤ coeffNorm1 (C B - ∑ i, X i ^ 2 : MvPolynomial (Fin x.1.1.numVars) ℝ) := by
     have h0 : (C B - ∑ i, X i ^ 2 : MvPolynomial (Fin x.1.1.numVars) ℝ).coeff 0 = B := by
-      simp [coeff_X_pow]
+      simp [coeff_X_pow, @eq_comm _ (0 : Fin x.1.1.numVars →₀ ℕ)]
     have := abs_coeff_le_coeffNorm1 (C B - ∑ i, X i ^ 2 : MvPolynomial (Fin x.1.1.numVars) ℝ) 0
     rwa [h0] at this
   have hmu : (mu x : ℝ) = (x.1.2.2 : ℝ) / 2 ^ (4 * Core.sizeZ x.1 x.2 ^ 2) := by

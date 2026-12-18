@@ -95,7 +95,7 @@ private theorem constraint_bounds {r : ℝ} (hr : 0 ≤ r) (S : Finset ι) (z : 
     P.totalDegree_expect_le fun _ ↦ (totalDegree_X_pow _ 2).le
   have hr' : 0 ≤ r ^ (2 * S.card) := pow_nonneg hr _
   refine ⟨coeffNorm1_sub_le_of_le ?_ hR, totalDegree_sub_le_of_le
-    ((totalDegree_C_mul_le _ _).trans P.totalDegree_normSq_le) dR⟩
+    ((totalDegree_C_mul_le' _ _).trans P.totalDegree_normSq_le) dR⟩
   rw [coeffNorm1_C_mul, abs_of_nonneg hr']
   exact mul_le_of_le_one_right hr' P.coeffNorm1_normSq_le
 
@@ -205,7 +205,7 @@ private theorem coeffNorm1_sgnVal (S : Finset ι) (z : ι → Ω) (ξ : Finset �
 omit [Fintype Ω] [DecidableEq Ω] [Fintype ι] in
 private theorem totalDegree_sgnVal_le (S : Finset ι) (z : ι → Ω) (ξ : Finset ι × (ι → Ω))
     (y : ι → Ω) : (sgnVal S z ξ y).totalDegree ≤ 1 :=
-  (totalDegree_C_mul_le _ _).trans_eq (totalDegree_X _)
+  (totalDegree_C_mul_le' _ _).trans_eq (totalDegree_X _)
 
 /-! ### The identity -/
 
@@ -259,7 +259,7 @@ omit [DecidableEq Ω] in
 private theorem totalDegree_sqPart_le (S : Finset ι) (z : ι → Ω) :
     (P.sqPart S z).totalDegree ≤ 2 :=
   P.totalDegree_expect_le fun y ↦ totalDegree_finsetSum_le fun ξ _ ↦
-    totalDegree_finsetSum_le fun ξ' _ ↦ (totalDegree_C_mul_le _ _).trans
+    totalDegree_finsetSum_le fun ξ' _ ↦ (totalDegree_C_mul_le' _ _).trans
       (totalDegree_pow_le_of_le 2 ((totalDegree_sub_le_of_le (totalDegree_sgnVal_le S z ξ y)
         (totalDegree_sgnVal_le S z ξ' y)).trans_eq (max_self 1)))
 

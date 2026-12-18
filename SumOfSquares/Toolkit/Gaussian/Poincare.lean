@@ -128,7 +128,7 @@ theorem gaussian_poincare {A : Finset (ι →₀ ℕ)} {D : ℕ} (hA : ∀ α �
   rw [e]
   refine of_isSumSq ∅ (IsSumSq.sum fun α hα ↦ isSumSq_C_mul (hw α hα).1 (IsSumSq.sq _)) ?_ ?_
   · exact totalDegree_finsetSum_le fun α _ ↦
-      (totalDegree_C_mul_le _ _).trans (totalDegree_X_pow _ _).le
+      (totalDegree_C_mul_le' _ _).trans (totalDegree_X_pow _ _).le
   · refine coeffNorm1_sum_le_card_mul _ _ fun α hα ↦ ?_
     rw [coeffNorm1_C_mul, coeffNorm1_X_pow, mul_one, abs_of_nonneg (hw α hα).1]
     exact (hw α hα).2

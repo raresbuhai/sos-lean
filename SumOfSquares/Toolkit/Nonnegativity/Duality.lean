@@ -149,7 +149,7 @@ private theorem apply_mul_prod_nonneg {A : System σ} {d : ℕ} {B : ℕ → Fin
   obtain ⟨x, Z, he⟩ := hspan _ (by omega) p hpk
   set p' := ∑ b ∈ B (half d S), C (x b) * b
   have hp' : p'.totalDegree ≤ half d S :=
-    totalDegree_finsetSum_le fun b hb ↦ (totalDegree_C_mul_le _ _).trans (hB _ (by omega) b hb)
+    totalDegree_finsetSum_le fun b hb ↦ (totalDegree_C_mul_le' _ _).trans (hB _ (by omega) b hb)
   have hdeg := totalDegree_mul_le_of_le (totalDegree_add_le_of_le hpk hp')
     (totalDegree_finsetProd S fun p ↦ p)
   rw [max_self] at hdeg
@@ -211,7 +211,7 @@ private theorem totalDegree_blockSum_le (hB : ∀ k, 2 * k ≤ d → ∀ b ∈ B
     (blockSum M S).totalDegree ≤ 2 * half d S.val := by
   have hk := two_mul_half_le d S.val
   refine totalDegree_finsetSum_le fun b _ ↦ totalDegree_finsetSum_le fun b' _ ↦ ?_
-  refine (totalDegree_C_mul_le _ _).trans ((totalDegree_mul_le_of_le
+  refine (totalDegree_C_mul_le' _ _).trans ((totalDegree_mul_le_of_le
     (hB _ (by omega) b b.property) (hB _ (by omega) b' b'.property)).trans (by omega))
 
 private theorem totalDegree_sum_blockSum_le (hB : ∀ k, 2 * k ≤ d → ∀ b ∈ B k, b.totalDegree ≤ k)

@@ -53,7 +53,7 @@ noncomputable def rcoeff (K : Finset ι) (P : Finset ι → Prop) [DecidablePred
 
 theorem totalDegree_rcoeff_le (K : Finset ι) (P : Finset ι → Prop) [DecidablePred P]
     (T : Finset ι) (z : ι → Bool) : (rcoeff K P T z).totalDegree ≤ 1 :=
-  totalDegree_finsetSum_le fun S _ ↦ (totalDegree_C_mul_le _ _).trans (totalDegree_coeff_le S)
+  totalDegree_finsetSum_le fun S _ ↦ (totalDegree_C_mul_le' _ _).trans (totalDegree_coeff_le S)
 
 theorem coeffNorm1_rcoeff_le (K : Finset ι) (P : Finset ι → Prop) [DecidablePred P]
     (T : Finset ι) (z : ι → Bool) : coeffNorm1 (rcoeff K P T z) ≤ 2 ^ Fintype.card ι := by

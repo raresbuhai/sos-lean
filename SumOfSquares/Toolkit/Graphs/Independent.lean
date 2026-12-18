@@ -88,7 +88,7 @@ private theorem derivesEq_C_mul_prod_X_of_adj (G : SimpleGraph V) {U : Finset V}
     ring
   rw [e]
   refine (DerivesEq.ideal (X_mul_X_mem_indepSetSystem hij) _ ?_).mono_size (le_of_eq ?_)
-  · have h1 := (totalDegree_C_mul_le c _).trans
+  · have h1 := (totalDegree_C_mul_le' c _).trans
       (totalDegree_prod_X_le ((U.erase i).erase j) fun l ↦ l)
     have h2 : (X i * X j : MvPolynomial V ℝ).totalDegree ≤ 2 :=
       totalDegree_mul_le_of_le (totalDegree_X i).le (totalDegree_X j).le
@@ -224,7 +224,7 @@ theorem eval_delta (G : SimpleGraph V) (S : Finset V) {U : Finset V}
 theorem totalDegree_delta_le (G : SimpleGraph V) (S : Finset V) :
     (delta G S).totalDegree ≤ G.indepNum := by
   classical
-  exact totalDegree_finsetSum_le fun _ hW ↦ (totalDegree_C_mul_le _ _).trans
+  exact totalDegree_finsetSum_le fun _ hW ↦ (totalDegree_C_mul_le' _ _).trans
     ((totalDegree_prod_X_le _ fun i ↦ i).trans (mem_filter.1 hW).2.card_le_indepNum)
 
 /-- `‖δ_S‖₁ ≤ 2^n`, `n = |V|`: it has at most `2^n` monomials, with coefficients `±1`. -/
@@ -336,7 +336,7 @@ omit [Fintype V] [DecidableEq V] in
 private theorem totalDegree_prodSub_le (r : ℕ) {p : MvPolynomial V ℝ} (hp : p.totalDegree ≤ 1) :
     (prodSub r p).totalDegree ≤ r :=
   (totalDegree_prod_le_of_le (d := 1) _ fun _ _ ↦ (totalDegree_sub_le_of_le totalDegree_one.le
-    ((totalDegree_C_mul_le _ _).trans hp)).trans (by simp)).trans_eq (by simp)
+    ((totalDegree_C_mul_le' _ _).trans hp)).trans (by simp)).trans_eq (by simp)
 
 omit [Fintype V] [DecidableEq V] in
 private theorem coeffNorm1_prodSub_le (r : ℕ) {p : MvPolynomial V ℝ} {b : ℝ}
@@ -381,7 +381,7 @@ theorem independent_set_complete (G : SimpleGraph V) {g : MvPolynomial V ℝ}
   have hPsos : IsSumSq P :=
     IsSumSq.sum fun S hS ↦ isSumSq_C_mul (hg S (mem_filter.1 hS).2) (IsSumSq.sq _)
   have hPdeg : P.totalDegree ≤ 2 * G.indepNum := totalDegree_finsetSum_le fun S _ ↦
-    (totalDegree_C_mul_le _ _).trans
+    (totalDegree_C_mul_le' _ _).trans
       (totalDegree_pow_le_of_le 2 (IndepSet.totalDegree_delta_le G S))
   have hPn : coeffNorm1 P ≤ 8 ^ n * coeffNorm1 g := by
     have hterm : ∀ S ∈ I, coeffNorm1 (C (eval (fun i ↦ if i ∈ S then (1 : ℝ) else 0) g) *

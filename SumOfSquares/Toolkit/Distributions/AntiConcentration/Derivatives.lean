@@ -152,7 +152,7 @@ private theorem totalDegree_wvec_le (ρ : ℝ) (μ : ι → ℝ) (o : Option ι)
   cases o with
   | none => exact (totalDegree_C _).le.trans zero_le_one
   | some i =>
-    exact (totalDegree_add_le_of_le ((totalDegree_C_mul_le _ _).trans (totalDegree_X _).le)
+    exact (totalDegree_add_le_of_le ((totalDegree_C_mul_le' _ _).trans (totalDegree_X _).le)
       (totalDegree_C _).le).trans (by simp)
 
 omit [MeasurableSpace Ω] in
@@ -245,7 +245,7 @@ private theorem apply_sum_wvec_sq_pow_le {m : ℕ} (L : PseudoExpectation ι (2 
   have hX : ∀ i, (X i - C (μ i) : MvPolynomial ι ℝ).totalDegree ≤ 1 := fun i ↦
     (totalDegree_sub_le_of_le (totalDegree_X i).le (totalDegree_C _).le).trans (by simp)
   have hσ₀ : σ₀.totalDegree ≤ 2 := (totalDegree_add_le_of_le (totalDegree_C c₀).le
-    ((totalDegree_C_mul_le _ _).trans (totalDegree_finsetSum_le fun i _ ↦
+    ((totalDegree_C_mul_le' _ _).trans (totalDegree_finsetSum_le fun i _ ↦
       totalDegree_pow_le_of_le 2 (hX i)))).trans (by simp)
   have hh : h.totalDegree ≤ 2 := (totalDegree_sub_le_of_le (totalDegree_finsetSum_le fun i _ ↦
     (totalDegree_X_pow i 2).le) totalDegree_one.le).trans (by simp)
@@ -256,7 +256,7 @@ private theorem apply_sum_wvec_sq_pow_le {m : ℕ} (L : PseudoExpectation ι (2 
   have h₁ : 0 ≤ L (T * σ₀) := L.nonneg_of_isSumSq (hTs.mul hσs)
     ((totalDegree_mul_le_of_le hT hσ₀).trans (by omega))
   have h₂ : L ((C ρ * T) * h) = 0 := hL.2 h (Set.mem_singleton _) _
-    (by have := (totalDegree_C_mul_le ρ T).trans hT; omega)
+    (by have := (totalDegree_C_mul_le' ρ T).trans hT; omega)
   have h₃ := congrArg L hgeom
   rw [map_sub, map_sub, h₂, ← map_pow, PseudoExpectation.map_C] at h₃
   linarith
@@ -285,7 +285,7 @@ private theorem exists_eq_sq_add_sq_add_sq {N : ℕ} {p : MvPolynomial (Fin 1) �
     rw [add_assoc, ← h]
     ring
   have hdQ : Q.totalDegree ≤ 2 * N := totalDegree_finsetSum_le fun j hj ↦
-    (totalDegree_C_mul_le _ _).trans ((totalDegree_X_pow _ _).trans_le
+    (totalDegree_C_mul_le' _ _).trans ((totalDegree_X_pow _ _).trans_le
       (by simp only [mem_range] at hj; omega))
   have hdeg := two_mul_totalDegree_le
     (L := [p, (uniqueAlgEquiv ℝ (Fin 1)).symm a, (uniqueAlgEquiv ℝ (Fin 1)).symm b])
@@ -386,7 +386,7 @@ theorem integral_apply_interpPoly_pow_le [IsProbabilityMeasure P] (hY : AEMeasur
   set E := momentExpect (measureMoment (jointLaw P Y))
     (pairing ^ (2 * j) : MvPolynomial (Option ι) (MvPolynomial (Option ι) ℝ))
   have hdH : (C (D j) * (∑ o, X o ^ 2) ^ j - E).totalDegree ≤ 2 * j :=
-    (totalDegree_sub_le_of_le ((totalDegree_C_mul_le _ _).trans (totalDegree_pow_le_of_le j
+    (totalDegree_sub_le_of_le ((totalDegree_C_mul_le' _ _).trans (totalDegree_pow_le_of_le j
       (totalDegree_finsetSum_le fun o _ ↦ (totalDegree_X_pow o 2).le)))
       (totalDegree_momentExpect_pairing_pow_le _ _)).trans (by rw [mul_comm]; simp)
   have hH := L'.nonneg_of_isSumSq (hsj.map (aeval (wvec ρ μ)))

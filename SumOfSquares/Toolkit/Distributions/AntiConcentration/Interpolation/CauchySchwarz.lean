@@ -172,7 +172,7 @@ theorem abs_integral_apply_mul_le (L : PseudoExpectation ι ℓ) {D D' : Ω → 
   have hnn : 0 ≤ ∫ ω, L ((C t * D ω - D' ω) ^ 2) ∂P := integral_nonneg fun ω ↦ by
     rw [sq]
     refine L.map_mul_self_nonneg (le_trans (Nat.mul_le_mul_left 2 ?_) hd)
-    exact (totalDegree_sub_le_of_le ((totalDegree_C_mul_le _ _).trans (hdD ω)) (hdD' ω)).trans
+    exact (totalDegree_sub_le_of_le ((totalDegree_C_mul_le' _ _).trans (hdD ω)) (hdD' ω)).trans
       (max_self d).le
   simp_rw [apply_sub_sq] at hnn
   rw [integral_add ((((hD.integrable_apply_sq L).const_mul _)).sub'
@@ -230,8 +230,8 @@ omit [DecidableEq ι] in
 theorem totalDegree_interpPoly_le (ρ : ℝ) (μ x : ι → ℝ) (g : ℝ) :
     (interpPoly ρ μ x g).totalDegree ≤ 1 := by
   refine (totalDegree_add_le_of_le (totalDegree_finsetSum_le fun i _ ↦
-    (totalDegree_C_mul_le _ _).trans (totalDegree_add_le_of_le
-      ((totalDegree_C_mul_le _ _).trans (totalDegree_X _).le) (totalDegree_C _).le))
+    (totalDegree_C_mul_le' _ _).trans (totalDegree_add_le_of_le
+      ((totalDegree_C_mul_le' _ _).trans (totalDegree_X _).le) (totalDegree_C _).le))
     (totalDegree_C _).le).trans ?_
   simp
 
@@ -281,7 +281,7 @@ theorem abs_integral_apply_mul_interp_le (hY : SteinPair P Y H r m) (L : PseudoE
       rw [sq]
       refine L.map_mul_self_nonneg (le_trans (Nat.mul_le_mul_left 2 ?_)
         (show 2 * max d p.totalDegree ≤ ℓ by omega))
-      exact totalDegree_sub_le_of_le ((totalDegree_C_mul_le _ _).trans (hdD ω))
+      exact totalDegree_sub_le_of_le ((totalDegree_C_mul_le' _ _).trans (hdD ω))
         (by rw [ev_aeval_path]; exact totalDegree_aeval_interpPoly_le _ _ _ _ _)
   have hin : ∀ ω, ∫ g, L ((C t * D ω - ev (Y ω) g G) ^ 2) ∂gaussianReal 0 1 =
       t ^ 2 * L (D ω ^ 2) - 2 * t * ∫ g, L (D ω * ev (Y ω) g G) ∂gaussianReal 0 1 +

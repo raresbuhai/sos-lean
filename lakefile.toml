@@ -20,7 +20,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
-rev = "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
+rev = "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
 
 # TauCeti (github.com/TauCetiProject/TauCeti, Apache-2.0): Gaussian and subgaussian moments,
 # Gaussian integration by parts, degree bounds for polynomials, and the real algebra of
@@ -29,7 +29,7 @@ rev = "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
 [[require]]
 name = "TauCeti"
 git = "https://github.com/TauCetiProject/TauCeti"
-rev = "4071e1725e798ed7572a60c53c63638ac4ea8a4b"
+rev = "7c1dc625ec854d7320fc94edbe033635cfcdffe3"
 
 # Tau Ceti's remote cache of build outputs. `scripts/get-cache.sh` downloads its mappings, and
 # `lake build` reads this entry when it downloads the outputs it needs.

@@ -42,9 +42,8 @@ theorem isHigh_zero_left (F : MvPolynomial σ K) : IsHigh 0 F :=
   fun _ h ↦ absurd h (Nat.not_lt_zero _)
 
 theorem isHigh_X (v : σ) : IsHigh 1 (X v : MvPolynomial σ K) := fun γ hγ ↦ by
-  classical
   rw [Nat.lt_one_iff, Finsupp.degree_eq_zero_iff] at hγ
-  simp [coeff_X, hγ]
+  rw [hγ, coeff_zero_X]
 
 theorem isHigh_of_isHomogeneous (hF : F.IsHomogeneous m) : IsHigh m F :=
   fun _ hγ ↦ hF.coeff_eq_zero hγ.ne

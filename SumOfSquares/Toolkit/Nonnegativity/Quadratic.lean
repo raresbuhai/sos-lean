@@ -48,7 +48,7 @@ variable {ι : Type*} [Fintype ι]
 private theorem totalDegree_quad_form_le (M : ι → ι → ℝ) :
     (∑ i, ∑ j, C (M i j) * X i * X j : MvPolynomial ι ℝ).totalDegree ≤ 2 :=
   totalDegree_finsetSum_le fun i _ ↦ totalDegree_finsetSum_le fun j _ ↦
-    totalDegree_mul_le_of_le ((totalDegree_C_mul_le _ _).trans (totalDegree_X i).le)
+    totalDegree_mul_le_of_le ((totalDegree_C_mul_le' _ _).trans (totalDegree_X i).le)
       (totalDegree_X j).le
 
 /-- A quadratic form has `‖·‖₁ ≤ ∑ᵢ ∑ⱼ |Mᵢⱼ|`. -/
@@ -289,7 +289,7 @@ theorem quad_form_le [DecidableEq ι] {A : Matrix ι ι ℝ} {c : ℝ} (h : (c �
   rw [e] at hsos
   refine of_isSumSq ∅ hsos ((totalDegree_sub _ _).trans (max_le ?_ (totalDegree_quad_form_le _)))
     (coeffNorm1_sub_le_of_le ?_ (coeffNorm1_quad_form_le _))
-  · exact (totalDegree_C_mul_le _ _).trans
+  · exact (totalDegree_C_mul_le' _ _).trans
       (totalDegree_finsetSum_le fun i _ ↦ (totalDegree_X_pow i 2).le)
   · rw [coeffNorm1_C_mul]
     exact mul_le_mul_of_nonneg_left coeffNorm1_sum_X_sq.le (abs_nonneg c)
@@ -359,10 +359,10 @@ theorem bilin_form_sq_le {K : Matrix ι κ ℝ} {Λ : ℝ} (h : (Λ • 1 - Kᵀ
     totalDegree_finsetSum_le fun j _ ↦ (totalDegree_X_pow _ 2).le
   have hp : (∑ i, ∑ j, C (K i j) * X (Sum.inl i) * X (Sum.inr j) : R).totalDegree ≤ 2 :=
     totalDegree_finsetSum_le fun i _ ↦ totalDegree_finsetSum_le fun j _ ↦
-      totalDegree_mul_le_of_le ((totalDegree_C_mul_le _ _).trans (totalDegree_X _).le)
+      totalDegree_mul_le_of_le ((totalDegree_C_mul_le' _ _).trans (totalDegree_X _).le)
         (totalDegree_X _).le
   refine of_isSumSq ∅ ?_ ((totalDegree_sub_le_of_le (totalDegree_mul_le_of_le
-    ((totalDegree_C_mul_le _ _).trans hx) hy) (totalDegree_pow_le_of_le 2 hp)).trans
+    ((totalDegree_C_mul_le' _ _).trans hx) hy) (totalDegree_pow_le_of_le 2 hp)).trans
       (by omega)) (coeffNorm1_sub_le_of_le (coeffNorm1_mul_le_of_le ?_ ?_)
         (coeffNorm1_pow_le_of_le ?_ 2))
   · rw [e]

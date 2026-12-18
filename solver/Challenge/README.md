@@ -57,10 +57,10 @@ the definitions, and the comparator checks that they are the same terms.
 
 ## What a reader must trust
 
-* Lean (toolchain `leanprover/lean4:v4.37.0-rc1`), with its kernel and its `lake comparator`.
+* Lean (toolchain `leanprover/lean4:v4.37.0`), with its kernel and its `lake comparator`.
 * Mathlib, at the commit in [`lake-manifest.json`](../lake-manifest.json)
-  (`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`).
-* CSLib, at the commit in the manifest (`5d861be63267a0680e6123f6a0e90a56b4c9fc22`). Its machine
+  (`b19a33db3379b26e9dd8e640ee93c4f0548fca0a`).
+* CSLib, at the commit in the manifest (`563b555c8d96cd552e9943adf7bf560801c12603`). Its machine
   model is what makes "a Turing machine computes the solver" mean what it should. The statements
   rest on these definitions (and the constructors and projections of its structures), and on
   nothing else from CSLib:

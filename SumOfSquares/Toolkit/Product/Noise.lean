@@ -35,7 +35,7 @@ namespace Product
 variable {ι Ω α : Type*} [Fintype ι] [DecidableEq ι] [Fintype Ω]
 
 theorem totalDegree_op_le (k : ι → α → Ω → ℝ) (p : ι → α) : (op k p).totalDegree ≤ 1 :=
-  totalDegree_finsetSum_le fun _ _ ↦ (totalDegree_C_mul_le _ _).trans_eq (totalDegree_X _)
+  totalDegree_finsetSum_le fun _ _ ↦ (totalDegree_C_mul_le' _ _).trans_eq (totalDegree_X _)
 
 theorem coeffNorm1_op_le (k : ι → α → Ω → ℝ) (p : ι → α) :
     coeffNorm1 (op k p) ≤ ∏ i, ∑ w, |k i (p i) w| := by
@@ -98,7 +98,7 @@ theorem aeval_expect (φ : σ → MvPolynomial τ ℝ) (F : (ι → Ω) → MvPo
 omit [DecidableEq Ω] in
 theorem totalDegree_expect_le {F : (ι → Ω) → MvPolynomial σ ℝ} {d : ℕ}
     (h : ∀ x, (F x).totalDegree ≤ d) : (P.expect F).totalDegree ≤ d :=
-  totalDegree_finsetSum_le fun x _ ↦ (totalDegree_C_mul_le _ _).trans (h x)
+  totalDegree_finsetSum_le fun x _ ↦ (totalDegree_C_mul_le' _ _).trans (h x)
 
 omit [DecidableEq Ω] in
 theorem coeffNorm1_expect_le {F : (ι → Ω) → MvPolynomial σ ℝ} {Z : ℝ}

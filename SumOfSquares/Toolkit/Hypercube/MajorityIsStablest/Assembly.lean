@@ -156,7 +156,7 @@ private theorem derivesEq_tensor_means
       _ = _ := by ring
   have hφd : ∀ j, (φ j).totalDegree ≤ 1 := by
     intro j
-    fin_cases j <;> exact (totalDegree_add_le_of_le (totalDegree_C a).le ((totalDegree_C_mul_le _
+    fin_cases j <;> exact (totalDegree_add_le_of_le (totalDegree_C a).le ((totalDegree_C_mul_le' _
       _).trans (Cube.totalDegree_rename_coeff_le _ ∅))).trans (by simp)
   have hφn' : ∀ e : (ι → Bool) → (ι → Bool) ⊕ (ι → Bool),
       coeffNorm1 (C a + C L * rename e (Cube.coeff ∅)) ≤ 1 := by

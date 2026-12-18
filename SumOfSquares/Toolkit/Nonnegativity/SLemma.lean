@@ -247,7 +247,7 @@ theorem s_lemma [Finite ι] {g h : MvPolynomial ι ℝ} (hg : g.totalDegree ≤ 
   have hCn : coeffNorm1 (C l * h) = l * coeffNorm1 h := by
     rw [coeffNorm1_C_mul, abs_of_nonneg hl]
   have hσd : (g - C l * h).totalDegree ≤ max g.totalDegree h.totalDegree :=
-    totalDegree_sub_le_of_le le_rfl (totalDegree_C_mul_le l h)
+    totalDegree_sub_le_of_le le_rfl (totalDegree_C_mul_le' l h)
   have hσ : IsSumSq (g - C l * h) :=
     isSumSq_of_totalDegree_le_two (hσd.trans (max_le hg hh)) fun x ↦ by
       simpa using hgl x

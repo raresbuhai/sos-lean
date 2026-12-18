@@ -498,7 +498,7 @@ theorem hypercontractive {ι : Type*} [Fintype ι] [DecidableEq ι] (s : ℕ) {�
     (totalDegree_prod_le_of_le _ fun i _ ↦ hf i).trans_eq
       (by rw [card_univ, Fintype.card_fin, mul_comm])
   have hWdeg : ∀ x i, (W x i).totalDegree ≤ 1 := fun x i ↦
-    totalDegree_finsetSum_le fun S _ ↦ (totalDegree_C_mul_le _ _).trans (totalDegree_X _).le
+    totalDegree_finsetSum_le fun S _ ↦ (totalDegree_C_mul_le' _ _).trans (totalDegree_X _).le
   have hNnorm : ∀ i, coeffNorm1 (N i) ≤ 2 ^ n := fun i ↦
     (coeffNorm1_sum_le_card_mul _ _ fun S _ ↦ (coeffNorm1_X_pow _ 2).le).trans_eq (by
       rw [card_univ, Fintype.card_finset, mul_one]
@@ -516,7 +516,7 @@ theorem hypercontractive {ι : Type*} [Fintype ι] [DecidableEq ι] (s : ℕ) {�
   refine of_isSumSq ∅ (Cube.isSumSq_hypercontractive hρ fun i S ↦ X (i, S)) ?_ ?_
   · refine (totalDegree_sub _ _).trans (max_le (hprod N fun i ↦ ?_) ?_)
     · exact totalDegree_finsetSum_le fun S _ ↦ (totalDegree_X_pow _ _).le
-    · exact (totalDegree_C_mul_le _ _).trans (totalDegree_finsetSum_le fun x _ ↦ hprod _ fun i ↦
+    · exact (totalDegree_C_mul_le' _ _).trans (totalDegree_finsetSum_le fun x _ ↦ hprod _ fun i ↦
         (totalDegree_pow_le_of_le 2 (hWdeg x i)).trans_eq (mul_one 2))
   · have h₁ : coeffNorm1 (∏ i, N i) ≤ (4 ^ n) ^ s :=
       calc coeffNorm1 (∏ i, N i) ≤ ∏ i, coeffNorm1 (N i) := coeffNorm1_prod_le _ _
@@ -588,8 +588,8 @@ private theorem bonami_mono {ι : Type*} [Fintype ι] {s : ℕ} (d : Fin s → �
     (totalDegree_prod_le_of_le _ fun i _ ↦ hf i).trans_eq
       (by rw [card_univ, Fintype.card_fin, mul_comm])
   have hAd : ∀ i, (A i).totalDegree ≤ 2 := fun i ↦ totalDegree_finsetSum_le fun S _ ↦
-    (totalDegree_C_mul_le _ _).trans (totalDegree_X_pow _ _).le
-  have hBd : ∀ i, (C (r ^ d i) * B i).totalDegree ≤ 2 := fun i ↦ (totalDegree_C_mul_le _ _).trans
+    (totalDegree_C_mul_le' _ _).trans (totalDegree_X_pow _ _).le
+  have hBd : ∀ i, (C (r ^ d i) * B i).totalDegree ≤ 2 := fun i ↦ (totalDegree_C_mul_le' _ _).trans
     (totalDegree_finsetSum_le fun S _ ↦ (totalDegree_X_pow _ _).le)
   have hpn : ∀ f : Fin s → R, (∀ i, coeffNorm1 (f i) ≤ r ^ d i * 2 ^ Fintype.card ι) →
       coeffNorm1 (∏ i, f i) ≤ r ^ (∑ i, d i) * (2 ^ Fintype.card ι) ^ s := fun f hf ↦
@@ -641,7 +641,7 @@ theorem bonami {ι : Type*} [Fintype ι] [DecidableEq ι] (s : ℕ) (d : Fin s �
   have hφd : ∀ j, (φ j).totalDegree ≤ 1 := fun j ↦ by
     simp only [φ]
     split_ifs
-    · exact (totalDegree_C_mul_le _ _).trans (totalDegree_X _).le
+    · exact (totalDegree_C_mul_le' _ _).trans (totalDegree_X _).le
     · simp
   have hφn : ∀ j, coeffNorm1 (φ j) ≤ q ^ D := fun j ↦ by
     simp only [φ]

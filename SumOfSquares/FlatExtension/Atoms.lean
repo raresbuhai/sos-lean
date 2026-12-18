@@ -203,7 +203,7 @@ theorem mulOp_mk (hflat : E.momentRank s = E.momentRank (s + 1)) (i : σ)
     (f : restrictTotalDegree σ ℝ s) :
     mulOp E hflat i (mk E (Submodule.inclusion (restrictTotalDegree_mono (Nat.le_succ s)) f)) =
       mk E (mulX i f) := by
-  rw [mulOp, LinearMap.comp_apply, LinearEquiv.coe_coe, ← lowEquiv_mk E hflat,
+  rw [mulOp, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, ← lowEquiv_mk E hflat,
     LinearEquiv.symm_apply_apply]
   rfl
 

@@ -261,7 +261,7 @@ theorem eval_chiPoly (S : Finset τ) (a : τ → Bool) : eval (point a) (chiPoly
 
 theorem totalDegree_chiPoly_le (S : Finset τ) : (chiPoly S).totalDegree ≤ S.card :=
   (totalDegree_prod_le_of_le S fun i _ ↦ totalDegree_sub_le_of_le (totalDegree_one.trans_le
-    zero_le_one) ((totalDegree_C_mul_le _ _).trans (totalDegree_X i).le)).trans_eq (mul_one _)
+    zero_le_one) ((totalDegree_C_mul_le' _ _).trans (totalDegree_X i).le)).trans_eq (mul_one _)
 
 theorem coeffNorm1_chiPoly_le (S : Finset τ) : coeffNorm1 (chiPoly S) ≤ 3 ^ S.card := by
   calc coeffNorm1 (chiPoly S) ≤ ∏ i ∈ S, coeffNorm1 (1 - C 2 * X i : MvPolynomial τ ℝ) :=
@@ -485,7 +485,7 @@ private theorem exists_isSumSq_eval_eq (g : MvPolynomial τ ℝ)
     · simp [hq]
     · obtain ⟨hAS, h1, h2⟩ := hwin u S hq
       rw [hAS] at h1 h2
-      refine (totalDegree_C_mul_le _ _).trans ((Cube.totalDegree_chiPoly_le _).trans ?_)
+      refine (totalDegree_C_mul_le' _ _).trans ((Cube.totalDegree_chiPoly_le _).trans ?_)
       by_cases hu : (symmDiff u (A u)).card + d ≤ K
       · simp only [hB, hu, ↓reduceIte]
         omega
@@ -505,7 +505,7 @@ private theorem exists_isSumSq_eval_eq (g : MvPolynomial τ ℝ)
       (pow_le_pow_right₀ (by norm_num) (card_le_univ _))) (abs_nonneg _)
   refine ⟨∑ u, C (c u / 2 ^ n) * P u ^ 2,
     IsSumSq.sum fun u _ ↦ isSumSq_C_mul (div_nonneg (hc0 u) hN.le) (IsSumSq.sq _),
-    totalDegree_finsetSum_le fun u _ ↦ (totalDegree_C_mul_le _ _).trans
+    totalDegree_finsetSum_le fun u _ ↦ (totalDegree_C_mul_le' _ _).trans
       (totalDegree_pow_le_of_le 2 (hPdeg u)),
     coeffNorm1_sum_C_mul_sq_le hc0 hPn ?_, fun a ↦ ?_⟩
   · -- The trace: `∑ᵤ cᵤ ‖q_u‖² = tr Q = ∑ₓ g(x) ≤ 2^n ‖g‖₁`.

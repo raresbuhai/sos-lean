@@ -233,16 +233,16 @@ theorem derives_of_bonamiBound [DecidableEq ι] {mX mY : ι → ℕ → ℝ} {Γ
     totalDegree_finsetSum_le fun S _ ↦ (totalDegree_X_pow S 2).le
   have hI2 : (∑ S with S.card ≤ d, C (S.card : ℝ) * X S ^ 2 :
       MvPolynomial (Finset ι) ℝ).totalDegree ≤ 2 :=
-    totalDegree_finsetSum_le fun S _ ↦ (totalDegree_C_mul_le _ _).trans (totalDegree_X_pow S 2).le
+    totalDegree_finsetSum_le fun S _ ↦ (totalDegree_C_mul_le' _ _).trans (totalDegree_X_pow S 2).le
   have hS4 : (∑ i, (∑ S with i ∈ S ∧ S.card ≤ d, X S ^ 2 :
       MvPolynomial (Finset ι) ℝ) ^ 2).totalDegree ≤ 2 * 2 :=
     totalDegree_finsetSum_le fun i _ ↦ totalDegree_pow_le_of_le 2
       (totalDegree_finsetSum_le fun S _ ↦ (totalDegree_X_pow S 2).le)
   refine Derives.of_isSumSq ∅ (by convert h using 1; ring) ?_ ?_
   · refine (totalDegree_sub_le_of_le (totalDegree_add_le_of_le (totalDegree_add_le_of_le hEX.1
-      (totalDegree_mul_le_of_le ((totalDegree_C_mul_le _ _).trans hI2)
+      (totalDegree_mul_le_of_le ((totalDegree_C_mul_le' _ _).trans hI2)
         (totalDegree_pow_le_of_le (t - 1) hN2)))
-      (totalDegree_mul_le_of_le ((totalDegree_C_mul_le _ _).trans hS4)
+      (totalDegree_mul_le_of_le ((totalDegree_C_mul_le' _ _).trans hS4)
         (totalDegree_pow_le_of_le (t - 2) hN2))) hEY.1).trans ?_
     omega
   · have hT1 := coeffNorm1_mul_le_of_le ((coeffNorm1_C_mul (α * θ) _).trans_le

@@ -99,7 +99,7 @@ private theorem mem_iff_of_atoms (E : PseudoExpectation σ ℓ) {t : ℕ} (ht : 
       (totalDegree_mul _ _).trans ?_)).trans (max_self t).le
     have h₁ := (hg v).1
     have h₂ : (C (v (i v) - x (i v))⁻¹ * (X (i v) - C (x (i v))) : MvPolynomial σ ℝ).totalDegree
-        ≤ 1 := (totalDegree_C_mul_le _ _).trans ((totalDegree_sub_le_of_le
+        ≤ 1 := (totalDegree_C_mul_le' _ _).trans ((totalDegree_sub_le_of_le
           (totalDegree_X (i v)).le ((totalDegree_C _).le.trans zero_le_one)).trans (max_self 1).le)
     omega
   have hf0 : ∀ u ∈ S, eval u f = 0 := fun u hu ↦ by
@@ -300,7 +300,7 @@ theorem momentRank_eq_card (E : PseudoExpectation σ ℓ) {s : ℕ} (hℓ : 2 * 
   have hsurj : Function.Surjective ev := fun a ↦ by
     choose! L hL using fun v (hv : v ∈ S) ↦ exists_eval_eq_ite S hv
     refine ⟨⟨∑ v ∈ S.attach, C (a v) * L v, (mem_restrictTotalDegree _ _ _).2
-      (totalDegree_finsetSum_le fun v _ ↦ (totalDegree_C_mul_le _ _).trans
+      (totalDegree_finsetSum_le fun v _ ↦ (totalDegree_C_mul_le' _ _).trans
         ((hL v v.property).1.trans (by omega)))⟩, funext fun u ↦ ?_⟩
     change eval (u : σ → ℝ) (∑ v ∈ S.attach, C (a v) * L v) = a u
     rw [map_sum, Finset.sum_eq_single u (fun v _ hvu ↦ by

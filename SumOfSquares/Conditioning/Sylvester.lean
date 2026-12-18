@@ -325,7 +325,7 @@ theorem totalDegree_sylvWeight_le (M : Matrix κ κ ℝ) (w : Fin n → ℝ) (u 
   cases o with
   | none => exact totalDegree_quadForm_le _
   | some i =>
-    refine (totalDegree_C_mul_le _ _).trans ?_
+    refine (totalDegree_C_mul_le' _ _).trans ?_
     simpa using totalDegree_pow_le_of_le 2 (totalDegree_linForm_le (invSqrt M *ᵥ u i))
 
 omit [DecidableEq κ] in
@@ -451,7 +451,7 @@ private theorem totalDegree_mul_sub_le {a b h : MvPolynomial κ ℝ} (ha : a.tot
 omit [Fintype κ] [DecidableEq κ] in
 private theorem totalDegree_C_mul_sub_le {a h : MvPolynomial κ ℝ} (ha : a.totalDegree ≤ 1)
     (hh : h.totalDegree ≤ 1) (c : ℝ) : (C c * a - h).totalDegree ≤ 1 :=
-  (totalDegree_sub_le_of_le ((totalDegree_C_mul_le c a).trans ha) hh).trans (by norm_num)
+  (totalDegree_sub_le_of_le ((totalDegree_C_mul_le' c a).trans ha) hh).trans (by norm_num)
 
 omit [Fintype κ] [DecidableEq κ] in
 /-- The weighted variance under one weight `w a²` with `L (a²) = 1` is at most
@@ -464,7 +464,7 @@ private theorem weightedVar_le (hℓ : 6 ≤ ℓ) {a b h : MvPolynomial κ ℝ} 
   have hR : 0 ≤ L ((a * b + C c * a - C 2 * h) ^ 2) := by
     refine apply_sq_nonneg' ?_
     have := (totalDegree_sub_le_of_le (totalDegree_add_le_of_le (totalDegree_mul_le_of_le ha hb)
-      ((totalDegree_C_mul_le c a).trans ha)) ((totalDegree_C_mul_le 2 h).trans hh)).trans
+      ((totalDegree_C_mul_le' c a).trans ha)) ((totalDegree_C_mul_le' 2 h).trans hh)).trans
       (by norm_num : max (max (1 + 2) 1) 1 ≤ 3)
     omega
   have e : 2 * L ((a * b - h) ^ 2) + 2 * L ((C c * a - h) ^ 2) =

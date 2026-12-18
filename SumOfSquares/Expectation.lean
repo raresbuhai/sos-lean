@@ -42,7 +42,9 @@ variable {α E : Type*} {m : MeasurableSpace α} {μ : Measure α} [NormedAddCom
 theorem memLp_of_integrable_norm_pow {f : α → E} {n : ℕ} (hf : AEStronglyMeasurable f μ)
     (hint : Integrable (fun x ↦ ‖f x‖ ^ n) μ) : MemLp f n μ := by
   rcases eq_or_ne n 0 with rfl | hn
-  · simpa using hf
+  · have h1 : Integrable (fun _ ↦ (1 : ℝ)) μ := by simpa using hint
+    have : IsFiniteMeasure μ := (integrable_const_iff.1 h1).resolve_left one_ne_zero
+    simpa using And.intro hf (measure_lt_top μ (Function.support fun x ↦ ‖f x‖ₑ))
   · refine (integrable_norm_rpow_iff hf (by exact_mod_cast hn) (by simp)).1 ?_
     simpa only [ENNReal.toReal_natCast, Real.rpow_natCast] using hint
 

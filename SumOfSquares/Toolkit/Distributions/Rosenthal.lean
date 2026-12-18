@@ -228,7 +228,7 @@ variable {ι : Type*} [Fintype ι] {m : ι → ℕ → ℝ}
 omit [Fintype ι] in
 private theorem totalDegree_X_mul_le (i : ι) :
     (C (X i) * X i : MvPolynomial ι (MvPolynomial ι ℝ)).totalDegree ≤ 1 :=
-  (totalDegree_C_mul_le _ _).trans (totalDegree_X _).le
+  (totalDegree_C_mul_le' _ _).trans (totalDegree_X _).le
 
 /-- `E[1] = 1`. -/
 private theorem indepExpect_one (hone : ∀ i, m i 0 = 1) :
@@ -474,11 +474,13 @@ theorem rosenthal {m : ι → ℕ → ℝ} {t : ℕ} (hone : ∀ i, m i 0 = 1) (
           indepExpect m ((∑ i, C (X i) * X i) ^ (2 * t))) := by
   refine of_isSumSq ∅ (isSumSq_rosenthal hone hcenter hpos) ?_ ?_
   · have hV : (∑ i, C (m i 2) * X i ^ 2 : MvPolynomial ι ℝ).totalDegree ≤ 2 :=
-      totalDegree_finsetSum_le fun i _ ↦ (totalDegree_C_mul_le _ _).trans (totalDegree_X_pow _ _).le
+      totalDegree_finsetSum_le fun i _ ↦
+        (totalDegree_C_mul_le' _ _).trans (totalDegree_X_pow _ _).le
     have hW : (∑ i, C (m i (2 * t)) * X i ^ (2 * t) : MvPolynomial ι ℝ).totalDegree ≤ 2 * t :=
-      totalDegree_finsetSum_le fun i _ ↦ (totalDegree_C_mul_le _ _).trans (totalDegree_X_pow _ _).le
-    refine (totalDegree_sub_le_of_le (totalDegree_add_le_of_le ((totalDegree_C_mul_le _ _).trans
-      (totalDegree_pow_le_of_le t hV)) ((totalDegree_C_mul_le _ _).trans hW))
+      totalDegree_finsetSum_le fun i _ ↦
+        (totalDegree_C_mul_le' _ _).trans (totalDegree_X_pow _ _).le
+    refine (totalDegree_sub_le_of_le (totalDegree_add_le_of_le ((totalDegree_C_mul_le' _ _).trans
+      (totalDegree_pow_le_of_le t hV)) ((totalDegree_C_mul_le' _ _).trans hW))
       (totalDegree_momentExpect_pairing_pow_le (fun β ↦ ∏ i, m i (β i)) (2 * t))).trans ?_
     omega
   rcases Nat.eq_zero_or_pos t with rfl | ht

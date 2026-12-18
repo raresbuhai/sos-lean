@@ -154,8 +154,7 @@ private theorem coeff_zero_linear (c₀ : ℝ) (c : σ → ℝ) :
 private theorem coeff_single_linear (c₀ : ℝ) (c : σ → ℝ) (w : σ) :
     (C c₀ + ∑ v, C (c v) * X v : MvPolynomial σ ℝ).coeff (Finsupp.single w 1) = c w := by
   classical
-  have h0 : (0 : σ →₀ ℕ) ≠ Finsupp.single w 1 := (Finsupp.single_ne_zero.2 one_ne_zero).symm
-  simp [coeff_C_mul, coeff_X, coeff_C, Finsupp.single_left_inj, h0]
+  simp [coeff_C_mul, coeff_X, coeff_C, Finsupp.single_left_inj]
 
 /-- `‖c₀ + ∑ᵥ c_v X_v‖₁ ≥ |c₀| + ∑ᵥ |c_v|` (with equality). -/
 private theorem le_coeffNorm1_linear (c₀ : ℝ) (c : σ → ℝ) :
@@ -320,8 +319,8 @@ theorem condExp_smoothCoeff_univ (x : ι → Bool) :
 theorem totalDegree_condExp_smoothCoeff_le (D : Finset ι) (x : ι → Bool) :
     (condExp (smoothCoeff a L r) D x).totalDegree ≤ 1 := by
   rw [condExp_smoothCoeff_eq]
-  exact (totalDegree_add _ _).trans (max_le (by simp) ((totalDegree_C_mul_le _ _).trans
-    (totalDegree_finsetSum_le fun y _ ↦ (totalDegree_C_mul_le _ _).trans (totalDegree_X y).le)))
+  exact (totalDegree_add _ _).trans (max_le (by simp) ((totalDegree_C_mul_le' _ _).trans
+    (totalDegree_finsetSum_le fun y _ ↦ (totalDegree_C_mul_le' _ _).trans (totalDegree_X y).le)))
 
 theorem coeffNorm1_condExp_smoothCoeff_le (ha : 0 ≤ a) (hL : 0 ≤ L) (hr0 : 0 ≤ r) (hr1 : r ≤ 1)
     (D : Finset ι) (x : ι → Bool) :

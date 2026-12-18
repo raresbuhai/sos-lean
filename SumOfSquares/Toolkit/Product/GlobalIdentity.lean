@@ -107,7 +107,7 @@ theorem totalDegree_gW_le (η m : ℝ) {s : ℕ} (hs : 2 ≤ s) (S : Finset ι) 
     (P.gW η m s S z).totalDegree ≤ 2 * s - 2 := by
   have hA : (P.gA η S z).totalDegree ≤ 2 := P.totalDegree_derivSq_noise_le η S z
   have hM : (P.gM m S).totalDegree ≤ 2 :=
-    (totalDegree_C_mul_le _ _).trans P.totalDegree_normSq_le
+    (totalDegree_C_mul_le' _ _).trans P.totalDegree_normSq_le
   have hsum : (∑ i ∈ range (s - 1), P.gM m S ^ i * P.gA η S z ^ (s - 1 - 1 - i)).totalDegree ≤
       2 * (s - 2) := totalDegree_finsetSum_le fun i hi ↦ by
     have := mem_range.1 hi

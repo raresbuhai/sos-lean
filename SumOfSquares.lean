@@ -3,7 +3,6 @@ module
 public import SumOfSquares.Finset
 public import SumOfSquares.Nat
 public import SumOfSquares.MvPolynomial
-public import SumOfSquares.Polynomial
 public import SumOfSquares.Chebyshev
 public import SumOfSquares.SumsOfSquares
 public import SumOfSquares.Norms

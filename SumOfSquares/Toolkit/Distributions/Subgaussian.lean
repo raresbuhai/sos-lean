@@ -88,7 +88,7 @@ private theorem coeffNorm1_momentExpect_le [IsProbabilityMeasure μ] {t k : ℕ}
 private theorem totalDegree_le (c : ℝ) (t : ℕ) :
     (C c * (∑ i, X i ^ 2 : MvPolynomial ι ℝ) ^ t -
       momentExpect (measureMoment μ) (pairing ^ (2 * t))).totalDegree ≤ 2 * t := by
-  refine (totalDegree_sub_le_of_le ((totalDegree_C_mul_le _ _).trans
+  refine (totalDegree_sub_le_of_le ((totalDegree_C_mul_le' _ _).trans
     (totalDegree_pow_le_of_le t (totalDegree_finsetSum_le fun i _ ↦ (totalDegree_X_pow i 2).le)))
     (totalDegree_momentExpect_pairing_pow_le _ (2 * t))).trans ?_
   rw [mul_comm t 2, max_self]

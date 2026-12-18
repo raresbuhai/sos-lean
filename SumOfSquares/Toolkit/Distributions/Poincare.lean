@@ -300,7 +300,7 @@ theorem moment_le_of_poincare {M : (ι →₀ ℕ) → ℝ} {c : ℝ} (t : ℕ) 
   have hD := PoincareMoment.isSumSq_sub_mom hone hcenter hpos hpoinc t le_rfl
   have hMK := PoincareMoment.moment_single_le hD
   refine of_isSumSq ∅ hD ?_ ?_
-  · refine (totalDegree_sub_le_of_le ((totalDegree_C_mul_le _ _).trans
+  · refine (totalDegree_sub_le_of_le ((totalDegree_C_mul_le' _ _).trans
       (totalDegree_pow_le_of_le t (totalDegree_finsetSum_le fun i _ ↦ (totalDegree_X_pow i 2).le)))
       (totalDegree_momentExpect_pairing_pow_le M (2 * t))).trans ?_
     rw [mul_comm t 2, max_self]

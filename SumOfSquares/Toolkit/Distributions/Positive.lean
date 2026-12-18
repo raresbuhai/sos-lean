@@ -115,7 +115,7 @@ theorem momentExpect_sum_sq_pow_le
   simp only [map_one, one_mul, sum_const, card_univ, nsmul_eq_mul, mul_one] at h
   have hdeg : (C ((Fintype.card ι : ℝ) ^ (t - 1)) * ∑ i, X i ^ (2 * t) -
       (∑ i, X i ^ 2) ^ t : MvPolynomial ι ℝ).totalDegree ≤ 2 * t := by
-    refine (totalDegree_sub_le_of_le ((totalDegree_C_mul_le _ _).trans
+    refine (totalDegree_sub_le_of_le ((totalDegree_C_mul_le' _ _).trans
       (totalDegree_finsetSum_le fun i _ ↦ (totalDegree_X_pow i _).le))
       (totalDegree_pow_le_of_le t (totalDegree_finsetSum_le fun i _ ↦
         (totalDegree_X_pow i 2).le))).trans ?_

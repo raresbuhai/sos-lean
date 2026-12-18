@@ -754,7 +754,7 @@ theorem gaussian_reverse_hypercontractive {k l : ℕ} (hk : 1 ≤ k) (hl : 1 ≤
         (by ring))).trans (max_self _).le
     refine totalDegree_finsetSum_le fun p _ ↦ totalDegree_finsetSum_le fun q _ ↦ ?_
     rw [algebraMap_eq]
-    exact (totalDegree_C_mul_le _ _).trans (totalDegree_mul_le_of_le
+    exact (totalDegree_C_mul_le' _ _).trans (totalDegree_mul_le_of_le
       ((totalDegree_prod_le_of_le _ fun i _ ↦ (totalDegree_X _).le).trans_eq
         (by rw [card_univ, Fintype.card_fin, mul_one]))
       ((totalDegree_prod_le_of_le _ fun i _ ↦ (totalDegree_X _).le).trans_eq

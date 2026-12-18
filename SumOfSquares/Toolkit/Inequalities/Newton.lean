@@ -344,7 +344,7 @@ theorem newton {k : ℕ} (hk : 1 ≤ k) :
       exact IsSumSq.sum fun j _ ↦ isSumSq_C_mul
         (div_nonneg (Newton.lam_nonneg h) (Nat.cast_nonneg _)) (IsSumSq.sum_sq _ _)
   · have h₁ : ∀ j, (C ((Fintype.card ι).choose j : ℝ)⁻¹ * esymm ι ℝ j).totalDegree ≤ j :=
-      fun j ↦ (totalDegree_C_mul_le _ _).trans (totalDegree_esymm_le j)
+      fun j ↦ (totalDegree_C_mul_le' _ _).trans (totalDegree_esymm_le j)
     refine (totalDegree_sub_le_of_le (totalDegree_pow_le_of_le 2 (h₁ k))
       (totalDegree_mul_le_of_le (h₁ (k - 1)) (h₁ (k + 1)))).trans ?_
     omega

@@ -107,7 +107,7 @@ theorem hypercontractive_derivSq (P : FinProb Ω) {s : ℕ} (hs : 2 ≤ s) {a ω
   have hβ : 0 ≤ a * (1 + ω⁻¹) * θ := by positivity
   refine Derives.of_isSumSq _ (P.isSumSq_hypercontractive hs ha hω h hθ0 hθ) ?_ ?_
   · refine (totalDegree_sub_le_of_le (totalDegree_finsetSum_le fun S _ ↦
-      (totalDegree_C_mul_le _ _).trans (P.totalDegree_expect_le fun z ↦ ?_))
+      (totalDegree_C_mul_le' _ _).trans (P.totalDegree_expect_le fun z ↦ ?_))
       (P.totalDegree_expect_le fun x ↦ ?_)).trans_eq (max_self _)
     · exact (totalDegree_pow_le_of_le s (P.totalDegree_derivSq_le S z)).trans_eq (mul_comm _ _)
     · exact (totalDegree_pow_le_of_le (2 * s) (P.totalDegree_noise_le _ x)).trans_eq (mul_one _)

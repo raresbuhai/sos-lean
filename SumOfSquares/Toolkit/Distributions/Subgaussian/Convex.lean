@@ -158,15 +158,15 @@ private theorem pexp_add_le {t : ℕ} (E : PseudoExpectation ι (2 * t)) (x y : 
   rcases Nat.eq_zero_or_pos t with rfl | ht
   · simp
   have ha1 : a.totalDegree ≤ 1 := totalDegree_finsetSum_le fun j _ ↦
-    (totalDegree_C_mul_le _ _).trans (totalDegree_X _).le
+    (totalDegree_C_mul_le' _ _).trans (totalDegree_X _).le
   have hb1 : b.totalDegree ≤ 1 := totalDegree_finsetSum_le fun j _ ↦
-    (totalDegree_C_mul_le _ _).trans (totalDegree_X _).le
+    (totalDegree_C_mul_le' _ _).trans (totalDegree_X _).le
   have hdeg : (b ^ (2 * t) - C (2 * t : ℝ) * a ^ (2 * t - 1) * b +
       C (2 * t - 1 : ℝ) * a ^ (2 * t)).totalDegree ≤ 2 * t :=
     (totalDegree_add_le_of_le (totalDegree_sub_le_of_le (totalDegree_pow_le_of_le _ hb1)
-      (totalDegree_mul_le_of_le ((totalDegree_C_mul_le _ _).trans
+      (totalDegree_mul_le_of_le ((totalDegree_C_mul_le' _ _).trans
         (totalDegree_pow_le_of_le _ ha1)) hb1))
-      ((totalDegree_C_mul_le _ _).trans (totalDegree_pow_le_of_le _ ha1))).trans (by omega)
+      ((totalDegree_C_mul_le' _ _).trans (totalDegree_pow_le_of_le _ ha1))).trans (by omega)
   have h0 := E.nonneg_of_isSumSq (isSumSq_pow_tangent b a ht) hdeg
   have ha : a ^ (2 * t - 1) * a = a ^ (2 * t) := by
     rw [← pow_succ, Nat.sub_add_cancel (by omega)]

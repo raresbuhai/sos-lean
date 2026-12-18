@@ -123,11 +123,11 @@ private theorem totalDegree_contr_le (A : Finset (ι →₀ ℕ))
     rw [weight]
     refine (totalDegree_prod_le_of_le univ fun i _ ↦ ?_).trans_eq
       (by rw [card_univ, Fintype.card_fin, mul_one])
-    exact (totalDegree_C_mul_le _ _).trans (totalDegree_X _).le
+    exact (totalDegree_C_mul_le' _ _).trans (totalDegree_X _).le
   rw [contr_apply]
   refine totalDegree_finsetSum_le fun k _ ↦ totalDegree_finsetSum_le fun l _ ↦ ?_
   rw [coeff_map, algebraMap_eq, mul_comm]
-  exact (totalDegree_C_mul_le _ _).trans
+  exact (totalDegree_C_mul_le' _ _).trans
     ((totalDegree_mul_le_of_le (hw k) (hw l)).trans_eq (two_mul s).symm)
 
 /-- The contraction of a real polynomial `F` has `‖T(F)‖₁ ≤ (D!)^s ‖F‖₁` when `|α| ≤ D` on `A`. -/
@@ -200,7 +200,7 @@ private theorem bonami_slack {s : ℕ} (d : Fin s → ℕ) (A : Finset (ι →�
   rw [e]
   refine Derives.of_isSumSq ∅ (IsSumSq.sum fun p hp ↦ (isSumSq_C (hc p hp).1).mul
     (IsSumSq.prod fun i _ ↦ IsSumSq.sq _)) ?_ ?_
-  · refine totalDegree_finsetSum_le fun p _ ↦ (totalDegree_C_mul_le _ _).trans ?_
+  · refine totalDegree_finsetSum_le fun p _ ↦ (totalDegree_C_mul_le' _ _).trans ?_
     exact (totalDegree_prod_le_of_le univ fun i _ ↦ (totalDegree_X_pow _ _).le).trans_eq
       (by rw [card_univ, Fintype.card_fin, mul_comm])
   · refine (coeffNorm1_sum_le_card_mul _ _ (b := κ ^ ∑ i, d i) fun p hp ↦ ?_).trans ?_
@@ -299,7 +299,7 @@ theorem gaussian_bonami (s : ℕ) (d : Fin s → ℕ) (A : Finset (ι →₀ ℕ
   have hψd : ∀ j, (ψ j).totalDegree ≤ 1 := fun j ↦ by
     simp only [ψ]
     split_ifs
-    · exact (totalDegree_C_mul_le _ _).trans (totalDegree_X _).le
+    · exact (totalDegree_C_mul_le' _ _).trans (totalDegree_X _).le
     · rw [totalDegree_zero]
       exact zero_le_one
   have hψn : ∀ j, coeffNorm1 (ψ j) ≤ q ^ D := fun j ↦ by

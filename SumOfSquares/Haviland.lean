@@ -89,7 +89,7 @@ private def cone : PointedCone ℝ (dom K) where
   carrier := {f | ∀ x ∈ K, 0 ≤ (f : (σ → ℝ) → ℝ) x}
   add_mem' hf hg x hx := add_nonneg (hf x hx) (hg x hx)
   zero_mem' _ _ := le_rfl
-  smul_mem' c _ hf x hx := mul_nonneg c.property (hf x hx)
+  smul_mem' c _ hf x hx := mul_nonneg c.val_nonneg (hf x hx)
 
 /-- **The M. Riesz extension**: `L` extends from the polynomials to `dom K`, nonnegative on the
 functions nonnegative on `K`. -/

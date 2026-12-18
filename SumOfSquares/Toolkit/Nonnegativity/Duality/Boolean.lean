@@ -96,7 +96,7 @@ theorem exists_derivesEq_sub_sum {k : ℕ} {p : MvPolynomial τ ℝ} (hp : p.tot
   · refine (totalDegree_sub_le_of_le hp (totalDegree_finsetSum_le fun b hb ↦ ?_)).trans
       (max_self k).le
     obtain ⟨S, hS, rfl⟩ := mem_map.1 hb
-    exact (totalDegree_C_mul_le _ _).trans ((Cube.totalDegree_chiPoly_le S).trans
+    exact (totalDegree_C_mul_le' _ _).trans ((Cube.totalDegree_chiPoly_le S).trans
       (mem_levels.1 hS))
   · simp only [sum_map, chiEmb, Function.Embedding.coeFn_mk, eval_sub, map_sum, eval_mul, eval_C,
       Cube.eval_chiPoly]

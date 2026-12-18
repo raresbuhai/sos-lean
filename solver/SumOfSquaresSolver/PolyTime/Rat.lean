@@ -38,7 +38,7 @@ variable {α : Type} {input : α ↪ List Bool}
 /-! ### Numerators and denominators -/
 
 theorem rat_numDen : ComputableInPolyTime (fun q : ℚ => (q.num, q.den)) encRat
-    (encPair encIntBin encNat) :=
+    (encProd encIntBin encNat) :=
   of_eq fun _ => rfl
 
 theorem rat_num : ComputableInPolyTime (fun q : ℚ => q.num) encRat encIntBin :=
@@ -59,7 +59,7 @@ theorem rat_den' {f : α → ℚ} (hf : ComputableInPolyTime f input encRat) :
 
 /-- A rational is computed once its numerator and denominator in lowest terms are. -/
 theorem rat_of_numDen {f : α → ℚ} {g : α → ℤ × ℕ}
-    (hg : ComputableInPolyTime g input (encPair encIntBin encNat))
+    (hg : ComputableInPolyTime g input (encProd encIntBin encNat))
     (h : ∀ a, g a = ((f a).num, (f a).den)) : ComputableInPolyTime f input encRat :=
   hg.of_enc_eq fun a => by rw [h a]; rfl
 
@@ -72,12 +72,12 @@ theorem rat_normalize_numDen (n : ℤ) {d : ℕ} (hd : d ≠ 0) :
 /-- Reducing a numerator and a positive denominator by their gcd. -/
 theorem reduce_polytime : ComputableInPolyTime
     (fun p : ℤ × ℕ => (p.1 / ((p.1.natAbs.gcd p.2 : ℕ) : ℤ), p.2 / p.1.natAbs.gcd p.2))
-    (encPair encIntBin encNat) (encPair encIntBin encNat) := by
+    (encProd encIntBin encNat) (encProd encIntBin encNat) := by
   fun_prop
 
 /-! ### Arithmetic -/
 
-theorem rat_add : ComputableInPolyTime (fun p : ℚ × ℚ => p.1 + p.2) (encPair encRat encRat)
+theorem rat_add : ComputableInPolyTime (fun p : ℚ × ℚ => p.1 + p.2) (encProd encRat encRat)
     encRat := by
   refine rat_of_numDen (reduce_polytime.comp (g := fun p : ℚ × ℚ =>
     (p.1.num * p.2.den + p.2.num * p.1.den, p.1.den * p.2.den)) (by fun_prop)) fun p => ?_
@@ -92,7 +92,7 @@ theorem rat_add' {f g : α → ℚ} (hf : ComputableInPolyTime f input encRat)
 
 theorem rat_neg : ComputableInPolyTime (fun q : ℚ => -q) encRat encRat :=
   rat_of_numDen (g := fun q : ℚ => (-q.num, q.den)) (by fun_prop) fun q => by
-    rw [Rat.num_neg_eq_neg_num, Rat.den_neg_eq_den]
+    rw [Rat.neg_num, Rat.neg_den]
 
 @[fun_prop]
 theorem rat_neg' {f : α → ℚ} (hf : ComputableInPolyTime f input encRat) :
@@ -106,7 +106,7 @@ theorem rat_sub' {f g : α → ℚ} (hf : ComputableInPolyTime f input encRat)
   simp only [sub_eq_add_neg]
   fun_prop
 
-theorem rat_mul : ComputableInPolyTime (fun p : ℚ × ℚ => p.1 * p.2) (encPair encRat encRat)
+theorem rat_mul : ComputableInPolyTime (fun p : ℚ × ℚ => p.1 * p.2) (encProd encRat encRat)
     encRat := by
   refine rat_of_numDen (reduce_polytime.comp (g := fun p : ℚ × ℚ =>
     (p.1.num * p.2.num, p.1.den * p.2.den)) (by fun_prop)) fun p => ?_
@@ -159,9 +159,9 @@ theorem rat_natCast' {f : α → ℕ} (hf : ComputableInPolyTime f input encNat)
 /-! ### Comparisons and rounding -/
 
 theorem rat_le : ComputableInPolyTime (fun p : ℚ × ℚ => decide (p.1 ≤ p.2))
-    (encPair encRat encRat) encBool := by
+    (encProd encRat encRat) encBool := by
   have h : ComputableInPolyTime (fun p : ℚ × ℚ => decide (p.1.num * p.2.den ≤ p.2.num * p.1.den))
-      (encPair encRat encRat) encBool :=
+      (encProd encRat encRat) encBool :=
     ComputableInPolyTime.intBin_le' (by fun_prop) (by fun_prop)
   exact h.of_enc_eq fun p => congrArg encBool (decide_eq_decide.2 (Rat.le_iff p.1 p.2))
 
@@ -172,9 +172,9 @@ theorem rat_le' {f g : α → ℚ} (hf : ComputableInPolyTime f input encRat)
   rat_le.comp (g := fun a => (f a, g a)) (hf.prod hg)
 
 theorem rat_lt : ComputableInPolyTime (fun p : ℚ × ℚ => decide (p.1 < p.2))
-    (encPair encRat encRat) encBool := by
+    (encProd encRat encRat) encBool := by
   have h : ComputableInPolyTime (fun p : ℚ × ℚ => decide (p.1.num * p.2.den < p.2.num * p.1.den))
-      (encPair encRat encRat) encBool :=
+      (encProd encRat encRat) encBool :=
     ComputableInPolyTime.intBin_lt' (by fun_prop) (by fun_prop)
   exact h.of_enc_eq fun p => congrArg encBool (decide_eq_decide.2 (Rat.lt_iff p.1 p.2))
 

@@ -28,9 +28,9 @@ theorem abs_le_two_pow_length (q : ℚ) : |(q : ℝ)| ≤ 2 ^ (encRat q).length 
   have hlen : (encRat q).length = 2 * (q.num.natAbs.size + 1) + 1 +
       (Turing.MultiTapeTM.encNat q.den).length := by
     have : (encRat q).length =
-        (Turing.MultiTapeTM.encPair Turing.MultiTapeTM.encIntBin Turing.MultiTapeTM.encNat
+        (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encIntBin Turing.MultiTapeTM.encNat
           (q.num, q.den)).length := rfl
-    rw [this, Turing.MultiTapeTM.length_encPair, Turing.MultiTapeTM.length_encIntBin]
+    rw [this, Turing.MultiTapeTM.length_encProd, Turing.MultiTapeTM.length_encIntBin]
   have hnum : (q.num.natAbs : ℝ) < 2 ^ q.num.natAbs.size := by exact_mod_cast Nat.lt_size_self _
   have hq : |(q : ℝ)| ≤ q.num.natAbs := by
     have h1 : (q : ℝ) = q.num / q.den := by exact_mod_cast (Rat.num_div_den q).symm
@@ -44,17 +44,17 @@ theorem abs_le_two_pow_length (q : ℚ) : |(q : ℝ)| ≤ 2 ^ (encRat q).length 
 
 theorem one_le_length_encRat (q : ℚ) : 1 ≤ (encRat q).length := by
   have : (encRat q).length =
-      (Turing.MultiTapeTM.encPair Turing.MultiTapeTM.encIntBin Turing.MultiTapeTM.encNat
+      (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encIntBin Turing.MultiTapeTM.encNat
         (q.num, q.den)).length := rfl
-  rw [this, Turing.MultiTapeTM.length_encPair]
+  rw [this, Turing.MultiTapeTM.length_encProd]
   omega
 
 theorem den_le_two_pow_length (q : ℚ) : (q.den : ℝ) ≤ 2 ^ (encRat q).length := by
   have hlen : (Turing.MultiTapeTM.encNat q.den).length ≤ (encRat q).length := by
     have : (encRat q).length =
-        (Turing.MultiTapeTM.encPair Turing.MultiTapeTM.encIntBin Turing.MultiTapeTM.encNat
+        (Turing.MultiTapeTM.encProd Turing.MultiTapeTM.encIntBin Turing.MultiTapeTM.encNat
           (q.num, q.den)).length := rfl
-    rw [this, Turing.MultiTapeTM.length_encPair]
+    rw [this, Turing.MultiTapeTM.length_encProd]
     dsimp only
     omega
   have h1 : (q.den : ℝ) < 2 ^ (Turing.MultiTapeTM.encNat q.den).length := by
@@ -303,7 +303,7 @@ variable {P : Problem} {η γ : ℚ} {L : ℕ}
 theorem length_encInput (P : Problem) (η γ : ℚ) : (encInput (P, η, γ)).length =
     2 * (encProblem P).length + 1 + (2 * (encRat η).length + 1 + (encRat γ).length) := by
   rw [SoS.Solver.PolyTime.encInput_apply]
-  simp only [SoS.Solver.PolyTime.encInputM, Turing.MultiTapeTM.length_encPair]
+  simp only [SoS.Solver.PolyTime.encInputM, Turing.MultiTapeTM.length_encProd]
   rw [length_encProblem]
 
 theorem Zof_eq (P : Problem) (η γ : ℚ) (L : ℕ) :

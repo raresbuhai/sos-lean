@@ -173,6 +173,7 @@ section PolyTime
 
 open Turing.MultiTapeTM
 open Cslib.Circuits.Rational (detRows_polytime)
+open scoped Cslib
 
 /-- Integer matrices, as lists of rows. -/
 abbrev encRows : List (List ℤ) ↪ List Bool := encList (encList encIntBin)
@@ -184,40 +185,40 @@ theorem detRows' {α : Type} {input : α ↪ List Bool} {f : α → List (List �
   detRows_polytime.comp (g := f) hf
 
 theorem block_polytime : ComputableInPolyTime (fun p : List (List ℤ) × ℕ => block p.1 p.2)
-    (encPair encRows encUnary) encRows := by
+    (encProd encRows encUnary) encRows := by
   unfold block
   fun_prop
 
 theorem cramerBlock_polytime : ComputableInPolyTime
     (fun p : (List (List ℤ) × ℕ) × ℕ => cramerBlock p.1.1 p.1.2 p.2)
-    (encPair (encPair encRows encUnary) encUnary) encRows := by
+    (encProd (encProd encRows encUnary) encUnary) encRows := by
   unfold cramerBlock
   fun_prop
 
 theorem cof_polytime : ComputableInPolyTime (fun p : List (List ℤ) × ℕ => cof p.1 p.2)
-    (encPair encRows encUnary) (encList encIntBin) := by
+    (encProd encRows encUnary) (encList encIntBin) := by
   unfold cof
   exact ComputableInPolyTime.mapWithInput (by fun_prop) (detRows' cramerBlock_polytime)
 
 theorem schur_polytime : ComputableInPolyTime (fun p : List (List ℤ) × ℕ => schur p.1 p.2)
-    (encPair encRows encUnary) encIntBin := by
+    (encProd encRows encUnary) encIntBin := by
   unfold schur
   have hdet : ComputableInPolyTime (fun p : List (List ℤ) × ℕ => detRows (block p.1 p.2))
-      (encPair encRows encUnary) encIntBin := detRows' block_polytime
+      (encProd encRows encUnary) encIntBin := detRows' block_polytime
   have hl : ComputableInPolyTime (fun p : List (List ℤ) × ℕ =>
       (List.range p.2).map fun c => rowEntry p.1 c p.2 * detRows (cramerBlock p.1 p.2 c))
-      (encPair encRows encUnary) (encList encIntBin) :=
+      (encProd encRows encUnary) (encList encIntBin) :=
     ComputableInPolyTime.mapWithInput (by fun_prop) (by
       have := detRows' cramerBlock_polytime
       fun_prop)
   fun_prop
 
 theorem witness_polytime : ComputableInPolyTime (fun p : List (List ℤ) × ℕ => witness p.1 p.2)
-    (encPair encRows encUnary) (encList encIntBin) := by
+    (encProd encRows encUnary) (encList encIntBin) := by
   unfold witness
   have hc := cof_polytime
   have hdet : ComputableInPolyTime (fun p : List (List ℤ) × ℕ => detRows (block p.1 p.2))
-      (encPair encRows encUnary) encIntBin := detRows' block_polytime
+      (encProd encRows encUnary) encIntBin := detRows' block_polytime
   fun_prop
 
 /-- **The test runs in polynomial time.** -/

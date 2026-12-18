@@ -243,7 +243,7 @@ theorem riesz_gridMoment_apply (d : ℕ) (f : MvPolynomial σ ℝ) :
 
 omit [DecidableEq σ] in
 @[simp] theorem gridMoment_zero (d : ℕ) : gridMoment (σ := σ) d 0 = 1 := by
-  simp only [gridMoment, Finsupp.coe_zero, Pi.zero_apply, pow_zero, Finset.sum_const,
+  simp only [gridMoment, FunLike.coe_zero, Pi.zero_apply, pow_zero, Finset.sum_const,
     Finset.card_range, nsmul_eq_mul, mul_one]
   rw [Finset.prod_eq_one]
   intro i _

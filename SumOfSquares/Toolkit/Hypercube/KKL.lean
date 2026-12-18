@@ -75,7 +75,7 @@ private theorem cube_sub_self {σ : Type*} {A : System σ} {a b : σ} (hab : a �
     exact ((isHomogeneous_X ℝ a).sub (isHomogeneous_X ℝ b)).C_mul _
   have hD3 : (D ^ 3).IsHomogeneous 3 := by simpa using hD.pow 3
   have hcD : D.coeff (Finsupp.single a 1) = 1 / 2 := by
-    simp [hDdef, coeff_C_mul, coeff_X, Finsupp.single_left_inj one_ne_zero, hab.symm]
+    simp [hDdef, coeff_C_mul, coeff_X, Finsupp.single_left_inj one_ne_zero, hab]
   have hc : (D ^ 3 - D).coeff (Finsupp.single a 1) = -(1 / 2) := by
     rw [AddMonoidAlgebra.coeff_sub_apply, hD3.coeff_eq_zero (by simp), hcD, zero_sub]
   have hn : 1 / 2 ≤ coeffNorm1 (D ^ 3 - D) := by
@@ -98,9 +98,9 @@ private theorem cube_sub_self {σ : Type*} {A : System σ} {a b : σ} (hab : a �
       coeffNorm1 (C (1 / 8) * (C α * X c - C β * X d) : MvPolynomial σ ℝ) ≤
         (|α| + |β|) / 8 := fun α β c d ↦ by
     constructor
-    · exact (totalDegree_C_mul_le _ _).trans ((totalDegree_sub_le_of_le
-        ((totalDegree_C_mul_le _ _).trans (totalDegree_X c).le)
-        ((totalDegree_C_mul_le _ _).trans (totalDegree_X d).le)).trans_eq (max_self 1))
+    · exact (totalDegree_C_mul_le' _ _).trans ((totalDegree_sub_le_of_le
+        ((totalDegree_C_mul_le' _ _).trans (totalDegree_X c).le)
+        ((totalDegree_C_mul_le' _ _).trans (totalDegree_X d).le)).trans_eq (max_self 1))
     · rw [coeffNorm1_C_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 8)]
       have := coeffNorm1_sub_le (C α * X c : MvPolynomial σ ℝ) (C β * X d)
       rw [coeffNorm1_C_mul, coeffNorm1_C_mul, coeffNorm1_X, coeffNorm1_X] at this
@@ -340,7 +340,7 @@ theorem kkl (J : Finset ι) {ε lam mu : ℝ} (hε : 0 < ε) (hlam0 : 0 ≤ lam)
       exact (isSumSq_C (by positivity)).mul ((Cube.isSumSq_inf i).map (aeval _))
     have h := (of_mem (q := 1) hmem hhd).mul_left hsos
     refine (h.mono ?_ ?_).congr (by ring)
-    · have := (totalDegree_C_mul_le (lam * (4 * ε ^ 3)⁻¹) _).trans hrd
+    · have := (totalDegree_C_mul_le' (lam * (4 * ε ^ 3)⁻¹) _).trans hrd
       omega
     · rw [coeffNorm1_C_mul, abs_of_nonneg (by positivity)]
       exact mul_le_mul (mul_le_of_le_one_right (by positivity) hrn) hhn (coeffNorm1_nonneg _)

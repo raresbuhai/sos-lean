@@ -12,7 +12,8 @@ public import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
 public import TauCeti.Algebra.MvPolynomial.Degrees
 public import TauCeti.Algebra.MvPolynomial.PDeriv
 public import TauCeti.Data.Finsupp.Multiset
-public import TauCeti.RingTheory.MvPolynomial.Homogeneous
+public import TauCeti.Data.Finsupp.Weight
+public import TauCeti.RingTheory.MvPolynomial.Homogeneous.Basic
 
 /-!
 # Multivariate polynomials
@@ -156,23 +157,19 @@ theorem exists_add_eq_of_degree_le_add {m n : ℕ} {β : σ →₀ ℕ} (hβ : �
 /-- The exponent `∑_{j ∈ S} eⱼ` of `∏_{j ∈ S} xⱼ` is the indicator of `S`. -/
 theorem finset_sum_single_one_apply [DecidableEq σ] (S : Finset σ) (i : σ) :
     (∑ j ∈ S, single j 1 : σ →₀ ℕ) i = if i ∈ S then 1 else 0 := by
-  simp only [Finset.sum_apply', single_apply, Finset.sum_ite_eq']
+  simp only [_root_.sum_apply, single_apply, Finset.sum_ite_eq]
 
 /-- The indicator exponent of `S` has support `S`. -/
 theorem support_sum_single_one (S : Finset σ) : (∑ j ∈ S, single j 1 : σ →₀ ℕ).support = S := by
   classical
   ext j
-  simp [mem_support_iff, finset_sum_single_one_apply]
+  rw [mem_support_iff, finset_sum_single_one_apply]
+  simp
 
 /-- The indicator exponent of `S` has degree `|S|`. -/
 theorem degree_sum_single_one (S : Finset σ) :
     (∑ j ∈ S, single j 1 : σ →₀ ℕ).degree = S.card := by
   simp [map_sum, degree_single]
-
-/-- An exponent has degree at least the size of its support. -/
-theorem card_support_le_degree (m : σ →₀ ℕ) : m.support.card ≤ m.degree := by
-  rw [degree_apply, Finset.card_eq_sum_ones]
-  exact Finset.sum_le_sum fun i hi ↦ Nat.one_le_iff_ne_zero.2 (mem_support_iff.1 hi)
 
 /-- A nonzero exponent is `eᵢ + m'` with `|m'| + 1 = |m|`. -/
 theorem exists_eq_single_add_of_ne_zero {ι : Type*} {m : ι →₀ ℕ} (hm : m ≠ 0) :
@@ -242,7 +239,9 @@ theorem totalDegree_pow_le_of_le (n : ℕ) (hp : p.totalDegree ≤ m) :
     (p ^ n).totalDegree ≤ n * m :=
   (totalDegree_pow _ _).trans (Nat.mul_le_mul_left n hp)
 
-theorem totalDegree_C_mul_le (a : R) (p : MvPolynomial σ R) :
+/-- Multiplying by a constant does not increase the total degree. This is cslib-frontier's
+`MvPolynomial.totalDegree_C_mul_le`, which the core cannot import, under another name. -/
+theorem totalDegree_C_mul_le' (a : R) (p : MvPolynomial σ R) :
     (C a * p).totalDegree ≤ p.totalDegree := by
   rw [C_mul']
   exact totalDegree_smul_le a p
@@ -283,7 +282,7 @@ theorem totalDegree_sum_X_sq_le [Fintype σ] :
 theorem totalDegree_sum_C_mul_monomial_le {S : Finset (σ →₀ ℕ)} {t : ℕ}
     (hS : ∀ β ∈ S, β.degree ≤ t) (c : S → R) :
     (∑ β : S, C (c β) * monomial (β : σ →₀ ℕ) (1 : R)).totalDegree ≤ t :=
-  totalDegree_finsetSum_le fun β _ ↦ (totalDegree_C_mul_le _ _).trans
+  totalDegree_finsetSum_le fun β _ ↦ (totalDegree_C_mul_le' _ _).trans
     ((totalDegree_monomial_le _ _).trans (hS β β.property))
 
 /-- `∑_{a ∈ A} c p = |A| c p`. -/
@@ -325,7 +324,7 @@ theorem eval_prod_X_indicator [DecidableEq σ] (T U : Finset σ) :
 theorem totalDegree_sum_C_mul_prod_X_le {L : Finset (Finset σ)} {d : ℕ}
     (hL : ∀ S ∈ L, S.card ≤ d) (f : Finset σ → R) :
     (∑ S ∈ L, C (f S) * ∏ i ∈ S, X i).totalDegree ≤ d :=
-  totalDegree_finsetSum_le fun S hS ↦ (totalDegree_C_mul_le _ _).trans
+  totalDegree_finsetSum_le fun S hS ↦ (totalDegree_C_mul_le' _ _).trans
     ((totalDegree_prod_X_le S fun i ↦ i).trans (hL S hS))
 
 /-- An algebra map that sends every indeterminate to a polynomial of degree at most `e` multiplies
@@ -401,8 +400,7 @@ theorem totalDegree_sum_X_sq_sub_one [Fintype σ] [Nonempty σ] {R : Type*} [Com
   obtain ⟨i₀⟩ := ‹Nonempty σ›
   refine totalDegree_sum_X_sq_sub_one_le.antisymm ?_
   have hmem : Finsupp.single i₀ 2 ∈ (∑ i, X i ^ 2 - 1 : MvPolynomial σ R).support := by
-    simp [X_pow_eq_monomial, coeff_monomial, coeff_one, Finsupp.single_left_inj,
-      (Finsupp.single_ne_zero.2 two_ne_zero).symm]
+    simp [X_pow_eq_monomial, coeff_monomial, coeff_one, Finsupp.single_left_inj]
   simpa using le_totalDegree hmem
 
 /-- A polynomial in `n` variables of degree `d` has at most `(n + 1)^d` monomials. -/
@@ -468,7 +466,7 @@ theorem weightedHomogeneousComponent_mul_self {R : Type*} [CommSemiring R] {w : 
 of squares vanishes at every point. -/
 instance {R : Type*} [CommRing R] [IsDomain R] [IsFormallyReal R] :
     IsFormallyReal (MvPolynomial σ R) :=
-  IsFormallyReal.of_eq_zero_of_eq_zero_of_mul_self_add fun {s a} hs h ↦ by
+  IsFormallyReal.of_eq_zero_of_mul_self_add fun {s a} hs h ↦ by
     have : CharZero R := IsFormallyReal.charZero R
     have : Infinite R := Infinite.of_injective _ Nat.cast_injective
     refine MvPolynomial.funext fun x ↦ ?_
@@ -549,7 +547,7 @@ private theorem coeff_pderiv_of_le_one (hp : ∀ m ∈ p.support, m e ≤ 1) (γ
   · rw [h, Nat.cast_zero, zero_add, mul_one]
   · rw [notMem_support_iff.1 fun hm ↦ h ?_, zero_mul]
     have := hp _ hm
-    rw [Finsupp.add_apply, Finsupp.single_eq_same] at this
+    rw [add_apply, Finsupp.single_eq_same] at this
     omega
 
 /-- For `p` of degree at most `1` in `xₑ`, `p - xₑ ∂ₑ p` is `p` at `xₑ = 0`: its coefficients are
@@ -603,7 +601,7 @@ theorem le_one_of_mem_support_sub_X_mul_pderiv (hp : ∀ m ∈ p.support, ∀ i,
 /-- `∂ₑ p` is multilinear for multilinear `p`. -/
 theorem le_one_of_mem_support_pderiv (hp : ∀ m ∈ p.support, ∀ i, m i ≤ 1) (e : σ) :
     ∀ γ ∈ (pderiv e p).support, ∀ i, γ i ≤ 1 := fun _ hγ i ↦
-  (le_self_add.trans_eq (Finsupp.add_apply _ _ i).symm).trans
+  (le_self_add.trans_eq (add_apply _ _ i).symm).trans
     (hp _ (mem_support_pderiv (fun m hm ↦ hp m hm e) hγ).2 i)
 
 /-- `p - xₑ ∂ₑ p` has degree at most that of `p`, for `p` of degree at most `1` in `xₑ`. -/
@@ -710,7 +708,7 @@ theorem exists_eval_eq_ite [DecidableEq (σ → K)] (S : Finset (σ → K)) {v :
       eval v l = 1 := fun u hu ↦ by
     obtain ⟨i, hi⟩ := Function.ne_iff.1 (Finset.ne_of_mem_erase hu)
     refine ⟨C (v i - u i)⁻¹ * (X i - C (u i)), ?_, by simp, ?_⟩
-    · exact (totalDegree_C_mul_le _ _).trans ((totalDegree_sub_le_of_le
+    · exact (totalDegree_C_mul_le' _ _).trans ((totalDegree_sub_le_of_le
         (totalDegree_X i).le ((totalDegree_C _).le.trans zero_le_one)).trans (max_self 1).le)
     · simp [inv_mul_cancel₀ (sub_ne_zero.2 hi.symm)]
   choose! l hl using hsep

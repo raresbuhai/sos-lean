@@ -17,7 +17,10 @@ lake cache get --service=tauceti --repo=TauCetiProject/TauCeti --package=TauCeti
   echo "note: no cached Tau Ceti outputs; lake build will compile them" >&2
 if [ "${1:-}" = "--core" ]; then exit 0; fi
 cd solver
-# The cache keeps cslib-frontier's former name, complexitylib, in its bucket and scope.
-lake cache get --service=complexitylib --repo=cslib-community/complexitylib \
-    --package=cslib-frontier --mappings-only ||
-  echo "note: no cached cslib-frontier outputs; lake build will compile them" >&2
+# The cache keeps cslib-frontier's former name, complexitylib, in its bucket and scope. Its first
+# origin answers 403 to everything while a budget kill switch has closed it; then try the mirror.
+for service in complexitylib complexitylib-mit; do
+  lake cache get --service=$service --repo=cslib-community/complexitylib \
+      --package=cslib-frontier --mappings-only && exit 0
+done
+echo "note: no cached cslib-frontier outputs; lake build will compile them" >&2

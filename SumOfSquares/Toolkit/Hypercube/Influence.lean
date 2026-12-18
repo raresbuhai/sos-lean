@@ -75,8 +75,8 @@ theorem sum_X_mul_noise (ρ : ℝ) :
         ring
 
 theorem totalDegree_noise_le (ρ : ℝ) (x : ι → Bool) : (noise ρ x).totalDegree ≤ 1 :=
-  totalDegree_finsetSum_le fun S _ ↦ (totalDegree_C_mul_le _ _).trans
-    ((totalDegree_C_mul_le _ _).trans (totalDegree_coeff_le S))
+  totalDegree_finsetSum_le fun S _ ↦ (totalDegree_C_mul_le' _ _).trans
+    ((totalDegree_C_mul_le' _ _).trans (totalDegree_coeff_le S))
 
 theorem coeffNorm1_noise_le {ρ : ℝ} (hρ : |ρ| ≤ 1) (x : ι → Bool) :
     coeffNorm1 (noise ρ x) ≤ 2 ^ Fintype.card ι := by
@@ -93,7 +93,7 @@ noncomputable def low (k : ℕ) (x : ι → Bool) : MvPolynomial (ι → Bool) �
   ∑ S with S.card ≤ k, C (chi S x) * coeff S
 
 theorem totalDegree_low_le (k : ℕ) (x : ι → Bool) : (low k x).totalDegree ≤ 1 :=
-  totalDegree_finsetSum_le fun S _ ↦ (totalDegree_C_mul_le _ _).trans (totalDegree_coeff_le S)
+  totalDegree_finsetSum_le fun S _ ↦ (totalDegree_C_mul_le' _ _).trans (totalDegree_coeff_le S)
 
 theorem coeffNorm1_low_le (k : ℕ) (x : ι → Bool) :
     coeffNorm1 (low k x) ≤ 2 ^ Fintype.card ι := by
@@ -152,7 +152,7 @@ theorem deriv_eq (i : ι) (x : ι → Bool) :
 
 omit [Fintype ι] in
 theorem totalDegree_deriv_le (i : ι) (x : ι → Bool) : (deriv i x).totalDegree ≤ 1 :=
-  (totalDegree_C_mul_le _ _).trans
+  (totalDegree_C_mul_le' _ _).trans
     ((totalDegree_sub _ _).trans (max_le (totalDegree_X _).le (totalDegree_X _).le))
 
 omit [Fintype ι] in
@@ -270,7 +270,7 @@ theorem isSumSq_lowInf_sub {d d' : ℕ} (h : d ≤ d') (i : ι) :
     exact IsSumSq.zero
 
 theorem totalDegree_inf_le (i : ι) : (inf i).totalDegree ≤ 2 :=
-  (totalDegree_C_mul_le _ _).trans (totalDegree_finsetSum_le fun x _ ↦
+  (totalDegree_C_mul_le' _ _).trans (totalDegree_finsetSum_le fun x _ ↦
     totalDegree_pow_le_of_le 2 (totalDegree_deriv_le i x))
 
 theorem coeffNorm1_inf_le (i : ι) : coeffNorm1 (inf i) ≤ 1 := by
@@ -309,7 +309,7 @@ theorem sum_C_mul_coeff_sq (A : System (ι → Bool)) {k : ℕ} (hk : 2 ≤ k) (
     {c : Finset ι → ℝ} {B : ℝ} (hc : ∀ S, 0 ≤ c S ∧ c S ≤ B) :
     Derives A k q (2 ^ Fintype.card ι * B) (∑ S, C (c S) * Cube.coeff S ^ 2) := by
   refine of_isSumSq A (IsSumSq.sum fun S _ ↦ isSumSq_C_mul (hc S).1 (IsSumSq.sq _)) ?_ ?_
-  · exact totalDegree_finsetSum_le fun S _ ↦ (totalDegree_C_mul_le _ _).trans
+  · exact totalDegree_finsetSum_le fun S _ ↦ (totalDegree_C_mul_le' _ _).trans
       ((totalDegree_pow_le_of_le 2 (Cube.totalDegree_coeff_le S)).trans (by omega))
   · refine (coeffNorm1_sum_le_card_mul _ _ (b := B) fun S _ ↦ ?_).trans_eq ?_
     · rw [coeffNorm1_C_mul, abs_of_nonneg (hc S).1]

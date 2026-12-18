@@ -28,7 +28,7 @@ theorem totalDegree_prod_sum_C_mul_X_sq_le (c : ℝ) :
     (∏ j : Fin s, ∑ S : Finset ι, C (c ^ #S) * X (j, S) ^ 2 :
       MvPolynomial (Fin s × Finset ι) ℝ).totalDegree ≤ 2 * s := by
   refine (totalDegree_prod_le_of_le univ fun j _ ↦ totalDegree_finsetSum_le fun S _ ↦
-    (totalDegree_C_mul_le _ _).trans (totalDegree_X_pow _ 2).le).trans_eq ?_
+    (totalDegree_C_mul_le' _ _).trans (totalDegree_X_pow _ 2).le).trans_eq ?_
   rw [card_univ, Fintype.card_fin, mul_comm]
 
 /-- `‖∏_j ∑_S c^{|S|} f̂_{j,S}²‖₁ ≤ (1 + c)^{sn}` for `c ≥ 0`, `n = |ι|`. -/

@@ -7,6 +7,7 @@ public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Order.SymmDiff
 public import Mathlib.Tactic.Ring
+public import TauCeti.Algebra.BigOperators.Finset.Powerset
 
 /-!
 # Finite sums and products
@@ -20,11 +21,11 @@ General facts that the library uses and Mathlib lacks.
   Chebyshev's identity `2 (W ∑ wᵢ aᵢ bᵢ - (∑ wᵢ aᵢ)(∑ wᵢ bᵢ)) = ∑ᵢ ∑ⱼ wᵢ wⱼ (aᵢ - aⱼ)(bᵢ - bⱼ)`,
   in every commutative ring.
 * Subsets: `S ∆ {i}` (`Finset.symmDiff_singleton_of_mem`, `Finset.symmDiff_singleton_of_notMem`),
-  sums over the subsets of size `1` (`Finset.sum_powersetCard_one`), double counting of the
-  pairs `(S, i)`, `i ∈ S`, by removing `i` (`Finset.sum_powersetCard_succ_sum`), and of the pairs
-  `(i, S)`, `i ∈ I ∩ S` (`Finset.sum_sum_filter_mem`), the number `∑_{k ≤ d} C(n, k)` of subsets
-  of size at most `d` (`Finset.card_filter_card_le`), products over a partition `I`, `S`,
-  `Iᶜ \ S` (`Finset.prod_ite_ite`), and reindexings of sums over chains of subsets
+  double counting of the pairs `(S, i)`, `i ∈ S`, by removing `i`
+  (`Finset.sum_powersetCard_succ_sum`), and of the pairs `(i, S)`, `i ∈ I ∩ S`
+  (`Finset.sum_sum_filter_mem`), the number `∑_{k ≤ d} C(n, k)` of subsets of size at most `d`
+  (`Finset.card_filter_card_le`), products over a partition `I`, `S`, `Iᶜ \ S`
+  (`Finset.prod_ite_ite`), and reindexings of sums over chains of subsets
   (`Finset.sum_powerset_sdiff`, `Finset.sum_powerset_powerset_reindex`).
 * `Fintype.prod_add_smul`: `∏_j (x_j + c y_j) = ∑_J c^{|J|} ∏_j (y_j if j ∈ J, else x_j)`.
 * **Telescoping** (`Finset.pow_mul_pow_sub_pow_eq_sum`): for a sequence `P` and `q = r + l`,
@@ -93,14 +94,6 @@ theorem symmDiff_singleton_of_notMem (h : i ∉ S) : symmDiff S {i} = insert i S
   rw [(disjoint_singleton_right.2 h).symmDiff_eq_sup, union_singleton]
 
 end Singleton
-
-/-- Products over the subsets of size `1` are products over the singletons. -/
-@[to_additive sum_powersetCard_one
-  /-- Sums over the subsets of size `1` are sums over the singletons. -/]
-theorem prod_powersetCard_one {ι M : Type*} [CommMonoid M] (s : Finset ι) (f : Finset ι → M) :
-    ∏ t ∈ s.powersetCard 1, f t = ∏ i ∈ s, f {i} := by
-  rw [powersetCard_one, prod_map]
-  rfl
 
 /-- **Double counting**: the pairs `(S, i)` with `S ⊆ s`, `|S| = m + 1`, `i ∈ S` are the pairs
 `(insert i T, i)` with `T ⊆ s`, `|T| = m`, `i ∈ s ∖ T`. -/

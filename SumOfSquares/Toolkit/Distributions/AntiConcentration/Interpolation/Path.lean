@@ -159,7 +159,7 @@ theorem xDegLE_path (μ : ι → ℝ) (ρ : ℝ) : XDegLE 1 (path μ ρ) := by
   refine XDegLE.sum _ fun i _ ↦ XDegLE.smul ?_ _
   fin_cases i
   · exact xDegLE_C totalDegree_pairing_le
-  · exact xDegLE_C (totalDegree_finsetSum_le fun i _ ↦ (totalDegree_C_mul_le _ _).trans
+  · exact xDegLE_C (totalDegree_finsetSum_le fun i _ ↦ (totalDegree_C_mul_le' _ _).trans
       (totalDegree_X _).le)
   · exact xDegLE_X.mono zero_le_one
 

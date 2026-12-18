@@ -357,7 +357,7 @@ theorem nesterov {A : Matrix ι ι ℝ} (hA : A.PosSemidef) :
   · refine (totalDegree_sub _ _).trans (max_le ((totalDegree_C _).trans_le (Nat.zero_le _))
       (totalDegree_finsetSum_le fun i _ ↦ totalDegree_finsetSum_le fun j _ ↦ ?_))
     exact (totalDegree_mul _ _).trans
-      (add_le_add ((totalDegree_C_mul_le _ _).trans (totalDegree_X i).le) (totalDegree_X j).le)
+      (add_le_add ((totalDegree_C_mul_le' _ _).trans (totalDegree_X i).le) (totalDegree_X j).le)
   · refine coeffNorm1_sub_le_of_le ?_ ((coeffNorm1_sum_le _ _).trans (sum_le_sum fun i _ ↦
       (coeffNorm1_sum_le _ _).trans_eq (sum_congr rfl fun j _ ↦ ?_)))
     · have := Rounding.cubeMax_nonneg hA
@@ -384,7 +384,7 @@ theorem goemans_williamson {w : Matrix ι ι ℝ} (hw : ∀ i j, 0 ≤ w i j) :
   refine Rounding.derives_of_forall_nonneg ?_ ?_ fun E hE ↦ ?_
   · refine (totalDegree_sub _ _).trans (max_le ((totalDegree_C _).trans_le (Nat.zero_le _))
       (totalDegree_finsetSum_le fun i _ ↦
-        totalDegree_finsetSum_le fun j _ ↦ (totalDegree_C_mul_le _ _).trans ?_))
+        totalDegree_finsetSum_le fun j _ ↦ (totalDegree_C_mul_le' _ _).trans ?_))
     exact (totalDegree_sub _ _).trans (max_le (by simp) ((totalDegree_mul _ _).trans (by simp)))
   · refine coeffNorm1_sub_le_of_le ?_ ((coeffNorm1_sum_le _ _).trans (sum_le_sum fun i _ ↦
       (coeffNorm1_sum_le _ _).trans (sum_le_sum fun j _ ↦ ?_)))
@@ -421,7 +421,7 @@ theorem grothendieck {κ : Type*} [Fintype κ] [DecidableEq κ] (A : Matrix ι �
   refine Rounding.derives_of_forall_nonneg ?_ ?_ fun E hE ↦ ?_
   · refine (totalDegree_sub _ _).trans (max_le ((totalDegree_C _).trans_le (Nat.zero_le _))
       (totalDegree_finsetSum_le fun i _ ↦ totalDegree_finsetSum_le fun j _ ↦ ?_))
-    exact (totalDegree_mul _ _).trans (add_le_add ((totalDegree_C_mul_le _ _).trans
+    exact (totalDegree_mul _ _).trans (add_le_add ((totalDegree_C_mul_le' _ _).trans
       (totalDegree_X _).le) (totalDegree_X _).le)
   · refine coeffNorm1_sub_le_of_le ?_ ((coeffNorm1_sum_le _ _).trans (sum_le_sum fun i _ ↦
       (coeffNorm1_sum_le _ _).trans_eq (sum_congr rfl fun j _ ↦ ?_)))
